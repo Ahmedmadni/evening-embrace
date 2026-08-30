@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeckRouteImport } from './routes/deck'
 import { Route as NightRouteImport } from './routes/night'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as NightIndexRouteImport } from './routes/night.index'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
@@ -31,6 +32,11 @@ const DeckRoute = DeckRouteImport.update({
 const NightRoute = NightRouteImport.update({
   id: '/night',
   path: '/night',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/night': typeof NightRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/night/engine': typeof NightEngineRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/night/engine': typeof NightEngineRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/night': typeof NightRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/night/engine': typeof NightEngineRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/'
     | '/deck'
     | '/night'
+    | '/profile'
     | '/setup'
     | '/night/engine'
     | '/night/preferences'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/deck'
+    | '/profile'
     | '/setup'
     | '/night/engine'
     | '/night/preferences'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/'
     | '/deck'
     | '/night'
+    | '/profile'
     | '/setup'
     | '/night/engine'
     | '/night/preferences'
@@ -125,6 +137,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeckRoute: typeof DeckRoute
   NightRoute: typeof NightRouteWithChildren
+  ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
 }
 
@@ -149,6 +162,13 @@ declare module '@tanstack/react-router' {
       path: '/night'
       fullPath: '/night'
       preLoaderRoute: typeof NightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -209,6 +229,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeckRoute: DeckRoute,
   NightRoute: NightRouteWithChildren,
+  ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
 }
 export const routeTree = rootRouteImport
