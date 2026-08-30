@@ -99,9 +99,10 @@ function PlayerForm({
     <Panel className="animate-rise space-y-4">
       <div className="flex items-center gap-3">
         <PlayerBadge
-          player={{ id: label, slot: "player1", name: value.name, ...value }}
+          player={{ id: label, slot: "player1", ...value, name: value.name }}
           size="md"
         />
+
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">
           {label}
         </p>
