@@ -108,6 +108,12 @@ interface StoreValue {
   completeSession: () => void;
   cancelSession: () => void;
   addPoints: (slot: PlayerSlot, points: number) => void;
+  /** Grant any wallet currency (used by game engines). */
+  grantCurrency: (slot: PlayerSlot, amounts: Partial<Omit<Wallet, "player_id">>) => void;
+  /** Advance the round counter of the active session. */
+  bumpRound: (round: number) => void;
+  /** Record the winner of the active session (never random). */
+  setWinner: (slot: PlayerSlot) => void;
   /** deck */
   upsertCard: (card: Partial<PrivateDeckCard> & { title: string }) => void;
   deleteCard: (id: string) => void;
@@ -309,6 +315,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [patch],
   );
 
+  const grantCurrency = useCallback<StoreValue["grantCurrency"]>(
+    (slot, amounts) =>
+      patch((s) => {
+        const w = s.wallets[slot];
+        return {
+          ...s,
+          wallets: {
+            ...s.wallets,
+            [slot]: {
+              ...w,
+              love_points: w.love_points + (amounts.love_points ?? 0),
+              scratch_tokens: w.scratch_tokens + (amounts.scratch_tokens ?? 0),
+              command_tokens: w.command_tokens + (amounts.command_tokens ?? 0),
+              fire_tokens: w.fire_tokens + (amounts.fire_tokens ?? 0),
+            },
+          },
+        };
+      }),
+    [patch],
+  );
+
+  const bumpRound = useCallback<StoreValue["bumpRound"]>(
+    (round) => withSession((session) => ({ ...session, current_round: round })),
+    [withSession],
+  );
+
+  const setWinner = useCallback<StoreValue["setWinner"]>(
+    (slot) =>
+      patch((s) =>
+        s.session
+          ? { ...s, session: { ...s.session, winner_player_id: s.players?.[slot].id ?? slot } }
+          : s,
+      ),
+    [patch],
+  );
+
   const upsertCard = useCallback<StoreValue["upsertCard"]>(
     (card) =>
       patch((s) => {
@@ -396,6 +438,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       completeSession,
       cancelSession,
       addPoints,
+      grantCurrency,
+      bumpRound,
+      setWinner,
       upsertCard,
       deleteCard,
       toggleCardActive,
@@ -419,6 +464,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       completeSession,
       cancelSession,
       addPoints,
+      grantCurrency,
+      bumpRound,
+      setWinner,
       upsertCard,
       deleteCard,
       toggleCardActive,
