@@ -112,7 +112,7 @@ function NightHub() {
           </section>
 
           <div className="space-y-3">
-            <AhButton block onClick={() => navigate({ to: "/night/engine" })}>
+            <AhButton block onClick={() => navigate({ to: "/night/board" })}>
               ✨ {t("start_game_night")}
             </AhButton>
             <p className="text-center text-xs text-muted-foreground">
@@ -138,7 +138,13 @@ function NightHub() {
             <SectionTitle>{t("game_modes")}</SectionTitle>
             <div className="grid gap-3">
               {GAME_MODES.map((m) => (
-                <GameModeCard key={m.id} id={m.id} emoji={m.emoji} />
+                <GameModeCard
+                  key={m.id}
+                  id={m.id}
+                  emoji={m.emoji}
+                  playable={m.status === "playable"}
+                  onPlay={() => navigate({ to: "/night/board" })}
+                />
               ))}
             </div>
           </section>
