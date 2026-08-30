@@ -25,7 +25,7 @@ export interface Tile {
   emoji: string;
 }
 
-export const BOARD_SIZE = 36;
+export const BOARD_SIZE = 35; // 36 tiles: 0 (start) .. 35 (finish)
 /** Board is rendered as a 6x6 boustrophedon path (row 0 = start). */
 export const BOARD_COLS = 6;
 
