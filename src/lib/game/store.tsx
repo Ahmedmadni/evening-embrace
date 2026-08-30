@@ -1,0 +1,450 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { DURATIONS, LEVEL_ORDER, PREFERENCE_ITEMS, STORAGE_KEY } from "./constants";
+import type {
+  Achievement,
+  AppSettings,
+  AppState,
+  Couple,
+  DurationMode,
+  GameLevel,
+  GameSession,
+  Player,
+  PlayerSlot,
+  PreferenceChoice,
+  PrivateDeckCard,
+  Wallet,
+} from "./types";
+
+/**
+ * Local-first persistence layer.
+ * Every mutation goes through this store, so swapping localStorage for
+ * Lovable Cloud later only touches this file.
+ */
+
+const uid = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2);
+
+const emptyWallet = (player_id: string): Wallet => ({
+  player_id,
+  love_points: 0,
+  scratch_tokens: 0,
+  command_tokens: 0,
+  fire_tokens: 0,
+});
+
+const DEFAULT_ACHIEVEMENTS: Achievement[] = [
+  { id: "first_night", title_ar: "أول ليلة", title_en: "First night", emoji: "🌙", unlocked: false },
+  { id: "streak_3", title_ar: "٣ ليالٍ متتالية", title_en: "3 night streak", emoji: "🔥", unlocked: false },
+  { id: "first_card", title_ar: "أول بطاقة خاصة", title_en: "First private card", emoji: "🎴", unlocked: false },
+  { id: "mutual_master", title_ar: "توافق تام", title_en: "Perfect match", emoji: "💞", unlocked: false },
+];
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  language: "ar",
+  sound: true,
+  haptics: true,
+  animations: true,
+  hide_previews: false,
+  age_confirmed: false,
+  after_hours_ack: false,
+};
+
+const initialState: AppState = {
+  couple: null,
+  players: null,
+  wallets: {
+    player1: emptyWallet("player1"),
+    player2: emptyWallet("player2"),
+  },
+  session: null,
+  deck: [],
+  achievements: DEFAULT_ACHIEVEMENTS,
+  settings: DEFAULT_SETTINGS,
+};
+
+function load(): AppState {
+  if (typeof window === "undefined") return initialState;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return initialState;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    return {
+      ...initialState,
+      ...parsed,
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+      wallets: { ...initialState.wallets, ...(parsed.wallets ?? {}) },
+      achievements: parsed.achievements?.length ? parsed.achievements : DEFAULT_ACHIEVEMENTS,
+    };
+  } catch {
+    return initialState;
+  }
+}
+
+interface StoreValue {
+  state: AppState;
+  hydrated: boolean;
+  /** setup */
+  confirmAge: () => void;
+  saveCouple: (p1: Omit<Player, "id" | "slot">, p2: Omit<Player, "id" | "slot">) => void;
+  /** session */
+  startSession: () => GameSession;
+  setDuration: (mode: DurationMode) => void;
+  setLevel: (level: GameLevel) => void;
+  ackAfterHours: () => void;
+  setPreferences: (slot: PlayerSlot, answers: Record<string, PreferenceChoice>) => void;
+  computeMutuals: () => string[];
+  activateSession: () => void;
+  pauseSession: () => void;
+  completeSession: () => void;
+  cancelSession: () => void;
+  addPoints: (slot: PlayerSlot, points: number) => void;
+  /** deck */
+  upsertCard: (card: Partial<PrivateDeckCard> & { title: string }) => void;
+  deleteCard: (id: string) => void;
+  toggleCardActive: (id: string) => void;
+  setCardApproval: (id: string, slot: PlayerSlot, status: PrivateDeckCard["player1_status"]) => void;
+  /** settings */
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  resetAll: () => void;
+}
+
+const StoreContext = createContext<StoreValue | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState>(initialState);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setState(load());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* storage unavailable — session stays in memory */
+    }
+  }, [state, hydrated]);
+
+  const patch = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(s)), []);
+
+  const confirmAge = useCallback(
+    () => patch((s) => ({ ...s, settings: { ...s.settings, age_confirmed: true } })),
+    [patch],
+  );
+
+  const saveCouple = useCallback<StoreValue["saveCouple"]>(
+    (p1, p2) =>
+      patch((s) => {
+        const couple: Couple = s.couple ?? {
+          id: uid(),
+          created_at: new Date().toISOString(),
+          streak_nights: 0,
+          couple_level: 1,
+          total_games: 0,
+          last_game_label: null,
+        };
+        return {
+          ...s,
+          couple,
+          players: {
+            player1: { id: s.players?.player1.id ?? uid(), slot: "player1", ...p1 },
+            player2: { id: s.players?.player2.id ?? uid(), slot: "player2", ...p2 },
+          },
+        };
+      }),
+    [patch],
+  );
+
+  const startSession = useCallback(() => {
+    const session: GameSession = {
+      id: uid(),
+      couple_id: "local",
+      status: "setup",
+      game_level: null,
+      duration_mode: null,
+      started_at: null,
+      completed_at: null,
+      current_round: 0,
+      total_rounds: 0,
+      winner_player_id: null,
+      created_at: new Date().toISOString(),
+      scores: { player1: 0, player2: 0 },
+      preferences: {},
+      mutual_preference_ids: [],
+    };
+    patch((s) => ({
+      ...s,
+      session: { ...session, couple_id: s.couple?.id ?? "local" },
+    }));
+    return session;
+  }, [patch]);
+
+  const withSession = useCallback(
+    (fn: (session: GameSession, s: AppState) => GameSession) =>
+      patch((s) => (s.session ? { ...s, session: fn(s.session, s) } : s)),
+    [patch],
+  );
+
+  const setDuration = useCallback<StoreValue["setDuration"]>(
+    (mode) =>
+      withSession((session) => ({
+        ...session,
+        duration_mode: mode,
+        total_rounds: DURATIONS.find((d) => d.key === mode)?.rounds ?? 5,
+      })),
+    [withSession],
+  );
+
+  const setLevel = useCallback<StoreValue["setLevel"]>(
+    (level) => withSession((session) => ({ ...session, game_level: level })),
+    [withSession],
+  );
+
+  const ackAfterHours = useCallback(
+    () => patch((s) => ({ ...s, settings: { ...s.settings, after_hours_ack: true } })),
+    [patch],
+  );
+
+  const setPreferences = useCallback<StoreValue["setPreferences"]>(
+    (slot, answers) =>
+      withSession((session) => ({
+        ...session,
+        preferences: { ...session.preferences, [slot]: answers },
+      })),
+    [withSession],
+  );
+
+  const computeMutuals = useCallback(() => {
+    const session = state.session;
+    if (!session) return [];
+    const a = session.preferences.player1 ?? {};
+    const b = session.preferences.player2 ?? {};
+    const level = session.game_level ?? "romantic";
+    const ids = PREFERENCE_ITEMS.filter(
+      (item) => LEVEL_ORDER[item.minLevel] <= LEVEL_ORDER[level],
+    )
+      .filter((item) => {
+        const x = a[item.id];
+        const y = b[item.id];
+        if (x === "not_tonight" || y === "not_tonight") return false;
+        // Safe logic: both want, or one wants and the other is a maybe.
+        if (x === "want" && y === "want") return true;
+        return (x === "want" && y === "maybe") || (x === "maybe" && y === "want");
+      })
+      .map((i) => i.id);
+    withSession((s) => ({ ...s, mutual_preference_ids: ids }));
+    return ids;
+  }, [state.session, withSession]);
+
+  const activateSession = useCallback(
+    () =>
+      withSession((session) => ({
+        ...session,
+        status: "active",
+        started_at: session.started_at ?? new Date().toISOString(),
+      })),
+    [withSession],
+  );
+
+  const pauseSession = useCallback(
+    () => withSession((session) => ({ ...session, status: "paused" })),
+    [withSession],
+  );
+
+  const completeSession = useCallback(
+    () =>
+      patch((s) => {
+        if (!s.session || !s.couple) return s;
+        const session: GameSession = {
+          ...s.session,
+          status: "completed",
+          completed_at: new Date().toISOString(),
+        };
+        const total = s.couple.total_games + 1;
+        return {
+          ...s,
+          session: null,
+          couple: {
+            ...s.couple,
+            total_games: total,
+            streak_nights: s.couple.streak_nights + 1,
+            couple_level: 1 + Math.floor(total / 3),
+            last_game_label: session.game_level,
+          },
+          achievements: s.achievements.map((a) =>
+            a.id === "first_night" ? { ...a, unlocked: true } : a,
+          ),
+        };
+      }),
+    [patch],
+  );
+
+  const cancelSession = useCallback(() => patch((s) => ({ ...s, session: null })), [patch]);
+
+  const addPoints = useCallback<StoreValue["addPoints"]>(
+    (slot, points) =>
+      patch((s) => ({
+        ...s,
+        session: s.session
+          ? { ...s.session, scores: { ...s.session.scores, [slot]: s.session.scores[slot] + points } }
+          : s.session,
+        wallets: {
+          ...s.wallets,
+          [slot]: { ...s.wallets[slot], love_points: s.wallets[slot].love_points + points },
+        },
+      })),
+    [patch],
+  );
+
+  const upsertCard = useCallback<StoreValue["upsertCard"]>(
+    (card) =>
+      patch((s) => {
+        const existing = card.id ? s.deck.find((c) => c.id === card.id) : undefined;
+        const next: PrivateDeckCard = {
+          id: existing?.id ?? uid(),
+          couple_id: s.couple?.id ?? "local",
+          title: card.title,
+          short_description: card.short_description ?? "",
+          category: card.category ?? "romance",
+          intensity: card.intensity ?? "romantic",
+          created_by: card.created_by ?? existing?.created_by ?? "player1",
+          player1_status:
+            card.player1_status ??
+            existing?.player1_status ??
+            (card.created_by === "player2" ? "pending" : "approved"),
+          player2_status:
+            card.player2_status ??
+            existing?.player2_status ??
+            (card.created_by === "player2" ? "approved" : "pending"),
+          active: card.active ?? existing?.active ?? true,
+          created_at: existing?.created_at ?? new Date().toISOString(),
+        };
+        return {
+          ...s,
+          deck: existing ? s.deck.map((c) => (c.id === next.id ? next : c)) : [next, ...s.deck],
+          achievements: s.achievements.map((a) =>
+            a.id === "first_card" ? { ...a, unlocked: true } : a,
+          ),
+        };
+      }),
+    [patch],
+  );
+
+  const deleteCard = useCallback(
+    (id: string) => patch((s) => ({ ...s, deck: s.deck.filter((c) => c.id !== id) })),
+    [patch],
+  );
+
+  const toggleCardActive = useCallback(
+    (id: string) =>
+      patch((s) => ({
+        ...s,
+        deck: s.deck.map((c) => (c.id === id ? { ...c, active: !c.active } : c)),
+      })),
+    [patch],
+  );
+
+  const setCardApproval = useCallback<StoreValue["setCardApproval"]>(
+    (id, slot, status) =>
+      patch((s) => ({
+        ...s,
+        deck: s.deck.map((c) =>
+          c.id === id
+            ? { ...c, [slot === "player1" ? "player1_status" : "player2_status"]: status }
+            : c,
+        ),
+      })),
+    [patch],
+  );
+
+  const updateSettings = useCallback<StoreValue["updateSettings"]>(
+    (p) => patch((s) => ({ ...s, settings: { ...s.settings, ...p } })),
+    [patch],
+  );
+
+  const resetAll = useCallback(() => {
+    setState({ ...initialState, settings: { ...DEFAULT_SETTINGS, age_confirmed: true } });
+  }, []);
+
+  const value = useMemo<StoreValue>(
+    () => ({
+      state,
+      hydrated,
+      confirmAge,
+      saveCouple,
+      startSession,
+      setDuration,
+      setLevel,
+      ackAfterHours,
+      setPreferences,
+      computeMutuals,
+      activateSession,
+      pauseSession,
+      completeSession,
+      cancelSession,
+      addPoints,
+      upsertCard,
+      deleteCard,
+      toggleCardActive,
+      setCardApproval,
+      updateSettings,
+      resetAll,
+    }),
+    [
+      state,
+      hydrated,
+      confirmAge,
+      saveCouple,
+      startSession,
+      setDuration,
+      setLevel,
+      ackAfterHours,
+      setPreferences,
+      computeMutuals,
+      activateSession,
+      pauseSession,
+      completeSession,
+      cancelSession,
+      addPoints,
+      upsertCard,
+      deleteCard,
+      toggleCardActive,
+      setCardApproval,
+      updateSettings,
+      resetAll,
+    ],
+  );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  return ctx;
+}
+
+export function isCardApproved(card: PrivateDeckCard) {
+  return card.player1_status === "approved" && card.player2_status === "approved";
+}
+
+export function cardStatusKey(card: PrivateDeckCard) {
+  if (!card.active) return "not_active_tonight";
+  if (isCardApproved(card)) return "approved_by_both";
+  if (card.player1_status === "rejected" || card.player2_status === "rejected")
+    return "not_active_tonight";
+  return "pending_partner";
+}
