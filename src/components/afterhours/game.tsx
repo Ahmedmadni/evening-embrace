@@ -1,0 +1,347 @@
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
+import { Panel, Pill, SelectableCard, AhButton } from "./base";
+import {
+  CATEGORY_EMOJI,
+  CURRENCIES,
+  DURATIONS,
+  LEVELS,
+  PLAYER_COLOR_CLASS,
+} from "@/lib/game/constants";
+import type {
+  DurationMode,
+  GameLevel,
+  Player,
+  PreferenceChoice,
+  PreferenceCategory,
+  Wallet,
+} from "@/lib/game/types";
+import type { ReactNode } from "react";
+
+/* ------------------------------------------------------------ PlayerBadge */
+
+export function PlayerBadge({
+  player,
+  size = "md",
+  className,
+}: {
+  player: Player;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center justify-center rounded-full ring-1 ring-border",
+        PLAYER_COLOR_CLASS[player.color],
+        size === "sm" && "size-8 text-base",
+        size === "md" && "size-11 text-xl",
+        size === "lg" && "size-16 text-3xl",
+        className,
+      )}
+      aria-hidden
+    >
+      {player.emoji}
+    </span>
+  );
+}
+
+/* ----------------------------------------------------------- CoupleHeader */
+
+export function CoupleHeader({
+  player1,
+  player2,
+  caption,
+}: {
+  player1: Player;
+  player2: Player;
+  caption?: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-center gap-4">
+      <div className="flex flex-col items-center gap-2">
+        <PlayerBadge player={player1} size="lg" />
+        <span className="text-sm font-semibold">{player1.name}</span>
+      </div>
+      <div className="flex flex-col items-center gap-1 pb-6">
+        <span className="animate-pulse-soft text-xl">❤️</span>
+        {caption}
+      </div>
+      <div className="flex flex-col items-center gap-2">
+        <PlayerBadge player={player2} size="lg" />
+        <span className="text-sm font-semibold">{player2.name}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- ScoreDisplay */
+
+export function ScoreDisplay({
+  player,
+  score,
+  align = "start",
+}: {
+  player: Player;
+  score: number;
+  align?: "start" | "end";
+}) {
+  const { t } = useI18n();
+  return (
+    <div className={cn("flex flex-1 flex-col gap-1", align === "end" ? "items-end" : "items-start")}>
+      <div className="flex items-center gap-2">
+        <PlayerBadge player={player} size="sm" />
+        <span className="truncate text-sm font-semibold">{player.name}</span>
+      </div>
+      <span className="text-2xl font-bold text-gold tabular-nums">
+        {score} <span className="text-xs font-semibold text-muted-foreground">{t("points")}</span>
+      </span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- WalletBar */
+
+export function WalletBar({ wallet, compact }: { wallet: Wallet; compact?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-center gap-2 overflow-x-auto">
+      {CURRENCIES.map((c) => (
+        <div
+          key={c.key}
+          className="surface-card flex shrink-0 items-center gap-2 rounded-full px-3 py-2"
+          title={t(c.key)}
+        >
+          <span aria-hidden>{c.emoji}</span>
+          <span className="text-sm font-bold tabular-nums">{wallet[c.key]}</span>
+          {!compact ? (
+            <span className="text-[11px] text-muted-foreground">{t(c.key)}</span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ----------------------------------------------------- DurationSelector */
+
+export function DurationSelector({
+  value,
+  onChange,
+}: {
+  value: DurationMode | null;
+  onChange: (v: DurationMode) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="grid gap-3">
+      {DURATIONS.map((d) => (
+        <SelectableCard key={d.key} selected={value === d.key} onClick={() => onChange(d.key)}>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-base font-bold">{t(`duration_${d.key}`)}</p>
+              <p className="text-xs text-muted-foreground">
+                {d.rounds} {t("rounds")}
+              </p>
+            </div>
+            <Pill tone={value === d.key ? "gold" : "muted"}>
+              {d.minutes ? `${d.minutes} ${t("minutes")}` : t("open_ended")}
+            </Pill>
+          </div>
+        </SelectableCard>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------- LevelSelector */
+
+export function LevelSelector({
+  value,
+  onChange,
+}: {
+  value: GameLevel | null;
+  onChange: (v: GameLevel) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="grid gap-3">
+      {LEVELS.map((l) => (
+        <SelectableCard key={l.key} selected={value === l.key} onClick={() => onChange(l.key)}>
+          <div className="flex items-start gap-3">
+            <span
+              className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl"
+              style={{ backgroundColor: `color-mix(in oklab, ${l.colorVar} 22%, transparent)` }}
+              aria-hidden
+            >
+              {l.emoji}
+            </span>
+            <div className="min-w-0">
+              <p className="text-base font-bold" style={{ color: l.colorVar }}>
+                {t(`level_${l.key}`)}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {t(`level_${l.key}_desc`)}
+              </p>
+            </div>
+          </div>
+        </SelectableCard>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------- PreferenceCard */
+
+const CHOICES: { key: PreferenceChoice; emoji: string; labelKey: string }[] = [
+  { key: "want", emoji: "❤️", labelKey: "pref_want" },
+  { key: "maybe", emoji: "🤔", labelKey: "pref_maybe" },
+  { key: "not_tonight", emoji: "❌", labelKey: "pref_no" },
+];
+
+export function PreferenceCard({
+  id,
+  category,
+  value,
+  onChange,
+}: {
+  id: string;
+  category: PreferenceCategory;
+  value?: PreferenceChoice;
+  onChange: (v: PreferenceChoice) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Panel className="animate-rise p-4">
+      <div className="mb-3 flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-muted text-lg" aria-hidden>
+          {CATEGORY_EMOJI[category]}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold leading-snug">{t(`pref_${id}`)}</p>
+          <p className="text-[11px] text-muted-foreground">{t(`cat_${category}`)}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={t(`pref_${id}`)}>
+        {CHOICES.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            aria-pressed={value === c.key}
+            onClick={() => onChange(c.key)}
+            className={cn(
+              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl border text-[11px] font-semibold press active:press-active",
+              value === c.key
+                ? "border-primary/60 bg-primary/15 text-primary"
+                : "border-border bg-surface/40 text-muted-foreground",
+            )}
+          >
+            <span aria-hidden>{c.emoji}</span>
+            {t(c.labelKey)}
+          </button>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------- PassPhoneScreen */
+
+export function PassPhoneScreen({
+  player,
+  onReady,
+}: {
+  player: Player;
+  onReady: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="animate-rise flex min-h-[70vh] flex-col items-center justify-center gap-6 text-center">
+      <div className="relative">
+        <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/25 blur-2xl" />
+        <PlayerBadge player={player} size="lg" className="relative size-24 text-5xl" />
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+          🔒 {t("choices_hidden")}
+        </p>
+        <h1 className="text-2xl font-bold">
+          {t("pass_phone_to")} {player.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t("pass_phone_hint")}</p>
+      </div>
+      <AhButton block onClick={onReady} className="max-w-xs">
+        {t("im_ready")}
+      </AhButton>
+      <p className="text-xs text-muted-foreground">{t("ready_tap")}</p>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------- GameProgress */
+
+export function GameProgress({ current, total }: { current: number; total: number }) {
+  const { t } = useI18n();
+  const pct = total > 0 ? Math.min(100, (current / total) * 100) : 0;
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+        <span>{t("hub_progress")}</span>
+        <span className="tabular-nums">
+          {current} / {total} {t("rounds")}
+        </span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- GameModeCard */
+
+export function GameModeCard({ id, emoji }: { id: string; emoji: string }) {
+  const { t } = useI18n();
+  return (
+    <Panel className="animate-rise flex items-start gap-3 p-4 opacity-90">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-xl" aria-hidden>
+        {emoji}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold">{t(`mode_${id}`)}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          {t(`mode_${id}_desc`)}
+        </p>
+        <Pill className="mt-2" tone="muted">
+          {t("coming_next_phase")}
+        </Pill>
+      </div>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------ RewardBadge */
+
+export function RewardBadge({
+  emoji,
+  label,
+  unlocked,
+}: {
+  emoji: string;
+  label: string;
+  unlocked: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-24 flex-col items-center gap-1 rounded-2xl border border-border p-3 text-center",
+        unlocked ? "bg-primary/10" : "bg-surface/40 opacity-60",
+      )}
+    >
+      <span className="text-xl" aria-hidden>
+        {unlocked ? emoji : "🔒"}
+      </span>
+      <span className="text-[11px] font-semibold leading-tight text-muted-foreground">{label}</span>
+    </div>
+  );
+}
