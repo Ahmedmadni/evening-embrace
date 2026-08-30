@@ -1,9 +1,8 @@
 import type { PlayerSlot } from "./types";
 
 /**
- * COUPLE BOARD — pure engine.
- * No React, no storage: deterministic helpers only so the UI stays thin
- * and the same logic can move to the server later.
+ * COUPLE BOARD — pure engine (v2: two pieces per player).
+ * No React, no storage: deterministic helpers only.
  */
 
 export type TileKind =
@@ -12,8 +11,11 @@ export type TileKind =
   | "heart"
   | "question"
   | "dare"
+  | "fire"
   | "scratch"
   | "crown"
+  | "lucky"
+  | "swap"
   | "forward"
   | "back"
   | "safe"
@@ -26,44 +28,44 @@ export interface Tile {
 }
 
 export const BOARD_SIZE = 35; // 36 tiles: 0 (start) .. 35 (finish)
-/** Board is rendered as a 6x6 boustrophedon path (row 0 = start). */
 export const BOARD_COLS = 6;
+/** Pieces waiting outside the track. */
+export const HOME = -1;
 
 const TILE_EMOJI: Record<TileKind, string> = {
   start: "🚩",
   normal: "•",
   heart: "❤️",
   question: "🧠",
-  dare: "🔥",
+  dare: "🎯",
+  fire: "🔥",
   scratch: "🎴",
   crown: "👑",
+  lucky: "🎰",
+  swap: "🔄",
   forward: "⏩",
   back: "⏪",
   safe: "🛡️",
   finish: "🏁",
 };
 
+/** ~59% of the track stays event-free (normal/safe). */
 const SPECIALS: Record<number, TileKind> = {
   2: "heart",
   4: "question",
   6: "safe",
-  7: "dare",
-  9: "forward",
-  11: "scratch",
-  13: "heart",
-  15: "back",
-  17: "question",
-  18: "safe",
+  8: "dare",
+  10: "lucky",
+  13: "scratch",
+  16: "safe",
+  18: "swap",
   20: "crown",
-  22: "dare",
-  24: "heart",
-  25: "forward",
-  27: "scratch",
-  29: "question",
+  23: "fire",
+  26: "lucky",
+  28: "back",
   30: "safe",
-  32: "dare",
-  33: "back",
-  34: "crown",
+  33: "forward",
+  34: "heart",
 };
 
 export const BOARD: Tile[] = Array.from({ length: BOARD_SIZE + 1 }, (_, index) => {
@@ -80,7 +82,6 @@ export const SAFE_TILES = BOARD.filter(
   (t) => t.kind === "safe" || t.kind === "start" || t.kind === "finish",
 ).map((t) => t.index);
 
-/** Grid coordinates for the snake path, so row direction alternates. */
 export function tileToCell(index: number): { row: number; col: number } {
   const row = Math.floor(index / BOARD_COLS);
   const inRow = index % BOARD_COLS;
@@ -88,14 +89,143 @@ export function tileToCell(index: number): { row: number; col: number } {
   return { row, col };
 }
 
-export function rollDie(): number {
+/* --------------------------------------------------------------- randomness */
+
+function randomInt(max: number) {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
-    return ((buf[0] ?? 0) % 6) + 1;
+    return (buf[0] ?? 0) % max;
   }
-  return Math.floor(Math.random() * 6) + 1;
+  return Math.floor(Math.random() * max);
 }
+
+export function rollDie(): number {
+  return randomInt(6) + 1;
+}
+
+/* ------------------------------------------------------------------ state */
+
+export type PieceId = "a" | "b";
+
+export interface Piece {
+  id: PieceId;
+  position: number; // HOME (-1) .. BOARD_SIZE
+}
+
+export type WinnerRewardType = "scratch" | "command" | "mystery";
+
+export interface BoardState {
+  version: 2;
+  session_id: string;
+  pieces: Record<PlayerSlot, Piece[]>;
+  turn: PlayerSlot;
+  last_die: number | null;
+  rolls: number;
+  consecutive_extra_rolls: number;
+  /** Set after a roll, cleared once the player picks a piece. */
+  awaiting_pick: boolean;
+  /** True when the current player earned another roll. */
+  extra_roll_pending: boolean;
+  first_finish_bonus: Record<PlayerSlot, boolean>;
+  winner: PlayerSlot | null;
+  winner_reward_claimed: boolean;
+  winner_reward_type: WinnerRewardType | null;
+  round_committed: boolean;
+  started_at: string;
+}
+
+export const MAX_EXTRA_ROLLS = 2;
+export const BOARD_STORAGE_KEY = "after-hours:board:v1";
+
+const newPieces = (): Piece[] => [
+  { id: "a", position: HOME },
+  { id: "b", position: HOME },
+];
+
+export function createBoardState(session_id: string): BoardState {
+  return {
+    version: 2,
+    session_id,
+    pieces: { player1: newPieces(), player2: newPieces() },
+    turn: "player1",
+    last_die: null,
+    rolls: 0,
+    consecutive_extra_rolls: 0,
+    awaiting_pick: false,
+    extra_roll_pending: false,
+    first_finish_bonus: { player1: false, player2: false },
+    winner: null,
+    winner_reward_claimed: false,
+    winner_reward_type: null,
+    round_committed: false,
+    started_at: new Date().toISOString(),
+  };
+}
+
+/** Accepts a v1 (single position) state and upgrades it; returns null when unusable. */
+export function normalizeBoardState(raw: unknown, session_id: string): BoardState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Partial<BoardState> & { positions?: Record<string, number> };
+  if (s.session_id !== session_id) return null;
+
+  if (s.version === 2 && s.pieces?.player1?.length === 2 && s.pieces?.player2?.length === 2) {
+    return {
+      ...createBoardState(session_id),
+      ...(s as BoardState),
+      pieces: {
+        player1: s.pieces.player1.map((p) => ({ ...p })),
+        player2: s.pieces.player2.map((p) => ({ ...p })),
+      },
+    };
+  }
+
+  // v1 migration: one position per player becomes piece "a", piece "b" starts at home.
+  if (s.positions && typeof s.positions.player1 === "number") {
+    const fresh = createBoardState(session_id);
+    return {
+      ...fresh,
+      pieces: {
+        player1: [
+          { id: "a", position: clampTrack(s.positions.player1) },
+          { id: "b", position: HOME },
+        ],
+        player2: [
+          { id: "a", position: clampTrack(s.positions.player2 ?? HOME) },
+          { id: "b", position: HOME },
+        ],
+      },
+      turn: s.turn === "player2" ? "player2" : "player1",
+      rolls: typeof s.rolls === "number" ? s.rolls : 0,
+    };
+  }
+
+  return null;
+}
+
+function clampTrack(n: number) {
+  if (!Number.isFinite(n)) return HOME;
+  return Math.max(HOME, Math.min(BOARD_SIZE, Math.trunc(n)));
+}
+
+export function other(slot: PlayerSlot): PlayerSlot {
+  return slot === "player1" ? "player2" : "player1";
+}
+
+export function isFinished(piece: Piece) {
+  return piece.position >= BOARD_SIZE;
+}
+
+export function hasWon(state: BoardState, slot: PlayerSlot) {
+  return state.pieces[slot].every(isFinished);
+}
+
+/** Pieces the player may move with this die (finished pieces excluded). */
+export function movablePieces(state: BoardState, slot: PlayerSlot): PieceId[] {
+  return state.pieces[slot].filter((p) => !isFinished(p)).map((p) => p.id);
+}
+
+/* ---------------------------------------------------------------- rewards */
 
 export interface BoardReward {
   love_points: number;
@@ -111,127 +241,219 @@ export const NO_REWARD: BoardReward = {
   fire_tokens: 0,
 };
 
-export interface TileEffect {
-  /** Position after the tile effect is applied. */
-  position: number;
+export function addReward(a: BoardReward, b: Partial<BoardReward>): BoardReward {
+  return {
+    love_points: a.love_points + (b.love_points ?? 0),
+    scratch_tokens: a.scratch_tokens + (b.scratch_tokens ?? 0),
+    command_tokens: a.command_tokens + (b.command_tokens ?? 0),
+    fire_tokens: a.fire_tokens + (b.fire_tokens ?? 0),
+  };
+}
+
+export const FIRST_FINISH_BONUS = 50;
+export const COLLISION_BONUS = 20;
+export const SWAP_FALLBACK_BONUS = 20;
+
+const LUCKY_OUTCOMES = [
+  { key: "lucky_love", reward: { love_points: 30 }, move: 0, extraRoll: false },
+  { key: "lucky_scratch", reward: { scratch_tokens: 1 }, move: 0, extraRoll: false },
+  { key: "lucky_fire", reward: { fire_tokens: 1 }, move: 0, extraRoll: false },
+  { key: "lucky_forward", reward: {}, move: 2, extraRoll: false },
+  { key: "lucky_back", reward: {}, move: -2, extraRoll: false },
+  { key: "lucky_extra", reward: {}, move: 0, extraRoll: true },
+] as const;
+
+export const MYSTERY_OUTCOMES = [
+  { key: "mystery_love", reward: { love_points: 50 } },
+  { key: "mystery_fire", reward: { fire_tokens: 2 } },
+  { key: "mystery_mix", reward: { scratch_tokens: 1, fire_tokens: 1 } },
+  { key: "mystery_command", reward: { command_tokens: 1 } },
+] as const;
+
+export function rollMysteryReward() {
+  const pick = MYSTERY_OUTCOMES[randomInt(MYSTERY_OUTCOMES.length)]!;
+  return { key: pick.key, reward: addReward(NO_REWARD, pick.reward) };
+}
+
+export const WINNER_REWARDS: {
+  type: WinnerRewardType;
+  emoji: string;
+  reward: Partial<BoardReward> | null;
+}[] = [
+  { type: "scratch", emoji: "🎴", reward: { scratch_tokens: 1 } },
+  { type: "command", emoji: "👑", reward: { command_tokens: 1 } },
+  { type: "mystery", emoji: "🎁", reward: null },
+];
+
+/* ----------------------------------------------------------------- moving */
+
+export interface MoveOutcome {
+  state: BoardState;
   reward: BoardReward;
-  /** i18n key describing what happened. */
-  messageKey: string;
-  kind: TileKind;
-}
-
-export function applyTileEffect(position: number): TileEffect {
-  const tile = tileAt(position);
-  const reward = { ...NO_REWARD };
-  let next = position;
-
-  switch (tile.kind) {
-    case "heart":
-      reward.love_points = 5;
-      break;
-    case "question":
-      reward.love_points = 3;
-      break;
-    case "dare":
-      reward.fire_tokens = 1;
-      reward.love_points = 2;
-      break;
-    case "scratch":
-      reward.scratch_tokens = 1;
-      break;
-    case "crown":
-      reward.command_tokens = 1;
-      reward.love_points = 4;
-      break;
-    case "forward":
-      next = Math.min(BOARD_SIZE, position + 2);
-      break;
-    case "back":
-      next = Math.max(0, position - 3);
-      break;
-    default:
-      break;
-  }
-
-  return { position: next, reward, messageKey: `tile_${tile.kind}_msg`, kind: tile.kind };
-}
-
-export interface MoveResult {
-  position: number;
-  /** Opponent position after collision handling. */
-  opponentPosition: number;
+  /** i18n keys describing what happened, in order. */
+  messageKeys: string[];
   collided: boolean;
-  effect: TileEffect;
+  swapped: boolean;
+  firstFinish: boolean;
   won: boolean;
-  reward: BoardReward;
+  extraRoll: boolean;
+}
+
+function clone(state: BoardState): BoardState {
+  return {
+    ...state,
+    pieces: {
+      player1: state.pieces.player1.map((p) => ({ ...p })),
+      player2: state.pieces.player2.map((p) => ({ ...p })),
+    },
+    first_finish_bonus: { ...state.first_finish_bonus },
+  };
 }
 
 /**
- * Resolve a full move: advance, apply the tile effect, then collisions.
- * Landing exactly on/over the last tile wins (no exact-roll requirement).
+ * Move one piece by the rolled die and resolve tile effect, lucky/swap,
+ * collisions, first-finish bonus, win state and turn handover.
  */
-export function resolveMove(
-  position: number,
-  opponentPosition: number,
-  steps: number,
-): MoveResult {
-  const advanced = Math.min(BOARD_SIZE, position + steps);
-  const effect = applyTileEffect(advanced);
-  let finalPos = effect.position;
-  let oppPos = opponentPosition;
+export function movePiece(state: BoardState, pieceId: PieceId, die: number): MoveOutcome {
+  const next = clone(state);
+  const slot = next.turn;
+  const opp = other(slot);
+  const piece = next.pieces[slot].find((p) => p.id === pieceId);
+  const messageKeys: string[] = [];
+  let reward = { ...NO_REWARD };
   let collided = false;
+  let swapped = false;
+  let firstFinish = false;
+  let extraRoll = die === 6;
 
-  if (finalPos === oppPos && !SAFE_TILES.includes(finalPos) && finalPos !== 0) {
-    collided = true;
-    oppPos = Math.max(0, oppPos - 3);
+  if (!piece || isFinished(piece)) {
+    return {
+      state: next,
+      reward,
+      messageKeys,
+      collided,
+      swapped,
+      firstFinish,
+      won: false,
+      extraRoll: false,
+    };
   }
 
-  return {
-    position: finalPos,
-    opponentPosition: oppPos,
-    collided,
-    effect,
-    won: finalPos >= BOARD_SIZE,
-    reward: effect.reward,
-  };
-}
+  // 1. Enter from home on any roll, otherwise advance.
+  if (piece.position === HOME) {
+    piece.position = 0;
+    messageKeys.push("tile_enter_msg");
+  } else {
+    piece.position = Math.min(BOARD_SIZE, piece.position + die);
+  }
 
-export const WINNER_REWARD: BoardReward = {
-  love_points: 25,
-  scratch_tokens: 1,
-  command_tokens: 1,
-  fire_tokens: 0,
-};
+  // 2. Tile effect.
+  const tile = tileAt(piece.position);
+  switch (tile.kind) {
+    case "heart":
+      reward = addReward(reward, { love_points: 5 });
+      break;
+    case "question":
+      reward = addReward(reward, { love_points: 10 });
+      break;
+    case "dare":
+      reward = addReward(reward, { love_points: 10 });
+      break;
+    case "fire":
+      reward = addReward(reward, { fire_tokens: 1 });
+      break;
+    case "scratch":
+      reward = addReward(reward, { scratch_tokens: 1 });
+      break;
+    case "crown":
+      reward = addReward(reward, { love_points: 4, command_tokens: 1 });
+      break;
+    case "forward":
+      piece.position = Math.min(BOARD_SIZE, piece.position + 2);
+      break;
+    case "back":
+      piece.position = Math.max(0, piece.position - 3);
+      break;
+    case "lucky": {
+      const outcome = LUCKY_OUTCOMES[randomInt(LUCKY_OUTCOMES.length)]!;
+      reward = addReward(reward, outcome.reward);
+      if (outcome.move !== 0) {
+        piece.position = Math.max(0, Math.min(BOARD_SIZE, piece.position + outcome.move));
+      }
+      if (outcome.extraRoll) extraRoll = true;
+      messageKeys.push(outcome.key);
+      break;
+    }
+    case "swap": {
+      const targets = next.pieces[opp].filter(
+        (p) => p.position > HOME && !isFinished(p) && !SAFE_TILES.includes(p.position),
+      );
+      if (targets.length > 0) {
+        const target = targets.reduce((best, p) =>
+          Math.abs(p.position - piece.position) < Math.abs(best.position - piece.position)
+            ? p
+            : best,
+        );
+        const mine = piece.position;
+        piece.position = target.position;
+        target.position = mine;
+        swapped = true;
+        messageKeys.push("tile_swap_done");
+      } else {
+        reward = addReward(reward, { love_points: SWAP_FALLBACK_BONUS });
+        messageKeys.push("tile_swap_none");
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  if (tile.kind !== "lucky" && tile.kind !== "swap") {
+    messageKeys.push(`tile_${tile.kind}_msg`);
+  }
 
-/** Rolling a 6 grants another turn. */
-export function grantsExtraTurn(die: number) {
-  return die === 6;
-}
+  // 3. Collision — only against opponent pieces on the track, off safe tiles.
+  if (!isFinished(piece) && piece.position > HOME && !SAFE_TILES.includes(piece.position)) {
+    for (const p of next.pieces[opp]) {
+      if (p.position === piece.position && p.position > HOME && !isFinished(p)) {
+        p.position = Math.max(0, p.position - 3);
+        collided = true;
+      }
+    }
+    if (collided) {
+      reward = addReward(reward, { love_points: COLLISION_BONUS });
+      messageKeys.push("board_collision_msg");
+    }
+  }
 
-export interface BoardState {
-  session_id: string;
-  positions: Record<PlayerSlot, number>;
-  turn: PlayerSlot;
-  last_die: number | null;
-  rolls: number;
-  winner: PlayerSlot | null;
-  started_at: string;
-}
+  // 4. First piece home bonus (once per player) then win when both are done.
+  const finishedCount = next.pieces[slot].filter(isFinished).length;
+  if (finishedCount >= 1 && !next.first_finish_bonus[slot]) {
+    next.first_finish_bonus[slot] = true;
+    firstFinish = true;
+    reward = addReward(reward, { love_points: FIRST_FINISH_BONUS });
+    messageKeys.push("board_first_piece_home");
+  }
+  const won = hasWon(next, slot);
+  if (won) next.winner = slot;
 
-export function createBoardState(session_id: string): BoardState {
-  return {
-    session_id,
-    positions: { player1: 0, player2: 0 },
-    turn: "player1",
-    last_die: null,
-    rolls: 0,
-    winner: null,
-    started_at: new Date().toISOString(),
-  };
-}
+  // 5. Turn handover / extra roll cap.
+  if (won) {
+    extraRoll = false;
+  } else if (extraRoll && next.consecutive_extra_rolls < MAX_EXTRA_ROLLS) {
+    next.consecutive_extra_rolls += 1;
+    messageKeys.push("board_extra_turn");
+  } else {
+    if (extraRoll) messageKeys.push("board_extra_limit");
+    extraRoll = false;
+    next.consecutive_extra_rolls = 0;
+    next.turn = opp;
+  }
 
-export const BOARD_STORAGE_KEY = "after-hours:board:v1";
+  next.last_die = die;
+  next.rolls += 1;
+  next.awaiting_pick = false;
+  next.extra_roll_pending = extraRoll;
 
-export function other(slot: PlayerSlot): PlayerSlot {
-  return slot === "player1" ? "player2" : "player1";
+  return { state: next, reward, messageKeys, collided, swapped, firstFinish, won, extraRoll };
 }
