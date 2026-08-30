@@ -132,7 +132,6 @@ function ProfilePage() {
         title={t("reset_confirm")}
         body={t("reset_body")}
         confirmLabel={t("reset_yes")}
-        cancelLabel={t("cancel")}
         destructive
         onConfirm={() => {
           resetAll();
