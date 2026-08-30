@@ -97,11 +97,11 @@ export const CURRENCIES: { key: CurrencyKey; emoji: string }[] = [
 export interface GameModeDef {
   id: string;
   emoji: string;
-  status: "coming_next";
+  status: "coming_next" | "playable";
 }
 
 export const GAME_MODES: GameModeDef[] = [
-  { id: "couple_board", emoji: "🎲", status: "coming_next" },
+  { id: "couple_board", emoji: "🎲", status: "playable" },
   { id: "know_me", emoji: "🧠", status: "coming_next" },
   { id: "scratch_night", emoji: "🎴", status: "coming_next" },
   { id: "dare_battle", emoji: "🔥", status: "coming_next" },
