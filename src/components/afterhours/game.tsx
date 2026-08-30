@@ -207,7 +207,7 @@ export function PreferenceCard({
 }: {
   id: string;
   category: PreferenceCategory;
-  value?: PreferenceChoice;
+  value?: PreferenceChoice | undefined;
   onChange: (v: PreferenceChoice) => void;
 }) {
   const { t } = useI18n();
