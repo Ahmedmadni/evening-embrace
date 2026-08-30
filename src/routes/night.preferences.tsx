@@ -16,7 +16,7 @@ export const Route = createFileRoute("/night/preferences")({
       { property: "og:description", content: "اختيارات خاصة ونتيجة متبادلة." },
     ],
   }),
-  component: PreferencesFlow;
+  component: PreferencesFlow,
 });
 
 type Phase = "pass1" | "p1" | "pass2" | "p2" | "result";
