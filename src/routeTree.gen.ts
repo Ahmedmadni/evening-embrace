@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as NightRouteImport } from './routes/night'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as NightIndexRouteImport } from './routes/night.index'
+import { Route as NightSetupRouteImport } from './routes/night.setup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,16 +35,23 @@ const NightIndexRoute = NightIndexRouteImport.update({
   path: '/',
   getParentRoute: () => NightRoute,
 } as any)
+const NightSetupRoute = NightSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => NightRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/night': typeof NightRouteWithChildren
   '/setup': typeof SetupRoute
+  '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/setup': typeof SetupRoute
+  '/night/setup': typeof NightSetupRoute
   '/night': typeof NightIndexRoute
 }
 export interface FileRoutesById {
@@ -51,14 +59,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/night': typeof NightRouteWithChildren
   '/setup': typeof SetupRoute
+  '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/night' | '/setup' | '/night/'
+  fullPaths: '/' | '/night' | '/setup' | '/night/setup' | '/night/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/setup' | '/night'
-  id: '__root__' | '/' | '/night' | '/setup' | '/night/'
+  to: '/' | '/setup' | '/night/setup' | '/night'
+  id: '__root__' | '/' | '/night' | '/setup' | '/night/setup' | '/night/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -97,14 +106,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightIndexRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/setup': {
+      id: '/night/setup'
+      path: '/setup'
+      fullPath: '/night/setup'
+      preLoaderRoute: typeof NightSetupRouteImport
+      parentRoute: typeof NightRoute
+    }
   }
 }
 
 interface NightRouteChildren {
+  NightSetupRoute: typeof NightSetupRoute
   NightIndexRoute: typeof NightIndexRoute
 }
 
 const NightRouteChildren: NightRouteChildren = {
+  NightSetupRoute: NightSetupRoute,
   NightIndexRoute: NightIndexRoute,
 }
 
