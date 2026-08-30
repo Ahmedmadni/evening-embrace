@@ -184,8 +184,8 @@ export function BoardEvent({
 }: {
   open: boolean;
   title: string;
-  body?: string;
-  reward?: BoardReward;
+  body?: string | undefined;
+  reward?: BoardReward | undefined;
   onClose: () => void;
   closeLabel: string;
 }) {

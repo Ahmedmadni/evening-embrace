@@ -35,8 +35,8 @@ export const Route = createFileRoute("/night/board")({
 
 interface EventInfo {
   titleKey: string;
-  body?: string;
-  reward?: BoardReward;
+  body?: string | undefined;
+  reward?: BoardReward | undefined;
 }
 
 function loadBoard(sessionId: string): BoardState | null {
@@ -190,7 +190,7 @@ function CoupleBoardRoute() {
     );
   }
 
-  if (!board) return <Screen />;
+  if (!board) return <Screen><span aria-hidden /></Screen>;
 
   const turnPlayer = players[board.turn];
   const winnerPlayer = board.winner ? players[board.winner] : null;
