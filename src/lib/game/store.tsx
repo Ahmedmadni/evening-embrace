@@ -108,6 +108,12 @@ interface StoreValue {
   completeSession: () => void;
   cancelSession: () => void;
   addPoints: (slot: PlayerSlot, points: number) => void;
+  /** Grant any wallet currency (used by game engines). */
+  grantCurrency: (slot: PlayerSlot, amounts: Partial<Omit<Wallet, "player_id">>) => void;
+  /** Advance the round counter of the active session. */
+  bumpRound: (round: number) => void;
+  /** Record the winner of the active session (never random). */
+  setWinner: (slot: PlayerSlot) => void;
   /** deck */
   upsertCard: (card: Partial<PrivateDeckCard> & { title: string }) => void;
   deleteCard: (id: string) => void;
