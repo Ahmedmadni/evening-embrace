@@ -300,10 +300,20 @@ export function GameProgress({ current, total }: { current: number; total: numbe
 
 /* ---------------------------------------------------------- GameModeCard */
 
-export function GameModeCard({ id, emoji }: { id: string; emoji: string }) {
+export function GameModeCard({
+  id,
+  emoji,
+  playable,
+  onPlay,
+}: {
+  id: string;
+  emoji: string;
+  playable?: boolean;
+  onPlay?: () => void;
+}) {
   const { t } = useI18n();
   return (
-    <Panel className="animate-rise flex items-start gap-3 p-4 opacity-90">
+    <Panel className={cn("animate-rise flex items-start gap-3 p-4", !playable && "opacity-90")}>
       <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-xl" aria-hidden>
         {emoji}
       </span>
@@ -312,9 +322,15 @@ export function GameModeCard({ id, emoji }: { id: string; emoji: string }) {
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
           {t(`mode_${id}_desc`)}
         </p>
-        <Pill className="mt-2" tone="muted">
-          {t("coming_next_phase")}
-        </Pill>
+        {playable ? (
+          <AhButton className="mt-3" size="sm" onClick={onPlay}>
+            🎲 {t("board_play")}
+          </AhButton>
+        ) : (
+          <Pill className="mt-2" tone="muted">
+            {t("coming_next_phase")}
+          </Pill>
+        )}
       </div>
     </Panel>
   );
