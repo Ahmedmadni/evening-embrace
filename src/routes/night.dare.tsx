@@ -419,7 +419,10 @@ function DareRoute() {
               <AhButton block onClick={draw}>
                 {t("dare_command_draw_library")}
               </AhButton>
-              <p className="text-center text-xs text-muted-foreground">{t("dare_mode_command")}</p>
+              <p className="text-center text-xs text-muted-foreground">{t("dare_command_or")}</p>
+              <p className="text-sm font-semibold text-muted-foreground">
+                {t("dare_command_custom")}
+              </p>
               <CustomCommandInput onSubmit={submitCustom} />
             </div>
           ) : null}
