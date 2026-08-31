@@ -17,6 +17,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as NightIndexRouteImport } from './routes/night.index'
 import { Route as NightBoardRouteImport } from './routes/night.board'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
+import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
 import { Route as NightSetupRouteImport } from './routes/night.setup'
 
@@ -60,6 +61,11 @@ const NightEngineRoute = NightEngineRouteImport.update({
   path: '/engine',
   getParentRoute: () => NightRoute,
 } as any)
+const NightKnowMeRoute = NightKnowMeRouteImport.update({
+  id: '/know-me',
+  path: '/know-me',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightPreferencesRoute = NightPreferencesRouteImport.update({
   id: '/preferences',
   path: '/preferences',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/night/board': typeof NightBoardRoute
   '/night/engine': typeof NightEngineRoute
+  '/night/know-me': typeof NightKnowMeRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/night/board': typeof NightBoardRoute
   '/night/engine': typeof NightEngineRoute
+  '/night/know-me': typeof NightKnowMeRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/setup': typeof NightSetupRoute
   '/night': typeof NightIndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/night/board': typeof NightBoardRoute
   '/night/engine': typeof NightEngineRoute
+  '/night/know-me': typeof NightKnowMeRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/night/board'
     | '/night/engine'
+    | '/night/know-me'
     | '/night/preferences'
     | '/night/setup'
     | '/night/'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/night/board'
     | '/night/engine'
+    | '/night/know-me'
     | '/night/preferences'
     | '/night/setup'
     | '/night'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/night/board'
     | '/night/engine'
+    | '/night/know-me'
     | '/night/preferences'
     | '/night/setup'
     | '/night/'
@@ -211,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightEngineRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/know-me': {
+      id: '/night/know-me'
+      path: '/know-me'
+      fullPath: '/night/know-me'
+      preLoaderRoute: typeof NightKnowMeRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/preferences': {
       id: '/night/preferences'
       path: '/preferences'
@@ -231,6 +250,7 @@ declare module '@tanstack/react-router' {
 interface NightRouteChildren {
   NightBoardRoute: typeof NightBoardRoute
   NightEngineRoute: typeof NightEngineRoute
+  NightKnowMeRoute: typeof NightKnowMeRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
   NightSetupRoute: typeof NightSetupRoute
   NightIndexRoute: typeof NightIndexRoute
@@ -239,6 +259,7 @@ interface NightRouteChildren {
 const NightRouteChildren: NightRouteChildren = {
   NightBoardRoute: NightBoardRoute,
   NightEngineRoute: NightEngineRoute,
+  NightKnowMeRoute: NightKnowMeRoute,
   NightPreferencesRoute: NightPreferencesRoute,
   NightSetupRoute: NightSetupRoute,
   NightIndexRoute: NightIndexRoute,

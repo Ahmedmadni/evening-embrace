@@ -8,12 +8,7 @@ import {
   Screen,
   SectionTitle,
 } from "@/components/afterhours/base";
-import {
-  GameModeCard,
-  GameProgress,
-  ScoreDisplay,
-  WalletBar,
-} from "@/components/afterhours/game";
+import { GameModeCard, GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { GAME_MODES, LEVELS } from "@/lib/game/constants";
 import { useStore } from "@/lib/game/store";
@@ -115,9 +110,7 @@ function NightHub() {
             <AhButton block onClick={() => navigate({ to: "/night/board" })}>
               ✨ {t("start_game_night")}
             </AhButton>
-            <p className="text-center text-xs text-muted-foreground">
-              {t("start_game_night_sub")}
-            </p>
+            <p className="text-center text-xs text-muted-foreground">{t("start_game_night_sub")}</p>
             <div className="grid grid-cols-2 gap-3">
               {session.status === "active" ? (
                 <AhButton variant="outline" size="md" block onClick={pauseSession}>
@@ -143,7 +136,11 @@ function NightHub() {
                   id={m.id}
                   emoji={m.emoji}
                   playable={m.status === "playable"}
-                  onPlay={() => navigate({ to: "/night/board" })}
+                  onPlay={() =>
+                    navigate({
+                      to: m.id === "know_me" ? "/night/know-me" : "/night/board",
+                    })
+                  }
                 />
               ))}
             </div>

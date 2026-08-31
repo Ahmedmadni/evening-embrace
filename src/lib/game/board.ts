@@ -115,6 +115,27 @@ export interface Piece {
 
 export type WinnerRewardType = "scratch" | "command" | "mystery";
 
+/** Modular mini-game contract — every board-triggered mini-game speaks this. */
+export type MiniGameType = "know_me" | "dare" | "scratch" | "lucky_wheel";
+
+export interface PendingMiniGame {
+  type: MiniGameType;
+  triggeredByPieceId: PieceId;
+  triggeredByPlayerId: PlayerSlot;
+  /** Turn-handover decision computed at landing time, applied on resume. */
+  returnPhase: {
+    extraRoll: boolean;
+    won: boolean;
+  };
+}
+
+export interface MiniGameResult {
+  gameType: MiniGameType;
+  completed: boolean;
+  rewards: Partial<BoardReward>;
+  metadata?: Record<string, unknown>;
+}
+
 export interface BoardState {
   version: 2;
   session_id: string;
@@ -133,6 +154,8 @@ export interface BoardState {
   winner_reward_type: WinnerRewardType | null;
   round_committed: boolean;
   started_at: string;
+  /** Set while a board tile is waiting on a mini-game (e.g. the Question tile). */
+  pendingMiniGame: PendingMiniGame | null;
 }
 
 export const MAX_EXTRA_ROLLS = 2;
@@ -160,6 +183,7 @@ export function createBoardState(session_id: string): BoardState {
     winner_reward_type: null,
     round_committed: false,
     started_at: new Date().toISOString(),
+    pendingMiniGame: null,
   };
 }
 
@@ -181,17 +205,17 @@ export function normalizeBoardState(raw: unknown, session_id: string): BoardStat
   }
 
   // v1 migration: one position per player becomes piece "a", piece "b" starts at home.
-  if (s.positions && typeof s.positions['player1'] === "number") {
+  if (s.positions && typeof s.positions["player1"] === "number") {
     const fresh = createBoardState(session_id);
     return {
       ...fresh,
       pieces: {
         player1: [
-          { id: "a", position: clampTrack(s.positions['player1']) },
+          { id: "a", position: clampTrack(s.positions["player1"]) },
           { id: "b", position: HOME },
         ],
         player2: [
-          { id: "a", position: clampTrack(s.positions['player2'] ?? HOME) },
+          { id: "a", position: clampTrack(s.positions["player2"] ?? HOME) },
           { id: "b", position: HOME },
         ],
       },
@@ -297,6 +321,7 @@ export interface MoveOutcome {
   firstFinish: boolean;
   won: boolean;
   extraRoll: boolean;
+  requiresMiniGame: MiniGameType | null;
 }
 
 function clone(state: BoardState): BoardState {
@@ -325,6 +350,7 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   let swapped = false;
   let firstFinish = false;
   let extraRoll = die === 6;
+  let requiresMiniGame: MiniGameType | null = null;
 
   if (!piece || isFinished(piece)) {
     return {
@@ -336,6 +362,7 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
       firstFinish,
       won: false,
       extraRoll: false,
+      requiresMiniGame: null,
     };
   }
 
@@ -354,7 +381,9 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
       reward = addReward(reward, { love_points: 5 });
       break;
     case "question":
-      reward = addReward(reward, { love_points: 10 });
+      // No direct reward — landing here pauses the board for the Know Me
+      // mini-game; its own result is what pays out.
+      requiresMiniGame = "know_me";
       break;
     case "dare":
       reward = addReward(reward, { love_points: 10 });
@@ -437,8 +466,16 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   const won = hasWon(next, slot);
   if (won) next.winner = slot;
 
-  // 5. Turn handover / extra roll cap.
-  if (won) {
+  // 5. Turn handover / extra roll cap — deferred while a mini-game is pending.
+  if (requiresMiniGame) {
+    next.pendingMiniGame = {
+      type: requiresMiniGame,
+      triggeredByPieceId: pieceId,
+      triggeredByPlayerId: slot,
+      returnPhase: { extraRoll, won },
+    };
+    extraRoll = false;
+  } else if (won) {
     extraRoll = false;
   } else if (extraRoll && next.consecutive_extra_rolls < MAX_EXTRA_ROLLS) {
     next.consecutive_extra_rolls += 1;
@@ -455,5 +492,42 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   next.awaiting_pick = false;
   next.extra_roll_pending = extraRoll;
 
-  return { state: next, reward, messageKeys, collided, swapped, firstFinish, won, extraRoll };
+  return {
+    state: next,
+    reward,
+    messageKeys,
+    collided,
+    swapped,
+    firstFinish,
+    won,
+    extraRoll,
+    requiresMiniGame,
+  };
+}
+
+/**
+ * Resolves a pending mini-game: clears the pause and applies the
+ * turn-handover decision that was stashed when the tile was landed on.
+ * Idempotent — a state with no pendingMiniGame is returned unchanged.
+ */
+export function resumeBoardAfterMiniGame(state: BoardState): BoardState {
+  const pending = state.pendingMiniGame;
+  if (!pending) return state;
+
+  const next = clone(state);
+  next.pendingMiniGame = null;
+  const { extraRoll, won } = pending.returnPhase;
+
+  if (won) {
+    next.extra_roll_pending = false;
+  } else if (extraRoll && next.consecutive_extra_rolls < MAX_EXTRA_ROLLS) {
+    next.consecutive_extra_rolls += 1;
+    next.extra_roll_pending = true;
+  } else {
+    next.consecutive_extra_rolls = 0;
+    next.turn = other(pending.triggeredByPlayerId);
+    next.extra_roll_pending = false;
+  }
+
+  return next;
 }

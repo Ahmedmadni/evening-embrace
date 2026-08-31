@@ -130,7 +130,8 @@ function CoupleBoardRoute() {
 
       const hasReward = Object.values(outcome.reward).some((n) => n > 0);
       const body = outcome.messageKeys.map((k) => t(k)).join(" · ");
-      if (outcome.won || hasReward || body) {
+      // A pending mini-game gets its own CTA panel below, not the generic event sheet.
+      if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
         setEvent({
           title: outcome.won ? t("board_winner_title") : t("board_event_title"),
           body: body || undefined,
@@ -150,7 +151,11 @@ function CoupleBoardRoute() {
       const die = rollDie();
       const movable = movablePieces(board, board.turn);
       if (movable.length === 0) {
-        setBoard({ ...board, last_die: die, turn: board.turn === "player1" ? "player2" : "player1" });
+        setBoard({
+          ...board,
+          last_die: die,
+          turn: board.turn === "player1" ? "player2" : "player1",
+        });
         return;
       }
       if (movable.length === 1) {
@@ -276,38 +281,52 @@ function CoupleBoardRoute() {
             onPick={pick}
           />
 
-          {board.awaiting_pick && !board.winner ? (
+          {board.awaiting_pick && !board.winner && !board.pendingMiniGame ? (
             <PiecePicker pieces={board.pieces[board.turn]} selectable={selectable} onPick={pick} />
           ) : null}
 
-          <Panel className="flex items-center gap-4 p-4">
-            <Dice
-              value={board.last_die}
-              rolling={rolling}
-              disabled={!!board.winner || board.awaiting_pick}
-              onRoll={roll}
-              label={t("board_roll")}
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              {board.winner ? (
-                <p className="text-sm font-bold text-gold">
-                  🏆 {t("board_winner_title")} — {winnerPlayer?.name}
+          {board.pendingMiniGame ? (
+            <Panel className="animate-rise space-y-3 text-center">
+              <div className="text-3xl">🧠</div>
+              <p className="text-base font-bold">{t("know_me_board_cta_title")}</p>
+              <p className="text-sm text-muted-foreground">{t("know_me_board_cta_body")}</p>
+              <AhButton
+                block
+                onClick={() => navigate({ to: "/night/know-me", search: { source: "board" } })}
+              >
+                {t("know_me_board_cta_button")}
+              </AhButton>
+            </Panel>
+          ) : (
+            <Panel className="flex items-center gap-4 p-4">
+              <Dice
+                value={board.last_die}
+                rolling={rolling}
+                disabled={!!board.winner || board.awaiting_pick}
+                onRoll={roll}
+                label={t("board_roll")}
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                {board.winner ? (
+                  <p className="text-sm font-bold text-gold">
+                    🏆 {t("board_winner_title")} — {winnerPlayer?.name}
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm font-bold">
+                      {t("board_turn_of")} {turnPlayer.emoji} {turnPlayer.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {board.awaiting_pick ? t("board_pick_piece") : t("board_roll_hint")}
+                    </p>
+                  </>
+                )}
+                <p className="text-[11px] text-muted-foreground tabular-nums">
+                  {t("board_rolls")}: {board.rolls} · {t("board_goal")}: {BOARD_SIZE}
                 </p>
-              ) : (
-                <>
-                  <p className="text-sm font-bold">
-                    {t("board_turn_of")} {turnPlayer.emoji} {turnPlayer.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {board.awaiting_pick ? t("board_pick_piece") : t("board_roll_hint")}
-                  </p>
-                </>
-              )}
-              <p className="text-[11px] text-muted-foreground tabular-nums">
-                {t("board_rolls")}: {board.rolls} · {t("board_goal")}: {BOARD_SIZE}
-              </p>
-            </div>
-          </Panel>
+              </div>
+            </Panel>
+          )}
 
           {board.winner ? (
             <Panel className="animate-rise space-y-3 text-center">
@@ -324,7 +343,12 @@ function CoupleBoardRoute() {
                 <AhButton block onClick={restart}>
                   {t("board_play_again")}
                 </AhButton>
-                <AhButton variant="outline" size="md" block onClick={() => navigate({ to: "/night" })}>
+                <AhButton
+                  variant="outline"
+                  size="md"
+                  block
+                  onClick={() => navigate({ to: "/night" })}
+                >
                   {t("board_back_hub")}
                 </AhButton>
                 <AhButton
