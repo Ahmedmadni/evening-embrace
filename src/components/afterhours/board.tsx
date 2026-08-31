@@ -2,7 +2,19 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { Panel, Pill, AhButton } from "./base";
 import { PlayerBadge } from "./game";
-import { BOARD, BOARD_COLS, tileToCell, type BoardReward, type TileKind } from "@/lib/game/board";
+import {
+  BOARD,
+  BOARD_COLS,
+  BOARD_SIZE,
+  HOME,
+  tileToCell,
+  WINNER_REWARDS,
+  type BoardReward,
+  type Piece,
+  type PieceId,
+  type TileKind,
+  type WinnerRewardType,
+} from "@/lib/game/board";
 import { PLAYER_COLOR_CLASS } from "@/lib/game/constants";
 import type { Player, PlayerSlot } from "@/lib/game/types";
 
@@ -12,37 +24,53 @@ const KIND_TONE: Record<TileKind, string> = {
   heart: "bg-primary/15 text-primary",
   question: "bg-champagne/15 text-champagne",
   dare: "bg-level-hot/20 text-foreground",
+  fire: "bg-level-hot/25 text-foreground",
   scratch: "bg-secondary/40 text-foreground",
   crown: "bg-primary/25 text-primary",
+  lucky: "bg-champagne/25 text-champagne",
+  swap: "bg-level-after/25 text-foreground",
   forward: "bg-success/15 text-success",
   back: "bg-destructive/15 text-destructive",
   safe: "bg-muted text-muted-foreground",
   finish: "bg-gold text-primary-foreground",
 };
 
+const SLOTS: PlayerSlot[] = ["player1", "player2"];
+
+interface OnBoardPiece {
+  slot: PlayerSlot;
+  piece: Piece;
+}
+
 /* ------------------------------------------------------------------ Board */
 
 export function BoardGrid({
-  positions,
+  pieces,
   players,
   turn,
+  selectable = [],
+  onPick,
 }: {
-  positions: Record<PlayerSlot, number>;
+  pieces: Record<PlayerSlot, Piece[]>;
   players: Record<PlayerSlot, Player>;
   turn: PlayerSlot;
+  selectable?: PieceId[];
+  onPick?: (id: PieceId) => void;
 }) {
   return (
     <div
       dir="ltr"
-      className="grid gap-1.5"
+      className="grid gap-1"
       style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
       role="grid"
       aria-label="Couple Board"
     >
       {BOARD.map((tile) => {
         const { row, col } = tileToCell(tile.index);
-        const here = (["player1", "player2"] as PlayerSlot[]).filter(
-          (s) => positions[s] === tile.index,
+        const here: OnBoardPiece[] = SLOTS.flatMap((slot) =>
+          pieces[slot]
+            .filter((p) => p.position === tile.index)
+            .map((piece) => ({ slot, piece })),
         );
         return (
           <div
@@ -63,19 +91,27 @@ export function BoardGrid({
             </span>
             {here.length > 0 ? (
               <div className="absolute inset-0 flex items-center justify-center gap-0.5">
-                {here.map((s) => (
-                  <span
-                    key={s}
-                    aria-label={players[s].name}
-                    className={cn(
-                      "flex size-5 items-center justify-center rounded-full text-[10px] ring-2 ring-background transition-all",
-                      PLAYER_COLOR_CLASS[players[s].color],
-                      turn === s && "shadow-gold ring-primary/70",
-                    )}
-                  >
-                    {players[s].emoji}
-                  </span>
-                ))}
+                {here.map(({ slot, piece }) => {
+                  const pickable =
+                    slot === turn && selectable.includes(piece.id) && Boolean(onPick);
+                  return (
+                    <button
+                      key={`${slot}-${piece.id}`}
+                      type="button"
+                      disabled={!pickable}
+                      onClick={pickable ? () => onPick?.(piece.id) : undefined}
+                      aria-label={`${players[slot].name} — ${piece.id.toUpperCase()}`}
+                      className={cn(
+                        "flex size-5 items-center justify-center rounded-full text-[9px] ring-2 ring-background transition-all",
+                        PLAYER_COLOR_CLASS[players[slot].color],
+                        turn === slot && "shadow-gold ring-primary/70",
+                        pickable && "animate-pulse-soft ring-primary",
+                      )}
+                    >
+                      {players[slot].emoji}
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
           </div>
@@ -119,19 +155,25 @@ export function Dice({
 
 /* -------------------------------------------------------------- Turn HUD */
 
+function pieceLabel(p: Piece, t: (k: string) => string) {
+  if (p.position === HOME) return t("board_home");
+  if (p.position >= BOARD_SIZE) return t("board_finished");
+  return `${t("board_tile")} ${p.position}`;
+}
+
 export function TurnHud({
   players,
-  positions,
+  pieces,
   turn,
 }: {
   players: Record<PlayerSlot, Player>;
-  positions: Record<PlayerSlot, number>;
+  pieces: Record<PlayerSlot, Piece[]>;
   turn: PlayerSlot;
 }) {
   const { t } = useI18n();
   return (
-    <Panel className="flex items-center justify-between gap-3 p-4">
-      {(["player1", "player2"] as PlayerSlot[]).map((s) => (
+    <Panel className="flex items-stretch justify-between gap-3 p-4">
+      {SLOTS.map((s) => (
         <div
           key={s}
           className={cn(
@@ -142,12 +184,47 @@ export function TurnHud({
           <PlayerBadge player={players[s]} size="sm" />
           <div className="min-w-0">
             <p className="truncate text-xs font-bold">{players[s].name}</p>
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              {t("board_tile")} {positions[s]}
-            </p>
+            {pieces[s].map((p) => (
+              <p key={p.id} className="text-[11px] text-muted-foreground tabular-nums">
+                {p.id.toUpperCase()}: {pieceLabel(p, t)}
+              </p>
+            ))}
           </div>
         </div>
       ))}
+    </Panel>
+  );
+}
+
+/* --------------------------------------------------------- Piece picker */
+
+export function PiecePicker({
+  pieces,
+  selectable,
+  onPick,
+}: {
+  pieces: Piece[];
+  selectable: PieceId[];
+  onPick: (id: PieceId) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Panel className="animate-rise space-y-3 p-4">
+      <p className="text-sm font-bold">{t("board_pick_piece")}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {pieces.map((p) => (
+          <AhButton
+            key={p.id}
+            variant={selectable.includes(p.id) ? "gold" : "outline"}
+            size="md"
+            block
+            disabled={!selectable.includes(p.id)}
+            onClick={() => onPick(p.id)}
+          >
+            {p.id.toUpperCase()} · {pieceLabel(p, t)}
+          </AhButton>
+        ))}
+      </div>
     </Panel>
   );
 }
@@ -200,6 +277,42 @@ export function BoardEvent({
           {closeLabel}
         </AhButton>
       </Panel>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------- Winner reward */
+
+export function RewardChoice({
+  claimed,
+  claimedType,
+  onClaim,
+}: {
+  claimed: boolean;
+  claimedType: WinnerRewardType | null;
+  onClaim: (type: WinnerRewardType) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-bold">{t("board_reward_title")}</p>
+      <p className="text-xs text-muted-foreground">
+        {claimed ? t("board_reward_claimed") : t("board_reward_sub")}
+      </p>
+      <div className="grid gap-2">
+        {WINNER_REWARDS.map((r) => (
+          <AhButton
+            key={r.type}
+            variant={claimedType === r.type ? "gold" : "outline"}
+            size="md"
+            block
+            disabled={claimed}
+            onClick={() => onClaim(r.type)}
+          >
+            {r.emoji} {t(`reward_${r.type}`)}
+          </AhButton>
+        ))}
+      </div>
     </div>
   );
 }
