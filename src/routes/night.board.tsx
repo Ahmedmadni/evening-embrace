@@ -3,28 +3,41 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import { GameHeader } from "@/components/afterhours/nav";
 import { WalletBar } from "@/components/afterhours/game";
-import { BoardEvent, BoardGrid, Dice, RewardLine, TurnHud } from "@/components/afterhours/board";
+import {
+  BoardEvent,
+  BoardGrid,
+  Dice,
+  PiecePicker,
+  RewardChoice,
+  RewardLine,
+  TurnHud,
+} from "@/components/afterhours/board";
 import {
   BOARD_SIZE,
   BOARD_STORAGE_KEY,
-  WINNER_REWARD,
+  MYSTERY_OUTCOMES,
+  NO_REWARD,
+  addReward,
   createBoardState,
-  grantsExtraTurn,
-  other,
-  resolveMove,
+  hasWon,
+  movablePieces,
+  movePiece,
+  normalizeBoardState,
   rollDie,
+  rollMysteryReward,
   type BoardReward,
   type BoardState,
+  type PieceId,
+  type WinnerRewardType,
 } from "@/lib/game/board";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
-import type { PlayerSlot } from "@/lib/game/types";
 
 export const Route = createFileRoute("/night/board")({
   head: () => ({
     meta: [
       { title: "Couple Board — AFTER HOURS" },
-      { name: "description", content: "لعبة اللوحة الزوجية: نرد، خانات مفاجآت، ونقاط." },
+      { name: "description", content: "لعبة اللوحة الزوجية: نرد، قطعتان لكل لاعب، وخانات مفاجآت." },
       { property: "og:title", content: "Couple Board — AFTER HOURS" },
       { property: "og:description", content: "تقدّما على اللوحة وافتحا مفاجآت الطريق." },
       { name: "robots", content: "noindex" },
@@ -34,7 +47,7 @@ export const Route = createFileRoute("/night/board")({
 });
 
 interface EventInfo {
-  titleKey: string;
+  title: string;
   body?: string | undefined;
   reward?: BoardReward | undefined;
 }
@@ -44,8 +57,7 @@ function loadBoard(sessionId: string): BoardState | null {
   try {
     const raw = window.localStorage.getItem(BOARD_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as BoardState;
-    return parsed.session_id === sessionId ? parsed : null;
+    return normalizeBoardState(JSON.parse(raw), sessionId);
   } catch {
     return null;
   }
@@ -60,14 +72,18 @@ function CoupleBoardRoute() {
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
+  const [pendingDie, setPendingDie] = useState<number | null>(null);
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [resumeAsk, setResumeAsk] = useState<BoardState | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Restore or create the board for the current session.
   useEffect(() => {
-    if (!hydrated || !session) return;
-    setBoard(loadBoard(session.id) ?? createBoardState(session.id));
+    if (!hydrated || !session || board) return;
+    const saved = loadBoard(session.id);
+    if (saved && !saved.winner && saved.rolls > 0) setResumeAsk(saved);
+    else setBoard(saved ?? createBoardState(session.id));
   }, [hydrated, session?.id]);
 
   // Persist on every change (resume works after reload).
@@ -90,77 +106,100 @@ function CoupleBoardRoute() {
     [settings.haptics],
   );
 
-  const roll = useCallback(() => {
-    if (!board || board.winner || rolling) return;
-    setRolling(true);
-    buzz(15);
-    const slot: PlayerSlot = board.turn;
-    const die = rollDie();
-    const t1 = setTimeout(() => {
-      const opp = other(slot);
-      const result = resolveMove(board.positions[slot], board.positions[opp], die);
-      const rolls = board.rolls + 1;
+  const payout = useCallback(
+    (slot: BoardState["turn"], reward: BoardReward) => {
+      if (reward.love_points > 0) addPoints(slot, reward.love_points);
+      grantCurrency(slot, reward);
+    },
+    [addPoints, grantCurrency],
+  );
 
-      setBoard({
-        ...board,
-        last_die: die,
-        rolls,
-        positions: { ...board.positions, [slot]: result.position, [opp]: result.opponentPosition },
-        turn: result.won || grantsExtraTurn(die) ? slot : opp,
-        winner: result.won ? slot : null,
-      });
-      setRolling(false);
+  const applyMove = useCallback(
+    (current: BoardState, pieceId: PieceId, die: number) => {
+      const slot = current.turn;
+      const outcome = movePiece(current, pieceId, die);
+      setBoard(outcome.state);
+      setPendingDie(null);
+      payout(slot, outcome.reward);
 
-      // Wallet + score integration.
-      const gained =
-        result.reward.love_points +
-        (result.won ? WINNER_REWARD.love_points : 0);
-      if (gained > 0) addPoints(slot, gained);
-      grantCurrency(slot, {
-        scratch_tokens: result.reward.scratch_tokens,
-        command_tokens: result.reward.command_tokens,
-        fire_tokens: result.reward.fire_tokens,
-      });
-      if (result.won) {
-        grantCurrency(slot, {
-          scratch_tokens: WINNER_REWARD.scratch_tokens,
-          command_tokens: WINNER_REWARD.command_tokens,
-        });
+      if (outcome.won) {
         setWinner(slot);
         buzz(60);
-      }
-      if (session) {
-        bumpRound(Math.min(session.total_rounds || rolls, Math.ceil(rolls / 2)));
+        if (session && !outcome.state.round_committed) {
+          bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+          setBoard({ ...outcome.state, round_committed: true });
+        }
       }
 
-      const parts: string[] = [];
-      if (result.collided) parts.push(t("board_collision_msg"));
-      if (grantsExtraTurn(die) && !result.won) parts.push(t("board_extra_turn"));
-      const totalReward: BoardReward = result.won
-        ? {
-            love_points: result.reward.love_points + WINNER_REWARD.love_points,
-            scratch_tokens: result.reward.scratch_tokens + WINNER_REWARD.scratch_tokens,
-            command_tokens: result.reward.command_tokens + WINNER_REWARD.command_tokens,
-            fire_tokens: result.reward.fire_tokens,
-          }
-        : result.reward;
-
-      const hasReward = Object.values(totalReward).some((n) => n > 0);
-      if (result.won || result.collided || hasReward || result.effect.kind === "back") {
+      const hasReward = Object.values(outcome.reward).some((n) => n > 0);
+      const body = outcome.messageKeys.map((k) => t(k)).join(" · ");
+      if (outcome.won || hasReward || body) {
         setEvent({
-          titleKey: result.won ? "board_winner_title" : result.effect.messageKey,
-          body: parts.join(" · ") || undefined,
-          reward: hasReward ? totalReward : undefined,
+          title: outcome.won ? t("board_winner_title") : t("board_event_title"),
+          body: body || undefined,
+          reward: hasReward ? outcome.reward : undefined,
         });
       }
-    }, 550);
+    },
+    [payout, setWinner, buzz, session, bumpRound, t],
+  );
+
+  const roll = useCallback(() => {
+    if (!board || board.winner || rolling || board.awaiting_pick) return;
+    setRolling(true);
+    buzz(15);
+    const t1 = setTimeout(() => {
+      setRolling(false);
+      const die = rollDie();
+      const movable = movablePieces(board, board.turn);
+      if (movable.length === 0) {
+        setBoard({ ...board, last_die: die, turn: board.turn === "player1" ? "player2" : "player1" });
+        return;
+      }
+      if (movable.length === 1) {
+        applyMove(board, movable[0]!, die);
+        return;
+      }
+      setPendingDie(die);
+      setBoard({ ...board, last_die: die, awaiting_pick: true });
+    }, 600);
     timers.current.push(t1);
-  }, [board, rolling, buzz, addPoints, grantCurrency, setWinner, bumpRound, session, t]);
+  }, [board, rolling, buzz, applyMove]);
+
+  const pick = useCallback(
+    (id: PieceId) => {
+      if (!board || pendingDie === null) return;
+      applyMove(board, id, pendingDie);
+    },
+    [board, pendingDie, applyMove],
+  );
+
+  const claimReward = useCallback(
+    (type: WinnerRewardType) => {
+      if (!board || !board.winner || board.winner_reward_claimed) return;
+      let reward: BoardReward = NO_REWARD;
+      let label = t(`reward_${type}`);
+      if (type === "scratch") reward = addReward(NO_REWARD, { scratch_tokens: 1 });
+      else if (type === "command") reward = addReward(NO_REWARD, { command_tokens: 1 });
+      else {
+        const mystery = rollMysteryReward();
+        reward = mystery.reward;
+        label = t(mystery.key);
+      }
+      payout(board.winner, reward);
+      setBoard({ ...board, winner_reward_claimed: true, winner_reward_type: type });
+      buzz(30);
+      setEvent({ title: t("board_reward_title"), body: label, reward });
+    },
+    [board, payout, buzz, t],
+  );
 
   const restart = useCallback(() => {
     if (!session) return;
     setBoard(createBoardState(session.id));
+    setPendingDie(null);
     setEvent(null);
+    setResumeAsk(null);
   }, [session]);
 
   if (!hydrated) {
@@ -190,10 +229,35 @@ function CoupleBoardRoute() {
     );
   }
 
-  if (!board) return <Screen><span aria-hidden /></Screen>;
+  if (!board) {
+    return (
+      <>
+        <Screen className="flex items-center justify-center">
+          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        </Screen>
+        <ConfirmDialog
+          open={!!resumeAsk}
+          onOpenChange={(open) => {
+            if (!open && resumeAsk) {
+              setBoard(resumeAsk);
+              setResumeAsk(null);
+            }
+          }}
+          title={t("board_resume_title")}
+          body={t("board_resume_body")}
+          confirmLabel={t("board_new_game")}
+          onConfirm={() => {
+            setBoard(createBoardState(session.id));
+            setResumeAsk(null);
+          }}
+        />
+      </>
+    );
+  }
 
   const turnPlayer = players[board.turn];
   const winnerPlayer = board.winner ? players[board.winner] : null;
+  const selectable = board.awaiting_pick ? movablePieces(board, board.turn) : [];
 
   return (
     <>
@@ -205,15 +269,25 @@ function CoupleBoardRoute() {
         />
 
         <div className="space-y-4">
-          <TurnHud players={players} positions={board.positions} turn={board.turn} />
+          <TurnHud players={players} pieces={board.pieces} turn={board.turn} />
 
-          <BoardGrid players={players} positions={board.positions} turn={board.turn} />
+          <BoardGrid
+            players={players}
+            pieces={board.pieces}
+            turn={board.turn}
+            selectable={selectable}
+            onPick={pick}
+          />
+
+          {board.awaiting_pick && !board.winner ? (
+            <PiecePicker pieces={board.pieces[board.turn]} selectable={selectable} onPick={pick} />
+          ) : null}
 
           <Panel className="flex items-center gap-4 p-4">
             <Dice
               value={board.last_die}
               rolling={rolling}
-              disabled={!!board.winner}
+              disabled={!!board.winner || board.awaiting_pick}
               onRoll={roll}
               label={t("board_roll")}
             />
@@ -227,7 +301,9 @@ function CoupleBoardRoute() {
                   <p className="text-sm font-bold">
                     {t("board_turn_of")} {turnPlayer.emoji} {turnPlayer.name}
                   </p>
-                  <p className="text-xs text-muted-foreground">{t("board_roll_hint")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {board.awaiting_pick ? t("board_pick_piece") : t("board_roll_hint")}
+                  </p>
                 </>
               )}
               <p className="text-[11px] text-muted-foreground tabular-nums">
@@ -242,10 +318,12 @@ function CoupleBoardRoute() {
               <p className="text-base font-bold">
                 {winnerPlayer?.name} {t("board_won_suffix")}
               </p>
-              <div className="flex justify-center">
-                <RewardLine reward={WINNER_REWARD} />
-              </div>
-              <div className="grid gap-2">
+              <RewardChoice
+                claimed={board.winner_reward_claimed}
+                claimedType={board.winner_reward_type}
+                onClaim={claimReward}
+              />
+              <div className="grid gap-2 pt-2">
                 <AhButton block onClick={restart}>
                   {t("board_play_again")}
                 </AhButton>
@@ -275,7 +353,7 @@ function CoupleBoardRoute() {
 
       <BoardEvent
         open={!!event}
-        title={event ? t(event.titleKey) : ""}
+        title={event?.title ?? ""}
         body={event?.body}
         reward={event?.reward}
         closeLabel={t("continue_game")}
@@ -293,3 +371,8 @@ function CoupleBoardRoute() {
     </>
   );
 }
+
+// Referenced so mystery outcome keys stay in the i18n contract.
+export const MYSTERY_KEYS = MYSTERY_OUTCOMES.map((o) => o.key);
+void hasWon;
+void RewardLine;
