@@ -14,6 +14,16 @@ import { GAME_MODES, LEVELS } from "@/lib/game/constants";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
+const GAME_MODE_ROUTES: Record<
+  string,
+  "/night/board" | "/night/know-me" | "/night/positions" | "/night/scratch"
+> = {
+  couple_board: "/night/board",
+  know_me: "/night/know-me",
+  position_cards: "/night/positions",
+  scratch_night: "/night/scratch",
+};
+
 export const Route = createFileRoute("/night/")({
   head: () => ({
     meta: [
@@ -136,16 +146,7 @@ function NightHub() {
                   id={m.id}
                   emoji={m.emoji}
                   playable={m.status === "playable"}
-                  onPlay={() =>
-                    navigate({
-                      to:
-                        m.id === "know_me"
-                          ? "/night/know-me"
-                          : m.id === "position_cards"
-                            ? "/night/positions"
-                            : "/night/board",
-                    })
-                  }
+                  onPlay={() => navigate({ to: GAME_MODE_ROUTES[m.id] ?? "/night/board" })}
                 />
               ))}
             </div>

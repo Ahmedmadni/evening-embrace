@@ -311,6 +311,20 @@ export const AR: Dict = {
   position_exit_confirm: "الخروج من بطاقات الوضعيات؟",
   position_exit_body: "سيُفقد تقدّم هذه الجولة.",
   position_back_hub: "العودة إلى Game Night",
+
+  scratch_title: "Scratch Night",
+  scratch_who_opens: "من سيفتح البطاقة؟",
+  scratch_you_have: "لديك",
+  scratch_start: "ابدأ بطاقة الخدش",
+  scratch_no_tokens_title: "لا توجد لديك بطاقات خدش",
+  scratch_cover_label: "اكشط للكشف",
+  scratch_card_aria: "بطاقة الخدش، اخدش للكشف عنها",
+  scratch_unsupported: "تعذر تشغيل الخدش على هذا الجهاز",
+  scratch_reveal_fallback: "كشف البطاقة",
+  scratch_new_round: "جولة خدش جديدة",
+  scratch_load_error: "تعذر تحميل البطاقة",
+  scratch_resume_hint: "أكمل الخدش",
+  scratch_dev_bypass: "[DEV] تجاوز الحاجة إلى بطاقة خدش",
 };
 
 export const EN: Dict = {
@@ -607,6 +621,20 @@ export const EN: Dict = {
   position_exit_confirm: "Exit Position Cards?",
   position_exit_body: "Progress on this round will be lost.",
   position_back_hub: "Back to Game Night",
+
+  scratch_title: "Scratch Night",
+  scratch_who_opens: "Who's opening the card?",
+  scratch_you_have: "You have",
+  scratch_start: "Start the scratch card",
+  scratch_no_tokens_title: "You don't have any Scratch Tokens",
+  scratch_cover_label: "Scratch to reveal",
+  scratch_card_aria: "Scratch card — scratch to reveal it",
+  scratch_unsupported: "Scratching isn't supported on this device",
+  scratch_reveal_fallback: "Reveal the card",
+  scratch_new_round: "New scratch round",
+  scratch_load_error: "This card couldn't load",
+  scratch_resume_hint: "Finish scratching",
+  scratch_dev_bypass: "[DEV] Bypass the Scratch Token requirement",
 };
 
 const DICTS: Record<Lang, Dict> = { ar: AR, en: EN };

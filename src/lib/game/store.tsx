@@ -13,6 +13,7 @@ import type {
   AppSettings,
   AppState,
   Couple,
+  CurrencyKey,
   DurationMode,
   GameLevel,
   GameSession,
@@ -110,6 +111,13 @@ interface StoreValue {
   addPoints: (slot: PlayerSlot, points: number) => void;
   /** Grant any wallet currency (used by game engines). */
   grantCurrency: (slot: PlayerSlot, amounts: Partial<Omit<Wallet, "player_id">>) => void;
+  /**
+   * Safely decrements one currency. Never lets a balance go negative —
+   * returns false (no-op) if the player can't afford `amount`. Callers own
+   * idempotency at the round level (e.g. a `tokenConsumed` flag) — this
+   * helper just guards the wallet arithmetic itself.
+   */
+  spendCurrency: (slot: PlayerSlot, currency: CurrencyKey, amount: number) => boolean;
   /** Advance the round counter of the active session. */
   bumpRound: (round: number) => void;
   /** Record the winner of the active session (never random). */
@@ -336,6 +344,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [patch],
   );
 
+  const spendCurrency = useCallback<StoreValue["spendCurrency"]>(
+    (slot, currency, amount) => {
+      if (amount <= 0) return true;
+      if (state.wallets[slot][currency] < amount) return false;
+      patch((s) => {
+        const w = s.wallets[slot];
+        if (w[currency] < amount) return s; // race guard — never go negative
+        return {
+          ...s,
+          wallets: { ...s.wallets, [slot]: { ...w, [currency]: w[currency] - amount } },
+        };
+      });
+      return true;
+    },
+    [state.wallets, patch],
+  );
+
   const bumpRound = useCallback<StoreValue["bumpRound"]>(
     (round) => withSession((session) => ({ ...session, current_round: round })),
     [withSession],
@@ -439,6 +464,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cancelSession,
       addPoints,
       grantCurrency,
+      spendCurrency,
       bumpRound,
       setWinner,
       upsertCard,
@@ -465,6 +491,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cancelSession,
       addPoints,
       grantCurrency,
+      spendCurrency,
       bumpRound,
       setWinner,
       upsertCard,
