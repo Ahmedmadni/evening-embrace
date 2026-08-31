@@ -285,7 +285,7 @@ function CoupleBoardRoute() {
             <PiecePicker pieces={board.pieces[board.turn]} selectable={selectable} onPick={pick} />
           ) : null}
 
-          {board.pendingMiniGame ? (
+          {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
               <div className="text-3xl">🧠</div>
               <p className="text-base font-bold">{t("know_me_board_cta_title")}</p>
@@ -295,6 +295,18 @@ function CoupleBoardRoute() {
                 onClick={() => navigate({ to: "/night/know-me", search: { source: "board" } })}
               >
                 {t("know_me_board_cta_button")}
+              </AhButton>
+            </Panel>
+          ) : board.pendingMiniGame?.type === "dare" ? (
+            <Panel className="animate-rise space-y-3 text-center">
+              <div className="text-3xl">🔥</div>
+              <p className="text-base font-bold">{t("dare_board_cta_title")}</p>
+              <p className="text-sm text-muted-foreground">{t("dare_board_cta_body")}</p>
+              <AhButton
+                block
+                onClick={() => navigate({ to: "/night/dare", search: { source: "board" } })}
+              >
+                {t("dare_board_cta_button")}
               </AhButton>
             </Panel>
           ) : (

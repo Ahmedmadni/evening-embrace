@@ -16,12 +16,13 @@ import { useI18n } from "@/lib/i18n";
 
 const GAME_MODE_ROUTES: Record<
   string,
-  "/night/board" | "/night/know-me" | "/night/positions" | "/night/scratch"
+  "/night/board" | "/night/know-me" | "/night/positions" | "/night/scratch" | "/night/dare"
 > = {
   couple_board: "/night/board",
   know_me: "/night/know-me",
   position_cards: "/night/positions",
   scratch_night: "/night/scratch",
+  dare_battle: "/night/dare",
 };
 
 export const Route = createFileRoute("/night/")({

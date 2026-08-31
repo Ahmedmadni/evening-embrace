@@ -386,7 +386,9 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
       requiresMiniGame = "know_me";
       break;
     case "dare":
-      reward = addReward(reward, { love_points: 10 });
+      // No direct reward — landing here pauses the board for the Dare
+      // Battle mini-game; its own result is what pays out.
+      requiresMiniGame = "dare";
       break;
     case "fire":
       reward = addReward(reward, { fire_tokens: 1 });

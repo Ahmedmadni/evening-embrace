@@ -313,11 +313,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       patch((s) => ({
         ...s,
         session: s.session
-          ? { ...s.session, scores: { ...s.session.scores, [slot]: s.session.scores[slot] + points } }
+          ? {
+              ...s.session,
+              scores: {
+                ...s.session.scores,
+                [slot]: Math.max(0, s.session.scores[slot] + points),
+              },
+            }
           : s.session,
         wallets: {
           ...s.wallets,
-          [slot]: { ...s.wallets[slot], love_points: s.wallets[slot].love_points + points },
+          [slot]: {
+            ...s.wallets[slot],
+            love_points: Math.max(0, s.wallets[slot].love_points + points),
+          },
         },
       })),
     [patch],
