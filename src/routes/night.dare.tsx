@@ -449,6 +449,7 @@ function DareRoute() {
                   onPass={pass}
                   {...(round.customText ? {} : { onRedraw: redraw })}
                   redrawAvailable={!round.redrawUsed && !round.customText}
+                  mode={round.mode}
                 />
               ) : (
                 <div className="grid gap-2">

@@ -56,12 +56,15 @@ export function DareActions({
   onPass,
   onRedraw,
   redrawAvailable,
+  mode = "dare",
   disabled,
 }: {
   onAccept: () => void;
   onPass: () => void;
   onRedraw?: () => void;
   redrawAvailable: boolean;
+  /** Command Mode uses "تغيير الحكم" (change the verdict) instead of "تغيير التحدي". */
+  mode?: "dare" | "command";
   disabled?: boolean;
 }) {
   const { t } = useI18n();
@@ -72,7 +75,7 @@ export function DareActions({
       </AhButton>
       {redrawAvailable && onRedraw ? (
         <AhButton variant="outline" size="md" block disabled={disabled} onClick={onRedraw}>
-          {t("dare_redraw")}
+          {t(mode === "command" ? "dare_command_redraw" : "dare_redraw")}
         </AhButton>
       ) : null}
       <AhButton variant="ghost" size="md" block disabled={disabled} onClick={onPass}>
