@@ -9,17 +9,14 @@ import {
   Dice,
   PiecePicker,
   RewardChoice,
-  RewardLine,
   TurnHud,
 } from "@/components/afterhours/board";
 import {
   BOARD_SIZE,
   BOARD_STORAGE_KEY,
-  MYSTERY_OUTCOMES,
   NO_REWARD,
   addReward,
   createBoardState,
-  hasWon,
   movablePieces,
   movePiece,
   normalizeBoardState,
@@ -371,8 +368,3 @@ function CoupleBoardRoute() {
     </>
   );
 }
-
-// Referenced so mystery outcome keys stay in the i18n contract.
-export const MYSTERY_KEYS = MYSTERY_OUTCOMES.map((o) => o.key);
-void hasWon;
-void RewardLine;
