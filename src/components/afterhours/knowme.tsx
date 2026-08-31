@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { Panel, Pill, AhButton } from "./base";
+import { Panel, Pill } from "./base";
 import { Textarea } from "@/components/ui/textarea";
 import type { QuestionCategory, QuestionType } from "@/lib/game/questions";
 
@@ -203,6 +203,7 @@ export function PrivateAnswerGuard({ reveal, children }: { reveal: boolean; chil
 export function KnowMeResult({
   correct,
   correctAnswer,
+  revealed,
   guesserName,
   answererName,
   guesserPoints,
@@ -212,6 +213,8 @@ export function KnowMeResult({
 }: {
   correct: boolean;
   correctAnswer: string;
+  /** Defense-in-depth: the answer text renders only once the result step truly allows it. */
+  revealed: boolean;
   guesserName: string;
   answererName: string;
   guesserPoints: number;
@@ -230,10 +233,12 @@ export function KnowMeResult({
         {correct ? (
           <p className="text-sm text-muted-foreground">{t("know_me_correct_sub")}</p>
         ) : (
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">{t("know_me_correct_answer_was")}</p>
-            <p className="text-base font-bold text-primary">{correctAnswer}</p>
-          </div>
+          <PrivateAnswerGuard reveal={revealed}>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">{t("know_me_correct_answer_was")}</p>
+              <p className="text-base font-bold text-primary">{correctAnswer}</p>
+            </div>
+          </PrivateAnswerGuard>
         )}
       </div>
 
@@ -254,13 +259,5 @@ export function KnowMeResult({
         ) : null}
       </div>
     </Panel>
-  );
-}
-
-export function KnowMeExitButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return (
-    <AhButton variant="ghost" size="sm" onClick={onClick} className="mx-auto">
-      {label}
-    </AhButton>
   );
 }

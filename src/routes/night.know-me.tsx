@@ -79,7 +79,9 @@ function KnowMeRoute() {
   const { session, players, settings } = state;
 
   const [km, setKm] = useState<KnowMeSessionState | null>(null);
-  const [invalid, setInvalid] = useState(false);
+  const [invalidReason, setInvalidReason] = useState<"no_question" | "board_not_pending" | null>(
+    null,
+  );
   const [draft, setDraft] = useState("");
   const [draftGuess, setDraftGuess] = useState<string | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -100,7 +102,7 @@ function KnowMeRoute() {
       if (source === "board") {
         const board = loadBoard(session.id);
         if (!board || !board.pendingMiniGame) {
-          setInvalid(true);
+          setInvalidReason("board_not_pending");
           setKm(base);
           return;
         }
@@ -110,11 +112,11 @@ function KnowMeRoute() {
       }
       const started = startRound(session.id, source, answeringSlot, level, base.usedQuestionIds);
       if (!started) {
-        setInvalid(true);
+        setInvalidReason("no_question");
         setKm(base);
         return;
       }
-      setInvalid(false);
+      setInvalidReason(null);
       setKm({ ...base, round: started.round });
     },
     [session, source],
@@ -272,17 +274,26 @@ function KnowMeRoute() {
     );
   }
 
-  if (invalid || !round || !question) {
+  if (invalidReason || !round || !question) {
+    const reason = invalidReason ?? "no_question";
     return (
       <Screen>
         <div className="pt-16">
           <EmptyState
             emoji="🤔"
             title={t("know_me_recovery_title")}
-            {...(!round || !question ? { body: t("know_me_no_question") } : {})}
+            body={t(
+              reason === "board_not_pending"
+                ? "know_me_recovery_board_not_pending"
+                : "know_me_no_question",
+            )}
             action={
               <div className="flex w-full flex-col gap-2">
-                <AhButton onClick={() => beginFreshRound(km)}>{t("know_me_recovery_new")}</AhButton>
+                {reason === "no_question" ? (
+                  <AhButton onClick={() => beginFreshRound(km)}>
+                    {t("know_me_recovery_new")}
+                  </AhButton>
+                ) : null}
                 <AhButton
                   variant="outline"
                   size="md"
@@ -411,6 +422,7 @@ function KnowMeRoute() {
                     <KnowMeResult
                       correct={result.correct}
                       correctAnswer={result.correctAnswerDisplay}
+                      revealed={round.status === "result"}
                       guesserName={guessingPlayer.name}
                       answererName={answeringPlayer.name}
                       guesserPoints={result.guesserPoints}

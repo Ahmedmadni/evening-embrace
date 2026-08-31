@@ -282,6 +282,7 @@ export const AR: Dict = {
   know_me_recovery_title: "تعذر استكمال السؤال الحالي",
   know_me_recovery_new: "سؤال جديد",
   know_me_recovery_back: "العودة إلى Game Night",
+  know_me_recovery_board_not_pending: "لا توجد خانة سؤال بانتظار الحل حاليًا على اللوحة.",
   know_me_or_word: "أم",
   know_me_exit: "خروج",
   know_me_exit_confirm: "الخروج من Know Me؟",
@@ -556,6 +557,8 @@ export const EN: Dict = {
   know_me_recovery_title: "Couldn't resume this question",
   know_me_recovery_new: "New question",
   know_me_recovery_back: "Back to Game Night",
+  know_me_recovery_board_not_pending:
+    "There's no question tile currently waiting to be resolved on the board.",
   know_me_or_word: "or",
   know_me_exit: "Exit",
   know_me_exit_confirm: "Exit Know Me?",
