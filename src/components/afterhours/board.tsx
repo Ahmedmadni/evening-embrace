@@ -215,7 +215,7 @@ export function PiecePicker({
         {pieces.map((p) => (
           <AhButton
             key={p.id}
-            variant={selectable.includes(p.id) ? "primary" : "outline"}
+            variant={selectable.includes(p.id) ? "gold" : "outline"}
             size="md"
             block
             disabled={!selectable.includes(p.id)}
@@ -303,7 +303,7 @@ export function RewardChoice({
         {WINNER_REWARDS.map((r) => (
           <AhButton
             key={r.type}
-            variant={claimedType === r.type ? "primary" : "outline"}
+            variant={claimedType === r.type ? "gold" : "outline"}
             size="md"
             block
             disabled={claimed}

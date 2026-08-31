@@ -181,17 +181,17 @@ export function normalizeBoardState(raw: unknown, session_id: string): BoardStat
   }
 
   // v1 migration: one position per player becomes piece "a", piece "b" starts at home.
-  if (s.positions && typeof s.positions.player1 === "number") {
+  if (s.positions && typeof s.positions['player1'] === "number") {
     const fresh = createBoardState(session_id);
     return {
       ...fresh,
       pieces: {
         player1: [
-          { id: "a", position: clampTrack(s.positions.player1) },
+          { id: "a", position: clampTrack(s.positions['player1']) },
           { id: "b", position: HOME },
         ],
         player2: [
-          { id: "a", position: clampTrack(s.positions.player2 ?? HOME) },
+          { id: "a", position: clampTrack(s.positions['player2'] ?? HOME) },
           { id: "b", position: HOME },
         ],
       },
