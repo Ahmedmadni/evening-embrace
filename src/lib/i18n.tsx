@@ -291,6 +291,26 @@ export const AR: Dict = {
   know_me_type_preference_choice: "توقّع الاختيار",
   know_me_type_this_or_that: "هذا أم ذاك",
   know_me_no_question: "لا توجد أسئلة متاحة لهذا المستوى.",
+
+  mode_position_cards: "بطاقات الوضعيات",
+  mode_position_cards_desc: "دعا الحظ يختار بطاقتكم الليلة.",
+  position_title: "بطاقات الوضعيات",
+  position_card_label: "البطاقة",
+  position_revealed_alt: "البطاقة المختارة رقم",
+  position_load_error: "تعذر تحميل هذه البطاقة.",
+  position_pick_another: "اختيار بطاقة أخرى",
+  position_empty_title: "لم تتم إضافة بطاقات مصورة بعد.",
+  position_empty_body: "أضف ملفات WebP إلى مكتبة البطاقات ثم أعد تشغيل التطبيق.",
+  position_intro_title: "اختارا بطاقتكم",
+  position_intro_body: "البطاقات مخفية. اختارا بطاقة ودعا الحظ يحدد الاختيار.",
+  position_start: "اختارا بطاقة",
+  position_result_title: "هذه بطاقتكم لهذه الجولة",
+  position_accept: "اعتماد البطاقة",
+  position_redraw: "اختيار جديد",
+  position_new_round: "جولة جديدة",
+  position_exit_confirm: "الخروج من بطاقات الوضعيات؟",
+  position_exit_body: "سيُفقد تقدّم هذه الجولة.",
+  position_back_hub: "العودة إلى Game Night",
 };
 
 export const EN: Dict = {
@@ -567,6 +587,26 @@ export const EN: Dict = {
   know_me_type_preference_choice: "Guess the choice",
   know_me_type_this_or_that: "This or that",
   know_me_no_question: "No questions available for this level.",
+
+  mode_position_cards: "Position Cards",
+  mode_position_cards_desc: "Let luck pick tonight's card.",
+  position_title: "Position Cards",
+  position_card_label: "Card",
+  position_revealed_alt: "Selected card number",
+  position_load_error: "This card couldn't load.",
+  position_pick_another: "Pick another card",
+  position_empty_title: "No image cards have been added yet.",
+  position_empty_body: "Add WebP files to the card library, then restart the app.",
+  position_intro_title: "Choose your card",
+  position_intro_body: "The cards are hidden. Pick one and let luck decide.",
+  position_start: "Choose a card",
+  position_result_title: "This is your card for this round",
+  position_accept: "Keep this card",
+  position_redraw: "Pick again",
+  position_new_round: "New round",
+  position_exit_confirm: "Exit Position Cards?",
+  position_exit_body: "Progress on this round will be lost.",
+  position_back_hub: "Back to Game Night",
 };
 
 const DICTS: Record<Lang, Dict> = { ar: AR, en: EN };

@@ -138,7 +138,12 @@ function NightHub() {
                   playable={m.status === "playable"}
                   onPlay={() =>
                     navigate({
-                      to: m.id === "know_me" ? "/night/know-me" : "/night/board",
+                      to:
+                        m.id === "know_me"
+                          ? "/night/know-me"
+                          : m.id === "position_cards"
+                            ? "/night/positions"
+                            : "/night/board",
                     })
                   }
                 />
