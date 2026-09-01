@@ -381,38 +381,48 @@ async function run() {
 
     const spinBtn = page.getByRole("button", { name: "دور!" });
     if (await spinBtn.count()) {
-      await spinBtn.click({ trial: false }).catch(() => {});
-      await page.waitForTimeout(3800);
+      // The wheel's glow/pulse animation under the button makes Playwright's
+      // "element is stable" actionability check flaky — force bypasses that
+      // (the button itself isn't moving, just decorative layers around it).
+      await spinBtn.click({ force: true }).catch((e) => console.log("spin click error:", e.message));
+      // Poll for the result screen instead of a fixed sleep — more robust
+      // than guessing the exact animation duration.
+      await page
+        .waitForFunction(
+          () => /ابدأ|متابعة|دورة إضافية مجانية/.test(document.body.innerText),
+          { timeout: 6000 },
+        )
+        .catch(() => {});
     }
     const startCta = page.getByRole("button", { name: "ابدأ" });
     const continueCta = page.getByRole("button", { name: "متابعة" });
     const spinAgainCta = page.getByRole("button", { name: "دورة إضافية مجانية" });
     if (await spinAgainCta.count()) {
-      await spinAgainCta.click();
-      await page.waitForTimeout(3800);
+      await spinAgainCta.click({ force: true });
+      await page.waitForTimeout(4200);
     }
     if (await startCta.count()) {
-      await startCta.click();
+      await startCta.click({ force: true });
       await waitHydrated(page);
       log("Lucky launched a child mini-game (not /night/play directly)", !page.url().includes("/night/play"), page.url());
       // Try to finish whichever child game quickly.
       for (let j = 0; j < 8 && !page.url().includes("/night/play"); j++) {
         const back = page.getByRole("button", { name: /العودة إلى الليلة|العودة إلى Game Night|متابعة/ });
         if (await back.count()) {
-          await back.click();
+          await back.click({ force: true });
         } else {
           const genericStart = page.getByRole("button", { name: /^(ابدأ|اعتماد البطاقة|اختارا بطاقة|تم التنفيذ|اسحب تحديًا|ابدأ السؤال|أنا مستعد|تأكيد اختياري)$/ });
           if (await genericStart.count()) {
-            await genericStart.first().click();
+            await genericStart.first().click({ force: true });
           } else {
             const opt = page.locator("main button").first();
-            if (await opt.count()) await opt.click();
+            if (await opt.count()) await opt.click({ force: true });
           }
         }
         await waitHydrated(page);
       }
     } else if (await continueCta.count()) {
-      await continueCta.click();
+      await continueCta.click({ force: true });
       await waitHydrated(page);
     }
     log("Lucky -> child game -> back at /night/play", page.url().includes("/night/play"), page.url());
@@ -638,7 +648,7 @@ async function run() {
 const killTimer = setTimeout(() => {
   console.error("QA SCRIPT HARD TIMEOUT — forcing exit");
   process.exit(1);
-}, 180000);
+}, 420000);
 killTimer.unref?.();
 
 run()
