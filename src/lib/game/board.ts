@@ -156,6 +156,14 @@ export interface BoardState {
   started_at: string;
   /** Set while a board tile is waiting on a mini-game (e.g. the Question tile). */
   pendingMiniGame: PendingMiniGame | null;
+  /**
+   * True when this board race was launched by the Game Night Director
+   * (`source=director`). Persisted on the board itself — not just read from
+   * the URL — so it survives the board→know-me/dare tile round-trip
+   * (`continueToBoard`), which always re-navigates back to `/night/board`
+   * without necessarily re-supplying `source=director` (#33).
+   */
+  directorMode: boolean;
 }
 
 export const MAX_EXTRA_ROLLS = 2;
@@ -166,7 +174,7 @@ const newPieces = (): Piece[] => [
   { id: "b", position: HOME },
 ];
 
-export function createBoardState(session_id: string): BoardState {
+export function createBoardState(session_id: string, directorMode = false): BoardState {
   return {
     version: 2,
     session_id,
@@ -184,6 +192,7 @@ export function createBoardState(session_id: string): BoardState {
     round_committed: false,
     started_at: new Date().toISOString(),
     pendingMiniGame: null,
+    directorMode,
   };
 }
 
@@ -197,6 +206,7 @@ export function normalizeBoardState(raw: unknown, session_id: string): BoardStat
     return {
       ...createBoardState(session_id),
       ...(s as BoardState),
+      directorMode: s.directorMode === true,
       pieces: {
         player1: s.pieces.player1.map((p) => ({ ...p })),
         player2: s.pieces.player2.map((p) => ({ ...p })),

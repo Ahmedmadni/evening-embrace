@@ -47,6 +47,7 @@ import {
   type DareRoundState,
   type DareSessionState,
 } from "@/lib/game/dareRound";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import { other } from "@/lib/game/knowMe";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
@@ -55,6 +56,8 @@ import type { PlayerSlot } from "@/lib/game/types";
 export const Route = createFileRoute("/night/dare")({
   validateSearch: (search: Record<string, unknown>) => ({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
+    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
+      "/night" | "/night/play",
   }),
   head: () => ({
     meta: [
@@ -87,7 +90,7 @@ function saveBoard(board: BoardState) {
 }
 
 function DareRoute() {
-  const { source } = Route.useSearch();
+  const { source, returnTo } = Route.useSearch();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { state, hydrated: storeHydrated, addPoints, spendCurrency } = useStore();
@@ -279,9 +282,15 @@ function DareRoute() {
 
   const backToHub = useCallback(() => {
     returnToBoardIfNeeded();
+    if (round?.source !== "board" && returnTo === "/night/play" && session) {
+      reportDirectorRoundResult(session.id, {
+        gameType: "dare",
+        completed: round?.status === "completed",
+      });
+    }
     setRound(null);
-    navigate({ to: round?.source === "board" ? "/night/board" : "/night" });
-  }, [returnToBoardIfNeeded, navigate, round?.source]);
+    navigate({ to: round?.source === "board" ? "/night/board" : returnTo });
+  }, [returnToBoardIfNeeded, navigate, round?.source, round?.status, returnTo, session]);
 
   const newRound = useCallback(() => {
     if (!dareSession) return;
@@ -332,7 +341,12 @@ function DareRoute() {
               <AhButton
                 variant="outline"
                 size="md"
-                onClick={() => navigate({ to: "/night/board" })}
+                onClick={() =>
+                  navigate({
+                    to: "/night/board",
+                    search: { source: "standalone", returnTo: "/night" },
+                  })
+                }
               >
                 {t("know_me_recovery_back")}
               </AhButton>
@@ -344,7 +358,7 @@ function DareRoute() {
   }
 
   const exitConfirm = () => setConfirmExit(true);
-  const exitNow = () => navigate({ to: source === "board" ? "/night/board" : "/night" });
+  const exitNow = () => navigate({ to: source === "board" ? "/night/board" : returnTo });
 
   return (
     <>
@@ -472,6 +486,7 @@ function DareRoute() {
               completed={round.status === "completed"}
               points={round.status === "completed" ? (dare?.rewardPoints ?? 0) : 0}
               boardMode={round.source === "board"}
+              directorMode={round.source !== "board" && returnTo === "/night/play"}
               onNewRound={newRound}
               onBackHub={backToHub}
             />

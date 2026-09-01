@@ -16,14 +16,48 @@ import { useI18n } from "@/lib/i18n";
 
 const GAME_MODE_ROUTES: Record<
   string,
-  "/night/board" | "/night/know-me" | "/night/positions" | "/night/scratch" | "/night/dare"
+  | "/night/board"
+  | "/night/know-me"
+  | "/night/positions"
+  | "/night/scratch"
+  | "/night/dare"
+  | "/night/lucky"
 > = {
   couple_board: "/night/board",
   know_me: "/night/know-me",
   position_cards: "/night/positions",
   scratch_night: "/night/scratch",
   dare_battle: "/night/dare",
+  lucky_night: "/night/lucky",
 };
+
+function navigateStandalone(navigate: ReturnType<typeof useNavigate>, route: string) {
+  switch (route) {
+    case "/night/board":
+      navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
+      break;
+    case "/night/know-me":
+      navigate({ to: "/night/know-me", search: { source: "standalone", returnTo: "/night" } });
+      break;
+    case "/night/dare":
+      navigate({ to: "/night/dare", search: { source: "standalone", returnTo: "/night" } });
+      break;
+    case "/night/positions":
+      navigate({ to: "/night/positions", search: { returnTo: "/night" } });
+      break;
+    case "/night/scratch":
+      navigate({ to: "/night/scratch", search: { source: "standalone", returnTo: "/night" } });
+      break;
+    case "/night/lucky":
+      navigate({
+        to: "/night/lucky",
+        search: { source: "standalone", returnTo: "/night", player: null },
+      });
+      break;
+    default:
+      navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
+  }
+}
 
 export const Route = createFileRoute("/night/")({
   head: () => ({
@@ -118,7 +152,7 @@ function NightHub() {
           </section>
 
           <div className="space-y-3">
-            <AhButton block onClick={() => navigate({ to: "/night/board" })}>
+            <AhButton block onClick={() => navigate({ to: "/night/play" })}>
               ✨ {t("start_game_night")}
             </AhButton>
             <p className="text-center text-xs text-muted-foreground">{t("start_game_night_sub")}</p>
@@ -147,7 +181,9 @@ function NightHub() {
                   id={m.id}
                   emoji={m.emoji}
                   playable={m.status === "playable"}
-                  onPlay={() => navigate({ to: GAME_MODE_ROUTES[m.id] ?? "/night/board" })}
+                  onPlay={() =>
+                    navigateStandalone(navigate, GAME_MODE_ROUTES[m.id] ?? "/night/board")
+                  }
                 />
               ))}
             </div>

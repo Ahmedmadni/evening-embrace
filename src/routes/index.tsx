@@ -7,6 +7,7 @@ import { BottomNavigation } from "@/components/afterhours/nav";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
 import { LEVELS } from "@/lib/game/constants";
+import { loadDirectorState } from "@/lib/game/gameDirector";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -129,6 +130,9 @@ function Home() {
   if (!players || !couple) return null;
 
   const levelDef = LEVELS.find((l) => l.key === (session?.game_level ?? couple.last_game_label));
+  const directorState = session ? loadDirectorState(session.id) : null;
+  const continueTo =
+    directorState && directorState.status !== "completed" ? "/night/play" : "/night";
 
   const onStart = () => {
     startSession();
@@ -178,7 +182,7 @@ function Home() {
               🌙 {t("start_new_night")}
             </AhButton>
             {session ? (
-              <Link to="/night">
+              <Link to={continueTo}>
                 <AhButton block variant="outline" size="md">
                   {t("continue_game")}
                 </AhButton>

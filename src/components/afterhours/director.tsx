@@ -1,0 +1,311 @@
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
+import { AhButton, Panel } from "./base";
+import { PlayerBadge } from "./game";
+import type { DirectorGameType, GameDirectorState, NightWinner } from "@/lib/game/gameDirector";
+import type { Player, PlayerSlot, Wallet } from "@/lib/game/types";
+
+export const DIRECTOR_GAME_META: Record<DirectorGameType, { emoji: string; titleKey: string }> = {
+  couple_board: { emoji: "🎲", titleKey: "mode_couple_board" },
+  know_me: { emoji: "🧠", titleKey: "mode_know_me" },
+  dare: { emoji: "🔥", titleKey: "mode_dare_battle" },
+  lucky: { emoji: "🎰", titleKey: "mode_lucky_night" },
+  position_cards: { emoji: "🃏", titleKey: "mode_position_cards" },
+  scratch: { emoji: "🎴", titleKey: "mode_scratch_night" },
+};
+
+/* ------------------------------------------------------------- DirectorHeader */
+
+export function DirectorHeader({ onExit }: { onExit: () => void }) {
+  const { t } = useI18n();
+  return (
+    <header className="sticky top-0 z-30 -mx-5 mb-4 flex items-center justify-between gap-3 border-b border-border bg-background/80 px-5 py-3 backdrop-blur-xl">
+      <span className="text-sm font-bold uppercase tracking-[0.2em] text-primary/90">
+        ✨ {t("director_title")}
+      </span>
+      <button
+        type="button"
+        onClick={onExit}
+        className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground press"
+      >
+        {t("know_me_exit")}
+      </button>
+    </header>
+  );
+}
+
+/* -------------------------------------------------------------- RoundCounter */
+
+export function RoundCounter({ current, total }: { current: number; total: number }) {
+  const { t } = useI18n();
+  const pct = total > 0 ? Math.min(100, (current / total) * 100) : 0;
+  return (
+    <div className="animate-rise space-y-2 text-center">
+      <p className="text-lg font-bold text-gold">
+        {t("director_round_of")
+          .replace("{current}", String(current))
+          .replace("{total}", String(total))}
+      </p>
+      <div className="mx-auto h-2 w-full max-w-xs overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------- NextGameReveal */
+
+export function NextGameReveal({
+  gameType,
+  player,
+  onStart,
+  disabled,
+}: {
+  gameType: DirectorGameType;
+  player?: Player | undefined;
+  onStart: () => void;
+  disabled?: boolean;
+}) {
+  const { t } = useI18n();
+  const meta = DIRECTOR_GAME_META[gameType];
+  return (
+    <Panel className="animate-rise flex flex-col items-center gap-4 py-10 text-center">
+      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+        {t("director_next_game")}
+      </p>
+      <div className="relative flex h-24 w-24 items-center justify-center" aria-hidden>
+        <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
+        <span className="relative text-5xl">{meta.emoji}</span>
+      </div>
+      <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
+      {player ? (
+        <div className="flex items-center gap-2">
+          <PlayerBadge player={player} size="sm" />
+          <span className="text-sm text-muted-foreground">{player.name}</span>
+        </div>
+      ) : null}
+      <AhButton disabled={disabled} onClick={onStart} className="mt-2">
+        {t("director_start_round")}
+      </AhButton>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------- RoundSummary */
+
+export function RoundSummary({
+  gameType,
+  wallets,
+  players,
+  onNext,
+  unlimitedBoundary,
+  onExtraRound,
+  onFinishNight,
+  disabled,
+}: {
+  gameType: DirectorGameType;
+  wallets: Record<PlayerSlot, Wallet>;
+  players: Record<PlayerSlot, Player>;
+  onNext: () => void;
+  /** True once every configured round is done in unlimited mode — offers a choice instead of auto-continuing (#40). */
+  unlimitedBoundary?: boolean;
+  onExtraRound?: () => void;
+  onFinishNight?: () => void;
+  disabled?: boolean;
+}) {
+  const { t } = useI18n();
+  const meta = DIRECTOR_GAME_META[gameType];
+  return (
+    <Panel className="animate-rise space-y-4 text-center">
+      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+        {t("director_round_completed")}
+      </p>
+      <div className="text-3xl" aria-hidden>
+        {meta.emoji}
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
+          <div
+            key={slot}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-border p-3"
+          >
+            <PlayerBadge player={players[slot]} size="sm" />
+            <span className="text-xs font-semibold">{players[slot].name}</span>
+            <span className="text-sm font-bold text-gold tabular-nums">
+              ❤️ {wallets[slot].love_points}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-2 pt-2">
+        {unlimitedBoundary ? (
+          <>
+            <AhButton block disabled={disabled} onClick={onExtraRound}>
+              {t("director_extra_round")}
+            </AhButton>
+            <AhButton variant="outline" size="md" block disabled={disabled} onClick={onFinishNight}>
+              {t("director_end_night")}
+            </AhButton>
+          </>
+        ) : (
+          <AhButton block disabled={disabled} onClick={onNext}>
+            {t("director_next_round")}
+          </AhButton>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------- GameNightScoreboard */
+
+export function GameNightScoreboard({
+  players,
+  wallets,
+}: {
+  players: Record<PlayerSlot, Player>;
+  wallets: Record<PlayerSlot, Wallet>;
+}) {
+  const { t } = useI18n();
+  return (
+    <Panel className="animate-rise space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        {(["player1", "player2"] as PlayerSlot[]).map((slot, i) => (
+          <div
+            key={slot}
+            className={cn(
+              "flex flex-1 flex-col gap-1",
+              i === 1 ? "items-end text-end" : "items-start",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <PlayerBadge player={players[slot]} size="sm" />
+              <span className="truncate text-sm font-semibold">{players[slot].name}</span>
+            </div>
+            <span className="text-2xl font-bold text-gold tabular-nums">
+              {wallets[slot].love_points}
+              <span className="ms-1 text-xs font-semibold text-muted-foreground">
+                {t("points")}
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+/* -------------------------------------------------------------- Unfinished */
+
+export function UnfinishedRound({
+  gameType,
+  onResume,
+  onCancel,
+}: {
+  gameType: DirectorGameType;
+  onResume: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useI18n();
+  const meta = DIRECTOR_GAME_META[gameType];
+  return (
+    <Panel className="animate-rise space-y-4 text-center">
+      <div className="text-3xl" aria-hidden>
+        {meta.emoji}
+      </div>
+      <p className="text-base font-bold">{t("director_round_incomplete")}</p>
+      <div className="grid gap-2">
+        <AhButton block onClick={onResume}>
+          {t("director_resume_round")}
+        </AhButton>
+        <AhButton variant="outline" size="md" block onClick={onCancel}>
+          {t("director_cancel_round")}
+        </AhButton>
+      </div>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------ FinalNightResult */
+
+export function FinalNightResult({
+  winner,
+  players,
+  wallets,
+  onPickPrize,
+  prizeOptions,
+  prizeClaimed,
+  onFinishNight,
+}: {
+  winner: NightWinner;
+  players: Record<PlayerSlot, Player>;
+  wallets: Record<PlayerSlot, Wallet>;
+  onPickPrize: (choice: "scratch" | "command" | "position" | "lucky") => void;
+  prizeOptions: {
+    key: "scratch" | "command" | "position" | "lucky";
+    emoji: string;
+    labelKey: string;
+  }[];
+  prizeClaimed: boolean;
+  onFinishNight: () => void;
+}) {
+  const { t } = useI18n();
+  const isTie = "tie" in winner && winner.tie;
+  return (
+    <div className="animate-rise space-y-5">
+      <Panel className="space-y-4 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+          {t("director_night_over")}
+        </p>
+        <div className="text-4xl" aria-hidden>
+          {isTie ? "❤️" : "👑"}
+        </div>
+        <h1 className="text-2xl font-bold">
+          {isTie ? t("director_tie") : `${players[(winner as { slot: PlayerSlot }).slot].name} 👑`}
+        </h1>
+      </Panel>
+
+      <GameNightScoreboard players={players} wallets={wallets} />
+
+      <Panel className="space-y-2">
+        <p className="text-center text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          {t("director_tokens_collected")}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
+            <div key={slot} className="rounded-2xl border border-border p-3 text-center text-xs">
+              <p className="mb-1 font-semibold">{players[slot].name}</p>
+              <p className="tabular-nums">
+                🎴 {wallets[slot].scratch_tokens} · 👑 {wallets[slot].command_tokens} · 🔥{" "}
+                {wallets[slot].fire_tokens}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {!isTie && !prizeClaimed && prizeOptions.length > 0 ? (
+        <Panel className="space-y-3 text-center">
+          <p className="text-sm font-bold">{t("director_final_prize")}</p>
+          <div className="grid gap-2">
+            {prizeOptions.map((p) => (
+              <AhButton
+                key={p.key}
+                variant="outline"
+                size="md"
+                block
+                onClick={() => onPickPrize(p.key)}
+              >
+                {p.emoji} {t(p.labelKey)}
+              </AhButton>
+            ))}
+          </div>
+        </Panel>
+      ) : null}
+
+      <AhButton block variant={prizeClaimed || isTie ? "gold" : "ghost"} onClick={onFinishNight}>
+        {t("director_end_night")}
+      </AhButton>
+    </div>
+  );
+}
