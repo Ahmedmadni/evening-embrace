@@ -85,6 +85,14 @@ function RemoteLobbyPage() {
               {connected ? t("remote_status_active") : t("loading")}
             </p>
             <p className="text-sm">{isMyTurn ? t("remote_your_turn") : t("remote_partner_turn")}</p>
+            {partner ? (
+              <Link
+                to="/night/remote/know-me"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              >
+                🧠 {t("remote_know_me_cta")}
+              </Link>
+            ) : null}
             <AhButton variant="danger" block onClick={() => void cancelSession()}>
               {t("remote_end_session")}
             </AhButton>
