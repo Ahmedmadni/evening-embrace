@@ -165,9 +165,24 @@ function GameNightDirectorRoute() {
     const current = currentRoundRecord(director);
     if (!current || current.status !== "pending") return;
     actionLockRef.current = true;
+    // Spend timing: the Fire Token is debited exactly here, at round-start
+    // confirmation — never while the boost card is merely displayed, and never
+    // when the player cancels before starting.
+    if (boostArmed && current.playerId) {
+      armFireBoost(
+        {
+          sessionId: director.sessionId,
+          roundId: `round-${current.roundNumber}`,
+          playerId: current.playerId,
+        },
+        (amount) => spendCurrency(current.playerId as PlayerSlot, "fire_tokens", amount),
+      );
+      setBoostArmed(false);
+    }
     setDirector(activateCurrentRound(director));
     navigateToGame(navigate, current.gameType, current.playerId);
-  }, [director, navigate]);
+  }, [director, navigate, boostArmed, spendCurrency]);
+
 
   const resumeRound = useCallback(() => {
     if (!director) return;
