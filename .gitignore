@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Claude Code agent worktrees
+.claude/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
