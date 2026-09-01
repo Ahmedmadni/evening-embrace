@@ -53,6 +53,60 @@ export function RoundCounter({ current, total }: { current: number; total: numbe
   );
 }
 
+/* ------------------------------------------------------------ FireBoostCard */
+
+/** Games whose reward is Love-Points based and can be doubled by a Fire boost. */
+export const FIRE_BOOST_GAMES: DirectorGameType[] = ["know_me", "dare", "couple_board"];
+
+export function FireBoostCard({
+  fireTokens,
+  armed,
+  onArm,
+  onDisarm,
+  ownerName,
+}: {
+  fireTokens: number;
+  armed: boolean;
+  onArm: () => void;
+  onDisarm: () => void;
+  ownerName?: string | undefined;
+}) {
+  const { t } = useI18n();
+  const unavailable = fireTokens <= 0;
+  return (
+    <Panel
+      className={cn(
+        "animate-rise space-y-3 text-center",
+        armed && "border-primary/60 shadow-[0_0_0_1px_hsl(var(--primary)/0.35)]",
+      )}
+    >
+      <p className="text-sm font-bold">🔥 {t("fire_boost_title")}</p>
+      <p className="text-xs text-muted-foreground">{t("fire_boost_body")}</p>
+      <p className="text-xs font-semibold tabular-nums">
+        {t("fire_boost_tokens").replace("{count}", String(fireTokens))}
+        {ownerName ? ` · ${ownerName}` : ""}
+      </p>
+      {unavailable ? (
+        <p className="text-xs font-semibold text-muted-foreground">{t("fire_boost_none")}</p>
+      ) : armed ? (
+        <div className="grid gap-2">
+          <p className="text-xs font-bold text-primary">{t("fire_boost_armed")}</p>
+          <AhButton variant="outline" size="md" block onClick={onDisarm}>
+            {t("fire_boost_cancel")}
+          </AhButton>
+        </div>
+      ) : (
+        <div className="grid gap-2">
+          <AhButton variant="outline" size="md" block onClick={onArm}>
+            🔥 {t("fire_boost_activate")}
+          </AhButton>
+          <p className="text-[11px] text-muted-foreground">{t("fire_boost_cost")}</p>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 /* ----------------------------------------------------------- NextGameReveal */
 
 export function NextGameReveal({
@@ -60,34 +114,57 @@ export function NextGameReveal({
   player,
   onStart,
   disabled,
+  boost,
 }: {
   gameType: DirectorGameType;
   player?: Player | undefined;
   onStart: () => void;
   disabled?: boolean;
+  boost?:
+    | {
+        fireTokens: number;
+        armed: boolean;
+        onArm: () => void;
+        onDisarm: () => void;
+      }
+    | undefined;
 }) {
   const { t } = useI18n();
   const meta = DIRECTOR_GAME_META[gameType];
+  const showBoost = boost && FIRE_BOOST_GAMES.includes(gameType);
   return (
-    <Panel className="animate-rise flex flex-col items-center gap-4 py-10 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
-        {t("director_next_game")}
-      </p>
-      <div className="relative flex h-24 w-24 items-center justify-center" aria-hidden>
-        <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
-        <span className="relative text-5xl">{meta.emoji}</span>
-      </div>
-      <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
-      {player ? (
-        <div className="flex items-center gap-2">
-          <PlayerBadge player={player} size="sm" />
-          <span className="text-sm text-muted-foreground">{player.name}</span>
+    <div className="space-y-4">
+      <Panel className="animate-rise flex flex-col items-center gap-4 py-10 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+          {t("director_next_game")}
+        </p>
+        <div className="relative flex h-24 w-24 items-center justify-center" aria-hidden>
+          <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
+          <span className="relative text-5xl">{meta.emoji}</span>
         </div>
+        <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
+        {player ? (
+          <div className="flex items-center gap-2">
+            <PlayerBadge player={player} size="sm" />
+            <span className="text-sm text-muted-foreground">{player.name}</span>
+          </div>
+        ) : null}
+      </Panel>
+
+      {showBoost ? (
+        <FireBoostCard
+          fireTokens={boost.fireTokens}
+          armed={boost.armed}
+          onArm={boost.onArm}
+          onDisarm={boost.onDisarm}
+          ownerName={player?.name}
+        />
       ) : null}
-      <AhButton disabled={disabled} onClick={onStart} className="mt-2">
-        {t("director_start_round")}
+
+      <AhButton block disabled={disabled} onClick={onStart}>
+        {showBoost && boost.armed ? `🔥 ${t("director_start_round")}` : t("director_start_round")}
       </AhButton>
-    </Panel>
+    </div>
   );
 }
 

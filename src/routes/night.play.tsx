@@ -33,7 +33,9 @@ import {
 import { loadKnowMeState } from "@/lib/game/knowMe";
 import { activePositionIds } from "@/lib/game/positionDeck";
 import { selectQuestion } from "@/lib/game/questions";
+import { armFireBoost, getActiveModifier } from "@/lib/game/rewardModifier";
 import { useStore } from "@/lib/game/store";
+
 import { useI18n } from "@/lib/i18n";
 import type { PlayerSlot } from "@/lib/game/types";
 
@@ -94,13 +96,16 @@ function navigateToGame(
 function GameNightDirectorRoute() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { state, hydrated: storeHydrated, completeSession, setWinner } = useStore();
+  const { state, hydrated: storeHydrated, completeSession, setWinner, spendCurrency } = useStore();
   const { session, players, wallets } = state;
 
   const [director, setDirector] = useState<GameDirectorState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  /** Pre-start intent only — no token is spent while this is true. */
+  const [boostArmed, setBoostArmed] = useState(false);
+
   const actionLockRef = useRef(false);
   useEffect(() => {
     actionLockRef.current = false;
@@ -165,9 +170,23 @@ function GameNightDirectorRoute() {
     const current = currentRoundRecord(director);
     if (!current || current.status !== "pending") return;
     actionLockRef.current = true;
+    // Spend timing: the Fire Token is debited exactly here, at round-start
+    // confirmation — never while the boost card is merely displayed, and never
+    // when the player cancels before starting.
+    if (boostArmed && current.playerId) {
+      armFireBoost(
+        {
+          sessionId: director.sessionId,
+          roundId: `round-${current.roundNumber}`,
+          playerId: current.playerId,
+        },
+        (amount) => spendCurrency(current.playerId as PlayerSlot, "fire_tokens", amount),
+      );
+      setBoostArmed(false);
+    }
     setDirector(activateCurrentRound(director));
     navigateToGame(navigate, current.gameType, current.playerId);
-  }, [director, navigate]);
+  }, [director, navigate, boostArmed, spendCurrency]);
 
   const resumeRound = useCallback(() => {
     if (!director) return;
@@ -306,6 +325,22 @@ function GameNightDirectorRoute() {
                   gameType={current.gameType}
                   player={current.playerId ? players[current.playerId] : undefined}
                   onStart={startRound}
+                  boost={
+                    current.playerId
+                      ? {
+                          fireTokens: wallets[current.playerId].fire_tokens,
+                          armed:
+                            boostArmed ||
+                            !!getActiveModifier({
+                              sessionId: director.sessionId,
+                              roundId: `round-${current.roundNumber}`,
+                              playerId: current.playerId,
+                            }),
+                          onArm: () => setBoostArmed(true),
+                          onDisarm: () => setBoostArmed(false),
+                        }
+                      : undefined
+                  }
                 />
               ) : current && current.status === "completed" ? (
                 <RoundSummary
