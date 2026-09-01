@@ -394,6 +394,15 @@ export const AR: Dict = {
   lucky_mystery_command_1: "رمز أوامر 👑",
   lucky_mystery_love_fire: "‎+٢٥ نقطة حب ورمز نار ❤️🔥",
 
+  fire_boost_title: "مضاعفة المكافأة",
+  fire_boost_body: "ضاعف نقاط الحب الإيجابية في هذه الجولة فقط. لا يضاعف الخصومات ولا الرموز.",
+  fire_boost_tokens: "رموز النار الحالية: {count}",
+  fire_boost_activate: "تفعيل",
+  fire_boost_cost: "يُخصم رمز نار واحد عند بدء الجولة فقط.",
+  fire_boost_armed: "التعزيز جاهز 🔥 سيُخصم الرمز عند بدء الجولة.",
+  fire_boost_cancel: "المتابعة بدون تعزيز",
+  fire_boost_none: "لا تملك رموز نار كافية.",
+
   director_title: "Game Night",
   director_round_of: "الجولة {current} من {total}",
   director_next_game: "اللعبة القادمة…",
@@ -800,6 +809,15 @@ export const EN: Dict = {
   lucky_mystery_scratch_fire: "A scratch token + a fire token 🎴🔥",
   lucky_mystery_command_1: "A command token 👑",
   lucky_mystery_love_fire: "+25 love points and a fire token ❤️🔥",
+
+  fire_boost_title: "Double Reward",
+  fire_boost_body: "Doubles positive love points for this round only. Never penalties or tokens.",
+  fire_boost_tokens: "Current fire tokens: {count}",
+  fire_boost_activate: "Activate",
+  fire_boost_cost: "One fire token is spent only when the round starts.",
+  fire_boost_armed: "Boost armed 🔥 the token is spent when the round starts.",
+  fire_boost_cancel: "Continue without boost",
+  fire_boost_none: "Not enough fire tokens.",
 
   director_title: "Game Night",
   director_round_of: "Round {current} of {total}",
