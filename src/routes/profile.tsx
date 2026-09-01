@@ -14,6 +14,7 @@ import { PlayerBadge } from "@/components/afterhours/game";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { Switch } from "@/components/ui/switch";
 import { useStore } from "@/lib/game/store";
+import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import type { AppSettings } from "@/lib/game/types";
 
@@ -34,6 +35,8 @@ function ProfilePage() {
   const { state, updateSettings, resetAll } = useStore();
   const navigate = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
+  const { loading, user, profile, remoteAvailable, signInWithGoogle, signOut } = useAuth();
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const { players, settings } = state;
 
@@ -115,6 +118,56 @@ function ProfilePage() {
           </SelectableCard>
         </div>
       </section>
+
+      {/* Auth / remote play */}
+      {remoteAvailable ? (
+        <section className="mt-6">
+          <SectionTitle>{t("auth_section_title")}</SectionTitle>
+          <Panel className="space-y-3">
+            {loading ? (
+              <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            ) : user ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt=""
+                      className="size-10 rounded-full object-cover"
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">
+                      {profile?.display_name || user.email}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  </div>
+                </div>
+                <AhButton variant="outline" block onClick={() => void signOut()}>
+                  {t("auth_sign_out")}
+                </AhButton>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t("auth_signed_out_body")}
+                </p>
+                <AhButton
+                  block
+                  onClick={async () => {
+                    setAuthError(null);
+                    const { error } = await signInWithGoogle();
+                    if (error) setAuthError(t("auth_error"));
+                  }}
+                >
+                  {t("auth_google_button")}
+                </AhButton>
+                {authError ? <p className="text-xs text-destructive">{authError}</p> : null}
+              </div>
+            )}
+          </Panel>
+        </section>
+      ) : null}
 
       {/* Toggles */}
       <section className="mt-6">
