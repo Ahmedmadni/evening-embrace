@@ -37,16 +37,25 @@ function navigateStandalone(navigate: ReturnType<typeof useNavigate>, route: str
       navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
       break;
     case "/night/know-me":
-      navigate({ to: "/night/know-me", search: { source: "standalone", returnTo: "/night" } });
+      navigate({
+        to: "/night/know-me",
+        search: { source: "standalone", returnTo: "/night", player: null },
+      });
       break;
     case "/night/dare":
-      navigate({ to: "/night/dare", search: { source: "standalone", returnTo: "/night" } });
+      navigate({
+        to: "/night/dare",
+        search: { source: "standalone", returnTo: "/night", player: null },
+      });
       break;
     case "/night/positions":
       navigate({ to: "/night/positions", search: { returnTo: "/night" } });
       break;
     case "/night/scratch":
-      navigate({ to: "/night/scratch", search: { source: "standalone", returnTo: "/night" } });
+      navigate({
+        to: "/night/scratch",
+        search: { source: "standalone", returnTo: "/night", player: null },
+      });
       break;
     case "/night/lucky":
       navigate({

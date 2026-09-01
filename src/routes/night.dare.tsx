@@ -58,6 +58,9 @@ export const Route = createFileRoute("/night/dare")({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
     returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
       "/night" | "/night/play",
+    player: (search["player"] === "player1" || search["player"] === "player2"
+      ? search["player"]
+      : null) as PlayerSlot | null,
   }),
   head: () => ({
     meta: [
@@ -90,7 +93,7 @@ function saveBoard(board: BoardState) {
 }
 
 function DareRoute() {
-  const { source, returnTo } = Route.useSearch();
+  const { source, returnTo, player } = Route.useSearch();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { state, hydrated: storeHydrated, addPoints, spendCurrency } = useStore();
@@ -171,11 +174,16 @@ function DareRoute() {
   const beginDareMode = useCallback(() => {
     if (actionLockRef.current || !session || !dareSession) return;
     actionLockRef.current = true;
+    // Director-launched rounds: the target player is the Director's chosen
+    // player for this round, validated against the session's actual player
+    // roster. Standalone alternation is unchanged.
+    const directorPlayer =
+      returnTo === "/night/play" && player && players?.[player] ? player : null;
     const targetSlot: PlayerSlot =
-      dareSession.standaloneRoundNumber % 2 === 1 ? "player1" : "player2";
+      directorPlayer ?? (dareSession.standaloneRoundNumber % 2 === 1 ? "player1" : "player2");
     setRound(createDareIntroRound("standalone", targetSlot));
     setPendingMode(null);
-  }, [session, dareSession]);
+  }, [session, dareSession, returnTo, player, players]);
 
   const beginCommandMode = useCallback(() => {
     setPendingMode("command");

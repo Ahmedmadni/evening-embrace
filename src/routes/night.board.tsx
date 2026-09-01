@@ -318,7 +318,7 @@ function CoupleBoardRoute() {
                 onClick={() =>
                   navigate({
                     to: "/night/know-me",
-                    search: { source: "board", returnTo: "/night" },
+                    search: { source: "board", returnTo: "/night", player: null },
                   })
                 }
               >
@@ -333,7 +333,10 @@ function CoupleBoardRoute() {
               <AhButton
                 block
                 onClick={() =>
-                  navigate({ to: "/night/dare", search: { source: "board", returnTo: "/night" } })
+                  navigate({
+                    to: "/night/dare",
+                    search: { source: "board", returnTo: "/night", player: null },
+                  })
                 }
               >
                 {t("dare_board_cta_button")}

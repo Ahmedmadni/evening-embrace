@@ -62,16 +62,25 @@ function navigateToGame(
       navigate({ to: "/night/board", search: { source: "director", returnTo } });
       break;
     case "know_me":
-      navigate({ to: "/night/know-me", search: { source: "standalone", returnTo } });
+      navigate({
+        to: "/night/know-me",
+        search: { source: "standalone", returnTo, player: playerId ?? null },
+      });
       break;
     case "dare":
-      navigate({ to: "/night/dare", search: { source: "standalone", returnTo } });
+      navigate({
+        to: "/night/dare",
+        search: { source: "standalone", returnTo, player: playerId ?? null },
+      });
       break;
     case "position_cards":
       navigate({ to: "/night/positions", search: { returnTo } });
       break;
     case "scratch":
-      navigate({ to: "/night/scratch", search: { source: "standalone", returnTo } });
+      navigate({
+        to: "/night/scratch",
+        search: { source: "standalone", returnTo, player: playerId ?? null },
+      });
       break;
     case "lucky":
       navigate({
@@ -198,13 +207,13 @@ function GameNightDirectorRoute() {
         case "scratch":
           navigate({
             to: "/night/scratch",
-            search: { source: "standalone", returnTo: "/night/play" },
+            search: { source: "standalone", returnTo: "/night/play", player: null },
           });
           break;
         case "command":
           navigate({
             to: "/night/dare",
-            search: { source: "standalone", returnTo: "/night/play" },
+            search: { source: "standalone", returnTo: "/night/play", player: null },
           });
           break;
         case "position":

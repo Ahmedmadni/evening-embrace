@@ -42,6 +42,9 @@ export const Route = createFileRoute("/night/scratch")({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
     returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
       "/night" | "/night/play",
+    player: (search["player"] === "player1" || search["player"] === "player2"
+      ? search["player"]
+      : null) as PlayerSlot | null,
   }),
   head: () => ({
     meta: [
@@ -59,7 +62,7 @@ export const Route = createFileRoute("/night/scratch")({
 const DEV_BYPASS = import.meta.env.DEV === true;
 
 function ScratchNightRoute() {
-  const { source, returnTo } = Route.useSearch();
+  const { source, returnTo, player } = Route.useSearch();
   const { t } = useI18n();
   const navigate = useNavigate();
   const { state, hydrated: storeHydrated, spendCurrency } = useStore();
@@ -110,6 +113,17 @@ function ScratchNightRoute() {
     if (!hydrated) return;
     saveScratchRoundState(round);
   }, [hydrated, round]);
+
+  // Director-launched rounds: default the opening/paying player to the
+  // Director's chosen player, validated against the session's actual
+  // player roster, once the store is ready. Standalone selection (via
+  // ScratchPlayerSelector) is unchanged — the player can still switch it.
+  useEffect(() => {
+    if (!storeHydrated || !hydrated || !players || !round) return;
+    if (round.status !== "intro" || round.playerId) return;
+    if (returnTo !== "/night/play" || !player || !players[player]) return;
+    setRound((r) => (r ? choosePlayer(r, player) : r));
+  }, [storeHydrated, hydrated, players, round, returnTo, player]);
 
   const buzz = useCallback(
     (ms: number) => {

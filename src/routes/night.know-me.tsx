@@ -42,6 +42,9 @@ export const Route = createFileRoute("/night/know-me")({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
     returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
       "/night" | "/night/play",
+    player: (search["player"] === "player1" || search["player"] === "player2"
+      ? search["player"]
+      : null) as PlayerSlot | null,
   }),
   head: () => ({
     meta: [
@@ -75,7 +78,7 @@ function saveBoard(board: BoardState) {
 }
 
 function KnowMeRoute() {
-  const { source, returnTo } = Route.useSearch();
+  const { source, returnTo, player } = Route.useSearch();
   const { state, hydrated, addPoints } = useStore();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -111,7 +114,13 @@ function KnowMeRoute() {
         }
         answeringSlot = board.pendingMiniGame.triggeredByPlayerId;
       } else {
-        answeringSlot = base.standaloneRoundNumber % 2 === 1 ? "player1" : "player2";
+        // Director-launched rounds: the answering player is the Director's
+        // chosen player for this round, validated against the session's
+        // actual player roster. Standalone alternation is unchanged.
+        const directorPlayer =
+          returnTo === "/night/play" && player && players?.[player] ? player : null;
+        answeringSlot =
+          directorPlayer ?? (base.standaloneRoundNumber % 2 === 1 ? "player1" : "player2");
       }
       const started = startRound(session.id, source, answeringSlot, level, base.usedQuestionIds);
       if (!started) {
@@ -122,7 +131,7 @@ function KnowMeRoute() {
       setInvalidReason(null);
       setKm({ ...base, round: started.round });
     },
-    [session, source],
+    [session, source, returnTo, player, players],
   );
 
   // Load or start a round for the current session.
