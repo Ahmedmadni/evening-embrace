@@ -94,7 +94,9 @@ export function ScoreDisplay({
 }) {
   const { t } = useI18n();
   return (
-    <div className={cn("flex flex-1 flex-col gap-1", align === "end" ? "items-end" : "items-start")}>
+    <div
+      className={cn("flex flex-1 flex-col gap-1", align === "end" ? "items-end" : "items-start")}
+    >
       <div className="flex items-center gap-2">
         <PlayerBadge player={player} size="sm" />
         <span className="truncate text-sm font-semibold">{player.name}</span>
@@ -178,24 +180,29 @@ export function LevelSelector({
       {LEVELS.map((l) => {
         const LevelIcon = iconFor(l.icon);
         return (
-        <SelectableCard key={l.key} selected={value === l.key} onClick={() => onChange(l.key)}>
-          <div className="flex items-start gap-3">
-            <span
-              className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
-              style={{ backgroundColor: `color-mix(in oklab, ${l.colorVar} 20%, transparent)` }}
-            >
-              <LevelIcon className="size-5" style={{ color: l.colorVar }} strokeWidth={2} aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="text-base font-bold" style={{ color: l.colorVar }}>
-                {t(`level_${l.key}`)}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {t(`level_${l.key}_desc`)}
-              </p>
+          <SelectableCard key={l.key} selected={value === l.key} onClick={() => onChange(l.key)}>
+            <div className="flex items-start gap-3">
+              <span
+                className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
+                style={{ backgroundColor: `color-mix(in oklab, ${l.colorVar} 20%, transparent)` }}
+              >
+                <LevelIcon
+                  className="size-5"
+                  style={{ color: l.colorVar }}
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="text-base font-bold" style={{ color: l.colorVar }}>
+                  {t(`level_${l.key}`)}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {t(`level_${l.key}_desc`)}
+                </p>
+              </div>
             </div>
-          </div>
-        </SelectableCard>
+          </SelectableCard>
         );
       })}
     </div>
@@ -225,7 +232,10 @@ export function PreferenceCard({
   return (
     <Panel className="animate-rise p-4">
       <div className="mb-3 flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-lg" aria-hidden>
+        <span
+          className="flex size-10 items-center justify-center rounded-xl bg-muted text-lg"
+          aria-hidden
+        >
           {CATEGORY_EMOJI[category]}
         </span>
         <div className="min-w-0">
@@ -258,13 +268,7 @@ export function PreferenceCard({
 
 /* ------------------------------------------------------- PassPhoneScreen */
 
-export function PassPhoneScreen({
-  player,
-  onReady,
-}: {
-  player: Player;
-  onReady: () => void;
-}) {
+export function PassPhoneScreen({ player, onReady }: { player: Player; onReady: () => void }) {
   const { t } = useI18n();
   return (
     <div className="animate-rise flex min-h-[70vh] flex-col items-center justify-center gap-6 text-center">

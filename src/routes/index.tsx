@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Lock, Moon, Play, Dices, Shuffle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AhButton, Panel, Screen, SectionTitle } from "@/components/afterhours/base";
 import { CoupleHeader, RewardBadge, WalletBar } from "@/components/afterhours/game";
@@ -56,8 +57,8 @@ function AgeGate() {
       <div className="animate-rise space-y-6">
         <Emblem />
         <div className="space-y-2 text-center">
-          <h1 className="text-xl font-bold">{t("age_title")}</h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t("age_body")}</p>
+          <h1 className="text-h1">{t("age_title")}</h1>
+          <p className="text-body text-muted-foreground">{t("age_body")}</p>
         </div>
         <Panel className="flex items-start gap-3">
           <Checkbox
@@ -82,11 +83,11 @@ function AgeGate() {
 
 function Emblem() {
   return (
-    <div className="relative mx-auto flex h-40 w-40 items-center justify-center" aria-hidden>
-      <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/15 blur-3xl" />
-      <div className="absolute size-28 -translate-x-5 rounded-full border border-primary/50" />
-      <div className="absolute size-28 translate-x-5 rounded-full border border-secondary/80" />
-      <div className="absolute size-2 rounded-full bg-primary shadow-gold" />
+    <div
+      className="relative mx-auto flex size-24 items-center justify-center rounded-2xl bg-primary shadow-elegant"
+      aria-hidden
+    >
+      <Moon className="size-11 text-primary-foreground" strokeWidth={1.75} />
     </div>
   );
 }
@@ -98,12 +99,10 @@ function Welcome() {
       <div className="flex flex-1 flex-col items-center justify-center gap-7 text-center">
         <Emblem />
         <div className="animate-rise space-y-3">
-          <h1 className="text-4xl font-black tracking-[0.18em] text-gold">AFTER HOURS</h1>
-          <p className="text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground">
-            Just You Two
-          </p>
-          <p className="pt-4 text-lg font-bold leading-relaxed">{t("welcome_headline")}</p>
-          <p className="text-sm text-muted-foreground">{t("welcome_sub")}</p>
+          <h1 className="text-display text-foreground">AFTER HOURS</h1>
+          <p className="text-label uppercase tracking-[0.32em] text-accent">Just You Two</p>
+          <p className="pt-4 text-h3 leading-relaxed text-foreground">{t("welcome_headline")}</p>
+          <p className="text-body text-muted-foreground">{t("welcome_sub")}</p>
         </div>
       </div>
       <div className="animate-rise space-y-3">
@@ -145,27 +144,25 @@ function Home() {
         <div className="space-y-6">
           <header className="animate-rise flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">{t("home_greeting_evening")} 🌙</p>
-              <h1 className="text-xl font-black tracking-[0.14em] text-gold">AFTER HOURS</h1>
+              <p className="text-caption">{t("home_greeting_evening")}</p>
+              <h1 className="text-h2 text-foreground">AFTER HOURS</h1>
             </div>
-            <WalletBar wallet={wallets.player1} compact />
+            <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Moon className="size-5" strokeWidth={1.75} />
+            </span>
           </header>
 
-          <Panel className="animate-rise">
+          <section className="surface-card animate-rise rounded-2xl p-5">
             <CoupleHeader
               player1={players.player1}
               player2={players.player2}
-              caption={
-                <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {t("vs")}
-                </span>
-              }
+              caption={<span className="text-caption uppercase tracking-widest">{t("vs")}</span>}
             />
             {!settings.hide_previews ? (
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <Stat
                   label={t("tonight_level")}
-                  value={levelDef ? `${levelDef.emoji} ${t(`level_${levelDef.key}`)}` : "—"}
+                  value={levelDef ? t(`level_${levelDef.key}`) : "—"}
                 />
                 <Stat
                   label={t("current_streak")}
@@ -175,40 +172,64 @@ function Home() {
                 <Stat label={t("total_games")} value={`${couple.total_games}`} />
               </div>
             ) : null}
-          </Panel>
+          </section>
 
-          <div className="space-y-3">
-            <AhButton block onClick={onStart}>
-              🌙 {t("start_new_night")}
-            </AhButton>
-            {session ? (
-              <Link to={continueTo}>
-                <AhButton block variant="outline" size="md">
-                  {t("continue_game")}
-                </AhButton>
-              </Link>
-            ) : null}
+          {/* Primary CTA */}
+          <button
+            type="button"
+            onClick={session ? () => navigate({ to: continueTo }) : onStart}
+            className="press active:press-active animate-rise flex w-full items-center gap-4 rounded-2xl bg-primary p-5 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
+              <Play className="size-6" strokeWidth={2} fill="currentColor" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-h3 text-primary-foreground">
+                {session ? t("continue_game") : t("start_new_night")}
+              </span>
+              <span className="mt-0.5 block text-xs text-primary-foreground/75">
+                {session ? t("start_game_night_sub") : t("cta_start_night")}
+              </span>
+            </span>
+          </button>
+
+          {/* Secondary actions */}
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              to="/night"
+              className="surface-card animate-rise flex flex-col gap-2 rounded-2xl p-4"
+            >
+              <span className="flex size-10 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                <Dices className="size-5" strokeWidth={2} />
+              </span>
+              <span className="text-sm font-bold text-foreground">{t("game_modes")}</span>
+            </Link>
+            <Link
+              to="/deck"
+              className="surface-card animate-rise flex flex-col gap-2 rounded-2xl p-4"
+            >
+              <span className="flex size-10 items-center justify-center rounded-lg bg-berry/15 text-berry">
+                <Lock className="size-5" strokeWidth={2} />
+              </span>
+              <span className="text-sm font-bold text-foreground">{t("private_deck_short")}</span>
+              <span className="text-xs text-muted-foreground">{deck.length}</span>
+            </Link>
           </div>
 
           <section>
-            <SectionTitle>{t("tonight")}</SectionTitle>
-            <div className="grid grid-cols-2 gap-3">
-              <Link to="/deck">
-                <Panel className="h-full">
-                  <p className="text-2xl">🔐</p>
-                  <p className="mt-2 text-sm font-bold">{t("private_deck_short")}</p>
-                  <p className="text-xs text-muted-foreground">{deck.length}</p>
-                </Panel>
-              </Link>
-              <Panel className="h-full">
-                <p className="text-2xl">🎲</p>
-                <p className="mt-2 text-sm font-bold">{t("last_game")}</p>
-                <p className="text-xs text-muted-foreground">
-                  {couple.last_game_label
-                    ? t(`level_${couple.last_game_label}`)
-                    : t("no_last_game")}
-                </p>
-              </Panel>
+            <SectionTitle>{t("wallet")}</SectionTitle>
+            <WalletBar wallet={wallets.player1} />
+          </section>
+
+          <section>
+            <SectionTitle>{t("last_game")}</SectionTitle>
+            <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
+              <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-foreground">
+                <Shuffle className="size-5" strokeWidth={2} />
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {couple.last_game_label ? t(`level_${couple.last_game_label}`) : t("no_last_game")}
+              </span>
             </div>
           </section>
 
@@ -224,7 +245,7 @@ function Home() {
                 />
               ))}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">{t("achievements_soon")}</p>
+            <p className="mt-2 text-caption">{t("achievements_soon")}</p>
           </section>
         </div>
       </Screen>
@@ -235,9 +256,9 @@ function Home() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface/40 p-3">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-1 text-sm font-bold">{value}</p>
+    <div className="rounded-xl border border-border bg-muted/60 p-3">
+      <p className="text-caption">{label}</p>
+      <p className="mt-1 text-sm font-bold text-foreground">{value}</p>
     </div>
   );
 }

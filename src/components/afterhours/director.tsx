@@ -1,3 +1,4 @@
+import { Flame, Sparkles, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel } from "./base";
@@ -20,8 +21,9 @@ export function DirectorHeader({ onExit }: { onExit: () => void }) {
   const { t } = useI18n();
   return (
     <header className="sticky top-0 z-30 -mx-5 mb-4 flex items-center justify-between gap-3 border-b border-border bg-background/80 px-5 py-3 backdrop-blur-xl">
-      <span className="text-sm font-bold uppercase tracking-[0.2em] text-primary/90">
-        ✨ {t("director_title")}
+      <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.2em] text-primary">
+        <Sparkles className="size-4" strokeWidth={2} aria-hidden />
+        {t("director_title")}
       </span>
       <button
         type="button"
@@ -77,10 +79,13 @@ export function FireBoostCard({
     <Panel
       className={cn(
         "animate-rise space-y-3 text-center",
-        armed && "border-primary/60 shadow-[0_0_0_1px_hsl(var(--primary)/0.35)]",
+        armed && "border-primary shadow-accent ring-1 ring-primary/30",
       )}
     >
-      <p className="text-sm font-bold">🔥 {t("fire_boost_title")}</p>
+      <p className="flex items-center justify-center gap-1.5 text-sm font-bold text-foreground">
+        <Flame className="size-4 text-accent" strokeWidth={2} aria-hidden />
+        {t("fire_boost_title")}
+      </p>
       <p className="text-xs text-muted-foreground">{t("fire_boost_body")}</p>
       <p className="text-xs font-semibold tabular-nums">
         {t("fire_boost_tokens").replace("{count}", String(fireTokens))}
@@ -98,7 +103,8 @@ export function FireBoostCard({
       ) : (
         <div className="grid gap-2">
           <AhButton variant="outline" size="md" block onClick={onArm}>
-            🔥 {t("fire_boost_activate")}
+            <Flame className="size-4" strokeWidth={2} aria-hidden />
+            {t("fire_boost_activate")}
           </AhButton>
           <p className="text-[11px] text-muted-foreground">{t("fire_boost_cost")}</p>
         </div>
@@ -329,18 +335,21 @@ export function FinalNightResult({
   const { t } = useI18n();
   const isTie = "tie" in winner && winner.tie;
   return (
-    <div className="animate-rise space-y-5">
-      <Panel className="space-y-4 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+    <div className="animate-scale-in space-y-5">
+      <div className="space-y-4 rounded-2xl bg-primary p-6 text-center shadow-elegant">
+        <p className="text-label uppercase tracking-[0.28em] text-primary-foreground/70">
           {t("director_night_over")}
         </p>
-        <div className="text-4xl" aria-hidden>
-          {isTie ? "❤️" : "👑"}
+        <div
+          className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary-foreground/15"
+          aria-hidden
+        >
+          <Trophy className="size-8 text-primary-foreground" strokeWidth={1.75} />
         </div>
-        <h1 className="text-2xl font-bold">
-          {isTie ? t("director_tie") : `${players[(winner as { slot: PlayerSlot }).slot].name} 👑`}
+        <h1 className="text-display text-primary-foreground">
+          {isTie ? t("director_tie") : players[(winner as { slot: PlayerSlot }).slot].name}
         </h1>
-      </Panel>
+      </div>
 
       <GameNightScoreboard players={players} wallets={wallets} />
 

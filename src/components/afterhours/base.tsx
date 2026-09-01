@@ -39,8 +39,7 @@ const ahButton = cva(
 );
 
 export interface AhButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof ahButton> {}
+  extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof ahButton> {}
 
 export function AhButton({ className, variant, size, block, ...props }: AhButtonProps) {
   return <button className={cn(ahButton({ variant, size, block }), className)} {...props} />;
@@ -124,11 +123,7 @@ export function Screen({
 }) {
   return (
     <main
-      className={cn(
-        "mx-auto min-h-screen w-full max-w-md pb-28",
-        padded && "px-5 pt-8",
-        className,
-      )}
+      className={cn("mx-auto min-h-screen w-full max-w-md pb-28", padded && "px-5 pt-8", className)}
     >
       {children}
     </main>
