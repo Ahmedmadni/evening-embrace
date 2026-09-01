@@ -33,7 +33,9 @@ import {
 import { loadKnowMeState } from "@/lib/game/knowMe";
 import { activePositionIds } from "@/lib/game/positionDeck";
 import { selectQuestion } from "@/lib/game/questions";
+import { armFireBoost, getActiveModifier } from "@/lib/game/rewardModifier";
 import { useStore } from "@/lib/game/store";
+
 import { useI18n } from "@/lib/i18n";
 import type { PlayerSlot } from "@/lib/game/types";
 
