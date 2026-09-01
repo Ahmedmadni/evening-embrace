@@ -332,7 +332,24 @@ function GameNightDirectorRoute() {
                   gameType={current.gameType}
                   player={current.playerId ? players[current.playerId] : undefined}
                   onStart={startRound}
+                  boost={
+                    current.playerId
+                      ? {
+                          fireTokens: wallets[current.playerId].fire_tokens,
+                          armed:
+                            boostArmed ||
+                            !!getActiveModifier({
+                              sessionId: director.sessionId,
+                              roundId: `round-${current.roundNumber}`,
+                              playerId: current.playerId,
+                            }),
+                          onArm: () => setBoostArmed(true),
+                          onDisarm: () => setBoostArmed(false),
+                        }
+                      : undefined
+                  }
                 />
+
               ) : current && current.status === "completed" ? (
                 <RoundSummary
                   gameType={current.gameType}
