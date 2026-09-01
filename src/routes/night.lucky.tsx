@@ -45,6 +45,7 @@ import {
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 import type { PlayerSlot } from "@/lib/game/types";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 
 export const Route = createFileRoute("/night/lucky")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -105,7 +106,12 @@ function LuckyRoute() {
   useEffect(() => {
     if (!storeHydrated || !session) return;
     const saved = loadLuckyRoundState();
-    if (saved && saved.source === source) {
+    // A "completed" round is a finished, dead record left behind by a prior
+    // Lucky round in the same Director session (the wheel's own storage key
+    // isn't scoped per-round) — resuming it here would render nothing, since
+    // no branch below handles status "completed", permanently stalling the
+    // Director on the next Lucky round. Only resume an in-progress round.
+    if (saved && saved.source === source && saved.status !== "completed") {
       // A refreshed mid-spin animation can't resume visually — the
       // outcome was already chosen, so jump straight to the result.
       const settled = saved.status === "spinning" ? finishSpin(saved) : saved;
@@ -254,8 +260,15 @@ function LuckyRoute() {
 
   const finish = useCallback(() => {
     setRound((prev) => (prev ? markCompleted(prev) : prev));
+    if (returnTo === "/night/play" && session) {
+      reportDirectorRoundResult(session.id, {
+        gameType: "lucky",
+        completed: true,
+        ...(round?.playerId ? { playerIds: [round.playerId] } : {}),
+      });
+    }
     navigate({ to: returnTo });
-  }, [navigate, returnTo]);
+  }, [navigate, returnTo, session, round]);
 
   if (!storeHydrated || !hydrated || !round) {
     return (
