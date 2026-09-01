@@ -102,9 +102,10 @@ export interface GameModeDef {
 
 export const GAME_MODES: GameModeDef[] = [
   { id: "couple_board", emoji: "🎲", status: "playable" },
-  { id: "know_me", emoji: "🧠", status: "coming_next" },
-  { id: "scratch_night", emoji: "🎴", status: "coming_next" },
-  { id: "dare_battle", emoji: "🔥", status: "coming_next" },
+  { id: "know_me", emoji: "🧠", status: "playable" },
+  { id: "position_cards", emoji: "🃏", status: "playable" },
+  { id: "scratch_night", emoji: "🎴", status: "playable" },
+  { id: "dare_battle", emoji: "🔥", status: "playable" },
   { id: "lucky_night", emoji: "🎰", status: "coming_next" },
 ];
 

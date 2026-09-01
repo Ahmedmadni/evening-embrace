@@ -13,6 +13,7 @@ import type {
   AppSettings,
   AppState,
   Couple,
+  CurrencyKey,
   DurationMode,
   GameLevel,
   GameSession,
@@ -33,6 +34,23 @@ const uid = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
+
+/** Pure — computes the mutual set from a session's own preferences/level, never from outside state. */
+function computeMutualIds(session: GameSession): string[] {
+  const a = session.preferences.player1 ?? {};
+  const b = session.preferences.player2 ?? {};
+  const level = session.game_level ?? "romantic";
+  return PREFERENCE_ITEMS.filter((item) => LEVEL_ORDER[item.minLevel] <= LEVEL_ORDER[level])
+    .filter((item) => {
+      const x = a[item.id];
+      const y = b[item.id];
+      if (x === "not_tonight" || y === "not_tonight") return false;
+      // Safe logic: both want, or one wants and the other is a maybe.
+      if (x === "want" && y === "want") return true;
+      return (x === "want" && y === "maybe") || (x === "maybe" && y === "want");
+    })
+    .map((i) => i.id);
+}
 
 const emptyWallet = (player_id: string): Wallet => ({
   player_id,
@@ -102,7 +120,6 @@ interface StoreValue {
   setLevel: (level: GameLevel) => void;
   ackAfterHours: () => void;
   setPreferences: (slot: PlayerSlot, answers: Record<string, PreferenceChoice>) => void;
-  computeMutuals: () => string[];
   activateSession: () => void;
   pauseSession: () => void;
   completeSession: () => void;
@@ -110,6 +127,13 @@ interface StoreValue {
   addPoints: (slot: PlayerSlot, points: number) => void;
   /** Grant any wallet currency (used by game engines). */
   grantCurrency: (slot: PlayerSlot, amounts: Partial<Omit<Wallet, "player_id">>) => void;
+  /**
+   * Safely decrements one currency. Never lets a balance go negative —
+   * returns false (no-op) if the player can't afford `amount`. Callers own
+   * idempotency at the round level (e.g. a `tokenConsumed` flag) — this
+   * helper just guards the wallet arithmetic itself.
+   */
+  spendCurrency: (slot: PlayerSlot, currency: CurrencyKey, amount: number) => boolean;
   /** Advance the round counter of the active session. */
   bumpRound: (round: number) => void;
   /** Record the winner of the active session (never random). */
@@ -226,34 +250,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setPreferences = useCallback<StoreValue["setPreferences"]>(
     (slot, answers) =>
-      withSession((session) => ({
-        ...session,
-        preferences: { ...session.preferences, [slot]: answers },
-      })),
+      withSession((session) => {
+        const next: GameSession = {
+          ...session,
+          preferences: { ...session.preferences, [slot]: answers },
+        };
+        // Atomic: the mutual set is derived from `next` (the session being
+        // constructed right now), never from a captured/stale closure —
+        // this is what makes it safe to read immediately after the call
+        // that stores the second player's answers.
+        return { ...next, mutual_preference_ids: computeMutualIds(next) };
+      }),
     [withSession],
   );
-
-  const computeMutuals = useCallback(() => {
-    const session = state.session;
-    if (!session) return [];
-    const a = session.preferences.player1 ?? {};
-    const b = session.preferences.player2 ?? {};
-    const level = session.game_level ?? "romantic";
-    const ids = PREFERENCE_ITEMS.filter(
-      (item) => LEVEL_ORDER[item.minLevel] <= LEVEL_ORDER[level],
-    )
-      .filter((item) => {
-        const x = a[item.id];
-        const y = b[item.id];
-        if (x === "not_tonight" || y === "not_tonight") return false;
-        // Safe logic: both want, or one wants and the other is a maybe.
-        if (x === "want" && y === "want") return true;
-        return (x === "want" && y === "maybe") || (x === "maybe" && y === "want");
-      })
-      .map((i) => i.id);
-    withSession((s) => ({ ...s, mutual_preference_ids: ids }));
-    return ids;
-  }, [state.session, withSession]);
 
   const activateSession = useCallback(
     () =>
@@ -305,11 +314,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       patch((s) => ({
         ...s,
         session: s.session
-          ? { ...s.session, scores: { ...s.session.scores, [slot]: s.session.scores[slot] + points } }
+          ? {
+              ...s.session,
+              scores: {
+                ...s.session.scores,
+                [slot]: Math.max(0, s.session.scores[slot] + points),
+              },
+            }
           : s.session,
         wallets: {
           ...s.wallets,
-          [slot]: { ...s.wallets[slot], love_points: s.wallets[slot].love_points + points },
+          [slot]: {
+            ...s.wallets[slot],
+            love_points: Math.max(0, s.wallets[slot].love_points + points),
+          },
         },
       })),
     [patch],
@@ -334,6 +352,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         };
       }),
     [patch],
+  );
+
+  const spendCurrency = useCallback<StoreValue["spendCurrency"]>(
+    (slot, currency, amount) => {
+      if (amount <= 0) return true;
+      if (state.wallets[slot][currency] < amount) return false;
+      patch((s) => {
+        const w = s.wallets[slot];
+        if (w[currency] < amount) return s; // race guard — never go negative
+        return {
+          ...s,
+          wallets: { ...s.wallets, [slot]: { ...w, [currency]: w[currency] - amount } },
+        };
+      });
+      return true;
+    },
+    [state.wallets, patch],
   );
 
   const bumpRound = useCallback<StoreValue["bumpRound"]>(
@@ -432,13 +467,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLevel,
       ackAfterHours,
       setPreferences,
-      computeMutuals,
       activateSession,
       pauseSession,
       completeSession,
       cancelSession,
       addPoints,
       grantCurrency,
+      spendCurrency,
       bumpRound,
       setWinner,
       upsertCard,
@@ -458,13 +493,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLevel,
       ackAfterHours,
       setPreferences,
-      computeMutuals,
       activateSession,
       pauseSession,
       completeSession,
       cancelSession,
       addPoints,
       grantCurrency,
+      spendCurrency,
       bumpRound,
       setWinner,
       upsertCard,

@@ -58,7 +58,7 @@ export function GameHeader({
         <button
           type="button"
           onClick={onExit}
-          className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground press"
+          className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground press"
         >
           {exitLabel}
         </button>

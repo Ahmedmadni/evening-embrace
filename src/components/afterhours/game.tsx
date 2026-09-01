@@ -324,7 +324,7 @@ export function GameModeCard({
         </p>
         {playable ? (
           <AhButton className="mt-3" size="sm" onClick={onPlay}>
-            🎲 {t("board_play")}
+            {emoji} {t("board_play")}
           </AhButton>
         ) : (
           <Pill className="mt-2" tone="muted">
