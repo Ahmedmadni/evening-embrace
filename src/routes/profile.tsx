@@ -194,7 +194,16 @@ function ProfilePage() {
                 </div>
                 <span className="text-xs font-semibold text-primary">{t("couple_connected")}</span>
               </div>
-            ) : couple?.pendingInviteCode ? (
+            ) : null}
+            {couple?.partnerId ? (
+              <Link
+                to="/night/remote"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground"
+              >
+                {t("remote_entry_title")}
+              </Link>
+            ) : null}
+            {couple?.partnerId ? null : couple?.pendingInviteCode ? (
               <div className="space-y-3">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {t("couple_invite_body")}

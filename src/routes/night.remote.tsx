@@ -1,0 +1,97 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
+import { BottomNavigation } from "@/components/afterhours/nav";
+import { useAuth } from "@/lib/auth/auth";
+import { useCouple } from "@/lib/auth/couple";
+import { useRemoteSession } from "@/lib/remote/remoteSession";
+import { useI18n } from "@/lib/i18n";
+
+export const Route = createFileRoute("/night/remote")({
+  head: () => ({
+    meta: [{ title: "اللعب عن بعد — AFTER HOURS" }],
+  }),
+  component: RemoteLobbyPage,
+});
+
+function RemoteLobbyPage() {
+  const { t } = useI18n();
+  const { user, remoteAvailable } = useAuth();
+  const { couple, partner } = useCouple();
+  const { loading, session, connected, isMyTurn, createOrResumeSession, cancelSession } =
+    useRemoteSession();
+
+  const linked = Boolean(couple?.partnerId);
+
+  useEffect(() => {
+    if (linked && !session && !loading) void createOrResumeSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked, session, loading]);
+
+  if (!remoteAvailable || !user) {
+    return (
+      <Screen>
+        <ScreenHeader eyebrow={t("app_name")} title={t("remote_lobby_title")} />
+        <div className="pt-10">
+          <EmptyState
+            emoji="🔒"
+            title={t("auth_section_title")}
+            body={t("auth_signed_out_body")}
+            action={
+              <Link to="/profile" className="text-sm font-semibold text-primary">
+                {t("join_go_profile")}
+              </Link>
+            }
+          />
+        </div>
+        <BottomNavigation />
+      </Screen>
+    );
+  }
+
+  if (!linked) {
+    return (
+      <Screen>
+        <ScreenHeader eyebrow={t("app_name")} title={t("remote_lobby_title")} />
+        <div className="pt-10">
+          <EmptyState
+            emoji="💌"
+            title={t("couple_section_title")}
+            body={t("couple_no_couple_body")}
+            action={
+              <Link to="/profile" className="text-sm font-semibold text-primary">
+                {t("join_go_profile")}
+              </Link>
+            }
+          />
+        </div>
+        <BottomNavigation />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <ScreenHeader eyebrow={t("app_name")} title={t("remote_lobby_title")} />
+      <Panel className="mt-6 space-y-4">
+        {loading || !session ? (
+          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm font-semibold">
+              {partner ? t("remote_both_connected") : t("remote_waiting_partner")}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {connected ? t("remote_status_active") : t("loading")}
+            </p>
+            <p className="text-sm">{isMyTurn ? t("remote_your_turn") : t("remote_partner_turn")}</p>
+            <AhButton variant="danger" block onClick={() => void cancelSession()}>
+              {t("remote_end_session")}
+            </AhButton>
+          </div>
+        )}
+      </Panel>
+      <BottomNavigation />
+    </Screen>
+  );
+}
