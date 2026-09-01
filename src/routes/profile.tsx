@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Moon, Pencil, Sun } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -91,18 +91,36 @@ function ProfilePage() {
         </div>
       </section>
 
+      {/* Theme */}
+      <section className="mt-6">
+        <SectionTitle>{t("theme")}</SectionTitle>
+        <div className="grid grid-cols-2 gap-3">
+          <SelectableCard
+            selected={settings.theme === "light"}
+            onClick={() => updateSettings({ theme: "light" })}
+          >
+            <span className="flex items-center gap-2 font-semibold">
+              <Sun className="size-4" strokeWidth={2} />
+              {t("theme_light")}
+            </span>
+          </SelectableCard>
+          <SelectableCard
+            selected={settings.theme === "dark"}
+            onClick={() => updateSettings({ theme: "dark" })}
+          >
+            <span className="flex items-center gap-2 font-semibold">
+              <Moon className="size-4" strokeWidth={2} />
+              {t("theme_dark")}
+            </span>
+          </SelectableCard>
+        </div>
+      </section>
+
       {/* Toggles */}
       <section className="mt-6">
         <SectionTitle>{t("profile_title")}</SectionTitle>
         <Panel className="divide-y divide-border/60 p-0">
-          {(
-            [
-              "sound",
-              "haptics",
-              "animations",
-              "hide_previews",
-            ] as const
-          ).map((key) => (
+          {(["sound", "haptics", "animations", "hide_previews"] as const).map((key) => (
             <div key={key} className="flex items-center justify-between gap-4 px-4 py-3.5">
               <span className="text-sm font-medium">{t(key)}</span>
               {toggle(key)}

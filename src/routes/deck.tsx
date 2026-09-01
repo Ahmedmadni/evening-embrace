@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Check, Clock, Plus, X } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -13,12 +14,7 @@ import { BottomNavigation } from "@/components/afterhours/nav";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CATEGORY_EMOJI, LEVELS, PREFERENCE_CATEGORIES } from "@/lib/game/constants";
 import { cardStatusKey, useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
@@ -88,7 +84,8 @@ function DeckPage() {
           <ScreenHeader eyebrow="Private Deck" title={t("deck_title")} subtitle={t("deck_sub")} />
 
           <AhButton block size="md" onClick={() => setDraft({ ...emptyDraft })}>
-            + {t("add_card")}
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+            {t("add_card")}
           </AhButton>
 
           {state.deck.length === 0 ? (
@@ -319,7 +316,11 @@ function DeckCardItem({
             </Pill>
           </div>
         </div>
-        <Switch checked={card.active} onCheckedChange={onToggleActive} aria-label={t("card_active")} />
+        <Switch
+          checked={card.active}
+          onCheckedChange={onToggleActive}
+          aria-label={t("card_active")}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-surface/30 p-3">
@@ -363,11 +364,11 @@ function ApprovalControl({
       <div className="flex gap-1">
         {(
           [
-            ["approved", "✅"],
-            ["rejected", "❌"],
-            ["pending", "⏳"],
-          ] as [ApprovalStatus, string][]
-        ).map(([s, emoji]) => (
+            ["approved", Check],
+            ["rejected", X],
+            ["pending", Clock],
+          ] as [ApprovalStatus, typeof Check][]
+        ).map(([s, Icon]) => (
           <button
             key={s}
             type="button"
@@ -375,11 +376,17 @@ function ApprovalControl({
             aria-label={t(s === "approved" ? "approve" : s === "rejected" ? "reject" : "pending")}
             onClick={() => onChange(s)}
             className={cn(
-              "min-h-9 flex-1 rounded-xl border text-sm press active:press-active",
-              status === s ? "border-primary/60 bg-primary/15" : "border-border bg-surface/40",
+              "flex min-h-9 flex-1 items-center justify-center rounded-xl border press active:press-active",
+              status === s
+                ? s === "approved"
+                  ? "border-success/60 bg-success/15 text-success"
+                  : s === "rejected"
+                    ? "border-destructive/60 bg-destructive/15 text-destructive"
+                    : "border-primary/60 bg-primary/15 text-primary"
+                : "border-border bg-surface/40 text-muted-foreground",
             )}
           >
-            {emoji}
+            <Icon className="size-4" strokeWidth={2.25} aria-hidden />
           </button>
         ))}
       </div>

@@ -44,7 +44,7 @@ export function LuckyPlayerSelector({
 
 /* ------------------------------------------------------------------- Wheel */
 
-const WHEEL_COLORS = ["#2a0f1e", "#3d1526"]; // burgundy alternation, dark base
+const WHEEL_COLORS = ["var(--color-plum)", "var(--color-berry)"]; // brand alternation, theme-aware
 const SIZE = 280;
 const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 6;
@@ -117,13 +117,16 @@ export function LuckyWheel({
         style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }}
       >
         <svg width="28" height="24" viewBox="0 0 28 24">
-          <polygon points="14,24 0,0 28,0" fill="var(--gold, #d4af6a)" />
+          <polygon points="14,24 0,0 28,0" fill="var(--color-coral)" />
         </svg>
       </div>
 
       <div
         className="absolute inset-0 rounded-full blur-2xl"
-        style={{ background: "radial-gradient(circle, rgba(212,175,106,0.25), transparent 70%)" }}
+        style={{
+          background:
+            "radial-gradient(circle, color-mix(in oklab, var(--color-coral) 30%, transparent), transparent 70%)",
+        }}
         aria-hidden
       />
 
@@ -148,8 +151,8 @@ export function LuckyWheel({
           cx={CENTER}
           cy={CENTER}
           r={RADIUS + 4}
-          fill="#1a0a12"
-          stroke="#d4af6a"
+          fill="var(--color-plum-strong)"
+          stroke="var(--color-coral)"
           strokeWidth={2}
         />
         {LUCKY_OUTCOMES.map((o, i) => {
@@ -160,7 +163,7 @@ export function LuckyWheel({
               <path
                 d={sectorPath(start, end)}
                 fill={WHEEL_COLORS[i % 2]}
-                stroke="#5a2338"
+                stroke="var(--color-plum-strong)"
                 strokeWidth={1}
               />
               <text
@@ -180,8 +183,8 @@ export function LuckyWheel({
           cx={CENTER}
           cy={CENTER}
           r={SIZE * 0.14}
-          fill="#2a0f1e"
-          stroke="#d4af6a"
+          fill="var(--color-plum)"
+          stroke="var(--color-coral)"
           strokeWidth={2}
         />
       </svg>

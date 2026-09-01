@@ -61,14 +61,39 @@ const emptyWallet = (player_id: string): Wallet => ({
 });
 
 const DEFAULT_ACHIEVEMENTS: Achievement[] = [
-  { id: "first_night", title_ar: "أول ليلة", title_en: "First night", emoji: "🌙", unlocked: false },
-  { id: "streak_3", title_ar: "٣ ليالٍ متتالية", title_en: "3 night streak", emoji: "🔥", unlocked: false },
-  { id: "first_card", title_ar: "أول بطاقة خاصة", title_en: "First private card", emoji: "🎴", unlocked: false },
-  { id: "mutual_master", title_ar: "توافق تام", title_en: "Perfect match", emoji: "💞", unlocked: false },
+  {
+    id: "first_night",
+    title_ar: "أول ليلة",
+    title_en: "First night",
+    emoji: "🌙",
+    unlocked: false,
+  },
+  {
+    id: "streak_3",
+    title_ar: "٣ ليالٍ متتالية",
+    title_en: "3 night streak",
+    emoji: "🔥",
+    unlocked: false,
+  },
+  {
+    id: "first_card",
+    title_ar: "أول بطاقة خاصة",
+    title_en: "First private card",
+    emoji: "🎴",
+    unlocked: false,
+  },
+  {
+    id: "mutual_master",
+    title_ar: "توافق تام",
+    title_en: "Perfect match",
+    emoji: "💞",
+    unlocked: false,
+  },
 ];
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: "ar",
+  theme: "light",
   sound: true,
   haptics: true,
   animations: true,
@@ -142,7 +167,11 @@ interface StoreValue {
   upsertCard: (card: Partial<PrivateDeckCard> & { title: string }) => void;
   deleteCard: (id: string) => void;
   toggleCardActive: (id: string) => void;
-  setCardApproval: (id: string, slot: PlayerSlot, status: PrivateDeckCard["player1_status"]) => void;
+  setCardApproval: (
+    id: string,
+    slot: PlayerSlot,
+    status: PrivateDeckCard["player1_status"],
+  ) => void;
   /** settings */
   updateSettings: (patch: Partial<AppSettings>) => void;
   resetAll: () => void;
