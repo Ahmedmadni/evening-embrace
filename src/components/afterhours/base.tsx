@@ -16,14 +16,14 @@ import { useI18n } from "@/lib/i18n";
 /* ---------------------------------------------------------------- Button */
 
 const ahButton = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 rounded-2xl font-semibold press outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 active:press-active",
+  "relative inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold press outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:press-active",
   {
     variants: {
       variant: {
-        gold: "bg-gold text-primary-foreground shadow-gold",
-        wine: "bg-secondary text-secondary-foreground border border-border hover:bg-accent",
-        outline: "border border-border bg-surface/50 text-foreground hover:bg-surface-strong",
-        ghost: "text-muted-foreground hover:text-foreground hover:bg-surface/60",
+        gold: "bg-accent text-accent-foreground shadow-accent hover:bg-coral-strong",
+        wine: "bg-secondary text-secondary-foreground border border-border hover:bg-muted",
+        outline: "border border-border bg-surface text-foreground hover:bg-muted",
+        ghost: "text-muted-foreground hover:text-foreground hover:bg-muted",
         danger: "bg-destructive/15 text-destructive border border-destructive/40",
       },
       size: {
@@ -49,7 +49,7 @@ export function AhButton({ className, variant, size, block, ...props }: AhButton
 /* ------------------------------------------------------------------ Card */
 
 export function Panel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("surface-card rounded-3xl p-5", className)} {...props} />;
+  return <div className={cn("surface-card rounded-2xl p-5", className)} {...props} />;
 }
 
 export function SelectableCard({
@@ -63,10 +63,10 @@ export function SelectableCard({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "surface-card w-full rounded-3xl p-5 text-start press active:press-active",
+        "surface-card w-full rounded-2xl p-5 text-start press active:press-active",
         selected
-          ? "border-primary/60 shadow-gold ring-1 ring-primary/40"
-          : "hover:border-primary/25",
+          ? "border-primary bg-primary/[0.06] shadow-accent ring-1 ring-primary/30"
+          : "hover:border-primary/30",
         className,
       )}
       {...props}
@@ -92,12 +92,10 @@ export function ScreenHeader({
   return (
     <header className={cn("animate-rise space-y-2", className)}>
       {eyebrow ? (
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
-          {eyebrow}
-        </p>
+        <p className="text-label uppercase tracking-[0.22em] text-accent">{eyebrow}</p>
       ) : null}
-      <h1 className="text-2xl font-bold leading-snug text-foreground">{title}</h1>
-      {subtitle ? <p className="text-sm leading-relaxed text-muted-foreground">{subtitle}</p> : null}
+      <h1 className="text-h1 text-foreground">{title}</h1>
+      {subtitle ? <p className="text-body text-muted-foreground">{subtitle}</p> : null}
     </header>
   );
 }
@@ -159,7 +157,7 @@ export function ConfirmDialog({
   const { t } = useI18n();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-[22rem] rounded-3xl border-border bg-popover">
+      <AlertDialogContent className="max-w-[22rem] rounded-2xl border-border bg-popover">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-start text-lg">{title}</AlertDialogTitle>
           {body ? (
@@ -172,15 +170,15 @@ export function ConfirmDialog({
           <AlertDialogAction
             onClick={onConfirm}
             className={cn(
-              "min-h-12 rounded-2xl",
+              "min-h-12 rounded-xl",
               destructive
                 ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                : "bg-gold text-primary-foreground",
+                : "bg-accent text-accent-foreground",
             )}
           >
             {confirmLabel}
           </AlertDialogAction>
-          <AlertDialogCancel className="min-h-12 rounded-2xl border-border bg-surface text-foreground">
+          <AlertDialogCancel className="min-h-12 rounded-xl border-border bg-surface text-foreground">
             {t("cancel")}
           </AlertDialogCancel>
         </AlertDialogFooter>
@@ -203,9 +201,9 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold",
+        "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold",
         tone === "muted" && "bg-muted text-muted-foreground",
-        tone === "gold" && "bg-primary/15 text-primary",
+        tone === "gold" && "bg-accent/15 text-coral-strong",
         tone === "success" && "bg-success/15 text-success",
         tone === "danger" && "bg-destructive/15 text-destructive",
         className,
@@ -228,10 +226,12 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Panel className="flex flex-col items-center gap-3 py-10 text-center">
-      <div className="text-3xl">{emoji}</div>
-      <p className="font-semibold text-foreground">{title}</p>
-      {body ? <p className="text-sm text-muted-foreground">{body}</p> : null}
+    <Panel className="flex flex-col items-center gap-3 py-9 text-center">
+      <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
+        {emoji}
+      </div>
+      <p className="text-h3 text-foreground">{title}</p>
+      {body ? <p className="text-body text-muted-foreground">{body}</p> : null}
       {action}
     </Panel>
   );

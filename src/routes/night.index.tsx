@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -128,7 +129,7 @@ function NightHub() {
       <Screen>
         <div className="space-y-6">
           <header className="animate-rise flex items-center justify-between">
-            <h1 className="text-lg font-black tracking-[0.18em] text-gold">{t("hub_title")}</h1>
+            <h1 className="text-h2 text-foreground">{t("hub_title")}</h1>
             {levelDef ? (
               <span
                 className="rounded-full border border-border px-3 py-1 text-xs font-semibold"
@@ -160,11 +161,25 @@ function NightHub() {
             <WalletBar wallet={wallets.player1} compact />
           </section>
 
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/night/play" })}
+            className="press active:press-active animate-rise flex w-full items-center gap-4 rounded-2xl bg-primary p-5 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
+              <Sparkles className="size-7" strokeWidth={2} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-h3 text-primary-foreground">
+                {t("start_game_night")}
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-primary-foreground/75">
+                {t("start_game_night_sub")}
+              </span>
+            </span>
+          </button>
+
           <div className="space-y-3">
-            <AhButton block onClick={() => navigate({ to: "/night/play" })}>
-              ✨ {t("start_game_night")}
-            </AhButton>
-            <p className="text-center text-xs text-muted-foreground">{t("start_game_night_sub")}</p>
             <div className="grid grid-cols-2 gap-3">
               {session.status === "active" ? (
                 <AhButton variant="outline" size="md" block onClick={pauseSession}>
@@ -188,7 +203,7 @@ function NightHub() {
                 <GameModeCard
                   key={m.id}
                   id={m.id}
-                  emoji={m.emoji}
+                  icon={m.icon}
                   playable={m.status === "playable"}
                   onPlay={() =>
                     navigateStandalone(navigate, GAME_MODE_ROUTES[m.id] ?? "/night/board")

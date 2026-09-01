@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#141010" },
+      { name: "theme-color", content: "#FBF4EC" },
       { title: "AFTER HOURS — Just You Two" },
       {
         name: "description",
@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -116,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className="dark">
+    <html lang="ar" dir="rtl">
       <head>
         <HeadContent />
       </head>
@@ -131,14 +131,16 @@ function RootShell({ children }: { children: ReactNode }) {
 /** Keeps <html lang/dir> and motion preference in sync with app settings. */
 function AppShell() {
   const { state } = useStore();
-  const { language, animations } = state.settings;
+  const { language, animations, theme } = state.settings;
 
   useEffect(() => {
     const el = document.documentElement;
     el.lang = language;
     el.dir = language === "ar" ? "rtl" : "ltr";
     el.classList.toggle("no-motion", !animations);
-  }, [language, animations]);
+    el.classList.toggle("dark", theme === "dark");
+    el.setAttribute("data-theme", theme);
+  }, [language, animations, theme]);
 
   return (
     <I18nProvider lang={language}>

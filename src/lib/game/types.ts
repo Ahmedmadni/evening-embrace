@@ -99,6 +99,7 @@ export interface Achievement {
 
 export interface AppSettings {
   language: "ar" | "en";
+  theme: "light" | "dark";
   sound: boolean;
   haptics: boolean;
   animations: boolean;

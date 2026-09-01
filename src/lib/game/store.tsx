@@ -69,6 +69,7 @@ const DEFAULT_ACHIEVEMENTS: Achievement[] = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: "ar",
+  theme: "light",
   sound: true,
   haptics: true,
   animations: true,

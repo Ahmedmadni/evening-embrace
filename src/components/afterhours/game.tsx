@@ -1,3 +1,5 @@
+import { Heart, HelpCircle, X, type LucideIcon } from "lucide-react";
+import * as Icons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { Panel, Pill, SelectableCard, AhButton } from "./base";
@@ -8,6 +10,10 @@ import {
   LEVELS,
   PLAYER_COLOR_CLASS,
 } from "@/lib/game/constants";
+
+function iconFor(name: string): LucideIcon {
+  return (Icons as unknown as Record<string, LucideIcon>)[name] ?? Icons.Sparkles;
+}
 import type {
   DurationMode,
   GameLevel,
@@ -106,19 +112,22 @@ export function WalletBar({ wallet, compact }: { wallet: Wallet; compact?: boole
   const { t } = useI18n();
   return (
     <div className="flex items-center gap-2 overflow-x-auto">
-      {CURRENCIES.map((c) => (
-        <div
-          key={c.key}
-          className="surface-card flex shrink-0 items-center gap-2 rounded-full px-3 py-2"
-          title={t(c.key)}
-        >
-          <span aria-hidden>{c.emoji}</span>
-          <span className="text-sm font-bold tabular-nums">{wallet[c.key]}</span>
-          {!compact ? (
-            <span className="text-[11px] text-muted-foreground">{t(c.key)}</span>
-          ) : null}
-        </div>
-      ))}
+      {CURRENCIES.map((c) => {
+        const CIcon = iconFor(c.icon);
+        return (
+          <div
+            key={c.key}
+            className="surface-card flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5"
+            title={t(c.key)}
+          >
+            <CIcon className="size-3.5 text-accent" aria-hidden strokeWidth={2.25} />
+            <span className="text-sm font-bold tabular-nums">{wallet[c.key]}</span>
+            {!compact ? (
+              <span className="text-[11px] text-muted-foreground">{t(c.key)}</span>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -166,15 +175,16 @@ export function LevelSelector({
   const { t } = useI18n();
   return (
     <div className="grid gap-3">
-      {LEVELS.map((l) => (
+      {LEVELS.map((l) => {
+        const LevelIcon = iconFor(l.icon);
+        return (
         <SelectableCard key={l.key} selected={value === l.key} onClick={() => onChange(l.key)}>
           <div className="flex items-start gap-3">
             <span
-              className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl"
-              style={{ backgroundColor: `color-mix(in oklab, ${l.colorVar} 22%, transparent)` }}
-              aria-hidden
+              className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
+              style={{ backgroundColor: `color-mix(in oklab, ${l.colorVar} 20%, transparent)` }}
             >
-              {l.emoji}
+              <LevelIcon className="size-5" style={{ color: l.colorVar }} strokeWidth={2} aria-hidden />
             </span>
             <div className="min-w-0">
               <p className="text-base font-bold" style={{ color: l.colorVar }}>
@@ -186,17 +196,18 @@ export function LevelSelector({
             </div>
           </div>
         </SelectableCard>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
 /* -------------------------------------------------------- PreferenceCard */
 
-const CHOICES: { key: PreferenceChoice; emoji: string; labelKey: string }[] = [
-  { key: "want", emoji: "❤️", labelKey: "pref_want" },
-  { key: "maybe", emoji: "🤔", labelKey: "pref_maybe" },
-  { key: "not_tonight", emoji: "❌", labelKey: "pref_no" },
+const CHOICES: { key: PreferenceChoice; icon: LucideIcon; labelKey: string }[] = [
+  { key: "want", icon: Heart, labelKey: "pref_want" },
+  { key: "maybe", icon: HelpCircle, labelKey: "pref_maybe" },
+  { key: "not_tonight", icon: X, labelKey: "pref_no" },
 ];
 
 export function PreferenceCard({
@@ -214,7 +225,7 @@ export function PreferenceCard({
   return (
     <Panel className="animate-rise p-4">
       <div className="mb-3 flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-muted text-lg" aria-hidden>
+        <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-lg" aria-hidden>
           {CATEGORY_EMOJI[category]}
         </span>
         <div className="min-w-0">
@@ -230,13 +241,13 @@ export function PreferenceCard({
             aria-pressed={value === c.key}
             onClick={() => onChange(c.key)}
             className={cn(
-              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl border text-[11px] font-semibold press active:press-active",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-semibold press active:press-active",
               value === c.key
-                ? "border-primary/60 bg-primary/15 text-primary"
-                : "border-border bg-surface/40 text-muted-foreground",
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-surface text-muted-foreground hover:bg-muted",
             )}
           >
-            <span aria-hidden>{c.emoji}</span>
+            <c.icon className="size-4" strokeWidth={2.25} aria-hidden />
             {t(c.labelKey)}
           </button>
         ))}
@@ -302,29 +313,30 @@ export function GameProgress({ current, total }: { current: number; total: numbe
 
 export function GameModeCard({
   id,
-  emoji,
+  icon,
   playable,
   onPlay,
 }: {
   id: string;
-  emoji: string;
+  icon: string;
   playable?: boolean;
   onPlay?: () => void;
 }) {
   const { t } = useI18n();
+  const ModeIcon = iconFor(icon);
   return (
     <Panel className={cn("animate-rise flex items-start gap-3 p-4", !playable && "opacity-90")}>
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-xl" aria-hidden>
-        {emoji}
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <ModeIcon className="size-6" strokeWidth={2} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold">{t(`mode_${id}`)}</p>
+        <p className="text-h3">{t(`mode_${id}`)}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
           {t(`mode_${id}_desc`)}
         </p>
         {playable ? (
           <AhButton className="mt-3" size="sm" onClick={onPlay}>
-            {emoji} {t("board_play")}
+            {t("board_play")}
           </AhButton>
         ) : (
           <Pill className="mt-2" tone="muted">
@@ -355,7 +367,7 @@ export function RewardBadge({
       )}
     >
       <span className="text-xl" aria-hidden>
-        {unlocked ? emoji : "🔒"}
+        {unlocked ? emoji : <Icons.Lock className="size-4 text-muted-foreground" strokeWidth={2} />}
       </span>
       <span className="text-[11px] font-semibold leading-tight text-muted-foreground">{label}</span>
     </div>
