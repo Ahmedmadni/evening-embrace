@@ -197,16 +197,38 @@ async function run() {
     // Roll up to 4 times (two pieces to finish, possibly needing a pick each time).
     for (let i = 0; i < 4; i++) {
       if ((await page.getByText("فوز! 🏆").count()) > 0) break;
+      // The first piece to finish triggers a first-finish-bonus BoardEvent
+      // modal ("ماذا حدث؟") that overlays the dice button until dismissed.
+      const eventCloseBtn = page.getByRole("button", { name: "استكمال الجلسة" });
+      if (await eventCloseBtn.count()) {
+        await eventCloseBtn.click();
+        await page.waitForTimeout(300);
+      }
       const rollBtn = page.getByRole("button", { name: "ارمِ النرد" });
       if (!(await rollBtn.count())) break;
+      await rollBtn.waitFor({ state: "attached" });
+      // Wait out the ~600ms roll animation lock before the next click.
+      await page.waitForFunction(
+        (label) => {
+          const btn = [...document.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === label);
+          return btn && !btn.disabled;
+        },
+        "ارمِ النرد",
+        { timeout: 5000 },
+      ).catch(() => {});
       await rollBtn.click();
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(800);
       if ((await page.getByText("اختر القطعة التي تريد تحريكها").count()) > 0) {
-        const pieceBtn = page.locator('[aria-label*="a"], [aria-label*="b"]').first();
-        const anyBtn = (await pieceBtn.count()) ? pieceBtn : page.locator("main button").nth(1);
-        if (await anyBtn.count()) await anyBtn.click();
+        const pieceBtn = page.getByRole("button", { name: /^A ·|^B ·/ }).first();
+        if (await pieceBtn.count()) await pieceBtn.click();
         await page.waitForTimeout(400);
       }
+    }
+    // Dismiss a final event modal if the winning roll also opened one.
+    const finalEventClose = page.getByRole("button", { name: "استكمال الجلسة" });
+    if (await finalEventClose.count()) {
+      await finalEventClose.click();
+      await page.waitForTimeout(300);
     }
     const won = (await page.getByText("فوز! 🏆").count()) > 0;
     log("Board win reached via forced near-finish state", won);
