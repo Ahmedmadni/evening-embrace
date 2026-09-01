@@ -186,7 +186,10 @@ async function run() {
       b.turn = "player1";
       b.awaiting_pick = false;
       b.winner = null;
-      b.rolls = 10;
+      // Keep rolls at 0: rolls>0 with no winner triggers the "resume
+      // unfinished board" dialog on mount instead of rendering the board
+      // directly — not what this deterministic-win check needs.
+      b.rolls = 0;
       localStorage.setItem("after-hours:board:v1", JSON.stringify(b));
     });
     await goto(page, `${BASE}/night/board?source=director&returnTo=%2Fnight%2Fplay`);
