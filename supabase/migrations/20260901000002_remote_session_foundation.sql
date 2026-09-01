@@ -76,6 +76,12 @@ begin
     raise exception 'couple not fully linked';
   end if;
 
+  -- Transaction-scoped advisory lock keyed on couple_id: two concurrent
+  -- calls for the same couple serialize here, so the second call's
+  -- SELECT below sees the first call's INSERT instead of racing it and
+  -- hitting the partial unique index's unique_violation.
+  perform pg_advisory_xact_lock(hashtextextended(my_couple_id::text, 0));
+
   select id into existing_id
   from public.remote_game_sessions
   where couple_id = my_couple_id and status = 'active';
@@ -221,8 +227,13 @@ begin
   returning * into result;
 
   if result is null then
-    -- Idempotent: already cancelled/completed or not a member — no error.
-    select * into result from public.remote_game_sessions where id = session_id;
+    -- Idempotent for the caller's own couple only: re-check membership
+    -- explicitly so this fallback can never return another couple's row
+    -- (this function is SECURITY DEFINER and would otherwise bypass RLS).
+    select * into result
+    from public.remote_game_sessions s
+    where s.id = session_id
+      and public.is_couple_member(s.couple_id);
   end if;
 
   return result;
