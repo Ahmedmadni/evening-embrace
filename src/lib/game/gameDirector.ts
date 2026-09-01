@@ -323,9 +323,16 @@ export function currentRoundRecord(state: GameDirectorState): DirectorRoundRecor
   return state.history[state.history.length - 1] ?? null;
 }
 
+/**
+ * True only once a round has actually been launched into its mini-game
+ * route (`status === "active"`) and the player is back at /night/play
+ * without having reported completion — i.e. abandoned mid-play (#52).
+ * A merely-selected `"pending"` round (not yet started) is NOT unfinished
+ * — that's the normal state the reveal screen (`NextGameReveal`) shows.
+ */
 export function isUnfinishedRound(state: GameDirectorState): boolean {
   const current = currentRoundRecord(state);
-  return !!current && current.status !== "completed";
+  return !!current && current.status === "active";
 }
 
 /* ------------------------------------------------------------ persistence */
