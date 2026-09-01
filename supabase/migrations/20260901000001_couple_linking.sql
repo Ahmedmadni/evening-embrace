@@ -30,7 +30,7 @@ create table if not exists public.couple_invitations (
   couple_id uuid not null references public.couples (id) on delete cascade,
   inviter_id uuid not null references auth.users (id) on delete cascade,
   invitee_email text,
-  invite_code text not null unique default encode(gen_random_bytes(9), 'base64'),
+  invite_code text not null unique default encode(gen_random_bytes(16), 'hex'),
   status text not null default 'pending' check (status in ('pending', 'accepted', 'cancelled', 'expired')),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '7 days'),
@@ -43,16 +43,35 @@ create unique index if not exists couple_invitations_one_pending_per_couple
   on public.couple_invitations (couple_id)
   where status = 'pending';
 
+-- ------------------------------------------------------ membership helper
+--
+-- SECURITY DEFINER + a fixed search_path lets this run outside RLS, so
+-- policies can call it without re-entering RLS on couple_members (which
+-- would otherwise self-reference and recurse).
+
+create or replace function public.is_couple_member(target_couple_id uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.couple_members m
+    where m.couple_id = target_couple_id and m.user_id = auth.uid()
+  );
+$$;
+
+revoke execute on function public.is_couple_member(uuid) from public;
+grant execute on function public.is_couple_member(uuid) to authenticated;
+
 -- ---------------------------------------------------------------- RLS
 
 drop policy if exists "couples_select_member" on public.couples;
 create policy "couples_select_member"
   on public.couples for select
   to authenticated
-  using (exists (
-    select 1 from public.couple_members m
-    where m.couple_id = couples.id and m.user_id = auth.uid()
-  ));
+  using (public.is_couple_member(id));
 
 -- No direct INSERT/UPDATE policies: couples are only created/mutated
 -- through the SECURITY DEFINER RPCs below.
@@ -61,10 +80,7 @@ drop policy if exists "couple_members_select_own_couple" on public.couple_member
 create policy "couple_members_select_own_couple"
   on public.couple_members for select
   to authenticated
-  using (exists (
-    select 1 from public.couple_members m
-    where m.couple_id = couple_members.couple_id and m.user_id = auth.uid()
-  ));
+  using (public.is_couple_member(couple_id));
 
 drop policy if exists "couple_invitations_select_own" on public.couple_invitations;
 create policy "couple_invitations_select_own"
@@ -72,10 +88,7 @@ create policy "couple_invitations_select_own"
   to authenticated
   using (
     inviter_id = auth.uid()
-    or exists (
-      select 1 from public.couple_members m
-      where m.couple_id = couple_invitations.couple_id and m.user_id = auth.uid()
-    )
+    or public.is_couple_member(couple_id)
   );
 
 -- Acceptance happens exclusively via accept_couple_invitation(); invitees
@@ -178,8 +191,10 @@ begin
     raise exception 'invitation not available';
   end if;
 
+  -- Not persisted here: raising inside this transaction would roll back
+  -- any update anyway. Rejecting is sufficient; a status flip to
+  -- 'expired' can be swept by a separate job later if ever needed.
   if inv.expires_at < now() then
-    update public.couple_invitations set status = 'expired' where id = inv.id;
     raise exception 'invitation expired';
   end if;
 
@@ -268,6 +283,12 @@ begin
     where m.couple_id = target_couple_id;
 end;
 $$;
+
+revoke execute on function public.create_couple() from public;
+revoke execute on function public.create_couple_invitation(text) from public;
+revoke execute on function public.accept_couple_invitation(text) from public;
+revoke execute on function public.get_my_couple() from public;
+revoke execute on function public.get_couple_summary(uuid) from public;
 
 grant execute on function public.create_couple() to authenticated;
 grant execute on function public.create_couple_invitation(text) to authenticated;
