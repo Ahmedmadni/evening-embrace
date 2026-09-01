@@ -14,6 +14,7 @@ import { Route as DeckRouteImport } from './routes/deck'
 import { Route as NightRouteImport } from './routes/night'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as NightIndexRouteImport } from './routes/night.index'
 import { Route as NightBoardRouteImport } from './routes/night.board'
 import { Route as NightDareRouteImport } from './routes/night.dare'
@@ -49,6 +50,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const SetupRoute = SetupRouteImport.update({
   id: '/setup',
   path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinCodeRoute = JoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NightIndexRoute = NightIndexRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/night': typeof NightRouteWithChildren
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/deck': typeof DeckRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/night': typeof NightRouteWithChildren
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/night'
     | '/profile'
     | '/setup'
+    | '/join/$code'
     | '/night/board'
     | '/night/dare'
     | '/night/engine'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/deck'
     | '/profile'
     | '/setup'
+    | '/join/$code'
     | '/night/board'
     | '/night/dare'
     | '/night/engine'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/night'
     | '/profile'
     | '/setup'
+    | '/join/$code'
     | '/night/board'
     | '/night/dare'
     | '/night/engine'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   NightRoute: typeof NightRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
+  JoinCodeRoute: typeof JoinCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -260,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join/$code': {
+      id: '/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof JoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/night/': {
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   NightRoute: NightRouteWithChildren,
   ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
+  JoinCodeRoute: JoinCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

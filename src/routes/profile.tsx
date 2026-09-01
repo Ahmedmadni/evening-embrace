@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Moon, Pencil, Sun } from "lucide-react";
+import { Check, Copy, Moon, Pencil, Sun } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -15,6 +15,7 @@ import { BottomNavigation } from "@/components/afterhours/nav";
 import { Switch } from "@/components/ui/switch";
 import { useStore } from "@/lib/game/store";
 import { useAuth } from "@/lib/auth/auth";
+import { useCouple } from "@/lib/auth/couple";
 import { useI18n } from "@/lib/i18n";
 import type { AppSettings } from "@/lib/game/types";
 
@@ -37,6 +38,9 @@ function ProfilePage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const { loading, user, profile, remoteAvailable, signInWithGoogle, signOut } = useAuth();
   const [authError, setAuthError] = useState<string | null>(null);
+  const { loading: coupleLoading, couple, partner, createCouple, createInvitation } = useCouple();
+  const [coupleError, setCoupleError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const { players, settings } = state;
 
@@ -165,6 +169,89 @@ function ProfilePage() {
                 {authError ? <p className="text-xs text-destructive">{authError}</p> : null}
               </div>
             )}
+          </Panel>
+        </section>
+      ) : null}
+
+      {/* Couple linking */}
+      {remoteAvailable && user ? (
+        <section className="mt-6">
+          <SectionTitle>{t("couple_section_title")}</SectionTitle>
+          <Panel className="space-y-3">
+            {coupleLoading ? (
+              <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            ) : couple?.partnerId ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {partner?.avatarUrl ? (
+                    <img
+                      src={partner.avatarUrl}
+                      alt=""
+                      className="size-10 rounded-full object-cover"
+                    />
+                  ) : null}
+                  <span className="text-sm font-semibold">{partner?.displayName || ""}</span>
+                </div>
+                <span className="text-xs font-semibold text-primary">{t("couple_connected")}</span>
+              </div>
+            ) : couple?.pendingInviteCode ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t("couple_invite_body")}
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 truncate rounded-lg bg-muted px-3 py-2 text-xs">
+                    {`${typeof window !== "undefined" ? window.location.origin : ""}/join/${couple.pendingInviteCode}`}
+                  </code>
+                  <AhButton
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      const link = `${window.location.origin}/join/${couple.pendingInviteCode}`;
+                      await navigator.clipboard.writeText(link);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                  >
+                    {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                    {copied ? t("couple_invite_copied") : t("couple_invite_copy")}
+                  </AhButton>
+                </div>
+              </div>
+            ) : couple ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t("couple_invite_body")}
+                </p>
+                <AhButton
+                  block
+                  onClick={async () => {
+                    setCoupleError(null);
+                    const { error } = await createInvitation();
+                    if (error) setCoupleError(t("couple_error"));
+                  }}
+                >
+                  {t("couple_invite_generate")}
+                </AhButton>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t("couple_no_couple_body")}
+                </p>
+                <AhButton
+                  block
+                  onClick={async () => {
+                    setCoupleError(null);
+                    const { error } = await createCouple();
+                    if (error) setCoupleError(t("couple_error"));
+                  }}
+                >
+                  {t("couple_create_cta")}
+                </AhButton>
+              </div>
+            )}
+            {coupleError ? <p className="text-xs text-destructive">{coupleError}</p> : null}
           </Panel>
         </section>
       ) : null}
