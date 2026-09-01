@@ -96,13 +96,22 @@ function navigateToGame(
 function GameNightDirectorRoute() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { state, hydrated: storeHydrated, completeSession, setWinner } = useStore();
+  const {
+    state,
+    hydrated: storeHydrated,
+    completeSession,
+    setWinner,
+    spendCurrency,
+  } = useStore();
   const { session, players, wallets } = state;
 
   const [director, setDirector] = useState<GameDirectorState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  /** Pre-start intent only — no token is spent while this is true. */
+  const [boostArmed, setBoostArmed] = useState(false);
+
   const actionLockRef = useRef(false);
   useEffect(() => {
     actionLockRef.current = false;
