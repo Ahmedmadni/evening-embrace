@@ -163,6 +163,12 @@ async function run() {
     await waitHydrated(page);
     log("Navigated into /night/board with source=director", page.url().includes("/night/board?source=director"), page.url());
 
+    // The board is created client-side on mount and persisted a tick later
+    // — wait for that write before mutating it, instead of racing it.
+    await page
+      .waitForFunction(() => !!localStorage.getItem("after-hours:board:v1"), { timeout: 8000 })
+      .catch(() => {});
+
     // Place both of player1's pieces one step from the finish so a single
     // roll each finishes the race — exercises the real movePiece/hasWon
     // path without a 30+ roll simulation.
