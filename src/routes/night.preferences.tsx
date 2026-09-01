@@ -22,13 +22,13 @@ export const Route = createFileRoute("/night/preferences")({
 type Phase = "pass1" | "p1" | "pass2" | "p2" | "result";
 
 function PreferencesFlow() {
-  const { state, hydrated, setPreferences, computeMutuals, activateSession } = useStore();
+  const { state, hydrated, setPreferences, activateSession } = useStore();
   const { t } = useI18n();
   const navigate = useNavigate();
 
   const [phase, setPhase] = useState<Phase>("pass1");
   const [answers, setAnswers] = useState<Record<string, PreferenceChoice>>({});
-  const [mutualCount, setMutualCount] = useState(0);
+  const mutualCount = state.session?.mutual_preference_ids.length ?? 0;
 
   const level = state.session?.game_level ?? "romantic";
   const items = useMemo(
@@ -60,8 +60,9 @@ function PreferencesFlow() {
     if (slot === "player1") {
       setPhase("pass2");
     } else {
-      // computeMutuals reads the store; run it after state commit.
-      setTimeout(() => setMutualCount(computeMutuals().length), 0);
+      // setPreferences computes mutual_preference_ids atomically from the
+      // session it just built, so the store already holds the correct
+      // result by the time this re-renders — no timeout needed.
       setPhase("result");
     }
   };

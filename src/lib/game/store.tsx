@@ -35,6 +35,23 @@ const uid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
+/** Pure — computes the mutual set from a session's own preferences/level, never from outside state. */
+function computeMutualIds(session: GameSession): string[] {
+  const a = session.preferences.player1 ?? {};
+  const b = session.preferences.player2 ?? {};
+  const level = session.game_level ?? "romantic";
+  return PREFERENCE_ITEMS.filter((item) => LEVEL_ORDER[item.minLevel] <= LEVEL_ORDER[level])
+    .filter((item) => {
+      const x = a[item.id];
+      const y = b[item.id];
+      if (x === "not_tonight" || y === "not_tonight") return false;
+      // Safe logic: both want, or one wants and the other is a maybe.
+      if (x === "want" && y === "want") return true;
+      return (x === "want" && y === "maybe") || (x === "maybe" && y === "want");
+    })
+    .map((i) => i.id);
+}
+
 const emptyWallet = (player_id: string): Wallet => ({
   player_id,
   love_points: 0,
@@ -103,7 +120,6 @@ interface StoreValue {
   setLevel: (level: GameLevel) => void;
   ackAfterHours: () => void;
   setPreferences: (slot: PlayerSlot, answers: Record<string, PreferenceChoice>) => void;
-  computeMutuals: () => string[];
   activateSession: () => void;
   pauseSession: () => void;
   completeSession: () => void;
@@ -234,34 +250,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setPreferences = useCallback<StoreValue["setPreferences"]>(
     (slot, answers) =>
-      withSession((session) => ({
-        ...session,
-        preferences: { ...session.preferences, [slot]: answers },
-      })),
+      withSession((session) => {
+        const next: GameSession = {
+          ...session,
+          preferences: { ...session.preferences, [slot]: answers },
+        };
+        // Atomic: the mutual set is derived from `next` (the session being
+        // constructed right now), never from a captured/stale closure —
+        // this is what makes it safe to read immediately after the call
+        // that stores the second player's answers.
+        return { ...next, mutual_preference_ids: computeMutualIds(next) };
+      }),
     [withSession],
   );
-
-  const computeMutuals = useCallback(() => {
-    const session = state.session;
-    if (!session) return [];
-    const a = session.preferences.player1 ?? {};
-    const b = session.preferences.player2 ?? {};
-    const level = session.game_level ?? "romantic";
-    const ids = PREFERENCE_ITEMS.filter(
-      (item) => LEVEL_ORDER[item.minLevel] <= LEVEL_ORDER[level],
-    )
-      .filter((item) => {
-        const x = a[item.id];
-        const y = b[item.id];
-        if (x === "not_tonight" || y === "not_tonight") return false;
-        // Safe logic: both want, or one wants and the other is a maybe.
-        if (x === "want" && y === "want") return true;
-        return (x === "want" && y === "maybe") || (x === "maybe" && y === "want");
-      })
-      .map((i) => i.id);
-    withSession((s) => ({ ...s, mutual_preference_ids: ids }));
-    return ids;
-  }, [state.session, withSession]);
 
   const activateSession = useCallback(
     () =>
@@ -466,7 +467,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLevel,
       ackAfterHours,
       setPreferences,
-      computeMutuals,
       activateSession,
       pauseSession,
       completeSession,
@@ -493,7 +493,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLevel,
       ackAfterHours,
       setPreferences,
-      computeMutuals,
       activateSession,
       pauseSession,
       completeSession,
