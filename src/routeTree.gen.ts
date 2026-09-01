@@ -19,6 +19,8 @@ import { Route as NightBoardRouteImport } from './routes/night.board'
 import { Route as NightDareRouteImport } from './routes/night.dare'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
 import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
+import { Route as NightLuckyRouteImport } from './routes/night.lucky'
+import { Route as NightPlayRouteImport } from './routes/night.play'
 import { Route as NightPositionsRouteImport } from './routes/night.positions'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
 import { Route as NightScratchRouteImport } from './routes/night.scratch'
@@ -74,6 +76,16 @@ const NightKnowMeRoute = NightKnowMeRouteImport.update({
   path: '/know-me',
   getParentRoute: () => NightRoute,
 } as any)
+const NightLuckyRoute = NightLuckyRouteImport.update({
+  id: '/lucky',
+  path: '/lucky',
+  getParentRoute: () => NightRoute,
+} as any)
+const NightPlayRoute = NightPlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightPositionsRoute = NightPositionsRouteImport.update({
   id: '/positions',
   path: '/positions',
@@ -105,6 +117,8 @@ export interface FileRoutesByFullPath {
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
+  '/night/lucky': typeof NightLuckyRoute
+  '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/scratch': typeof NightScratchRoute
@@ -120,6 +134,8 @@ export interface FileRoutesByTo {
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
+  '/night/lucky': typeof NightLuckyRoute
+  '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/scratch': typeof NightScratchRoute
@@ -137,6 +153,8 @@ export interface FileRoutesById {
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
+  '/night/lucky': typeof NightLuckyRoute
+  '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
   '/night/scratch': typeof NightScratchRoute
@@ -155,6 +173,8 @@ export interface FileRouteTypes {
     | '/night/dare'
     | '/night/engine'
     | '/night/know-me'
+    | '/night/lucky'
+    | '/night/play'
     | '/night/positions'
     | '/night/preferences'
     | '/night/scratch'
@@ -170,6 +190,8 @@ export interface FileRouteTypes {
     | '/night/dare'
     | '/night/engine'
     | '/night/know-me'
+    | '/night/lucky'
+    | '/night/play'
     | '/night/positions'
     | '/night/preferences'
     | '/night/scratch'
@@ -186,6 +208,8 @@ export interface FileRouteTypes {
     | '/night/dare'
     | '/night/engine'
     | '/night/know-me'
+    | '/night/lucky'
+    | '/night/play'
     | '/night/positions'
     | '/night/preferences'
     | '/night/scratch'
@@ -273,6 +297,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightKnowMeRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/lucky': {
+      id: '/night/lucky'
+      path: '/lucky'
+      fullPath: '/night/lucky'
+      preLoaderRoute: typeof NightLuckyRouteImport
+      parentRoute: typeof NightRoute
+    }
+    '/night/play': {
+      id: '/night/play'
+      path: '/play'
+      fullPath: '/night/play'
+      preLoaderRoute: typeof NightPlayRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/positions': {
       id: '/night/positions'
       path: '/positions'
@@ -309,6 +347,8 @@ interface NightRouteChildren {
   NightDareRoute: typeof NightDareRoute
   NightEngineRoute: typeof NightEngineRoute
   NightKnowMeRoute: typeof NightKnowMeRoute
+  NightLuckyRoute: typeof NightLuckyRoute
+  NightPlayRoute: typeof NightPlayRoute
   NightPositionsRoute: typeof NightPositionsRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
   NightScratchRoute: typeof NightScratchRoute
@@ -321,6 +361,8 @@ const NightRouteChildren: NightRouteChildren = {
   NightDareRoute: NightDareRoute,
   NightEngineRoute: NightEngineRoute,
   NightKnowMeRoute: NightKnowMeRoute,
+  NightLuckyRoute: NightLuckyRoute,
+  NightPlayRoute: NightPlayRoute,
   NightPositionsRoute: NightPositionsRoute,
   NightPreferencesRoute: NightPreferencesRoute,
   NightScratchRoute: NightScratchRoute,

@@ -27,10 +27,16 @@ import {
   type PieceId,
   type WinnerRewardType,
 } from "@/lib/game/board";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/night/board")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    source: search["source"] === "director" ? ("director" as const) : ("standalone" as const),
+    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
+      "/night" | "/night/play",
+  }),
   head: () => ({
     meta: [
       { title: "Couple Board — AFTER HOURS" },
@@ -61,6 +67,7 @@ function loadBoard(sessionId: string): BoardState | null {
 }
 
 function CoupleBoardRoute() {
+  const { source, returnTo } = Route.useSearch();
   const { state, hydrated, grantCurrency, addPoints, bumpRound, setWinner, completeSession } =
     useStore();
   const { t } = useI18n();
@@ -75,12 +82,18 @@ function CoupleBoardRoute() {
   const [resumeAsk, setResumeAsk] = useState<BoardState | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // The board itself is the source of truth for director-mode once it
+  // exists (persists across the board→know-me/dare tile round-trip, which
+  // re-navigates to /night/board without necessarily repeating
+  // `source=director`) — the URL search param only decides it at creation.
+  const isDirector = board?.directorMode ?? source === "director";
+
   // Restore or create the board for the current session.
   useEffect(() => {
     if (!hydrated || !session || board) return;
     const saved = loadBoard(session.id);
     if (saved && !saved.winner && saved.rolls > 0) setResumeAsk(saved);
-    else setBoard(saved ?? createBoardState(session.id));
+    else setBoard(saved ?? createBoardState(session.id, source === "director"));
   }, [hydrated, session?.id]);
 
   // Persist on every change (resume works after reload).
@@ -120,11 +133,19 @@ function CoupleBoardRoute() {
       payout(slot, outcome.reward);
 
       if (outcome.won) {
-        setWinner(slot);
         buzz(60);
-        if (session && !outcome.state.round_committed) {
-          bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+        if (isDirector) {
+          // Director owns its own round counter and the Game Night winner
+          // is decided once at the end from cumulative Love Points (#33/#34)
+          // — a single Board round must never set the session-level winner
+          // or advance game_sessions.current_round.
           setBoard({ ...outcome.state, round_committed: true });
+        } else {
+          setWinner(slot);
+          if (session && !outcome.state.round_committed) {
+            bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+            setBoard({ ...outcome.state, round_committed: true });
+          }
         }
       }
 
@@ -139,7 +160,7 @@ function CoupleBoardRoute() {
         });
       }
     },
-    [payout, setWinner, buzz, session, bumpRound, t],
+    [payout, setWinner, buzz, session, bumpRound, t, isDirector],
   );
 
   const roll = useCallback(() => {
@@ -249,7 +270,9 @@ function CoupleBoardRoute() {
           body={t("board_resume_body")}
           confirmLabel={t("board_new_game")}
           onConfirm={() => {
-            setBoard(createBoardState(session.id));
+            setBoard(
+              createBoardState(session.id, resumeAsk?.directorMode ?? source === "director"),
+            );
             setResumeAsk(null);
           }}
         />
@@ -292,7 +315,12 @@ function CoupleBoardRoute() {
               <p className="text-sm text-muted-foreground">{t("know_me_board_cta_body")}</p>
               <AhButton
                 block
-                onClick={() => navigate({ to: "/night/know-me", search: { source: "board" } })}
+                onClick={() =>
+                  navigate({
+                    to: "/night/know-me",
+                    search: { source: "board", returnTo: "/night", player: null },
+                  })
+                }
               >
                 {t("know_me_board_cta_button")}
               </AhButton>
@@ -304,7 +332,12 @@ function CoupleBoardRoute() {
               <p className="text-sm text-muted-foreground">{t("dare_board_cta_body")}</p>
               <AhButton
                 block
-                onClick={() => navigate({ to: "/night/dare", search: { source: "board" } })}
+                onClick={() =>
+                  navigate({
+                    to: "/night/dare",
+                    search: { source: "board", returnTo: "/night", player: null },
+                  })
+                }
               >
                 {t("dare_board_cta_button")}
               </AhButton>
@@ -352,28 +385,48 @@ function CoupleBoardRoute() {
                 onClaim={claimReward}
               />
               <div className="grid gap-2 pt-2">
-                <AhButton block onClick={restart}>
-                  {t("board_play_again")}
-                </AhButton>
-                <AhButton
-                  variant="outline"
-                  size="md"
-                  block
-                  onClick={() => navigate({ to: "/night" })}
-                >
-                  {t("board_back_hub")}
-                </AhButton>
-                <AhButton
-                  variant="danger"
-                  size="md"
-                  block
-                  onClick={() => {
-                    completeSession();
-                    navigate({ to: "/" });
-                  }}
-                >
-                  {t("end_session")}
-                </AhButton>
+                {isDirector ? (
+                  <AhButton
+                    block
+                    onClick={() => {
+                      if (session && board.winner) {
+                        reportDirectorRoundResult(session.id, {
+                          gameType: "couple_board",
+                          completed: true,
+                          playerIds: [board.winner],
+                        });
+                      }
+                      navigate({ to: returnTo });
+                    }}
+                  >
+                    {t("director_back_to_director")}
+                  </AhButton>
+                ) : (
+                  <>
+                    <AhButton block onClick={restart}>
+                      {t("board_play_again")}
+                    </AhButton>
+                    <AhButton
+                      variant="outline"
+                      size="md"
+                      block
+                      onClick={() => navigate({ to: returnTo })}
+                    >
+                      {t("board_back_hub")}
+                    </AhButton>
+                    <AhButton
+                      variant="danger"
+                      size="md"
+                      block
+                      onClick={() => {
+                        completeSession();
+                        navigate({ to: "/" });
+                      }}
+                    >
+                      {t("end_session")}
+                    </AhButton>
+                  </>
+                )}
               </div>
             </Panel>
           ) : null}
@@ -399,7 +452,7 @@ function CoupleBoardRoute() {
         title={t("board_exit_confirm")}
         body={t("board_exit_body")}
         confirmLabel={t("board_exit")}
-        onConfirm={() => navigate({ to: "/night" })}
+        onConfirm={() => navigate({ to: returnTo })}
       />
     </>
   );

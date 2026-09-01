@@ -8,6 +8,7 @@ import {
   PositionImageError,
   PositionRevealCard,
 } from "@/components/afterhours/positions";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import {
   activePositionIds,
   loadPositionDeckState,
@@ -24,9 +25,14 @@ import {
   startPositionRound,
   type PositionRoundState,
 } from "@/lib/game/positionRound";
+import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/night/positions")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
+      "/night" | "/night/play",
+  }),
   head: () => ({
     meta: [
       { title: "Position Cards — AFTER HOURS" },
@@ -40,8 +46,18 @@ export const Route = createFileRoute("/night/positions")({
 });
 
 function PositionCardsRoute() {
+  const { returnTo } = Route.useSearch();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { state } = useStore();
+  const isDirector = returnTo === "/night/play";
+
+  const backToDirector = useCallback(() => {
+    if (isDirector && state.session) {
+      reportDirectorRoundResult(state.session.id, { gameType: "position_cards", completed: true });
+    }
+    navigate({ to: returnTo });
+  }, [isDirector, state.session, navigate, returnTo]);
 
   const [deck, setDeck] = useState<PositionDeckState | null>(null);
   const [round, setRound] = useState<PositionRoundState | null>(null);
@@ -178,19 +194,25 @@ function PositionCardsRoute() {
               ) : null}
 
               {round.status === "accepted" ? (
-                <div className="grid gap-2">
-                  <AhButton block onClick={beginRound}>
-                    {t("position_new_round")}
+                isDirector ? (
+                  <AhButton block onClick={backToDirector}>
+                    {t("director_back_to_director")}
                   </AhButton>
-                  <AhButton
-                    variant="outline"
-                    size="md"
-                    block
-                    onClick={() => navigate({ to: "/night" })}
-                  >
-                    {t("position_back_hub")}
-                  </AhButton>
-                </div>
+                ) : (
+                  <div className="grid gap-2">
+                    <AhButton block onClick={beginRound}>
+                      {t("position_new_round")}
+                    </AhButton>
+                    <AhButton
+                      variant="outline"
+                      size="md"
+                      block
+                      onClick={() => navigate({ to: returnTo })}
+                    >
+                      {t("position_back_hub")}
+                    </AhButton>
+                  </div>
+                )
               ) : null}
             </div>
           )}
@@ -204,7 +226,7 @@ function PositionCardsRoute() {
         body={t("position_exit_body")}
         confirmLabel={t("know_me_exit")}
         destructive
-        onConfirm={() => navigate({ to: "/night" })}
+        onConfirm={() => navigate({ to: returnTo })}
       />
     </>
   );

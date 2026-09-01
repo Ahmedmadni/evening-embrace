@@ -31,6 +31,7 @@ import {
   startRound,
   type KnowMeSessionState,
 } from "@/lib/game/knowMe";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import { getQuestionById, questionOptions, type Question } from "@/lib/game/questions";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
@@ -39,6 +40,11 @@ import type { PlayerSlot } from "@/lib/game/types";
 export const Route = createFileRoute("/night/know-me")({
   validateSearch: (search: Record<string, unknown>) => ({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
+    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
+      "/night" | "/night/play",
+    player: (search["player"] === "player1" || search["player"] === "player2"
+      ? search["player"]
+      : null) as PlayerSlot | null,
   }),
   head: () => ({
     meta: [
@@ -72,7 +78,7 @@ function saveBoard(board: BoardState) {
 }
 
 function KnowMeRoute() {
-  const { source } = Route.useSearch();
+  const { source, returnTo, player } = Route.useSearch();
   const { state, hydrated, addPoints } = useStore();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -108,7 +114,13 @@ function KnowMeRoute() {
         }
         answeringSlot = board.pendingMiniGame.triggeredByPlayerId;
       } else {
-        answeringSlot = base.standaloneRoundNumber % 2 === 1 ? "player1" : "player2";
+        // Director-launched rounds: the answering player is the Director's
+        // chosen player for this round, validated against the session's
+        // actual player roster. Standalone alternation is unchanged.
+        const directorPlayer =
+          returnTo === "/night/play" && player && players?.[player] ? player : null;
+        answeringSlot =
+          directorPlayer ?? (base.standaloneRoundNumber % 2 === 1 ? "player1" : "player2");
       }
       const started = startRound(session.id, source, answeringSlot, level, base.usedQuestionIds);
       if (!started) {
@@ -119,7 +131,7 @@ function KnowMeRoute() {
       setInvalidReason(null);
       setKm({ ...base, round: started.round });
     },
-    [session, source],
+    [session, source, returnTo, player, players],
   );
 
   // Load or start a round for the current session.
@@ -220,7 +232,7 @@ function KnowMeRoute() {
       saveBoard(resumeBoardAfterMiniGame(board));
     }
     setKm(finishRound(km, round.questionId));
-    navigate({ to: "/night/board" });
+    navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
   }, [km, round, session, finishRound, navigate]);
 
   const playAgain = useCallback(() => {
@@ -234,8 +246,11 @@ function KnowMeRoute() {
 
   const backToHub = useCallback(() => {
     if (km && round) setKm(finishRound(km, round.questionId));
-    navigate({ to: "/night" });
-  }, [km, round, finishRound, navigate]);
+    if (returnTo === "/night/play" && session) {
+      reportDirectorRoundResult(session.id, { gameType: "know_me", completed: true });
+    }
+    navigate({ to: returnTo });
+  }, [km, round, finishRound, navigate, returnTo, session]);
 
   /* ------------------------------------------------------------- guards */
 
@@ -297,7 +312,7 @@ function KnowMeRoute() {
                 <AhButton
                   variant="outline"
                   size="md"
-                  onClick={() => navigate({ to: source === "board" ? "/night/board" : "/night" })}
+                  onClick={() => navigate({ to: source === "board" ? "/night/board" : returnTo })}
                 >
                   {t("know_me_recovery_back")}
                 </AhButton>
@@ -314,7 +329,7 @@ function KnowMeRoute() {
   const prompt = lang === "ar" ? question.promptAr : question.promptEn;
 
   const exitConfirm = () => setConfirmExit(true);
-  const exitNow = () => navigate({ to: source === "board" ? "/night/board" : "/night" });
+  const exitNow = () => navigate({ to: source === "board" ? "/night/board" : returnTo });
 
   return (
     <>
@@ -433,6 +448,10 @@ function KnowMeRoute() {
                     {source === "board" ? (
                       <AhButton block onClick={continueToBoard}>
                         {t("know_me_continue_to_board")}
+                      </AhButton>
+                    ) : returnTo === "/night/play" ? (
+                      <AhButton block onClick={backToHub}>
+                        {t("director_back_to_director")}
                       </AhButton>
                     ) : (
                       <div className="grid gap-2">

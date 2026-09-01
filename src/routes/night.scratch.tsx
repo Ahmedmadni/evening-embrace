@@ -10,6 +10,7 @@ import {
   ScratchResumeHint,
 } from "@/components/afterhours/scratch";
 import { ScratchCard } from "@/components/afterhours/scratchCard";
+import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import {
   activePositionIds,
   loadPositionDeckState,
@@ -39,6 +40,11 @@ import type { PlayerSlot } from "@/lib/game/types";
 export const Route = createFileRoute("/night/scratch")({
   validateSearch: (search: Record<string, unknown>) => ({
     source: search["source"] === "board" ? ("board" as const) : ("standalone" as const),
+    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
+      "/night" | "/night/play",
+    player: (search["player"] === "player1" || search["player"] === "player2"
+      ? search["player"]
+      : null) as PlayerSlot | null,
   }),
   head: () => ({
     meta: [
@@ -56,10 +62,19 @@ export const Route = createFileRoute("/night/scratch")({
 const DEV_BYPASS = import.meta.env.DEV === true;
 
 function ScratchNightRoute() {
+  const { source, returnTo, player } = Route.useSearch();
   const { t } = useI18n();
   const navigate = useNavigate();
   const { state, hydrated: storeHydrated, spendCurrency } = useStore();
-  const { players, wallets, settings } = state;
+  const { players, wallets, settings, session } = state;
+  const isDirector = source !== "board" && returnTo === "/night/play";
+
+  const backToDirector = useCallback(() => {
+    if (isDirector && session) {
+      reportDirectorRoundResult(session.id, { gameType: "scratch", completed: true });
+    }
+    navigate({ to: returnTo });
+  }, [isDirector, session, navigate, returnTo]);
 
   const [deck, setDeck] = useState<PositionDeckState | null>(null);
   const [round, setRound] = useState<ScratchRoundState | null>(null);
@@ -98,6 +113,17 @@ function ScratchNightRoute() {
     if (!hydrated) return;
     saveScratchRoundState(round);
   }, [hydrated, round]);
+
+  // Director-launched rounds: default the opening/paying player to the
+  // Director's chosen player, validated against the session's actual
+  // player roster, once the store is ready. Standalone selection (via
+  // ScratchPlayerSelector) is unchanged — the player can still switch it.
+  useEffect(() => {
+    if (!storeHydrated || !hydrated || !players || !round) return;
+    if (round.status !== "intro" || round.playerId) return;
+    if (returnTo !== "/night/play" || !player || !players[player]) return;
+    setRound((r) => (r ? choosePlayer(r, player) : r));
+  }, [storeHydrated, hydrated, players, round, returnTo, player]);
 
   const buzz = useCallback(
     (ms: number) => {
@@ -261,7 +287,7 @@ function ScratchNightRoute() {
               />
               {round.playerId ? (
                 selectedTokens < SCRATCH_TOKEN_COST && !DEV_BYPASS ? (
-                  <ScratchNoTokens onBack={() => navigate({ to: "/night" })} />
+                  <ScratchNoTokens onBack={() => navigate({ to: returnTo })} />
                 ) : (
                   <div className="space-y-2 text-center">
                     <p className="text-xs font-semibold text-muted-foreground">
@@ -321,19 +347,25 @@ function ScratchNightRoute() {
               ) : null}
 
               {round.status === "accepted" ? (
-                <div className="grid gap-2">
-                  <AhButton block onClick={newRound}>
-                    {t("scratch_new_round")}
+                isDirector ? (
+                  <AhButton block onClick={backToDirector}>
+                    {t("director_back_to_director")}
                   </AhButton>
-                  <AhButton
-                    variant="outline"
-                    size="md"
-                    block
-                    onClick={() => navigate({ to: "/night" })}
-                  >
-                    {t("position_back_hub")}
-                  </AhButton>
-                </div>
+                ) : (
+                  <div className="grid gap-2">
+                    <AhButton block onClick={newRound}>
+                      {t("scratch_new_round")}
+                    </AhButton>
+                    <AhButton
+                      variant="outline"
+                      size="md"
+                      block
+                      onClick={() => navigate({ to: returnTo })}
+                    >
+                      {t("position_back_hub")}
+                    </AhButton>
+                  </div>
+                )
               ) : null}
             </div>
           )}
@@ -347,7 +379,7 @@ function ScratchNightRoute() {
         body={t("position_exit_body")}
         confirmLabel={t("know_me_exit")}
         destructive
-        onConfirm={() => navigate({ to: "/night" })}
+        onConfirm={() => navigate({ to: returnTo })}
       />
     </>
   );

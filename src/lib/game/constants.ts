@@ -106,7 +106,7 @@ export const GAME_MODES: GameModeDef[] = [
   { id: "position_cards", emoji: "🃏", status: "playable" },
   { id: "scratch_night", emoji: "🎴", status: "playable" },
   { id: "dare_battle", emoji: "🔥", status: "playable" },
-  { id: "lucky_night", emoji: "🎰", status: "coming_next" },
+  { id: "lucky_night", emoji: "🎰", status: "playable" },
 ];
 
 export const STORAGE_KEY = "after-hours:state:v1";

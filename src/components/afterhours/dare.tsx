@@ -91,6 +91,7 @@ export function DareResult({
   completed,
   points,
   boardMode,
+  directorMode,
   onNewRound,
   onBackHub,
 }: {
@@ -98,6 +99,8 @@ export function DareResult({
   points: number;
   /** True for a board-triggered round: only a single "continue to board" action makes sense. */
   boardMode: boolean;
+  /** True for a Director-launched round: only a single "back to the night" action makes sense. */
+  directorMode?: boolean;
   onNewRound: () => void;
   onBackHub: () => void;
 }) {
@@ -113,6 +116,10 @@ export function DareResult({
         {boardMode ? (
           <AhButton block onClick={onBackHub}>
             {t("know_me_continue_to_board")}
+          </AhButton>
+        ) : directorMode ? (
+          <AhButton block onClick={onBackHub}>
+            {t("director_back_to_director")}
           </AhButton>
         ) : (
           <>
