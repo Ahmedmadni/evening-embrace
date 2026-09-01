@@ -96,13 +96,7 @@ function navigateToGame(
 function GameNightDirectorRoute() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const {
-    state,
-    hydrated: storeHydrated,
-    completeSession,
-    setWinner,
-    spendCurrency,
-  } = useStore();
+  const { state, hydrated: storeHydrated, completeSession, setWinner, spendCurrency } = useStore();
   const { session, players, wallets } = state;
 
   const [director, setDirector] = useState<GameDirectorState | null>(null);
@@ -193,7 +187,6 @@ function GameNightDirectorRoute() {
     setDirector(activateCurrentRound(director));
     navigateToGame(navigate, current.gameType, current.playerId);
   }, [director, navigate, boostArmed, spendCurrency]);
-
 
   const resumeRound = useCallback(() => {
     if (!director) return;
@@ -349,7 +342,6 @@ function GameNightDirectorRoute() {
                       : undefined
                   }
                 />
-
               ) : current && current.status === "completed" ? (
                 <RoundSummary
                   gameType={current.gameType}
