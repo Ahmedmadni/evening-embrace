@@ -4,9 +4,9 @@
 -- src/lib/game/questions.ts) rather than reimplementing it. Only the
 -- answering player's secret answer needs a security boundary the shared
 -- session row cannot provide (that row is readable by both couple
--- members via RLS) — everything else (question id, generated guess
--- options, the guess itself, the computed result) is safe to carry in
--- remote_game_sessions.state, exactly like the other 8B.4-era games will.
+-- members via RLS). Question id, generated guess options, the guess, and
+-- round lifecycle remain in remote_game_sessions.state; the computed
+-- result is reconstructed client-side from durable inputs after reveal.
 
 -- ------------------------------------------------------- private answers
 
@@ -66,7 +66,7 @@ grant execute on function public.remote_caller_slot(uuid) to authenticated;
 -- Starts a fresh Know Me round on an already-active remote session.
 -- answeringSlot alternates from the previous know_me round (if any) —
 -- never a client-supplied value — so the client cannot hand the "answer"
--- role to itself.
+-- role to itself. An unfinished Know Me round cannot be overwritten.
 create or replace function public.start_remote_know_me_round(
   p_session_id uuid,
   p_expected_revision bigint,
@@ -94,6 +94,11 @@ begin
   select * into s from public.remote_game_sessions where id = p_session_id;
   if s is null or not public.is_couple_member(s.couple_id) then
     raise exception 'not found or unauthorized';
+  end if;
+
+  if s.current_game = 'know_me'
+    and coalesce(s.state ->> 'status', '') in ('answering', 'waiting_guess', 'reveal') then
+    raise exception 'know me round already active';
   end if;
 
   prev_answering := case when s.current_game = 'know_me' then s.state ->> 'answeringSlot' else null end;
@@ -277,16 +282,14 @@ begin
 end;
 $$;
 
--- Commits the computed result exactly once: only the first caller whose
--- expected_revision still matches wins the write. The other caller's
--- attempt fails and the client just refreshes to read the committed
--- result — this is the same conflict pattern update_remote_session()
--- already uses (8B.3), reused here rather than reinvented.
+-- Commits only the reveal -> completed transition. The result is never
+-- accepted from the client or persisted as trusted score JSON. Both
+-- clients reconstruct the display result from durable questionId + guess
+-- + the revealed private answer using the existing pure Know Me engine.
 create or replace function public.finalize_remote_know_me_round(
   p_session_id uuid,
   p_expected_revision bigint,
-  p_round_id text,
-  p_result jsonb
+  p_round_id text
 )
 returns public.remote_game_sessions
 language plpgsql
@@ -314,7 +317,7 @@ begin
   set
     phase = 'completed',
     current_player_slot = null,
-    state = state || jsonb_build_object('status', 'completed', 'result', p_result),
+    state = state || jsonb_build_object('status', 'completed'),
     revision = revision + 1
   where id = p_session_id
     and status = 'active'
@@ -334,9 +337,9 @@ $$;
 revoke execute on function public.start_remote_know_me_round(uuid, bigint, text) from public;
 revoke execute on function public.submit_remote_know_me_answer(uuid, bigint, text, text, jsonb) from public;
 revoke execute on function public.submit_remote_know_me_guess(uuid, bigint, text, text) from public;
-revoke execute on function public.finalize_remote_know_me_round(uuid, bigint, text, jsonb) from public;
+revoke execute on function public.finalize_remote_know_me_round(uuid, bigint, text) from public;
 
 grant execute on function public.start_remote_know_me_round(uuid, bigint, text) to authenticated;
 grant execute on function public.submit_remote_know_me_answer(uuid, bigint, text, text, jsonb) to authenticated;
 grant execute on function public.submit_remote_know_me_guess(uuid, bigint, text, text) to authenticated;
-grant execute on function public.finalize_remote_know_me_round(uuid, bigint, text, jsonb) to authenticated;
+grant execute on function public.finalize_remote_know_me_round(uuid, bigint, text) to authenticated;
