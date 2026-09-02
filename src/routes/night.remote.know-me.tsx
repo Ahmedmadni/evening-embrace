@@ -74,13 +74,8 @@ function RemoteKnowMePage() {
       const { answer } = await fetchRevealedAnswer(session.id, state.roundId, state.answeringSlot);
       if (!active || answer === null) return;
 
-      const result = computeRemoteResult(
-        question,
-        answer,
-        state.guess!,
-        session.updated_at,
-        session.updated_at,
-      );
+      const result = computeRemoteResult(question, answer, state.guess!);
+
       setDisplayResult(result);
 
       if (state.status !== "reveal" || finalizing.current) return;
