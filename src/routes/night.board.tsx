@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import { GameHeader } from "@/components/afterhours/nav";
@@ -8,20 +9,21 @@ import {
   BoardGrid,
   Dice,
   PiecePicker,
-  RewardChoice,
   TurnHud,
 } from "@/components/afterhours/board";
 import {
+  RewardExperienceChoice,
+  WinnerRewardExperience,
+  type RewardExperienceType,
+} from "@/components/afterhours/rewardCards";
+import {
   BOARD_SIZE,
   BOARD_STORAGE_KEY,
-  NO_REWARD,
-  addReward,
   createBoardState,
   movablePieces,
   movePiece,
   normalizeBoardState,
   rollDie,
-  rollMysteryReward,
   type BoardReward,
   type BoardState,
   type PieceId,
@@ -39,10 +41,10 @@ export const Route = createFileRoute("/night/board")({
   }),
   head: () => ({
     meta: [
-      { title: "Couple Board — AFTER HOURS" },
+      { title: "لعبة السهرة — AFTER HOURS" },
       { name: "description", content: "لعبة اللوحة الزوجية: نرد، قطعتان لكل لاعب، وخانات مفاجآت." },
-      { property: "og:title", content: "Couple Board — AFTER HOURS" },
-      { property: "og:description", content: "تقدّما على اللوحة وافتحا مفاجآت الطريق." },
+      { property: "og:title", content: "لعبة السهرة — AFTER HOURS" },
+      { property: "og:description", content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -53,6 +55,55 @@ interface EventInfo {
   title: string;
   body?: string | undefined;
   reward?: BoardReward | undefined;
+}
+
+interface StoredRewardExperience {
+  type: RewardExperienceType;
+  completed: boolean;
+}
+
+const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
+
+function legacyRewardType(type: RewardExperienceType): WinnerRewardType {
+  if (type === "position_cards") return "scratch";
+  if (type === "command_cards") return "command";
+  return "mystery";
+}
+
+function experienceFromLegacy(type: WinnerRewardType | null): RewardExperienceType | null {
+  if (type === "scratch") return "position_cards";
+  if (type === "command") return "command_cards";
+  if (type === "mystery") return "custom_command";
+  return null;
+}
+
+function loadRewardExperience(sessionId: string): StoredRewardExperience | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(rewardStorageKey(sessionId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredRewardExperience>;
+    if (
+      parsed.type !== "position_cards" &&
+      parsed.type !== "command_cards" &&
+      parsed.type !== "custom_command"
+    ) {
+      return null;
+    }
+    return { type: parsed.type, completed: parsed.completed === true };
+  } catch {
+    return null;
+  }
+}
+
+function saveRewardExperience(sessionId: string, value: StoredRewardExperience | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (value) window.localStorage.setItem(rewardStorageKey(sessionId), JSON.stringify(value));
+    else window.localStorage.removeItem(rewardStorageKey(sessionId));
+  } catch {
+    /* winner flow remains usable in memory */
+  }
 }
 
 function loadBoard(sessionId: string): BoardState | null {
@@ -80,15 +131,12 @@ function CoupleBoardRoute() {
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const [resumeAsk, setResumeAsk] = useState<BoardState | null>(null);
+  const [rewardExperience, setRewardExperience] = useState<RewardExperienceType | null>(null);
+  const [rewardDone, setRewardDone] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // The board itself is the source of truth for director-mode once it
-  // exists (persists across the board→know-me/dare tile round-trip, which
-  // re-navigates to /night/board without necessarily repeating
-  // `source=director`) — the URL search param only decides it at creation.
   const isDirector = board?.directorMode ?? source === "director";
 
-  // Restore or create the board for the current session.
   useEffect(() => {
     if (!hydrated || !session || board) return;
     const saved = loadBoard(session.id);
@@ -96,7 +144,19 @@ function CoupleBoardRoute() {
     else setBoard(saved ?? createBoardState(session.id, source === "director"));
   }, [hydrated, session?.id]);
 
-  // Persist on every change (resume works after reload).
+  useEffect(() => {
+    if (!session) return;
+    const stored = loadRewardExperience(session.id);
+    if (stored) {
+      setRewardExperience(stored.type);
+      setRewardDone(stored.completed);
+      return;
+    }
+    if (board?.winner_reward_claimed) {
+      setRewardExperience(experienceFromLegacy(board.winner_reward_type));
+    }
+  }, [session?.id, board?.winner_reward_claimed, board?.winner_reward_type]);
+
   useEffect(() => {
     if (!board) return;
     try {
@@ -135,10 +195,6 @@ function CoupleBoardRoute() {
       if (outcome.won) {
         buzz(60);
         if (isDirector) {
-          // Director owns its own round counter and the Game Night winner
-          // is decided once at the end from cumulative Love Points (#33/#34)
-          // — a single Board round must never set the session-level winner
-          // or advance game_sessions.current_round.
           setBoard({ ...outcome.state, round_committed: true });
         } else {
           setWinner(slot);
@@ -151,10 +207,9 @@ function CoupleBoardRoute() {
 
       const hasReward = Object.values(outcome.reward).some((n) => n > 0);
       const body = outcome.messageKeys.map((k) => t(k)).join(" · ");
-      // A pending mini-game gets its own CTA panel below, not the generic event sheet.
       if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
         setEvent({
-          title: outcome.won ? t("board_winner_title") : t("board_event_title"),
+          title: outcome.won ? "كسبت الجولة" : t("board_event_title"),
           body: body || undefined,
           reward: hasReward ? outcome.reward : undefined,
         });
@@ -197,25 +252,28 @@ function CoupleBoardRoute() {
     [board, pendingDie, applyMove],
   );
 
-  const claimReward = useCallback(
-    (type: WinnerRewardType) => {
-      if (!board || !board.winner || board.winner_reward_claimed) return;
-      let reward: BoardReward = NO_REWARD;
-      let label = t(`reward_${type}`);
-      if (type === "scratch") reward = addReward(NO_REWARD, { scratch_tokens: 1 });
-      else if (type === "command") reward = addReward(NO_REWARD, { command_tokens: 1 });
-      else {
-        const mystery = rollMysteryReward();
-        reward = mystery.reward;
-        label = t(mystery.key);
-      }
-      payout(board.winner, reward);
-      setBoard({ ...board, winner_reward_claimed: true, winner_reward_type: type });
+  const chooseReward = useCallback(
+    (type: RewardExperienceType) => {
+      if (!board || !board.winner || board.winner_reward_claimed || !session) return;
+      const nextBoard: BoardState = {
+        ...board,
+        winner_reward_claimed: true,
+        winner_reward_type: legacyRewardType(type),
+      };
+      setBoard(nextBoard);
+      setRewardExperience(type);
+      setRewardDone(false);
+      saveRewardExperience(session.id, { type, completed: false });
       buzz(30);
-      setEvent({ title: t("board_reward_title"), body: label, reward });
     },
-    [board, payout, buzz, t],
+    [board, session, buzz],
   );
+
+  const completeRewardExperience = useCallback(() => {
+    if (!session || !rewardExperience) return;
+    setRewardDone(true);
+    saveRewardExperience(session.id, { type: rewardExperience, completed: true });
+  }, [session, rewardExperience]);
 
   const restart = useCallback(() => {
     if (!session) return;
@@ -223,6 +281,9 @@ function CoupleBoardRoute() {
     setPendingDie(null);
     setEvent(null);
     setResumeAsk(null);
+    setRewardExperience(null);
+    setRewardDone(false);
+    saveRewardExperience(session.id, null);
   }, [session]);
 
   if (!hydrated) {
@@ -274,6 +335,9 @@ function CoupleBoardRoute() {
               createBoardState(session.id, resumeAsk?.directorMode ?? source === "director"),
             );
             setResumeAsk(null);
+            setRewardExperience(null);
+            setRewardDone(false);
+            saveRewardExperience(session.id, null);
           }}
         />
       </>
@@ -353,8 +417,8 @@ function CoupleBoardRoute() {
               />
               <div className="min-w-0 flex-1 space-y-1">
                 {board.winner ? (
-                  <p className="text-sm font-bold text-gold">
-                    🏆 {t("board_winner_title")} — {winnerPlayer?.name}
+                  <p className="flex items-center gap-2 text-sm font-bold text-coral-strong">
+                    <Trophy className="size-4" /> كسبت الجولة — {winnerPlayer?.name}
                   </p>
                 ) : (
                   <>
@@ -374,16 +438,32 @@ function CoupleBoardRoute() {
           )}
 
           {board.winner ? (
-            <Panel className="animate-rise space-y-3 text-center">
-              <div className="text-3xl">🏆</div>
-              <p className="text-base font-bold">
-                {winnerPlayer?.name} {t("board_won_suffix")}
-              </p>
-              <RewardChoice
-                claimed={board.winner_reward_claimed}
-                claimedType={board.winner_reward_type}
-                onClaim={claimReward}
-              />
+            <Panel className="animate-rise space-y-5 text-center">
+              <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-coral/12 text-coral-strong">
+                <Trophy className="size-7" />
+              </div>
+              <div>
+                <p className="text-xl font-black">كسبت الجولة</p>
+                <p className="mt-1 text-sm text-muted-foreground">{winnerPlayer?.name} هو صاحب الاختيار</p>
+              </div>
+
+              {!board.winner_reward_claimed ? (
+                <RewardExperienceChoice selected={rewardExperience} onSelect={chooseReward} />
+              ) : rewardExperience && !rewardDone && board.winner ? (
+                <WinnerRewardExperience
+                  type={rewardExperience}
+                  sessionId={session.id}
+                  winner={board.winner}
+                  player1Name={players.player1.name}
+                  player2Name={players.player2.name}
+                  onDone={completeRewardExperience}
+                />
+              ) : rewardDone ? (
+                <Panel className="border border-success/30 bg-success/8 text-center">
+                  <p className="font-bold text-success">تمت مكافأة الجولة</p>
+                </Panel>
+              ) : null}
+
               <div className="grid gap-2 pt-2">
                 {isDirector ? (
                   <AhButton
