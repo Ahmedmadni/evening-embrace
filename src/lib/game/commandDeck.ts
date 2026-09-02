@@ -23,6 +23,7 @@ export interface CommandDeckState {
 export interface CommandNightState {
   version: 1;
   id: string;
+  sessionId: string;
   offeredIds: string[];
   selectedIds: string[];
   createdAt: string;
@@ -175,18 +176,32 @@ function refreshCycleIfNeeded(state: CommandDeckState): CommandDeckState {
   };
 }
 
-export function createCommandNightState(): CommandNightState {
+export function createCommandNightState(sessionId: string): CommandNightState {
   const now = new Date().toISOString();
-  return { version: 1, id: uid(), offeredIds: [], selectedIds: [], createdAt: now, updatedAt: now };
+  return {
+    version: 1,
+    id: uid(),
+    sessionId,
+    offeredIds: [],
+    selectedIds: [],
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
-export function loadCommandNightState(): CommandNightState | null {
+export function loadCommandNightState(sessionId: string): CommandNightState | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(COMMAND_NIGHT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CommandNightState>;
-    if (parsed.version !== 1 || typeof parsed.id !== "string" || !Array.isArray(parsed.offeredIds)) {
+    if (
+      parsed.version !== 1 ||
+      typeof parsed.id !== "string" ||
+      parsed.sessionId !== sessionId ||
+      !Array.isArray(parsed.offeredIds) ||
+      !Array.isArray(parsed.selectedIds)
+    ) {
       return null;
     }
     return parsed as CommandNightState;
@@ -217,8 +232,8 @@ function matchesSource(card: CommandCard, viewer: PlayerSlot, source: CommandSou
 
 /**
  * Returns up to six face-down candidates. Every candidate shown is remembered
- * in offeredIds so it cannot appear again during the same night, even if it
- * was not selected.
+ * in offeredIds so it cannot appear again during the same game night, even if
+ * it was not selected.
  */
 export function dealCommandCandidates(
   deckInput: CommandDeckState,
