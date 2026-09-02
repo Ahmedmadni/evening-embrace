@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Sparkles } from "lucide-react";
+import { Crown, Dice5, HeartHandshake, Images, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -9,84 +9,50 @@ import {
   Screen,
   SectionTitle,
 } from "@/components/afterhours/base";
-import { GameModeCard, GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
+import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { BottomNavigation } from "@/components/afterhours/nav";
-import { GAME_MODES, LEVELS } from "@/lib/game/constants";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
-
-const GAME_MODE_ROUTES: Record<
-  string,
-  | "/night/board"
-  | "/night/know-me"
-  | "/night/positions"
-  | "/night/scratch"
-  | "/night/dare"
-  | "/night/lucky"
-> = {
-  couple_board: "/night/board",
-  know_me: "/night/know-me",
-  position_cards: "/night/positions",
-  scratch_night: "/night/scratch",
-  dare_battle: "/night/dare",
-  lucky_night: "/night/lucky",
-};
-
-function navigateStandalone(navigate: ReturnType<typeof useNavigate>, route: string) {
-  switch (route) {
-    case "/night/board":
-      navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
-      break;
-    case "/night/know-me":
-      navigate({
-        to: "/night/know-me",
-        search: { source: "standalone", returnTo: "/night", player: null },
-      });
-      break;
-    case "/night/dare":
-      navigate({
-        to: "/night/dare",
-        search: { source: "standalone", returnTo: "/night", player: null },
-      });
-      break;
-    case "/night/positions":
-      navigate({ to: "/night/positions", search: { returnTo: "/night" } });
-      break;
-    case "/night/scratch":
-      navigate({
-        to: "/night/scratch",
-        search: { source: "standalone", returnTo: "/night", player: null },
-      });
-      break;
-    case "/night/lucky":
-      navigate({
-        to: "/night/lucky",
-        search: { source: "standalone", returnTo: "/night", player: null },
-      });
-      break;
-    default:
-      navigate({ to: "/night/board", search: { source: "standalone", returnTo: "/night" } });
-  }
-}
 
 export const Route = createFileRoute("/night/")({
   head: () => ({
     meta: [
-      { title: "Game Night — AFTER HOURS" },
-      { name: "description", content: "لوحة ليلة اللعب: النقاط، التقدّم، والألعاب القادمة." },
-      { property: "og:title", content: "Game Night — AFTER HOURS" },
-      { property: "og:description", content: "لوحة ليلة اللعب الخاصة بكما." },
+      { title: "ليلتنا — AFTER HOURS" },
+      { name: "description", content: "اختاروا لعبة أو سيبوا ليلتنا ترتب الجولات تلقائيًا." },
+      { property: "og:title", content: "ليلتنا — AFTER HOURS" },
+      { property: "og:description", content: "ليلة لعب خاصة ليكم انتوا الاتنين." },
     ],
   }),
   component: NightHub,
 });
 
+type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare" | "/night/positions" | "/night/commands";
+
+function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
+  switch (route) {
+    case "/night/board":
+      navigate({ to: route, search: { source: "standalone", returnTo: "/night" } });
+      break;
+    case "/night/know-me":
+      navigate({ to: route, search: { source: "standalone", returnTo: "/night", player: null } });
+      break;
+    case "/night/dare":
+      navigate({ to: route, search: { source: "standalone", returnTo: "/night", player: null } });
+      break;
+    case "/night/positions":
+      navigate({ to: route, search: { returnTo: "/night" } });
+      break;
+    case "/night/commands":
+      navigate({ to: route });
+      break;
+  }
+}
+
 function NightHub() {
   const { state, hydrated, pauseSession, activateSession, completeSession } = useStore();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
-
   const { session, players, wallets } = state;
 
   if (!hydrated) {
@@ -104,14 +70,14 @@ function NightHub() {
           <div className="pt-16">
             <EmptyState
               emoji="🌙"
-              title={t("no_session")}
-              body={t("no_session_sub")}
+              title={lang === "ar" ? "مفيش ليلة شغالة دلوقتي" : t("no_session")}
+              body={lang === "ar" ? "ابدأوا ليلة جديدة واختاروا مزاجكم الأول." : t("no_session_sub")}
               action={
                 <AhButton
                   className="mt-2"
                   onClick={() => navigate({ to: players ? "/night/setup" : "/setup" })}
                 >
-                  {t("start_new_night")}
+                  {lang === "ar" ? "ابدأوا ليلة" : t("start_new_night")}
                 </AhButton>
               }
             />
@@ -122,44 +88,63 @@ function NightHub() {
     );
   }
 
-  const levelDef = LEVELS.find((l) => l.key === session.game_level);
+  const coreGames: { route: CoreRoute; title: string; body: string; Icon: typeof Dice5 }[] = [
+    {
+      route: "/night/board",
+      title: lang === "ar" ? "لعبة السهرة" : "Couple Board",
+      body: lang === "ar" ? "نرد وقطعتين لكل واحد ومفاجآت على الطريق." : "Race across the board together.",
+      Icon: Dice5,
+    },
+    {
+      route: "/night/know-me",
+      title: lang === "ar" ? "اعرفني" : "Know Me",
+      body: lang === "ar" ? "شوفوا مين فعلًا عارف اختيارات الطرف التاني." : "Guess your partner’s answer.",
+      Icon: HeartHandshake,
+    },
+    {
+      route: "/night/dare",
+      title: lang === "ar" ? "تحديات" : "Dares",
+      body: lang === "ar" ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة." : "Consent-first challenges.",
+      Icon: Target,
+    },
+    {
+      route: "/night/positions",
+      title: lang === "ar" ? "وضعيات" : "Position Cards",
+      body: lang === "ar" ? "اختاروا كروت للسهرة ونفذوها واحدة واحدة بالمؤقت والتقييم." : "Build and run a position-card queue.",
+      Icon: Images,
+    },
+    {
+      route: "/night/commands",
+      title: lang === "ar" ? "أحكام" : "Command Cards",
+      body: lang === "ar" ? "أحكام كتبتوها بنفسكم، اختيار بالتبادل ومن غير تكرار." : "Partner-authored command cards.",
+      Icon: Crown,
+    },
+  ];
 
   return (
     <>
       <Screen>
         <div className="space-y-6">
-          <header className="animate-rise flex items-center justify-between">
-            <h1 className="text-h2 text-foreground">{t("hub_title")}</h1>
-            {levelDef ? (
-              <span
-                className="rounded-full border border-border px-3 py-1 text-xs font-semibold"
-                style={{ color: levelDef.colorVar }}
-              >
-                {levelDef.emoji} {t(`level_${levelDef.key}`)}
-              </span>
-            ) : null}
+          <header className="animate-rise">
+            <p className="text-caption">AFTER HOURS</p>
+            <h1 className="text-h2 text-foreground">{lang === "ar" ? "ليلتنا" : "Our Night"}</h1>
           </header>
 
           <Panel className="animate-rise space-y-4">
             <div className="flex items-center gap-3">
               <ScoreDisplay player={players.player1} score={session.scores.player1} />
-              <span className="shrink-0 text-xs font-bold tracking-widest text-muted-foreground">
-                ❤️ {t("vs")} ❤️
+              <span className="shrink-0 text-xs font-bold text-muted-foreground">
+                {lang === "ar" ? "سوا" : t("vs")}
               </span>
               <ScoreDisplay player={players.player2} score={session.scores.player2} align="end" />
             </div>
             <GameProgress current={session.current_round} total={session.total_rounds} />
-            {session.mutual_preference_ids.length > 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {t("session_mutuals")}: {session.mutual_preference_ids.length}
-              </p>
-            ) : null}
+            <p className="text-xs text-muted-foreground">
+              {lang === "ar"
+                ? `${session.mutual_preference_ids.length} اختيار متفق عليه داخل الليلة`
+                : `${session.mutual_preference_ids.length} mutual choices tonight`}
+            </p>
           </Panel>
-
-          <section>
-            <SectionTitle>{t("wallet")}</SectionTitle>
-            <WalletBar wallet={wallets.player1} compact />
-          </section>
 
           <button
             type="button"
@@ -170,70 +155,72 @@ function NightHub() {
               <Sparkles className="size-7" strokeWidth={2} aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-h3 text-primary-foreground">{t("start_game_night")}</span>
+              <span className="block text-h3 text-primary-foreground">
+                {lang === "ar" ? "سيبوا ليلتنا تختار" : "Let the night choose"}
+              </span>
               <span className="mt-0.5 block text-xs leading-relaxed text-primary-foreground/75">
-                {t("start_game_night_sub")}
+                {lang === "ar" ? "هنبدّل بين الألعاب والجولات تلقائيًا من غير ما تحتاروا." : t("start_game_night_sub")}
               </span>
             </span>
           </button>
 
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              {session.status === "active" ? (
-                <AhButton variant="outline" size="md" block onClick={pauseSession}>
-                  {t("pause_session")}
-                </AhButton>
-              ) : (
-                <AhButton variant="outline" size="md" block onClick={activateSession}>
-                  {t("continue_game")}
-                </AhButton>
-              )}
-              <AhButton variant="danger" size="md" block onClick={() => setConfirmEnd(true)}>
-                {t("end_session")}
-              </AhButton>
+          <section>
+            <SectionTitle>{lang === "ar" ? "اختاروا لعبة" : t("game_modes")}</SectionTitle>
+            <div className="grid gap-3">
+              {coreGames.map(({ route, title, body, Icon }) => (
+                <Panel key={route} className="animate-rise flex items-start gap-3 p-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-6" strokeWidth={2} aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-h3">{title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
+                    <AhButton className="mt-3" size="sm" onClick={() => openGame(navigate, route)}>
+                      {lang === "ar" ? "العب" : t("board_play")}
+                    </AhButton>
+                  </div>
+                </Panel>
+              ))}
             </div>
-          </div>
+          </section>
 
           <section>
-            <SectionTitle>{t("game_modes")}</SectionTitle>
+            <SectionTitle>{lang === "ar" ? "الرصيد" : t("wallet")}</SectionTitle>
             <div className="grid gap-3">
-              {GAME_MODES.map((m) => (
-                <GameModeCard
-                  key={m.id}
-                  id={m.id}
-                  icon={m.icon}
-                  playable={m.status === "playable"}
-                  onPlay={() =>
-                    navigateStandalone(navigate, GAME_MODE_ROUTES[m.id] ?? "/night/board")
-                  }
-                />
-              ))}
-
-              <Panel className="animate-rise flex items-start gap-3 p-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Crown className="size-6" strokeWidth={2} aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-h3">ليلة الأحكام</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    اختاروا كذا حكم بالتبادل، وبعدها اكشفوهم ونفّذوهم واحد واحد من غير تكرار في نفس السهرة.
-                  </p>
-                  <AhButton className="mt-3" size="sm" onClick={() => navigate({ to: "/night/commands" })}>
-                    العب
-                  </AhButton>
-                </div>
+              <Panel className="space-y-2 p-3">
+                <p className="text-xs font-bold">{players.player1.name}</p>
+                <WalletBar wallet={wallets.player1} compact />
+              </Panel>
+              <Panel className="space-y-2 p-3">
+                <p className="text-xs font-bold">{players.player2.name}</p>
+                <WalletBar wallet={wallets.player2} compact />
               </Panel>
             </div>
           </section>
+
+          <div className="grid grid-cols-2 gap-3">
+            {session.status === "active" ? (
+              <AhButton variant="outline" size="md" block onClick={pauseSession}>
+                {lang === "ar" ? "وقف مؤقت" : t("pause_session")}
+              </AhButton>
+            ) : (
+              <AhButton variant="outline" size="md" block onClick={activateSession}>
+                {lang === "ar" ? "كمّل الليلة" : t("continue_game")}
+              </AhButton>
+            )}
+            <AhButton variant="danger" size="md" block onClick={() => setConfirmEnd(true)}>
+              {lang === "ar" ? "انهوا الليلة" : t("end_session")}
+            </AhButton>
+          </div>
         </div>
       </Screen>
 
       <ConfirmDialog
         open={confirmEnd}
         onOpenChange={setConfirmEnd}
-        title={t("end_session_confirm")}
-        body={t("end_session_body")}
-        confirmLabel={t("end_session")}
+        title={lang === "ar" ? "متأكدين إنكم عايزين تنهوا الليلة؟" : t("end_session_confirm")}
+        body={lang === "ar" ? "الجلسة الحالية هتتقفل وتقدروا تبدأوا ليلة جديدة بعدين." : t("end_session_body")}
+        confirmLabel={lang === "ar" ? "إنهاء الليلة" : t("end_session")}
         onConfirm={() => {
           completeSession();
           setConfirmEnd(false);
