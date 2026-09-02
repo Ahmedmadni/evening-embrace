@@ -112,7 +112,6 @@ export function WinnerRewardExperience({
     return (
       <CommandRewardPicker
         sessionId={sessionId}
-        rewardId={rewardId}
         viewer={winner}
         player1Name={player1Name}
         player2Name={player2Name}
