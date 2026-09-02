@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Screen } from "@/components/afterhours/base";
 import {
   DirectorHeader,
-  FinalNightResult,
   NextGameReveal,
   RoundCounter,
   RoundSummary,
   UnfinishedRound,
 } from "@/components/afterhours/director";
+import { DirectorFinalExperience } from "@/components/afterhours/directorFinal";
+import type { RewardExperienceType } from "@/components/afterhours/rewardCards";
 import { loadDareSessionState } from "@/lib/game/dareRound";
 import { selectDare } from "@/lib/game/dares";
 import {
@@ -31,27 +32,41 @@ import {
   type GameDirectorState,
 } from "@/lib/game/gameDirector";
 import { loadKnowMeState } from "@/lib/game/knowMe";
-import { activePositionIds } from "@/lib/game/positionDeck";
 import { selectQuestion } from "@/lib/game/questions";
 import { armFireBoost, getActiveModifier } from "@/lib/game/rewardModifier";
 import { useStore } from "@/lib/game/store";
-
 import { useI18n } from "@/lib/i18n";
 import type { PlayerSlot } from "@/lib/game/types";
 
 export const Route = createFileRoute("/night/play")({
   head: () => ({
     meta: [
-      { title: "Game Night — AFTER HOURS" },
-      { name: "description", content: "الليلة يديرها المخرج: جولات متنوعة تلقائيًا." },
-      { property: "og:title", content: "Game Night Director — AFTER HOURS" },
-      { property: "og:description", content: "اجلسا واتركا الليلة تتكشف." },
+      { title: "ليلتنا — AFTER HOURS" },
+      { name: "description", content: "سيبوا ليلتنا ترتب الجولات والمفاجآت تلقائيًا." },
+      { property: "og:title", content: "ليلتنا — AFTER HOURS" },
+      { property: "og:description", content: "جولات متنوعة خاصة ليكم انتوا الاتنين." },
     ],
   }),
   component: GameNightDirectorRoute,
 });
 
-type PrizeChoice = "scratch" | "command" | "position" | "lucky";
+const finalRewardDoneKey = (sessionId: string) =>
+  `after-hours:director-final-reward-done:v1:${sessionId}`;
+
+function legacyPrizeFromReward(choice: RewardExperienceType): "position" | "command" | "lucky" {
+  if (choice === "position_cards") return "position";
+  if (choice === "command_cards") return "command";
+  return "lucky";
+}
+
+function rewardFromLegacy(
+  choice: GameDirectorState["finalPrizeChoice"],
+): RewardExperienceType | null {
+  if (choice === "position" || choice === "scratch") return "position_cards";
+  if (choice === "command") return "command_cards";
+  if (choice === "lucky") return "custom_command";
+  return null;
+}
 
 function navigateToGame(
   navigate: ReturnType<typeof useNavigate>,
@@ -95,7 +110,7 @@ function navigateToGame(
 
 function GameNightDirectorRoute() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { state, hydrated: storeHydrated, completeSession, setWinner, spendCurrency } = useStore();
   const { session, players, wallets } = state;
 
@@ -103,8 +118,8 @@ function GameNightDirectorRoute() {
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  /** Pre-start intent only — no token is spent while this is true. */
   const [boostArmed, setBoostArmed] = useState(false);
+  const [finalRewardDone, setFinalRewardDone] = useState(false);
 
   const actionLockRef = useRef(false);
   useEffect(() => {
@@ -116,6 +131,11 @@ function GameNightDirectorRoute() {
     const loaded =
       loadDirectorState(session.id) ?? createDirectorState(session.id, session.duration_mode);
     setDirector(loaded);
+    try {
+      setFinalRewardDone(window.localStorage.getItem(finalRewardDoneKey(session.id)) === "1");
+    } catch {
+      setFinalRewardDone(false);
+    }
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeHydrated, session?.id]);
@@ -170,9 +190,6 @@ function GameNightDirectorRoute() {
     const current = currentRoundRecord(director);
     if (!current || current.status !== "pending") return;
     actionLockRef.current = true;
-    // Spend timing: the Fire Token is debited exactly here, at round-start
-    // confirmation — never while the boost card is merely displayed, and never
-    // when the player cancels before starting.
     if (boostArmed && current.playerId) {
       armFireBoost(
         {
@@ -218,36 +235,31 @@ function GameNightDirectorRoute() {
     navigate({ to: "/" });
   }, [director, players, wallets, setWinner, completeSession, navigate]);
 
-  const pickFinalPrize = useCallback(
-    (choice: PrizeChoice) => {
-      if (!director) return;
-      setDirector(claimFinalPrize(director, choice));
-      switch (choice) {
-        case "scratch":
-          navigate({
-            to: "/night/scratch",
-            search: { source: "standalone", returnTo: "/night/play", player: null },
-          });
-          break;
-        case "command":
-          navigate({
-            to: "/night/dare",
-            search: { source: "standalone", returnTo: "/night/play", player: null },
-          });
-          break;
-        case "position":
-          navigate({ to: "/night/positions", search: { returnTo: "/night/play" } });
-          break;
-        case "lucky":
-          navigate({
-            to: "/night/lucky",
-            search: { source: "director", returnTo: "/night/play", player: null },
-          });
-          break;
+  const pickFinalReward = useCallback(
+    (choice: RewardExperienceType) => {
+      if (!director || director.finalPrizeClaimed) return;
+      setDirector(claimFinalPrize(director, legacyPrizeFromReward(choice)));
+      setFinalRewardDone(false);
+      if (session) {
+        try {
+          window.localStorage.removeItem(finalRewardDoneKey(session.id));
+        } catch {
+          /* reward flow still works in memory */
+        }
       }
     },
-    [director, navigate],
+    [director, session],
   );
+
+  const completeFinalReward = useCallback(() => {
+    setFinalRewardDone(true);
+    if (!session) return;
+    try {
+      window.localStorage.setItem(finalRewardDoneKey(session.id), "1");
+    } catch {
+      /* reward completion remains in memory */
+    }
+  }, [session]);
 
   if (!storeHydrated || !hydrated || !director) {
     return (
@@ -263,11 +275,11 @@ function GameNightDirectorRoute() {
         <div className="pt-16">
           <EmptyState
             emoji="✨"
-            title={t("no_session")}
-            body={t("no_session_sub")}
+            title={lang === "ar" ? "مفيش ليلة شغالة" : t("no_session")}
+            body={lang === "ar" ? "ابدأوا ليلة جديدة الأول." : t("no_session_sub")}
             action={
               <AhButton className="mt-2" onClick={() => navigate({ to: "/night/setup" })}>
-                {t("start_new_night")}
+                {lang === "ar" ? "ابدأوا ليلة" : t("start_new_night")}
               </AhButton>
             }
           />
@@ -278,18 +290,7 @@ function GameNightDirectorRoute() {
 
   const current = currentRoundRecord(director);
   const winner = computeNightWinner(wallets);
-  const prizeOptions = (() => {
-    if (director.status !== "completed" || !("slot" in winner)) return [];
-    const opts: { key: PrizeChoice; emoji: string; labelKey: string }[] = [];
-    if (wallets[winner.slot].scratch_tokens > 0)
-      opts.push({ key: "scratch", emoji: "🎴", labelKey: "director_prize_scratch" });
-    if (wallets[winner.slot].command_tokens > 0)
-      opts.push({ key: "command", emoji: "👑", labelKey: "director_prize_command" });
-    if (activePositionIds().length > 0)
-      opts.push({ key: "position", emoji: "🃏", labelKey: "director_prize_position" });
-    opts.push({ key: "lucky", emoji: "🎁", labelKey: "director_prize_lucky" });
-    return opts;
-  })();
+  const selectedReward = rewardFromLegacy(director.finalPrizeChoice);
 
   return (
     <>
@@ -298,13 +299,16 @@ function GameNightDirectorRoute() {
 
         <div className="space-y-5">
           {director.status === "completed" ? (
-            <FinalNightResult
+            <DirectorFinalExperience
               winner={winner}
               players={players}
               wallets={wallets}
-              onPickPrize={pickFinalPrize}
-              prizeOptions={prizeOptions}
-              prizeClaimed={director.finalPrizeClaimed}
+              sessionId={session.id}
+              coupleId={session.couple_id ?? null}
+              selectedReward={selectedReward}
+              rewardDone={finalRewardDone}
+              onSelectReward={pickFinalReward}
+              onRewardDone={completeFinalReward}
               onFinishNight={finishSession}
             />
           ) : (
@@ -356,10 +360,18 @@ function GameNightDirectorRoute() {
                 />
               ) : (
                 <div className="animate-rise flex min-h-[50vh] flex-col items-center justify-center gap-5 text-center">
-                  <p className="text-2xl">✨</p>
-                  <p className="text-lg font-bold">{t("director_intro_title")}</p>
-                  <p className="text-sm text-muted-foreground">{t("director_intro_body")}</p>
-                  <AhButton onClick={generateNextRound}>{t("director_start_night")}</AhButton>
+                  <SparklesIntro />
+                  <p className="text-lg font-bold">
+                    {lang === "ar" ? "جاهزين لليلتكم؟" : t("director_intro_title")}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {lang === "ar"
+                      ? "هنختار اللعبة واللاعب والجولة تلقائيًا، وانتوا عليكم تستمتعوا بس."
+                      : t("director_intro_body")}
+                  </p>
+                  <AhButton onClick={generateNextRound}>
+                    {lang === "ar" ? "يلا نبدأ" : t("director_start_night")}
+                  </AhButton>
                 </div>
               )}
             </>
@@ -370,21 +382,25 @@ function GameNightDirectorRoute() {
       <ConfirmDialog
         open={confirmExit}
         onOpenChange={setConfirmExit}
-        title={t("director_exit_confirm")}
-        body={t("director_exit_body")}
-        confirmLabel={t("know_me_exit")}
+        title={lang === "ar" ? "تخرجوا من ليلتنا؟" : t("director_exit_confirm")}
+        body={lang === "ar" ? "الجولة الحالية هتفضل محفوظة وتقدروا تكملوها." : t("director_exit_body")}
+        confirmLabel={lang === "ar" ? "خروج" : t("know_me_exit")}
         onConfirm={() => navigate({ to: "/night" })}
       />
 
       <ConfirmDialog
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
-        title={t("director_cancel_confirm")}
-        body={t("director_cancel_body")}
-        confirmLabel={t("director_cancel_round")}
+        title={lang === "ar" ? "تلغوا الجولة دي؟" : t("director_cancel_confirm")}
+        body={lang === "ar" ? "هنرجع لاختيار جولة جديدة من غير عقوبة." : t("director_cancel_body")}
+        confirmLabel={lang === "ar" ? "إلغاء الجولة" : t("director_cancel_round")}
         destructive
         onConfirm={cancelRound}
       />
     </>
   );
+}
+
+function SparklesIntro() {
+  return <div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-2xl">✦</div>;
 }
