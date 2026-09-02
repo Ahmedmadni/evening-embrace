@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Crown, Sparkles } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -208,6 +208,21 @@ function NightHub() {
                   }
                 />
               ))}
+
+              <Panel className="animate-rise flex items-start gap-3 p-4">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Crown className="size-6" strokeWidth={2} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-h3">ليلة الأحكام</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    اختاروا كذا حكم بالتبادل، وبعدها اكشفوهم ونفّذوهم واحد واحد من غير تكرار في نفس السهرة.
+                  </p>
+                  <AhButton className="mt-3" size="sm" onClick={() => navigate({ to: "/night/commands" })}>
+                    العب
+                  </AhButton>
+                </div>
+              </Panel>
             </div>
           </section>
         </div>
