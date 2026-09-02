@@ -11,11 +11,14 @@ import type { PlayerSlot } from "./types";
 export type PositionNightStatus = "setup" | "choosing" | "ready" | "executing" | "completed";
 
 export type PositionRating = "love" | "good" | "okay" | "skip";
+export type PositionHandLayout = "fan" | "grid" | "row" | "stack";
 
 export interface PositionNightExecution {
   positionId: number;
   durationMs: number;
   rating: PositionRating | null;
+  favorite: boolean;
+  repeat: boolean;
   completedAt: string;
 }
 
@@ -31,6 +34,7 @@ export interface PositionNightState {
   status: PositionNightStatus;
   targetCount: number;
   turn: PlayerSlot;
+  layout: PositionHandLayout;
   offeredIds: number[];
   currentCandidateIds: number[];
   selectedIds: number[];
@@ -54,6 +58,10 @@ const other = (slot: PlayerSlot): PlayerSlot => (slot === "player1" ? "player2" 
 const uniq = (ids: number[]) => Array.from(new Set(ids));
 
 const sharedOfferKey = (sessionId: string) => `after-hours:position-reward-offers:v1:${sessionId}`;
+
+function isHandLayout(value: unknown): value is PositionHandLayout {
+  return value === "fan" || value === "grid" || value === "row" || value === "stack";
+}
 
 function currentLocalSessionId(): string | null {
   if (typeof window === "undefined") return null;
@@ -96,6 +104,7 @@ function saveSharedOfferedIds(sessionId: string, offeredIds: number[]) {
 export function createPositionNight(
   targetCount: number,
   startingPlayer: PlayerSlot = "player1",
+  layout: PositionHandLayout = "fan",
 ): PositionNightState {
   const now = new Date().toISOString();
   return {
@@ -105,6 +114,7 @@ export function createPositionNight(
     status: "choosing",
     targetCount: Math.max(1, Math.floor(targetCount)),
     turn: startingPlayer,
+    layout,
     offeredIds: [],
     currentCandidateIds: [],
     selectedIds: [],
@@ -113,6 +123,17 @@ export function createPositionNight(
     executions: [],
     createdAt: now,
     updatedAt: now,
+  };
+}
+
+export function setPositionNightLayout(
+  night: PositionNightState,
+  layout: PositionHandLayout,
+): PositionNightState {
+  return {
+    ...night,
+    layout,
+    updatedAt: new Date().toISOString(),
   };
 }
 
@@ -255,6 +276,7 @@ export function elapsedPositionNightMs(night: PositionNightState, now = new Date
 export function finishCurrentPosition(
   night: PositionNightState,
   rating: PositionRating,
+  options: { favorite?: boolean; repeat?: boolean } = {},
   now = new Date(),
 ): PositionNightState {
   if (night.status !== "executing") return night;
@@ -264,7 +286,14 @@ export function finishCurrentPosition(
   const durationMs = elapsedPositionNightMs(night, now);
   const executions = [
     ...night.executions,
-    { positionId, durationMs, rating, completedAt: now.toISOString() },
+    {
+      positionId,
+      durationMs,
+      rating,
+      favorite: options.favorite === true,
+      repeat: options.repeat === true,
+      completedAt: now.toISOString(),
+    },
   ];
   const nextIndex = night.executionIndex + 1;
   const done = nextIndex >= night.selectedIds.length;
@@ -294,7 +323,20 @@ export function loadPositionNightState(): PositionNightState | null {
     ) {
       return null;
     }
-    return parsed as PositionNightState;
+
+    const executions = Array.isArray(parsed.executions)
+      ? parsed.executions.map((entry) => ({
+          ...entry,
+          favorite: entry.favorite === true,
+          repeat: entry.repeat === true,
+        }))
+      : [];
+
+    return {
+      ...(parsed as PositionNightState),
+      layout: isHandLayout(parsed.layout) ? parsed.layout : "fan",
+      executions,
+    };
   } catch {
     return null;
   }
