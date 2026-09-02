@@ -94,7 +94,7 @@ export function RewardExperienceChoice({
 export function WinnerRewardExperience({
   type,
   sessionId,
-  rewardId,
+  rewardId = sessionId,
   winner,
   player1Name,
   player2Name,
@@ -102,7 +102,7 @@ export function WinnerRewardExperience({
 }: {
   type: RewardExperienceType;
   sessionId: string;
-  rewardId: string;
+  rewardId?: string;
   winner: PlayerSlot;
   player1Name: string;
   player2Name: string;
