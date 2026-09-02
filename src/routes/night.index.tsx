@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, HeartHandshake, Images, Sparkles, Target } from "lucide-react";
+import { Crown, Dice5, HeartHandshake, Images, Layers3, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -10,7 +10,8 @@ import {
   SectionTitle,
 } from "@/components/afterhours/base";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
-import { BottomNavigation } from "@/components/afterhours/nav";
+import { MixedCardNight } from "@/components/afterhours/mixedCardNight";
+import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/night/")({
   component: NightHub,
 });
 
-type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare" | "/night/positions" | "/night/commands";
+type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare";
+type CardNightMode = "position" | "command" | "mixed";
 
 function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
   switch (route) {
@@ -39,12 +41,6 @@ function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
     case "/night/dare":
       navigate({ to: route, search: { source: "standalone", returnTo: "/night", player: null } });
       break;
-    case "/night/positions":
-      navigate({ to: route, search: { returnTo: "/night" } });
-      break;
-    case "/night/commands":
-      navigate({ to: route });
-      break;
   }
 }
 
@@ -53,6 +49,7 @@ function NightHub() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [cardNightMode, setCardNightMode] = useState<CardNightMode | null>(null);
   const { session, players, wallets } = state;
 
   if (!hydrated) {
@@ -88,6 +85,18 @@ function NightHub() {
     );
   }
 
+  if (cardNightMode === "mixed") {
+    return (
+      <>
+        <Screen>
+          <GameHeader title={lang === "ar" ? "ليلة الكروت · مكس" : "Card Night · Mixed"} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={() => setCardNightMode(null)} />
+          <MixedCardNight appState={state} onExit={() => setCardNightMode(null)} />
+        </Screen>
+        <BottomNavigation />
+      </>
+    );
+  }
+
   const coreGames: { route: CoreRoute; title: string; body: string; Icon: typeof Dice5 }[] = [
     {
       route: "/night/board",
@@ -107,19 +116,16 @@ function NightHub() {
       body: lang === "ar" ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة." : "Consent-first challenges.",
       Icon: Target,
     },
-    {
-      route: "/night/positions",
-      title: lang === "ar" ? "وضعيات" : "Position Cards",
-      body: lang === "ar" ? "اختاروا كروت للسهرة ونفذوها واحدة واحدة بالمؤقت والتقييم." : "Build and run a position-card queue.",
-      Icon: Images,
-    },
-    {
-      route: "/night/commands",
-      title: lang === "ar" ? "أحكام" : "Command Cards",
-      body: lang === "ar" ? "أحكام كتبتوها بنفسكم، اختيار بالتبادل ومن غير تكرار." : "Partner-authored command cards.",
-      Icon: Crown,
-    },
   ];
+
+  const chooseCardMode = (mode: CardNightMode) => {
+    setCardNightMode(mode);
+    if (mode === "position") {
+      navigate({ to: "/night/positions", search: { returnTo: "/night" } });
+    } else if (mode === "command") {
+      navigate({ to: "/night/commands" });
+    }
+  };
 
   return (
     <>
@@ -181,6 +187,48 @@ function NightHub() {
                   </div>
                 </Panel>
               ))}
+
+              <Panel className="animate-rise space-y-4 p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-coral/12 text-coral-strong">
+                    <Layers3 className="size-6" strokeWidth={2} aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-h3">{lang === "ar" ? "ليلة الكروت" : "Card Night"}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                      {lang === "ar"
+                        ? "اختاروا الليلة تبقى وضعيات، أحكام، أو مكس بينهم. كل اختيار له نفس قواعد عدم التكرار والتاريخ."
+                        : "Choose positions, commands, or a mixed queue."}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => chooseCardMode("position")}
+                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 text-xs font-bold"
+                  >
+                    <Images className="size-5 text-coral-strong" />
+                    {lang === "ar" ? "وضعيات" : "Positions"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => chooseCardMode("command")}
+                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 text-xs font-bold"
+                  >
+                    <Crown className="size-5 text-plum" />
+                    {lang === "ar" ? "أحكام" : "Commands"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => chooseCardMode("mixed")}
+                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-coral/40 bg-coral/8 px-2 text-xs font-bold text-coral-strong"
+                  >
+                    <Layers3 className="size-5" />
+                    {lang === "ar" ? "مكس" : "Mixed"}
+                  </button>
+                </div>
+              </Panel>
             </div>
           </section>
 
