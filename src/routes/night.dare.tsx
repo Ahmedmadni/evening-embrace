@@ -22,12 +22,7 @@ import {
   resumeBoardAfterMiniGame,
   type BoardState,
 } from "@/lib/game/board";
-import {
-  DARE_PASS_PENALTY,
-  dareText,
-  getDareById,
-  type DareCard as DareCardData,
-} from "@/lib/game/dares";
+import { dareText, getDareById, type DareCard as DareCardData } from "@/lib/game/dares";
 import {
   acceptDare,
   cancelAcceptance,
@@ -271,16 +266,16 @@ function DareRoute() {
   const pass = useCallback(() => {
     if (actionLockRef.current || !round) return;
     actionLockRef.current = true;
-    if (!round.passPenaltyCommitted && round.mode === "dare") {
-      addPoints(round.targetPlayerId, -DARE_PASS_PENALTY);
-    }
+    // Consent-first rule: passing is always consequence-free. Keep the
+    // persisted flag for backward-compatible round normalization/idempotency,
+    // but never deduct Love Points for opting out.
     if (round.dareId) finishUsedTracking(round.dareId);
     setRound({
       ...passDare(round),
       passPenaltyCommitted: true,
       updatedAt: new Date().toISOString(),
     });
-  }, [round, addPoints, finishUsedTracking]);
+  }, [round, finishUsedTracking]);
 
   const returnToBoardIfNeeded = useCallback(() => {
     if (!session || !round || round.source !== "board") return;
