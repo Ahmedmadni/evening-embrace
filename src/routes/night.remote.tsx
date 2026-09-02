@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
@@ -11,8 +11,21 @@ export const Route = createFileRoute("/night/remote")({
   head: () => ({
     meta: [{ title: "اللعب عن بعد — AFTER HOURS" }],
   }),
-  component: RemoteLobbyPage,
+  component: RemoteRoute,
 });
+
+/**
+ * `/night/remote` is both the lobby route and the layout parent for remote
+ * game routes. Render the lobby only at the exact parent path; nested game
+ * paths must receive an Outlet or the parent lobby shadows the child route.
+ */
+function RemoteRoute() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isNestedRemoteGame =
+    pathname !== "/night/remote" && pathname.startsWith("/night/remote/");
+
+  return isNestedRemoteGame ? <Outlet /> : <RemoteLobbyPage />;
+}
 
 function RemoteLobbyPage() {
   const { t } = useI18n();
@@ -84,7 +97,9 @@ function RemoteLobbyPage() {
             <p className="text-xs text-muted-foreground">
               {connected ? t("remote_status_active") : t("loading")}
             </p>
-            <p className="text-sm">{isMyTurn ? t("remote_your_turn") : t("remote_partner_turn")}</p>
+            <p className="text-sm">
+              {isMyTurn ? t("remote_your_turn") : t("remote_partner_turn")}
+            </p>
             {partner ? (
               <Link
                 to="/night/remote/know-me"
