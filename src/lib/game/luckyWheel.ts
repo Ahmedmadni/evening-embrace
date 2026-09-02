@@ -1,20 +1,19 @@
 import { selectDare } from "./dares";
 import { activePositionIds } from "./positionDeck";
 import { selectQuestion } from "./questions";
+import { pickUniform, pickWeighted } from "./weightedChoice";
 import type { GameLevel } from "./types";
 
 /**
- * LUCKY WHEEL — domain module (outcomes, weighting, eligibility, RNG).
- * No React, no storage: the route/round module owns persistence, this file
- * only computes what the wheel could land on and what it actually lands on.
- * Mirrors the style of board.ts / dares.ts.
+ * Lucky is the product's surprise selector. The outcome list stays domain-
+ * specific, while randomness/weighting now comes from the reusable
+ * weightedChoice helper so the same mechanism can power future rewards.
  */
-
 export type LuckyOutcomeType =
   | "love_points"
   | "scratch_token"
   | "fire_token"
-  | "command_token"
+  | "command_token" // legacy persisted rounds only; never selected for new spins
   | "know_me"
   | "dare"
   | "position_card"
@@ -31,7 +30,7 @@ export interface LuckyOutcome {
   enabled: boolean;
 }
 
-/** Fixed sector order — also the order the wheel is drawn in. */
+/** Fixed sector order for new spins. Command Tokens are no longer in the wheel. */
 export const LUCKY_OUTCOMES: LuckyOutcome[] = [
   {
     id: "love_points",
@@ -58,10 +57,10 @@ export const LUCKY_OUTCOMES: LuckyOutcome[] = [
     enabled: true,
   },
   {
-    id: "command_token",
-    type: "command_token",
-    labelKey: "lucky_outcome_command_token",
-    icon: "👑",
+    id: "love_points_bonus",
+    type: "love_points",
+    labelKey: "lucky_outcome_love_points",
+    icon: "♥",
     weight: 8,
     enabled: true,
   },
@@ -115,13 +114,21 @@ export const LUCKY_OUTCOMES: LuckyOutcome[] = [
   },
 ];
 
+const LEGACY_COMMAND_OUTCOME: LuckyOutcome = {
+  id: "command_token",
+  type: "command_token",
+  labelKey: "lucky_outcome_fire_token",
+  icon: "🔥",
+  weight: 0,
+  enabled: false,
+};
+
 export const LOVE_POINTS_REWARD = 30;
 
 export function getOutcomeById(id: string): LuckyOutcome | undefined {
-  return LUCKY_OUTCOMES.find((o) => o.id === id);
+  return LUCKY_OUTCOMES.find((outcome) => outcome.id === id) ??
+    (id === LEGACY_COMMAND_OUTCOME.id ? LEGACY_COMMAND_OUTCOME : undefined);
 }
-
-/* --------------------------------------------------------------- eligibility */
 
 export interface LuckyEligibilityContext {
   level: GameLevel;
@@ -129,15 +136,9 @@ export interface LuckyEligibilityContext {
   scratchTokens: number;
   usedDareIds: string[];
   usedQuestionIds: string[];
-  /** Set on the one extra "Spin Again" spin, so it can't chain forever. */
   excludeSpinAgain?: boolean;
 }
 
-/**
- * An outcome is only ever offered if it can actually be completed right now
- * — no landing on Scratch Night with zero tokens, no Dare with an empty
- * eligible pool, etc. (#6 / #61.15).
- */
 export function isOutcomeEligible(outcome: LuckyOutcome, ctx: LuckyEligibilityContext): boolean {
   if (!outcome.enabled) return false;
   if (outcome.type === "spin_again" && ctx.excludeSpinAgain) return false;
@@ -162,45 +163,22 @@ export function isOutcomeEligible(outcome: LuckyOutcome, ctx: LuckyEligibilityCo
 }
 
 export function eligibleOutcomes(ctx: LuckyEligibilityContext): LuckyOutcome[] {
-  return LUCKY_OUTCOMES.filter((o) => isOutcomeEligible(o, ctx));
-}
-
-/* ------------------------------------------------------------------- RNG */
-
-/** Crypto-backed float in [0, 1) — same source as board.ts's die rolls. */
-function randomFloat(): number {
-  if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    return (buf[0] ?? 0) / 4294967296;
-  }
-  return Math.random();
+  return LUCKY_OUTCOMES.filter((outcome) => isOutcomeEligible(outcome, ctx));
 }
 
 export function pickWeightedOutcome(outcomes: LuckyOutcome[]): LuckyOutcome | null {
-  if (outcomes.length === 0) return null;
-  const total = outcomes.reduce((sum, o) => sum + Math.max(0, o.weight), 0);
-  if (total <= 0) return outcomes[0] ?? null;
-  let roll = randomFloat() * total;
-  for (const o of outcomes) {
-    roll -= Math.max(0, o.weight);
-    if (roll <= 0) return o;
-  }
-  return outcomes[outcomes.length - 1] ?? null;
+  return pickWeighted(outcomes);
 }
 
-/** The single selection entrypoint the route/round module calls before animating. */
 export function selectLuckyOutcome(ctx: LuckyEligibilityContext): LuckyOutcome | null {
   return pickWeightedOutcome(eligibleOutcomes(ctx));
 }
-
-/* --------------------------------------------------------------- mystery */
 
 export type MysteryRewardKey =
   | "mystery_love_50"
   | "mystery_fire_2"
   | "mystery_scratch_fire"
-  | "mystery_command_1"
+  | "mystery_command_1" // legacy persisted mystery only
   | "mystery_love_fire";
 
 export interface MysteryReward {
@@ -221,7 +199,6 @@ export const MYSTERY_POOL: MysteryReward[] = [
     scratch_tokens: 1,
     fire_tokens: 1,
   },
-  { key: "mystery_command_1", labelKey: "lucky_mystery_command_1", command_tokens: 1 },
   {
     key: "mystery_love_fire",
     labelKey: "lucky_mystery_love_fire",
@@ -230,24 +207,26 @@ export const MYSTERY_POOL: MysteryReward[] = [
   },
 ];
 
-/** Resolved exactly once per round and persisted — never rerolled on refresh. */
+const LEGACY_COMMAND_MYSTERY: MysteryReward = {
+  key: "mystery_command_1",
+  labelKey: "lucky_mystery_fire_2",
+  fire_tokens: 1,
+};
+
 export function pickMysteryReward(): MysteryReward {
-  const idx = Math.min(Math.floor(randomFloat() * MYSTERY_POOL.length), MYSTERY_POOL.length - 1);
-  return MYSTERY_POOL[idx]!;
+  return pickUniform(MYSTERY_POOL) ?? MYSTERY_POOL[0]!;
 }
 
 export function getMysteryReward(key: MysteryRewardKey): MysteryReward {
-  return MYSTERY_POOL.find((m) => m.key === key) ?? MYSTERY_POOL[0]!;
+  return MYSTERY_POOL.find((reward) => reward.key === key) ??
+    (key === "mystery_command_1" ? LEGACY_COMMAND_MYSTERY : MYSTERY_POOL[0]!);
 }
 
-/* --------------------------------------------------------------- geometry */
-
-/** Sector angle ranges (degrees, clockwise from 12 o'clock) in wheel-draw order. */
 export function wheelSectorAngles(count: number): { start: number; end: number; mid: number }[] {
   const size = 360 / Math.max(1, count);
-  return Array.from({ length: count }, (_, i) => ({
-    start: i * size,
-    end: (i + 1) * size,
-    mid: i * size + size / 2,
+  return Array.from({ length: count }, (_, index) => ({
+    start: index * size,
+    end: (index + 1) * size,
+    mid: index * size + size / 2,
   }));
 }
