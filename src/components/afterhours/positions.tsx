@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel } from "./base";
 import type { PositionCard } from "@/lib/game/positionDeck";
+import type { PositionHandLayout } from "@/lib/game/positionNight";
 
 /* -------------------------------------------------------------- CardBack */
 
@@ -31,18 +32,12 @@ export function PositionCardBack({
       style={style}
       className={cn(
         "group relative aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-plum bg-plum press active:press-active disabled:opacity-60",
-        "shadow-elegant transition-transform duration-300 enabled:hover:-translate-y-3 enabled:hover:scale-[1.04]",
+        "shadow-elegant transition-transform duration-300 enabled:hover:-translate-y-2 enabled:hover:scale-[1.03]",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="absolute inset-2 rounded-xl border border-coral/45"
-      />
-      <span
-        aria-hidden
-        className="absolute inset-0 grid place-items-center text-coral"
-      >
+      <span aria-hidden className="absolute inset-2 rounded-xl border border-coral/45" />
+      <span aria-hidden className="absolute inset-0 grid place-items-center text-coral">
         <svg viewBox="0 0 64 64" className="size-10 opacity-90">
           <path
             d="M32 8c9 8 9 16 0 24-9 8-9 16 0 24"
@@ -66,19 +61,103 @@ export function PositionCardBack({
   );
 }
 
-/* -------------------------------------------------------------- Fan hand */
+/* ------------------------------------------------------------ Card hand */
+
+export const POSITION_HAND_LAYOUTS: { value: PositionHandLayout; label: string }[] = [
+  { value: "fan", label: "مروحة" },
+  { value: "grid", label: "شبكة" },
+  { value: "row", label: "صف" },
+  { value: "stack", label: "رصة" },
+];
 
 export function PositionHandGrid({
   count,
   disabled,
   onSelect,
+  layout = "fan",
 }: {
   count: number;
   disabled?: boolean;
   onSelect: (index: number) => void;
+  layout?: PositionHandLayout;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const mid = (count - 1) / 2;
+
+  const select = (index: number) => {
+    setPicked(index);
+    window.setTimeout(() => onSelect(index), 240);
+  };
+
+  if (layout === "grid") {
+    return (
+      <div
+        className="mx-auto grid w-full max-w-md grid-cols-3 gap-3"
+        role="group"
+        aria-label="face-down-cards"
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <PositionCardBack
+            key={i}
+            index={i}
+            disabled={!!disabled || picked !== null}
+            onSelect={() => select(i)}
+            className={cn("w-full", picked === i && "-translate-y-2 scale-105")}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === "row") {
+    return (
+      <div
+        className="flex w-full snap-x gap-3 overflow-x-auto px-1 pb-4 pt-2"
+        role="group"
+        aria-label="face-down-cards"
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <PositionCardBack
+            key={i}
+            index={i}
+            disabled={!!disabled || picked !== null}
+            onSelect={() => select(i)}
+            className={cn("w-36 shrink-0 snap-center", picked === i && "-translate-y-2 scale-105")}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === "stack") {
+    return (
+      <div
+        className="relative mx-auto h-[310px] w-full max-w-sm"
+        role="group"
+        aria-label="face-down-cards"
+      >
+        {Array.from({ length: count }, (_, i) => {
+          const offset = i - mid;
+          const isPicked = picked === i;
+          return (
+            <PositionCardBack
+              key={i}
+              index={i}
+              disabled={!!disabled || picked !== null}
+              onSelect={() => select(i)}
+              className="absolute left-1/2 top-3 w-[44%]"
+              style={{
+                transform: isPicked
+                  ? "translateX(-50%) translateY(-18px) scale(1.1) rotate(0deg)"
+                  : `translateX(calc(-50% + ${offset * 30}px)) translateY(${Math.abs(offset) * 7}px) rotate(${offset * 3}deg)`,
+                zIndex: isPicked ? 30 : i + 1,
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -94,10 +173,7 @@ export function PositionHandGrid({
             key={i}
             index={i}
             disabled={!!disabled || picked !== null}
-            onSelect={() => {
-              setPicked(i);
-              window.setTimeout(() => onSelect(i), 240);
-            }}
+            onSelect={() => select(i)}
             className={cn("absolute w-[42%]", isPicked && "z-20")}
             style={{
               transform: isPicked
