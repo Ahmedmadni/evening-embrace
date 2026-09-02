@@ -43,6 +43,14 @@ function ProfilePage() {
   const [copied, setCopied] = useState(false);
 
   const { players, settings } = state;
+  const privacyCopy =
+    settings.language === "ar"
+      ? remoteAvailable
+        ? "اللعب المحلي وبياناته محفوظين على الجهاز. لو اخترتوا اللعب عن بُعد، تسجيل الدخول وربط الطرفين والجلسات البعيدة بيستخدموا الخدمة السحابية المفعّلة للتطبيق. مفيش ملفات عامة ولا لوحات صدارة."
+        : "اللعب المحلي وبياناته محفوظين على الجهاز، ومفيش ملفات عامة أو لوحات صدارة."
+      : remoteAvailable
+        ? "Local play and its data stay on this device. If you use Remote Play, sign-in, partner linking, and remote sessions use the app’s configured cloud service. There are no public profiles or leaderboards."
+        : "Local play and its data stay on this device. There are no public profiles or leaderboards.";
 
   const toggle = (key: keyof AppSettings) => (
     <Switch
@@ -282,7 +290,7 @@ function ProfilePage() {
       <section className="mt-6">
         <SectionTitle>{t("privacy")}</SectionTitle>
         <Panel>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t("privacy_body")}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{privacyCopy}</p>
         </Panel>
       </section>
 
