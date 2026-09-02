@@ -25,6 +25,7 @@ import {
   submitRemoteKnowMeGuess,
 } from "@/lib/remote/games/remoteKnowMe";
 import { questionOptions } from "@/lib/game/questions";
+import type { KnowMeResult } from "@/lib/game/knowMe";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/night/remote/know-me")({
@@ -44,6 +45,7 @@ function RemoteKnowMePage() {
   const [draft, setDraft] = useState("");
   const [draftGuess, setDraftGuess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [displayResult, setDisplayResult] = useState<KnowMeResult | null>(null);
   const finalizing = useRef(false);
 
   useEffect(() => {
@@ -55,30 +57,42 @@ function RemoteKnowMePage() {
   const question = state ? getQuestionById(state.questionId) : undefined;
   const role = myRemoteRole(state, mySlot);
 
-  // Once both sides can see the reveal, compute-and-finalize is attempted
-  // by whoever's client gets there first; the loser's write is rejected
-  // by revision matching and simply refreshes to read the winner's result.
+  // Reconstruct the result from durable inputs for both reveal and completed
+  // states. The result is never trusted from/persisted by the client.
   useEffect(() => {
-    if (!session || !state || !question) return;
-    if (state.status !== "reveal" || finalizing.current) return;
-    finalizing.current = true;
+    if (!session || !state || !question) {
+      setDisplayResult(null);
+      return;
+    }
+    if ((state.status !== "reveal" && state.status !== "completed") || state.guess === undefined) {
+      setDisplayResult(null);
+      return;
+    }
+
+    let active = true;
     void (async () => {
       const { answer } = await fetchRevealedAnswer(session.id, state.roundId, state.answeringSlot);
-      if (answer === null || state.guess === undefined) {
-        finalizing.current = false;
-        return;
-      }
+      if (!active || answer === null) return;
+
       const result = computeRemoteResult(
         question,
         answer,
-        state.guess,
+        state.guess!,
         session.updated_at,
         session.updated_at,
       );
-      await finalizeRemoteKnowMeRound(session.id, session.revision, state.roundId, result);
+      setDisplayResult(result);
+
+      if (state.status !== "reveal" || finalizing.current) return;
+      finalizing.current = true;
+      await finalizeRemoteKnowMeRound(session.id, session.revision, state.roundId);
       await refresh();
       finalizing.current = false;
     })();
+
+    return () => {
+      active = false;
+    };
   }, [session, state, question, refresh]);
 
   if (!remoteAvailable || !user || !couple?.partnerId) {
@@ -200,12 +214,7 @@ function RemoteKnowMePage() {
 
         {role === "guessing" && state.generatedOptions ? (
           <div className="space-y-4">
-            <QuestionCard
-              eyebrow="🔓"
-              prompt={prompt}
-              type={question.type}
-              category={question.category}
-            />
+            <QuestionCard eyebrow="🔓" prompt={prompt} type={question.type} category={question.category} />
             {question.type === "this_or_that" ? (
               <ThisOrThatChoice
                 options={state.generatedOptions as [string, string]}
@@ -253,17 +262,17 @@ function RemoteKnowMePage() {
           </Panel>
         ) : null}
 
-        {state.status === "reveal" && !state.result ? (
+        {(state.status === "reveal" || state.status === "completed") && !displayResult ? (
           <Panel className="text-center">
             <p className="text-sm text-muted-foreground">{t("loading")}</p>
           </Panel>
         ) : null}
 
-        {state.status === "completed" && state.result ? (
+        {state.status === "completed" && displayResult ? (
           <div className="space-y-4">
             <KnowMeResultCard
-              correct={state.result.correct}
-              correctAnswer={state.result.correctAnswerDisplay}
+              correct={displayResult.correct}
+              correctAnswer={displayResult.correctAnswerDisplay}
               revealed
               guesserName={
                 mySlot === state.guessingSlot
@@ -275,10 +284,10 @@ function RemoteKnowMePage() {
                   ? t("know_me_answer_label")
                   : partner?.displayName || ""
               }
-              guesserPoints={state.result.guesserPoints}
-              answererPoints={state.result.answererPoints}
-              speedBonus={state.result.speedBonus}
-              perfectMatch={state.result.perfectMatch}
+              guesserPoints={displayResult.guesserPoints}
+              answererPoints={displayResult.answererPoints}
+              speedBonus={displayResult.speedBonus}
+              perfectMatch={displayResult.perfectMatch}
             />
             <AhButton
               block
