@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Crown, Images, MessageCircleMore, Pause, Play, Sparkles, Timer } from "lucide-react";
 import { AhButton, Panel } from "./base";
-import { CommandRewardPicker, CustomVerbalCommand } from "./commandCards";
+import { CustomVerbalCommand } from "./commandCards";
+import { CommandRewardPicker } from "./commandRewardPicker";
 import { PositionHandGrid, PositionImageError, PositionRevealCard } from "./positions";
 import {
   activePositionIds,
@@ -112,6 +113,7 @@ export function WinnerRewardExperience({
     return (
       <CommandRewardPicker
         sessionId={sessionId}
+        rewardId={rewardId}
         viewer={winner}
         player1Name={player1Name}
         player2Name={player2Name}
@@ -196,6 +198,15 @@ function savePositionRewardState(state: PositionRewardState) {
     window.localStorage.setItem(rewardKey(state.rewardId), JSON.stringify(state));
   } catch {
     /* keep current reward in memory */
+  }
+}
+
+function clearPositionRewardState(rewardId: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(rewardKey(rewardId));
+  } catch {
+    /* ignore */
   }
 }
 
@@ -307,14 +318,7 @@ function PositionRewardPicker({
               size="sm"
               block
               onClick={() => {
-                const now = new Date();
-                const finalMs = reward.accumulatedMs +
-                  (reward.runningSince
-                    ? Math.max(0, now.getTime() - new Date(reward.runningSince).getTime())
-                    : 0);
-                const next = { ...reward, runningSince: null, accumulatedMs: finalMs };
-                setReward(next);
-                savePositionRewardState(next);
+                clearPositionRewardState(rewardId);
                 onDone();
               }}
             >
