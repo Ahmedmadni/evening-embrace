@@ -14,6 +14,11 @@ import {
   type PositionCard,
   type PositionDeckState,
 } from "@/lib/game/positionDeck";
+import {
+  appendPositionHistoryEntry,
+  type PositionHistoryEntry,
+} from "@/lib/game/positionHistory";
+import type { PositionRating } from "@/lib/game/positionNight";
 import type { PlayerSlot } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +104,8 @@ export function WinnerRewardExperience({
   winner,
   player1Name,
   player2Name,
+  coupleId = null,
+  historySource = "board_reward",
   onDone,
 }: {
   type: RewardExperienceType;
@@ -107,6 +114,8 @@ export function WinnerRewardExperience({
   winner: PlayerSlot;
   player1Name: string;
   player2Name: string;
+  coupleId?: string | null;
+  historySource?: PositionHistoryEntry["source"];
   onDone: () => void;
 }) {
   if (type === "command_cards") {
@@ -122,7 +131,16 @@ export function WinnerRewardExperience({
     );
   }
   if (type === "custom_command") return <CustomVerbalCommand onDone={onDone} />;
-  return <PositionRewardPicker sessionId={sessionId} rewardId={rewardId} onDone={onDone} />;
+  return (
+    <PositionRewardPicker
+      sessionId={sessionId}
+      rewardId={rewardId}
+      coupleId={coupleId}
+      playerNames={[player1Name, player2Name]}
+      historySource={historySource}
+      onDone={onDone}
+    />
+  );
 }
 
 interface PositionOfferState {
@@ -151,7 +169,11 @@ function loadOfferState(sessionId: string): PositionOfferState {
     if (parsed.version !== 1 || parsed.sessionId !== sessionId || !Array.isArray(parsed.offeredIds)) {
       return { version: 1, sessionId, offeredIds: [] };
     }
-    return { version: 1, sessionId, offeredIds: parsed.offeredIds.filter((id) => typeof id === "number") };
+    return {
+      version: 1,
+      sessionId,
+      offeredIds: parsed.offeredIds.filter((id) => typeof id === "number"),
+    };
   } catch {
     return { version: 1, sessionId, offeredIds: [] };
   }
@@ -185,7 +207,8 @@ function loadPositionRewardState(rewardId: string): PositionRewardState {
       rewardId,
       selectedId: typeof parsed.selectedId === "number" ? parsed.selectedId : null,
       runningSince: typeof parsed.runningSince === "string" ? parsed.runningSince : null,
-      accumulatedMs: typeof parsed.accumulatedMs === "number" ? Math.max(0, parsed.accumulatedMs) : 0,
+      accumulatedMs:
+        typeof parsed.accumulatedMs === "number" ? Math.max(0, parsed.accumulatedMs) : 0,
     };
   } catch {
     return empty;
@@ -210,13 +233,26 @@ function clearPositionRewardState(rewardId: string) {
   }
 }
 
+const RATING_OPTIONS: { rating: Exclude<PositionRating, null>; label: string }[] = [
+  { rating: "love", label: "عجبتنا جدًا" },
+  { rating: "good", label: "حلوة" },
+  { rating: "okay", label: "عادية" },
+  { rating: "skip", label: "مش بتاعتنا" },
+];
+
 function PositionRewardPicker({
   sessionId,
   rewardId,
+  coupleId,
+  playerNames,
+  historySource,
   onDone,
 }: {
   sessionId: string;
   rewardId: string;
+  coupleId: string | null;
+  playerNames: [string, string];
+  historySource: PositionHistoryEntry["source"];
   onDone: () => void;
 }) {
   const [deck, setDeck] = useState<PositionDeckState | null>(null);
@@ -267,8 +303,31 @@ function PositionRewardPicker({
   }
 
   if (selected) {
-    const elapsed = reward.accumulatedMs +
-      (reward.runningSince ? Math.max(0, Date.now() - new Date(reward.runningSince).getTime()) : 0);
+    const elapsed =
+      reward.accumulatedMs +
+      (reward.runningSince
+        ? Math.max(0, Date.now() - new Date(reward.runningSince).getTime())
+        : 0);
+
+    const finishWithRating = (rating: Exclude<PositionRating, null>) => {
+      const completedAt = new Date().toISOString();
+      appendPositionHistoryEntry({
+        id: `${rewardId}:${selected.id}`,
+        positionId: selected.id,
+        sessionId,
+        coupleId,
+        playerNames,
+        source: historySource,
+        durationMs: elapsed,
+        rating,
+        favorite: rating === "love",
+        repeat: rating === "love" || rating === "good",
+        completedAt,
+      });
+      clearPositionRewardState(rewardId);
+      onDone();
+    };
+
     return (
       <div className="space-y-4">
         {imageError ? (
@@ -288,8 +347,15 @@ function PositionRewardPicker({
               block
               onClick={() => {
                 const now = new Date();
-                const extra = Math.max(0, now.getTime() - new Date(reward.runningSince!).getTime());
-                const next = { ...reward, runningSince: null, accumulatedMs: reward.accumulatedMs + extra };
+                const extra = Math.max(
+                  0,
+                  now.getTime() - new Date(reward.runningSince!).getTime(),
+                );
+                const next = {
+                  ...reward,
+                  runningSince: null,
+                  accumulatedMs: reward.accumulatedMs + extra,
+                };
                 setReward(next);
                 savePositionRewardState(next);
               }}
@@ -311,16 +377,13 @@ function PositionRewardPicker({
         </Panel>
 
         <div className="grid grid-cols-2 gap-2">
-          {["عجبتنا جدًا", "حلوة", "عادية", "مش بتاعتنا"].map((label) => (
+          {RATING_OPTIONS.map(({ rating, label }) => (
             <AhButton
-              key={label}
+              key={rating}
               variant="outline"
               size="sm"
               block
-              onClick={() => {
-                clearPositionRewardState(rewardId);
-                onDone();
-              }}
+              onClick={() => finishWithRating(rating)}
             >
               {label}
             </AhButton>

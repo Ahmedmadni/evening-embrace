@@ -9,10 +9,10 @@ import type { DurationMode, GameLevel } from "@/lib/game/types";
 export const Route = createFileRoute("/night/setup")({
   head: () => ({
     meta: [
-      { title: "إعداد الليلة — AFTER HOURS" },
-      { name: "description", content: "اختارا مدة الليلة ومستوى الجرأة قبل بدء الجلسة." },
-      { property: "og:title", content: "إعداد الليلة — AFTER HOURS" },
-      { property: "og:description", content: "المدة ومستوى الليلة." },
+      { title: "جهّزوا الليلة — AFTER HOURS" },
+      { name: "description", content: "اختاروا مدة الليلة ومزاجها قبل ما تبدأوا." },
+      { property: "og:title", content: "جهّزوا الليلة — AFTER HOURS" },
+      { property: "og:description", content: "المدة والمزاج قبل اللعب." },
     ],
   }),
   component: NightSetup,
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/night/setup")({
 
 function NightSetup() {
   const { state, hydrated, startSession, setDuration, setLevel, ackAfterHours } = useStore();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
 
   const [step, setStep] = useState<1 | 2>(1);
@@ -30,7 +30,6 @@ function NightSetup() {
   const [level, setLevelDraft] = useState<GameLevel | null>(state.session?.game_level ?? null);
   const [warnOpen, setWarnOpen] = useState(false);
 
-  // Ensure a session container exists for this flow.
   useEffect(() => {
     if (hydrated && state.players && !state.session) startSession();
   }, [hydrated, state.players, state.session, startSession]);
@@ -43,9 +42,9 @@ function NightSetup() {
     );
   }
 
-  const pickLevel = (l: GameLevel) => {
-    setLevelDraft(l);
-    if (l === "after_hours" && !state.settings.after_hours_ack) setWarnOpen(true);
+  const pickLevel = (nextLevel: GameLevel) => {
+    setLevelDraft(nextLevel);
+    if (nextLevel === "after_hours" && !state.settings.after_hours_ack) setWarnOpen(true);
   };
 
   const finish = () => {
@@ -55,33 +54,51 @@ function NightSetup() {
     navigate({ to: "/night/preferences" });
   };
 
+  const arabic = lang === "ar";
+
   return (
     <Screen>
       <div className="space-y-6">
         <ScreenHeader
-          eyebrow={`Game Night — ${step}/2`}
-          title={step === 1 ? t("duration_title") : t("level_title")}
-          subtitle={step === 1 ? t("duration_sub") : t("level_sub")}
+          eyebrow={arabic ? `تجهيز الليلة · ${step}/2` : `Night setup · ${step}/2`}
+          title={
+            arabic
+              ? step === 1
+                ? "عايزين الليلة تبقى قد إيه؟"
+                : "مزاج الليلة إيه؟"
+              : step === 1
+                ? t("duration_title")
+                : t("level_title")
+          }
+          subtitle={
+            arabic
+              ? step === 1
+                ? "ممكن توقفوا أو تنهوا في أي وقت، حتى لو اخترتوا مدة أطول."
+                : "اختاروا المستوى اللي مريح ليكم الليلة؛ مش لازم يبقى نفس اختيار كل مرة."
+              : step === 1
+                ? t("duration_sub")
+                : t("level_sub")
+          }
         />
 
         {step === 1 ? (
           <>
             <DurationSelector value={duration} onChange={setDurationDraft} />
             <AhButton block disabled={!duration} onClick={() => setStep(2)}>
-              {t("next")}
+              {arabic ? "التالي" : t("next")}
             </AhButton>
             <AhButton block variant="ghost" size="md" onClick={() => navigate({ to: "/" })}>
-              {t("back")}
+              {arabic ? "رجوع" : t("back")}
             </AhButton>
           </>
         ) : (
           <>
             <LevelSelector value={level} onChange={pickLevel} />
             <AhButton block disabled={!level} onClick={finish}>
-              {t("go_to_hub")}
+              {arabic ? "اختيارات كل واحد" : t("go_to_hub")}
             </AhButton>
             <AhButton block variant="ghost" size="md" onClick={() => setStep(1)}>
-              {t("back")}
+              {arabic ? "رجوع" : t("back")}
             </AhButton>
           </>
         )}
@@ -90,9 +107,13 @@ function NightSetup() {
       <ConfirmDialog
         open={warnOpen}
         onOpenChange={setWarnOpen}
-        title={`🖤 ${t("after_hours_warning_title")}`}
-        body={t("after_hours_warning_body")}
-        confirmLabel={t("understood")}
+        title={arabic ? "المستوى الأعلى" : t("after_hours_warning_title")}
+        body={
+          arabic
+            ? "المستوى ده ما يدخلش منه أي اختيار غير اللي مناسب للطرفين. أي حد يقدر يرفض أو يوقف في أي لحظة من غير عقوبة."
+            : t("after_hours_warning_body")
+        }
+        confirmLabel={arabic ? "فاهمين، نكمل" : t("understood")}
         onConfirm={() => {
           ackAfterHours();
           setWarnOpen(false);

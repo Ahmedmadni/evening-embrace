@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Check, Clock, Plus, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, Clock, Plus, ShieldCheck, X } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -31,13 +31,13 @@ import type {
 export const Route = createFileRoute("/deck")({
   head: () => ({
     meta: [
-      { title: "بطاقاتنا الخاصة — AFTER HOURS" },
+      { title: "كروتنا الخاصة — AFTER HOURS" },
       {
         name: "description",
-        content: "بطاقات خاصة بكما لا تدخل اللعبة إلا بموافقة الطرفين.",
+        content: "كروت خاصة ليكم ما تدخلش اللعب غير بعد موافقة الطرفين كل واحد لوحده.",
       },
-      { property: "og:title", content: "بطاقاتنا الخاصة — AFTER HOURS" },
-      { property: "og:description", content: "أنشئا بطاقاتكما الخاصة بموافقة متبادلة." },
+      { property: "og:title", content: "كروتنا الخاصة — AFTER HOURS" },
+      { property: "og:description", content: "كروت خاصة بموافقة متبادلة." },
     ],
   }),
   component: DeckPage,
@@ -64,9 +64,12 @@ const emptyDraft: Draft = {
 
 function DeckPage() {
   const { state, hydrated, upsertCard, deleteCard, toggleCardActive, setCardApproval } = useStore();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewer, setReviewer] = useState<PlayerSlot | null>(null);
+  const [reviewReady, setReviewReady] = useState(false);
 
   if (!hydrated) {
     return (
@@ -80,17 +83,43 @@ function DeckPage() {
   const p1Name = players?.player1.name ?? t("player1");
   const p2Name = players?.player2.name ?? t("player2");
 
+  const resetReview = () => {
+    setReviewOpen(false);
+    setReviewer(null);
+    setReviewReady(false);
+  };
+
   return (
     <>
       <Screen>
         <div className="space-y-7">
           <div className="space-y-5">
-            <ScreenHeader eyebrow="بطاقاتنا" title={t("deck_title")} subtitle={t("deck_sub")} />
+            <ScreenHeader
+              eyebrow={lang === "ar" ? "خاص بيكم" : "PRIVATE"}
+              title={lang === "ar" ? "كروتنا الخاصة" : t("deck_title")}
+              subtitle={
+                lang === "ar"
+                  ? "كل كارت لازم الطرفين يوافقوا عليه، والمراجعة بتظهر لكل واحد لوحده."
+                  : t("deck_sub")
+              }
+            />
 
-            <AhButton block size="md" onClick={() => setDraft({ ...emptyDraft })}>
-              <Plus className="size-4" strokeWidth={2.5} aria-hidden />
-              {t("add_card")}
-            </AhButton>
+            <div className="grid grid-cols-2 gap-2">
+              <AhButton block size="md" onClick={() => setDraft({ ...emptyDraft })}>
+                <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+                {lang === "ar" ? "كارت جديد" : t("add_card")}
+              </AhButton>
+              <AhButton
+                block
+                size="md"
+                variant="outline"
+                disabled={state.deck.length === 0}
+                onClick={() => setReviewOpen(true)}
+              >
+                <ShieldCheck className="size-4" strokeWidth={2.25} aria-hidden />
+                {lang === "ar" ? "مراجعة خاصة" : "Private review"}
+              </AhButton>
+            </div>
 
             {state.deck.length === 0 ? (
               <EmptyState emoji="🔐" title={t("deck_empty")} body={t("deck_empty_sub")} />
@@ -115,7 +144,6 @@ function DeckPage() {
                     }
                     onDelete={() => setPendingDelete(card.id)}
                     onToggleActive={() => toggleCardActive(card.id)}
-                    onApprove={(slot, status) => setCardApproval(card.id, slot, status)}
                   />
                 ))}
               </div>
@@ -128,7 +156,7 @@ function DeckPage() {
         </div>
       </Screen>
 
-      <Sheet open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
+      <Sheet open={!!draft} onOpenChange={(open) => !open && setDraft(null)}>
         <SheetContent
           side="bottom"
           className="max-h-[92vh] overflow-y-auto rounded-t-3xl border-border bg-popover"
@@ -143,44 +171,46 @@ function DeckPage() {
               <Field label={t("card_title")}>
                 <Input
                   value={draft.title}
-                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                  onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                   className="min-h-12 rounded-2xl border-border bg-surface/50"
                 />
               </Field>
               <Field label={t("card_desc")}>
                 <Textarea
                   value={draft.short_description}
-                  onChange={(e) => setDraft({ ...draft, short_description: e.target.value })}
+                  onChange={(event) =>
+                    setDraft({ ...draft, short_description: event.target.value })
+                  }
                   className="min-h-24 rounded-2xl border-border bg-surface/50"
                 />
               </Field>
               <Field label={t("card_category")}>
                 <div className="flex flex-wrap gap-2">
-                  {PREFERENCE_CATEGORIES.map((c) => (
+                  {PREFERENCE_CATEGORIES.map((category) => (
                     <Chip
-                      key={c}
-                      selected={draft.category === c}
-                      onClick={() => setDraft({ ...draft, category: c })}
+                      key={category}
+                      selected={draft.category === category}
+                      onClick={() => setDraft({ ...draft, category })}
                     >
-                      {CATEGORY_EMOJI[c]} {t(`cat_${c}`)}
+                      {CATEGORY_EMOJI[category]} {t(`cat_${category}`)}
                     </Chip>
                   ))}
                 </div>
               </Field>
               <Field label={t("card_intensity")}>
                 <div className="flex flex-wrap gap-2">
-                  {LEVELS.map((l) => (
+                  {LEVELS.map((level) => (
                     <Chip
-                      key={l.key}
-                      selected={draft.intensity === l.key}
-                      onClick={() => setDraft({ ...draft, intensity: l.key })}
+                      key={level.key}
+                      selected={draft.intensity === level.key}
+                      onClick={() => setDraft({ ...draft, intensity: level.key })}
                     >
-                      {l.emoji} {t(`level_${l.key}`)}
+                      {level.emoji} {t(`level_${level.key}`)}
                     </Chip>
                   ))}
                 </div>
               </Field>
-              <Field label={t("couple_names")}>
+              <Field label={lang === "ar" ? "مين كتب الكارت؟" : t("couple_names")}>
                 <div className="flex gap-2">
                   {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
                     <Chip
@@ -197,7 +227,7 @@ function DeckPage() {
                 <span className="text-sm font-semibold">{t("card_active")}</span>
                 <Switch
                   checked={draft.active}
-                  onCheckedChange={(v) => setDraft({ ...draft, active: v })}
+                  onCheckedChange={(value) => setDraft({ ...draft, active: value })}
                 />
               </div>
               <AhButton
@@ -224,9 +254,29 @@ function DeckPage() {
         </SheetContent>
       </Sheet>
 
+      <PrivateApprovalReview
+        open={reviewOpen}
+        reviewer={reviewer}
+        ready={reviewReady}
+        cards={state.deck}
+        p1Name={p1Name}
+        p2Name={p2Name}
+        onOpenChange={(open) => {
+          if (!open) resetReview();
+          else setReviewOpen(true);
+        }}
+        onChooseReviewer={(slot) => {
+          setReviewer(slot);
+          setReviewReady(false);
+        }}
+        onReady={() => setReviewReady(true)}
+        onDecision={(cardId, slot, status) => setCardApproval(cardId, slot, status)}
+        onDone={resetReview}
+      />
+
       <ConfirmDialog
         open={!!pendingDelete}
-        onOpenChange={(o) => !o && setPendingDelete(null)}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
         title={t("delete_card_confirm")}
         body={t("delete_card_body")}
         confirmLabel={t("delete_card")}
@@ -238,6 +288,128 @@ function DeckPage() {
       />
       <BottomNavigation />
     </>
+  );
+}
+
+function PrivateApprovalReview({
+  open,
+  reviewer,
+  ready,
+  cards,
+  p1Name,
+  p2Name,
+  onOpenChange,
+  onChooseReviewer,
+  onReady,
+  onDecision,
+  onDone,
+}: {
+  open: boolean;
+  reviewer: PlayerSlot | null;
+  ready: boolean;
+  cards: PrivateDeckCard[];
+  p1Name: string;
+  p2Name: string;
+  onOpenChange: (open: boolean) => void;
+  onChooseReviewer: (slot: PlayerSlot) => void;
+  onReady: () => void;
+  onDecision: (cardId: string, slot: PlayerSlot, status: ApprovalStatus) => void;
+  onDone: () => void;
+}) {
+  const { lang } = useI18n();
+  const reviewerName = reviewer === "player1" ? p1Name : p2Name;
+  const pendingCards = useMemo(() => {
+    if (!reviewer) return [];
+    return cards.filter((card) =>
+      reviewer === "player1" ? card.player1_status === "pending" : card.player2_status === "pending",
+    );
+  }, [cards, reviewer]);
+  const card = pendingCards[0] ?? null;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="bottom"
+        className="max-h-[92vh] overflow-y-auto rounded-t-3xl border-border bg-popover"
+      >
+        <SheetHeader>
+          <SheetTitle className="text-start">
+            {lang === "ar" ? "مراجعة الموافقات" : "Private approvals"}
+          </SheetTitle>
+        </SheetHeader>
+
+        {!reviewer ? (
+          <div className="space-y-4 pb-6">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {lang === "ar"
+                ? "اختار مين هيراجع دلوقتي، وبعدها مرّر له الموبايل. الطرف التاني مش هيشوف قراراته."
+                : "Choose who is reviewing, then pass them the phone. Decisions are shown one reviewer at a time."}
+            </p>
+            <div className="grid gap-2">
+              <AhButton block onClick={() => onChooseReviewer("player1")}>{p1Name}</AhButton>
+              <AhButton variant="outline" block onClick={() => onChooseReviewer("player2")}>{p2Name}</AhButton>
+            </div>
+          </div>
+        ) : !ready ? (
+          <div className="flex min-h-[45vh] flex-col items-center justify-center gap-5 pb-6 text-center">
+            <ShieldCheck className="size-12 text-primary" strokeWidth={1.75} />
+            <div className="space-y-2">
+              <p className="text-xl font-black">
+                {lang === "ar" ? `الموبايل مع ${reviewerName}` : `Pass the phone to ${reviewerName}`}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {lang === "ar" ? "القرارات اللي هتتعمل دلوقتي مش هتظهر للطرف التاني هنا." : "Only this reviewer’s choices are shown now."}
+              </p>
+            </div>
+            <AhButton block onClick={onReady}>
+              {lang === "ar" ? "أنا جاهز" : "I’m ready"}
+            </AhButton>
+          </div>
+        ) : card ? (
+          <div className="space-y-5 pb-6">
+            <p className="text-xs font-bold text-muted-foreground">
+              {lang === "ar" ? `${pendingCards.length} كارت محتاجين رأيك` : `${pendingCards.length} cards to review`}
+            </p>
+            <Panel className="space-y-3 text-center">
+              <p className="text-lg font-black">{card.title}</p>
+              {card.short_description ? (
+                <p className="text-sm leading-relaxed text-muted-foreground">{card.short_description}</p>
+              ) : null}
+              <div className="flex justify-center gap-2">
+                <Pill>{CATEGORY_EMOJI[card.category]} {card.category}</Pill>
+                <Pill>{card.intensity}</Pill>
+              </div>
+            </Panel>
+            <div className="grid grid-cols-2 gap-2">
+              <AhButton
+                block
+                onClick={() => onDecision(card.id, reviewer, "approved")}
+              >
+                <Check className="size-4" /> {lang === "ar" ? "موافق" : "Approve"}
+              </AhButton>
+              <AhButton
+                variant="danger"
+                block
+                onClick={() => onDecision(card.id, reviewer, "rejected")}
+              >
+                <X className="size-4" /> {lang === "ar" ? "مش موافق" : "Reject"}
+              </AhButton>
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-[35vh] flex-col items-center justify-center gap-4 pb-6 text-center">
+            <ShieldCheck className="size-12 text-success" strokeWidth={1.75} />
+            <p className="text-lg font-black">
+              {lang === "ar" ? "خلصت مراجعتك" : "Review complete"}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {lang === "ar" ? "اقفل الشاشة وارجع للطرفين." : "Close this private review and return to the shared screen."}
+            </p>
+            <AhButton block onClick={onDone}>{lang === "ar" ? "تم" : "Done"}</AhButton>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -281,7 +453,6 @@ function DeckCardItem({
   onEdit,
   onDelete,
   onToggleActive,
-  onApprove,
 }: {
   card: PrivateDeckCard;
   p1Name: string;
@@ -289,11 +460,10 @@ function DeckCardItem({
   onEdit: () => void;
   onDelete: () => void;
   onToggleActive: () => void;
-  onApprove: (slot: PlayerSlot, status: ApprovalStatus) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const statusKey = cardStatusKey(card);
-  const level = LEVELS.find((l) => l.key === card.intensity);
+  const level = LEVELS.find((item) => item.key === card.intensity);
 
   return (
     <Panel className="animate-rise space-y-3 p-4">
@@ -313,11 +483,7 @@ function DeckCardItem({
           ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <Pill>{t(`cat_${card.category}`)}</Pill>
-            {level ? (
-              <Pill>
-                {level.emoji} {t(`level_${level.key}`)}
-              </Pill>
-            ) : null}
+            {level ? <Pill>{level.emoji} {t(`level_${level.key}`)}</Pill> : null}
             <Pill tone={statusKey === "approved_by_both" ? "success" : "muted"}>
               {t(statusKey)}
             </Pill>
@@ -331,71 +497,45 @@ function DeckCardItem({
       </div>
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-surface/30 p-3">
-        <ApprovalControl
-          name={p1Name}
-          status={card.player1_status}
-          onChange={(s) => onApprove("player1", s)}
-        />
-        <ApprovalControl
-          name={p2Name}
-          status={card.player2_status}
-          onChange={(s) => onApprove("player2", s)}
-        />
+        <ApprovalStatusView name={p1Name} status={card.player1_status} />
+        <ApprovalStatusView name={p2Name} status={card.player2_status} />
       </div>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {lang === "ar"
+          ? "تغيير الموافقة بيتم من زر «مراجعة خاصة» علشان كل طرف ياخد قراره لوحده."
+          : "Approval changes are made through Private review so each partner decides separately."}
+      </p>
 
       <div className="flex gap-2">
-        <AhButton variant="outline" size="sm" block onClick={onEdit}>
-          {t("edit_card")}
-        </AhButton>
-        <AhButton variant="danger" size="sm" block onClick={onDelete}>
-          {t("delete_card")}
-        </AhButton>
+        <AhButton variant="outline" size="sm" block onClick={onEdit}>{t("edit_card")}</AhButton>
+        <AhButton variant="danger" size="sm" block onClick={onDelete}>{t("delete_card")}</AhButton>
       </div>
     </Panel>
   );
 }
 
-function ApprovalControl({
-  name,
-  status,
-  onChange,
-}: {
-  name: string;
-  status: ApprovalStatus;
-  onChange: (s: ApprovalStatus) => void;
-}) {
-  const { t } = useI18n();
+function ApprovalStatusView({ name, status }: { name: string; status: ApprovalStatus }) {
+  const { lang } = useI18n();
+  const Icon = status === "approved" ? Check : status === "rejected" ? X : Clock;
+  const label =
+    status === "approved"
+      ? lang === "ar" ? "موافق" : "Approved"
+      : status === "rejected"
+        ? lang === "ar" ? "مش موافق" : "Rejected"
+        : lang === "ar" ? "لسه" : "Pending";
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-1 text-center">
       <p className="truncate text-[11px] font-semibold text-muted-foreground">{name}</p>
-      <div className="flex gap-1">
-        {(
-          [
-            ["approved", Check],
-            ["rejected", X],
-            ["pending", Clock],
-          ] as [ApprovalStatus, typeof Check][]
-        ).map(([s, Icon]) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={status === s}
-            aria-label={t(s === "approved" ? "approve" : s === "rejected" ? "reject" : "pending")}
-            onClick={() => onChange(s)}
-            className={cn(
-              "flex min-h-9 flex-1 items-center justify-center rounded-xl border press active:press-active",
-              status === s
-                ? s === "approved"
-                  ? "border-success/60 bg-success/15 text-success"
-                  : s === "rejected"
-                    ? "border-destructive/60 bg-destructive/15 text-destructive"
-                    : "border-primary/60 bg-primary/15 text-primary"
-                : "border-border bg-surface/40 text-muted-foreground",
-            )}
-          >
-            <Icon className="size-4" strokeWidth={2.25} aria-hidden />
-          </button>
-        ))}
+      <div
+        className={cn(
+          "flex min-h-9 items-center justify-center gap-1 rounded-xl border text-[11px] font-bold",
+          status === "approved" && "border-success/40 bg-success/10 text-success",
+          status === "rejected" && "border-destructive/40 bg-destructive/10 text-destructive",
+          status === "pending" && "border-border bg-surface/50 text-muted-foreground",
+        )}
+      >
+        <Icon className="size-3.5" /> {label}
       </div>
     </div>
   );
