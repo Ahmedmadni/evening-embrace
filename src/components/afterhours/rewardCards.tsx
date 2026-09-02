@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Crown, Images, MessageCircleMore, Sparkles } from "lucide-react";
+import { Crown, Images, MessageCircleMore, Pause, Play, Sparkles, Timer } from "lucide-react";
 import { AhButton, Panel } from "./base";
 import { CommandRewardPicker, CustomVerbalCommand } from "./commandCards";
 import { PositionHandGrid, PositionImageError, PositionRevealCard } from "./positions";
@@ -9,6 +9,7 @@ import {
   loadPositionDeckState,
   peekCandidateHand,
   savePositionDeckState,
+  toPositionCard,
   type PositionCard,
   type PositionDeckState,
 } from "@/lib/game/positionDeck";
@@ -93,6 +94,7 @@ export function RewardExperienceChoice({
 export function WinnerRewardExperience({
   type,
   sessionId,
+  rewardId,
   winner,
   player1Name,
   player2Name,
@@ -100,6 +102,7 @@ export function WinnerRewardExperience({
 }: {
   type: RewardExperienceType;
   sessionId: string;
+  rewardId: string;
   winner: PlayerSlot;
   player1Name: string;
   player2Name: string;
@@ -109,6 +112,7 @@ export function WinnerRewardExperience({
     return (
       <CommandRewardPicker
         sessionId={sessionId}
+        rewardId={rewardId}
         viewer={winner}
         player1Name={player1Name}
         player2Name={player2Name}
@@ -117,7 +121,7 @@ export function WinnerRewardExperience({
     );
   }
   if (type === "custom_command") return <CustomVerbalCommand onDone={onDone} />;
-  return <PositionRewardPicker sessionId={sessionId} onDone={onDone} />;
+  return <PositionRewardPicker sessionId={sessionId} rewardId={rewardId} onDone={onDone} />;
 }
 
 interface PositionOfferState {
@@ -126,7 +130,16 @@ interface PositionOfferState {
   offeredIds: number[];
 }
 
+interface PositionRewardState {
+  version: 1;
+  rewardId: string;
+  selectedId: number | null;
+  runningSince: string | null;
+  accumulatedMs: number;
+}
+
 const offerKey = (sessionId: string) => `after-hours:position-reward-offers:v1:${sessionId}`;
+const rewardKey = (rewardId: string) => `after-hours:position-reward:v1:${rewardId}`;
 
 function loadOfferState(sessionId: string): PositionOfferState {
   if (typeof window === "undefined") return { version: 1, sessionId, offeredIds: [] };
@@ -152,17 +165,71 @@ function saveOfferState(state: PositionOfferState) {
   }
 }
 
-function PositionRewardPicker({ sessionId, onDone }: { sessionId: string; onDone: () => void }) {
+function loadPositionRewardState(rewardId: string): PositionRewardState {
+  const empty: PositionRewardState = {
+    version: 1,
+    rewardId,
+    selectedId: null,
+    runningSince: null,
+    accumulatedMs: 0,
+  };
+  if (typeof window === "undefined") return empty;
+  try {
+    const raw = window.localStorage.getItem(rewardKey(rewardId));
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<PositionRewardState>;
+    if (parsed.version !== 1 || parsed.rewardId !== rewardId) return empty;
+    return {
+      version: 1,
+      rewardId,
+      selectedId: typeof parsed.selectedId === "number" ? parsed.selectedId : null,
+      runningSince: typeof parsed.runningSince === "string" ? parsed.runningSince : null,
+      accumulatedMs: typeof parsed.accumulatedMs === "number" ? Math.max(0, parsed.accumulatedMs) : 0,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function savePositionRewardState(state: PositionRewardState) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(rewardKey(state.rewardId), JSON.stringify(state));
+  } catch {
+    /* keep current reward in memory */
+  }
+}
+
+function PositionRewardPicker({
+  sessionId,
+  rewardId,
+  onDone,
+}: {
+  sessionId: string;
+  rewardId: string;
+  onDone: () => void;
+}) {
   const [deck, setDeck] = useState<PositionDeckState | null>(null);
   const [offer, setOffer] = useState<PositionOfferState | null>(null);
+  const [reward, setReward] = useState<PositionRewardState | null>(null);
   const [candidates, setCandidates] = useState<number[]>([]);
   const [selected, setSelected] = useState<PositionCard | null>(null);
   const [imageError, setImageError] = useState(false);
+  const [, tick] = useState(0);
 
   useEffect(() => {
     setDeck(loadPositionDeckState());
     setOffer(loadOfferState(sessionId));
-  }, [sessionId]);
+    const savedReward = loadPositionRewardState(rewardId);
+    setReward(savedReward);
+    if (savedReward.selectedId !== null) setSelected(toPositionCard(savedReward.selectedId));
+  }, [sessionId, rewardId]);
+
+  useEffect(() => {
+    if (!reward?.runningSince) return;
+    const id = window.setInterval(() => tick((value) => value + 1), 250);
+    return () => window.clearInterval(id);
+  }, [reward?.runningSince]);
 
   const deal = useCallback(() => {
     if (!deck || !offer) return;
@@ -181,15 +248,17 @@ function PositionRewardPicker({ sessionId, onDone }: { sessionId: string; onDone
   }, [deck, offer]);
 
   useEffect(() => {
-    if (deck && offer && candidates.length === 0 && !selected) deal();
+    if (deck && offer && reward && candidates.length === 0 && !selected) deal();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deck !== null, offer !== null]);
+  }, [deck !== null, offer !== null, reward !== null]);
 
-  if (!deck || !offer) {
+  if (!deck || !offer || !reward) {
     return <Panel className="text-center text-sm text-muted-foreground">جاري تجهيز الكروت…</Panel>;
   }
 
   if (selected) {
+    const elapsed = reward.accumulatedMs +
+      (reward.runningSince ? Math.max(0, Date.now() - new Date(reward.runningSince).getTime()) : 0);
     return (
       <div className="space-y-4">
         {imageError ? (
@@ -197,7 +266,63 @@ function PositionRewardPicker({ sessionId, onDone }: { sessionId: string; onDone
         ) : (
           <PositionRevealCard card={selected} onError={() => setImageError(true)} />
         )}
-        <AhButton block onClick={onDone}>تم التنفيذ</AhButton>
+
+        <Panel className="space-y-4 text-center">
+          <div className="flex items-center justify-center gap-2">
+            <Timer className="size-5 text-coral" />
+            <span className="text-3xl font-black tabular-nums">{formatDuration(elapsed)}</span>
+          </div>
+          {reward.runningSince ? (
+            <AhButton
+              variant="outline"
+              block
+              onClick={() => {
+                const now = new Date();
+                const extra = Math.max(0, now.getTime() - new Date(reward.runningSince!).getTime());
+                const next = { ...reward, runningSince: null, accumulatedMs: reward.accumulatedMs + extra };
+                setReward(next);
+                savePositionRewardState(next);
+              }}
+            >
+              <Pause className="size-4" /> وقف مؤقت
+            </AhButton>
+          ) : (
+            <AhButton
+              block
+              onClick={() => {
+                const next = { ...reward, runningSince: new Date().toISOString() };
+                setReward(next);
+                savePositionRewardState(next);
+              }}
+            >
+              <Play className="size-4" /> {reward.accumulatedMs > 0 ? "كمّل المؤقت" : "ابدأ المؤقت"}
+            </AhButton>
+          )}
+        </Panel>
+
+        <div className="grid grid-cols-2 gap-2">
+          {["عجبتنا جدًا", "حلوة", "عادية", "مش بتاعتنا"].map((label) => (
+            <AhButton
+              key={label}
+              variant="outline"
+              size="sm"
+              block
+              onClick={() => {
+                const now = new Date();
+                const finalMs = reward.accumulatedMs +
+                  (reward.runningSince
+                    ? Math.max(0, now.getTime() - new Date(reward.runningSince).getTime())
+                    : 0);
+                const next = { ...reward, runningSince: null, accumulatedMs: finalMs };
+                setReward(next);
+                savePositionRewardState(next);
+                onDone();
+              }}
+            >
+              {label}
+            </AhButton>
+          ))}
+        </div>
       </div>
     );
   }
@@ -229,11 +354,21 @@ function PositionRewardPicker({ sessionId, onDone }: { sessionId: string; onDone
           const id = candidates[index];
           if (id === undefined) return;
           const consumed = consumeCandidate(deck, id);
+          const nextReward = { ...reward, selectedId: id };
           setDeck(consumed.state);
           setSelected(consumed.card);
+          setReward(nextReward);
           savePositionDeckState(consumed.state);
+          savePositionRewardState(nextReward);
         }}
       />
     </div>
   );
+}
+
+function formatDuration(ms: number) {
+  const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
