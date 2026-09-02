@@ -29,7 +29,6 @@ export interface RemoteKnowMeState {
   usedQuestionIds?: string[];
   generatedOptions?: string[];
   guess?: string;
-  result?: KnowMeResult;
 }
 
 export function parseRemoteKnowMeState(
@@ -170,13 +169,11 @@ export async function finalizeRemoteKnowMeRound(
   sessionId: string,
   expectedRevision: number,
   roundId: string,
-  result: KnowMeResult,
 ) {
   return callRpc<RemoteGameSession>("finalize_remote_know_me_round", {
     p_session_id: sessionId,
     p_expected_revision: expectedRevision,
     p_round_id: roundId,
-    p_result: result,
   });
 }
 
