@@ -215,19 +215,22 @@ export function loadCommandSessionState(sessionId: string): CommandSessionState 
   }
 }
 
+/** Persist a concrete active session. Null is intentionally a no-op so the
+ * first render cannot erase a resumable session before hydration finishes. */
 export function saveCommandSessionState(session: CommandSessionState | null) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !session) return;
   try {
-    if (session) {
-      window.localStorage.setItem(COMMAND_SESSION_STORAGE_KEY, JSON.stringify(session));
-    } else {
-      window.localStorage.removeItem(COMMAND_SESSION_STORAGE_KEY);
-    }
+    window.localStorage.setItem(COMMAND_SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch {
     /* the active command night remains usable in memory */
   }
 }
 
 export function clearCommandSessionState() {
-  saveCommandSessionState(null);
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(COMMAND_SESSION_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
