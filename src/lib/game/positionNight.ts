@@ -1,3 +1,4 @@
+import { STORAGE_KEY } from "./constants";
 import {
   consumeCandidate,
   peekCandidateHand,
@@ -51,6 +52,46 @@ const other = (slot: PlayerSlot): PlayerSlot => (slot === "player1" ? "player2" 
 
 const uniq = (ids: number[]) => Array.from(new Set(ids));
 
+const sharedOfferKey = (sessionId: string) => `after-hours:position-reward-offers:v1:${sessionId}`;
+
+function currentLocalSessionId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { session?: { id?: unknown } | null };
+    return typeof parsed.session?.id === "string" ? parsed.session.id : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadSharedOfferedIds(sessionId: string): number[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(sharedOfferKey(sessionId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { offeredIds?: unknown };
+    return Array.isArray(parsed.offeredIds)
+      ? parsed.offeredIds.filter((id): id is number => typeof id === "number")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSharedOfferedIds(sessionId: string, offeredIds: number[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      sharedOfferKey(sessionId),
+      JSON.stringify({ version: 1, sessionId, offeredIds: uniq(offeredIds) }),
+    );
+  } catch {
+    /* the round-local offeredIds still enforce no-repeat inside this screen */
+  }
+}
+
 export function createPositionNight(targetCount: number, startingPlayer: PlayerSlot = "player1"): PositionNightState {
   const now = new Date().toISOString();
   return {
@@ -72,8 +113,9 @@ export function createPositionNight(targetCount: number, startingPlayer: PlayerS
 
 /**
  * Builds the next face-down offer without consuming cards from the global deck.
- * Every id shown in any offer is added to offeredIds, so it cannot appear again
- * in the same night even when the player did not select it.
+ * Every id shown in any offer is excluded for the rest of the active game night.
+ * The shared offer registry is also used by board winner rewards, so a position
+ * already shown in another card context cannot immediately reappear here.
  */
 export function dealPositionNightCandidates(
   deck: PositionDeckState,
@@ -83,7 +125,9 @@ export function dealPositionNightCandidates(
   if (night.status !== "choosing") return { deck, night };
 
   const { state: advanced } = peekCandidateHand(deck, handSize);
-  const offered = new Set(night.offeredIds);
+  const sessionId = currentLocalSessionId();
+  const sharedOffered = sessionId ? loadSharedOfferedIds(sessionId) : [];
+  const offered = new Set([...night.offeredIds, ...sharedOffered]);
   const selected = new Set(night.selectedIds);
   const candidateIds = advanced.remainingIds
     .filter((id) => !offered.has(id) && !selected.has(id))
@@ -101,12 +145,15 @@ export function dealPositionNightCandidates(
     };
   }
 
+  const nextOffered = uniq([...night.offeredIds, ...sharedOffered, ...candidateIds]);
+  if (sessionId) saveSharedOfferedIds(sessionId, nextOffered);
+
   return {
     deck: advanced,
     night: {
       ...night,
       currentCandidateIds: candidateIds,
-      offeredIds: uniq([...night.offeredIds, ...candidateIds]),
+      offeredIds: nextOffered,
       updatedAt: new Date().toISOString(),
     },
   };
@@ -117,7 +164,7 @@ export function dealPositionNightCandidates(
  * consumed from the long-lived shuffle bag. That keeps executed/selected
  * positions out of future suggestions until the global position cycle has
  * exhausted every active position. Unselected cards are excluded only for the
- * current night through offeredIds and become eligible again on a later night.
+ * current active game night and become eligible again on a later session.
  */
 export function selectPositionNightCard(
   deck: PositionDeckState,
