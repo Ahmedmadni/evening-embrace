@@ -5,8 +5,8 @@ Baseline: `2074dc0375fbf94bd509fc7c6c6c7beed8e088cd`
 - [x] End-to-end product, visual-source, and code audit
 - [x] Fix nested `/night/remote/*` rendering so child games receive an Outlet
 - [ ] Egyptian Arabic terminology pass for core navigation, setup, Hub, and game names
-- [ ] Remove negative Dare pass penalty while preserving pass tracking
-- [ ] Correct local-vs-remote privacy copy
+- [x] Remove negative Dare pass penalty while preserving pass tracking
+- [x] Correct local-vs-remote privacy copy
 - [ ] Simplify Home and Night Hub placeholder gamification
 - [ ] Unify Director final rewards with Board reward vocabulary
 - [ ] Persist Board position-reward timing/rating into Position History
