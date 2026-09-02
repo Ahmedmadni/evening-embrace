@@ -117,7 +117,7 @@ export function Screen({
   className,
   padded = true,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   padded?: boolean;
 }) {
