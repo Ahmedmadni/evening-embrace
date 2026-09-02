@@ -11,6 +11,7 @@ import {
   ScreenHeader,
 } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { CommandDeckManager } from "@/components/afterhours/commandCards";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -76,46 +77,54 @@ function DeckPage() {
   }
 
   const players = state.players;
+  const p1Name = players?.player1.name ?? t("player1");
+  const p2Name = players?.player2.name ?? t("player2");
 
   return (
     <>
       <Screen>
-        <div className="space-y-5">
-          <ScreenHeader eyebrow="Private Deck" title={t("deck_title")} subtitle={t("deck_sub")} />
+        <div className="space-y-7">
+          <div className="space-y-5">
+            <ScreenHeader eyebrow="بطاقاتنا" title={t("deck_title")} subtitle={t("deck_sub")} />
 
-          <AhButton block size="md" onClick={() => setDraft({ ...emptyDraft })}>
-            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
-            {t("add_card")}
-          </AhButton>
+            <AhButton block size="md" onClick={() => setDraft({ ...emptyDraft })}>
+              <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+              {t("add_card")}
+            </AhButton>
 
-          {state.deck.length === 0 ? (
-            <EmptyState emoji="🔐" title={t("deck_empty")} body={t("deck_empty_sub")} />
-          ) : (
-            <div className="grid gap-3">
-              {state.deck.map((card) => (
-                <DeckCardItem
-                  key={card.id}
-                  card={card}
-                  p1Name={players?.player1.name ?? t("player1")}
-                  p2Name={players?.player2.name ?? t("player2")}
-                  onEdit={() =>
-                    setDraft({
-                      id: card.id,
-                      title: card.title,
-                      short_description: card.short_description,
-                      category: card.category,
-                      intensity: card.intensity,
-                      created_by: card.created_by,
-                      active: card.active,
-                    })
-                  }
-                  onDelete={() => setPendingDelete(card.id)}
-                  onToggleActive={() => toggleCardActive(card.id)}
-                  onApprove={(slot, status) => setCardApproval(card.id, slot, status)}
-                />
-              ))}
-            </div>
-          )}
+            {state.deck.length === 0 ? (
+              <EmptyState emoji="🔐" title={t("deck_empty")} body={t("deck_empty_sub")} />
+            ) : (
+              <div className="grid gap-3">
+                {state.deck.map((card) => (
+                  <DeckCardItem
+                    key={card.id}
+                    card={card}
+                    p1Name={p1Name}
+                    p2Name={p2Name}
+                    onEdit={() =>
+                      setDraft({
+                        id: card.id,
+                        title: card.title,
+                        short_description: card.short_description,
+                        category: card.category,
+                        intensity: card.intensity,
+                        created_by: card.created_by,
+                        active: card.active,
+                      })
+                    }
+                    onDelete={() => setPendingDelete(card.id)}
+                    onToggleActive={() => toggleCardActive(card.id)}
+                    onApprove={(slot, status) => setCardApproval(card.id, slot, status)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-border pt-6">
+            <CommandDeckManager player1Name={p1Name} player2Name={p2Name} />
+          </div>
         </div>
       </Screen>
 
@@ -179,9 +188,7 @@ function DeckPage() {
                       selected={draft.created_by === slot}
                       onClick={() => setDraft({ ...draft, created_by: slot })}
                     >
-                      {slot === "player1"
-                        ? (players?.player1.name ?? t("player1"))
-                        : (players?.player2.name ?? t("player2"))}
+                      {slot === "player1" ? p1Name : p2Name}
                     </Chip>
                   ))}
                 </div>
