@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/setup")({
   head: () => ({
     meta: [
-      { title: "إعداد الثنائي — AFTER HOURS" },
-      { name: "description", content: "أنشئا ملف الثنائي: الأسماء والرموز والألوان التعريفية." },
-      { property: "og:title", content: "إعداد الثنائي — AFTER HOURS" },
-      { property: "og:description", content: "أنشئا ملف الثنائي قبل بدء الليلة." },
+      { title: "مين هيلعب؟ — AFTER HOURS" },
+      { name: "description", content: "اكتبوا الاسمين واختاروا رمز ولون لكل واحد." },
+      { property: "og:title", content: "مين هيلعب؟ — AFTER HOURS" },
+      { property: "og:description", content: "جهّزوا الثنائي قبل أول ليلة." },
     ],
   }),
   component: SetupPage,
@@ -34,7 +34,7 @@ function iconFor(name: string): Icons.LucideIcon {
 
 function SetupPage() {
   const { state, saveCouple, hydrated } = useStore();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
 
   const [p1, setP1] = useState<Draft>({
@@ -62,19 +62,23 @@ function SetupPage() {
     <Screen>
       <div className="space-y-6">
         <header className="animate-rise space-y-3">
-          <p className="text-label uppercase tracking-[0.22em] text-accent">AFTER HOURS</p>
+          <p className="text-label tracking-[0.12em] text-accent">AFTER HOURS</p>
           <div className="flex items-center gap-2">
             <span className="h-1.5 flex-1 rounded-full bg-primary" />
             <span className="h-1.5 flex-1 rounded-full bg-muted" />
           </div>
-          <h1 className="text-h1 text-foreground">مين هيلعب الليلة؟</h1>
+          <h1 className="text-h1 text-foreground">
+            {lang === "ar" ? "مين هيلعب الليلة؟" : t("setup_title")}
+          </h1>
           <p className="text-body text-muted-foreground">
-            اكتبا أسماءكما، واختارا رمز وليّ لون يعبّر عن كل واحد فيكم.
+            {lang === "ar"
+              ? "اسمين بس، ومع كل اسم رمز ولون عشان تعرفوا دور مين بسرعة."
+              : t("setup_sub")}
           </p>
         </header>
 
-        <PlayerForm label={t("player1")} value={p1} onChange={setP1} accent="primary" />
-        <PlayerForm label={t("player2")} value={p2} onChange={setP2} accent="accent" />
+        <PlayerForm label={lang === "ar" ? "الطرف الأول" : t("player1")} value={p1} onChange={setP1} accent="primary" />
+        <PlayerForm label={lang === "ar" ? "الطرف التاني" : t("player2")} value={p2} onChange={setP2} accent="accent" />
 
         {valid ? (
           <div className="animate-rise flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-h3 text-foreground">
@@ -95,14 +99,13 @@ function SetupPage() {
             navigate({ to: "/" });
           }}
         >
-          {t("save_continue")}
+          {lang === "ar" ? "حفظ ونبدأ" : t("save_continue")}
         </AhButton>
       </div>
     </Screen>
   );
 }
 
-/** Keep saving an emoji so downstream data (avatars elsewhere) stays populated. */
 function iconEmoji(icon: string): string {
   const map: Record<string, string> = {
     Moon: "🌙",
@@ -127,10 +130,10 @@ function PlayerForm({
 }: {
   label: string;
   value: Draft;
-  onChange: (d: Draft) => void;
+  onChange: (draft: Draft) => void;
   accent: "primary" | "accent";
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const PreviewIcon = iconFor(value.icon);
 
   return (
@@ -147,23 +150,23 @@ function PlayerForm({
           <PreviewIcon className="size-6" strokeWidth={2} />
         </span>
         <div>
-          <p className="text-label uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-          <p className="text-h3 text-foreground">{value.name || t("name_placeholder")}</p>
+          <p className="text-label text-muted-foreground">{label}</p>
+          <p className="text-h3 text-foreground">{value.name || (lang === "ar" ? "اكتب الاسم" : t("name_placeholder"))}</p>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-label text-muted-foreground">{t("name_label")}</label>
+        <label className="text-label text-muted-foreground">{lang === "ar" ? "الاسم" : t("name_label")}</label>
         <Input
           value={value.name}
-          onChange={(e) => onChange({ ...value, name: e.target.value })}
-          placeholder={t("name_placeholder")}
+          onChange={(event) => onChange({ ...value, name: event.target.value })}
+          placeholder={lang === "ar" ? "اكتب الاسم" : t("name_placeholder")}
           className="h-12 rounded-xl border-input bg-background text-base"
         />
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{t("avatar_label")}</p>
+        <p className="text-label text-muted-foreground">{lang === "ar" ? "الرمز" : t("avatar_label")}</p>
         <div className="grid grid-cols-5 gap-2">
           {AVATAR_ICONS.map((name) => (
             <IconTile
@@ -179,22 +182,22 @@ function PlayerForm({
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{t("color_label")}</p>
+        <p className="text-label text-muted-foreground">{lang === "ar" ? "اللون" : t("color_label")}</p>
         <div className="flex gap-3">
-          {PLAYER_COLORS.map((c) => (
+          {PLAYER_COLORS.map((color) => (
             <button
-              key={c.key}
+              key={color.key}
               type="button"
-              aria-label={c.key}
-              aria-pressed={value.color === c.key}
-              onClick={() => onChange({ ...value, color: c.key })}
+              aria-label={color.key}
+              aria-pressed={value.color === color.key}
+              onClick={() => onChange({ ...value, color: color.key })}
               className={cn(
                 "press active:press-active relative flex size-10 items-center justify-center rounded-full border-2",
-                PLAYER_COLOR_CLASS[c.key],
-                value.color === c.key ? "border-foreground" : "border-transparent",
+                PLAYER_COLOR_CLASS[color.key],
+                value.color === color.key ? "border-foreground" : "border-transparent",
               )}
             >
-              {value.color === c.key ? (
+              {value.color === color.key ? (
                 <Icons.Check className="size-4 text-primary-foreground" strokeWidth={3} />
               ) : null}
             </button>
