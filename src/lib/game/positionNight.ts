@@ -25,8 +25,9 @@ export interface PositionNightTimer {
 }
 
 export interface PositionNightState {
-  version: 1;
+  version: 2;
   id: string;
+  sessionId: string | null;
   status: PositionNightStatus;
   targetCount: number;
   turn: PlayerSlot;
@@ -40,7 +41,7 @@ export interface PositionNightState {
   updatedAt: string;
 }
 
-export const POSITION_NIGHT_STORAGE_KEY = "after-hours:position-night:v1";
+export const POSITION_NIGHT_STORAGE_KEY = "after-hours:position-night:v2";
 export const POSITION_NIGHT_HAND_SIZE = 6;
 
 const uid = () =>
@@ -92,11 +93,15 @@ function saveSharedOfferedIds(sessionId: string, offeredIds: number[]) {
   }
 }
 
-export function createPositionNight(targetCount: number, startingPlayer: PlayerSlot = "player1"): PositionNightState {
+export function createPositionNight(
+  targetCount: number,
+  startingPlayer: PlayerSlot = "player1",
+): PositionNightState {
   const now = new Date().toISOString();
   return {
-    version: 1,
+    version: 2,
     id: uid(),
+    sessionId: currentLocalSessionId(),
     status: "choosing",
     targetCount: Math.max(1, Math.floor(targetCount)),
     turn: startingPlayer,
@@ -125,7 +130,7 @@ export function dealPositionNightCandidates(
   if (night.status !== "choosing") return { deck, night };
 
   const { state: advanced } = peekCandidateHand(deck, handSize);
-  const sessionId = currentLocalSessionId();
+  const sessionId = night.sessionId ?? currentLocalSessionId();
   const sharedOffered = sessionId ? loadSharedOfferedIds(sessionId) : [];
   const offered = new Set([...night.offeredIds, ...sharedOffered]);
   const selected = new Set(night.selectedIds);
@@ -152,6 +157,7 @@ export function dealPositionNightCandidates(
     deck: advanced,
     night: {
       ...night,
+      sessionId,
       currentCandidateIds: candidateIds,
       offeredIds: nextOffered,
       updatedAt: new Date().toISOString(),
@@ -213,7 +219,10 @@ export function currentPositionNightCard(night: PositionNightState): PositionCar
   return id === undefined ? null : toPositionCard(id);
 }
 
-export function startPositionNightTimer(night: PositionNightState, now = new Date()): PositionNightState {
+export function startPositionNightTimer(
+  night: PositionNightState,
+  now = new Date(),
+): PositionNightState {
   if (night.status !== "executing" || night.timer.runningSince) return night;
   return {
     ...night,
@@ -222,7 +231,10 @@ export function startPositionNightTimer(night: PositionNightState, now = new Dat
   };
 }
 
-export function pausePositionNightTimer(night: PositionNightState, now = new Date()): PositionNightState {
+export function pausePositionNightTimer(
+  night: PositionNightState,
+  now = new Date(),
+): PositionNightState {
   if (!night.timer.runningSince) return night;
   const elapsed = Math.max(0, now.getTime() - new Date(night.timer.runningSince).getTime());
   return {
@@ -273,7 +285,13 @@ export function loadPositionNightState(): PositionNightState | null {
     const raw = window.localStorage.getItem(POSITION_NIGHT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PositionNightState>;
-    if (parsed.version !== 1 || typeof parsed.id !== "string" || !Array.isArray(parsed.selectedIds)) {
+    const activeSessionId = currentLocalSessionId();
+    if (
+      parsed.version !== 2 ||
+      typeof parsed.id !== "string" ||
+      !Array.isArray(parsed.selectedIds) ||
+      parsed.sessionId !== activeSessionId
+    ) {
       return null;
     }
     return parsed as PositionNightState;
