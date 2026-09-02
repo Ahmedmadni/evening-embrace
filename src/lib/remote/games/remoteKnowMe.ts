@@ -134,14 +134,17 @@ export async function fetchRevealedAnswer(
   return { answer: data?.payload?.answer ?? null, error: null };
 }
 
-/** Reuses the existing computeResult() against the real answer fetched from the private table. */
+/**
+ * Reuses the existing computeResult() against the real answer fetched from
+ * the private table. Remote Know Me does not yet persist durable guess timing,
+ * so timing fields are intentionally null and the speed bonus stays disabled.
+ */
 export function computeRemoteResult(
   question: Question,
   answer: string,
   guess: string,
-  guessStartedAt: string,
-  guessSubmittedAt: string,
 ): KnowMeResult {
+  const now = new Date().toISOString();
   return computeResult(
     {
       id: "",
@@ -156,10 +159,10 @@ export function computeRemoteResult(
       status: "result",
       awardedPoints: {},
       rewardCommitted: false,
-      guessStartedAt,
-      guessSubmittedAt,
-      createdAt: guessStartedAt,
-      updatedAt: guessSubmittedAt,
+      guessStartedAt: null,
+      guessSubmittedAt: null,
+      createdAt: now,
+      updatedAt: now,
     },
     question,
   );
