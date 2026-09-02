@@ -294,7 +294,7 @@ function RemoteKnowMePage() {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                const usedIds = state.usedQuestionIds ?? [];
+                const usedIds = Array.from(new Set([...(state.usedQuestionIds ?? []), state.questionId]));
                 const q = pickNextQuestion("romantic", usedIds);
                 if (q) await startRemoteKnowMeRound(session.id, session.revision, q.id);
                 await refresh();
