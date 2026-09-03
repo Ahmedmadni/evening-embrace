@@ -19,6 +19,7 @@ const dice3d = read("src/components/afterhours/dice3d.tsx");
 const dareRoute = read("src/routes/night.dare.tsx");
 const mixedNight = read("src/lib/game/mixedCardNight.ts");
 const remoteRoute = read("src/routes/night.remote.tsx");
+const remoteKnowMeRoute = read("src/routes/night.remote.know-me.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
 const auth = read("src/lib/auth/auth.ts");
 const supabaseBridge = read("src/lib/supabase/client.ts");
@@ -107,6 +108,21 @@ assert(
   remoteDareUi.includes("الرفض من غير أي عقوبة") &&
     remoteRoute.includes("<RemoteDarePanel"),
   "Remote Dare UI exposes the consent-safe flow from the Remote lobby",
+);
+assert(
+  remoteKnowMeRoute.includes("getRemotePreferencesStatus") &&
+    remoteKnowMeRoute.includes("const sharedLevel = preferences?.effectiveLevel ?? null"),
+  "Remote Know Me reads the effective shared level from private remote preferences",
+);
+assert(
+  !remoteKnowMeRoute.includes('pickNextQuestion("romantic"') &&
+    remoteKnowMeRoute.includes("pickNextQuestion(sharedLevel"),
+  "Remote Know Me no longer hardcodes Romantic for new rounds",
+);
+assert(
+  remoteKnowMeRoute.includes("otherGameActive") &&
+    remoteKnowMeRoute.includes("في لعبة شغالة دلوقتي"),
+  "Remote Know Me blocks UI-level cross-game overwrite while another round is active",
 );
 
 if (process.exitCode) {
