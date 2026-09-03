@@ -187,7 +187,7 @@ export function CommandModeCard({
               )}
             >
               <PlayerBadge player={players[slot]} size="lg" />
-              <p className="text-sm font-bold">{player.name}</p>
+              <p className="text-sm font-bold">{players[slot].name}</p>
               <p className="text-xs font-semibold text-muted-foreground tabular-nums">
                 👑 {tokens} {t("dare_command_tokens_label")}
               </p>
