@@ -20,6 +20,8 @@ const dareRoute = read("src/routes/night.dare.tsx");
 const mixedNight = read("src/lib/game/mixedCardNight.ts");
 const remoteRoute = read("src/routes/night.remote.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
+const auth = read("src/lib/auth/auth.ts");
+const supabaseBridge = read("src/lib/supabase/client.ts");
 
 const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
 const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
@@ -34,6 +36,20 @@ assert(!dareRoute.includes("addPoints(round.targetPlayerId, -"), "Passing a Dare
 assert(dareRoute.includes("LEGACY_COMMAND_MODE_ENTRY_ENABLED = false"), "Old token-paid Command Mode cannot start in new Dare rounds");
 assert(mixedNight.includes("CommandNight.offeredIds still prevents"), "Mixed command selection recovers safely after refresh without repeat");
 assert(remoteRoute.includes("<Outlet />"), "Nested Remote games render through the parent Outlet");
+assert(
+  supabaseBridge.includes('VITE_SUPABASE_PUBLISHABLE_KEY') &&
+    supabaseBridge.includes('lovableCloudSupabase'),
+  "Existing auth/couple/remote modules reuse Lovable Cloud's generated Supabase client",
+);
+assert(
+  supabaseBridge.includes('VITE_SUPABASE_ANON_KEY'),
+  "Legacy anon-key Supabase deployment remains supported outside Lovable Cloud",
+);
+assert(
+  auth.includes('lovable.auth.signInWithOAuth("google"') &&
+    auth.includes("redirect_uri: window.location.origin"),
+  "Google OAuth uses Lovable Cloud broker with preview-safe redirect",
+);
 
 if (process.exitCode) {
   console.error("Critical QA failed.");
