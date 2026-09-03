@@ -32,6 +32,7 @@ jobs:
         run: |
           node scripts/qa-critical.mjs
           node scripts/qa-remote-cards.mjs
+          node scripts/qa-account-friends.mjs
 
       - name: Build
         run: npm run build
