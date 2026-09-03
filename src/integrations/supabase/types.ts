@@ -14,6 +14,103 @@ export type Database = {
   }
   public: {
     Tables: {
+      couple_invitations: {
+        Row: {
+          accepted_at: string | null
+          couple_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          invite_code: string
+          invitee_email: string | null
+          inviter_id: string
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          couple_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invite_code?: string
+          invitee_email?: string | null
+          inviter_id: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          couple_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invite_code?: string
+          invitee_email?: string | null
+          inviter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_invitations_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      couple_members: {
+        Row: {
+          couple_id: string
+          joined_at: string
+          player_slot: string
+          user_id: string
+        }
+        Insert: {
+          couple_id: string
+          joined_at?: string
+          player_slot: string
+          user_id: string
+        }
+        Update: {
+          couple_id?: string
+          joined_at?: string
+          player_slot?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_members_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      couples: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -46,7 +143,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_couple_invitation: { Args: { code: string }; Returns: string }
+      create_couple: { Args: never; Returns: string }
+      create_couple_invitation: {
+        Args: { invitee_email?: string }
+        Returns: {
+          expires_at: string
+          invite_code: string
+        }[]
+      }
+      get_couple_summary: {
+        Args: { target_couple_id: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          player_slot: string
+          user_id: string
+        }[]
+      }
+      get_my_couple: {
+        Args: never
+        Returns: {
+          couple_id: string
+          partner_id: string
+          pending_invite_code: string
+          pending_invite_expires_at: string
+          player_slot: string
+        }[]
+      }
+      is_couple_member: { Args: { target_couple_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
