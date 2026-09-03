@@ -30,7 +30,6 @@ function OnlineCommandsPage() {
   const {
     library,
     prep,
-    loading,
     error,
     saveLibraryCard,
     deleteLibraryCard,
@@ -260,7 +259,7 @@ function OnlineCommandsPage() {
         </AhButton>
         <AhButton
           block
-          variant={prep?.myReady ? "outline" : "primary"}
+          variant={prep?.myReady ? "outline" : "gold"}
           disabled={readyAction || dirty || (prep?.myCount ?? 0) < 1}
           onClick={async () => {
             setReadyAction(true);
