@@ -25,6 +25,10 @@ const supabaseBridge = read("src/lib/supabase/client.ts");
 const remotePreferences = read("src/lib/remote/remotePreferences.ts");
 const remotePreferencesUi = read("src/components/afterhours/remotePreferences.tsx");
 const remotePreferencesMigration = read("supabase/migrations/20260903050000_remote_preferences.sql");
+const remoteDare = read("src/lib/remote/games/remoteDare.ts");
+const remoteDareUi = read("src/components/afterhours/remoteDare.tsx");
+const remoteDareMigration = read("supabase/migrations/20260903060000_remote_dare.sql");
+const remoteGameSwitchGuard = read("supabase/migrations/20260903060100_remote_game_switch_guard.sql");
 
 const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
 const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
@@ -72,6 +76,37 @@ assert(
   remotePreferencesUi.includes("Only mutual choices are shown") &&
     remotePreferencesUi.includes("إجابتك خاصة"),
   "Remote preferences UI communicates the private/raw vs mutual-only boundary",
+);
+assert(
+  remoteDare.includes("selectDare({") &&
+    remoteDare.includes("mutualPreferenceIds: preferences.mutualIds") &&
+    remoteDare.includes("effectiveLevel"),
+  "Remote Dare selection reuses the local consent-aware dare selector",
+);
+assert(
+  remoteDareMigration.includes("remote preferences not ready") &&
+    remoteDareMigration.includes("dare category not mutually enabled"),
+  "Remote Dare cannot start until both private preference submissions allow dares",
+);
+assert(
+  remoteDareMigration.includes("caller_slot <> (s.state ->> 'targetSlot')") &&
+    remoteDareMigration.includes("not the target player"),
+  "Only the target player can accept, redraw, pass, or finish a Remote Dare",
+);
+assert(
+  !remoteDareMigration.includes("pass penalty") &&
+    !remoteDareMigration.includes("love_points"),
+  "Remote Dare passing has no penalty and does not fake a cloud wallet",
+);
+assert(
+  remoteGameSwitchGuard.includes("another remote game is active") &&
+    remoteGameSwitchGuard.includes("new.current_game is distinct from old.current_game"),
+  "An unfinished remote game cannot be overwritten by starting another game",
+);
+assert(
+  remoteDareUi.includes("الرفض من غير أي عقوبة") &&
+    remoteRoute.includes("<RemoteDarePanel"),
+  "Remote Dare UI exposes the consent-safe flow from the Remote lobby",
 );
 
 if (process.exitCode) {

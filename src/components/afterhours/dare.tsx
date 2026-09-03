@@ -42,7 +42,7 @@ export function DareCard({
         <Pill tone="muted">
           {CATEGORY_EMOJI[category]} {t(`cat_${category}`, category)}
         </Pill>
-        <Pill tone="gold">❤️ +{points}</Pill>
+        {points > 0 ? <Pill tone="gold">❤️ +{points}</Pill> : null}
       </div>
       <p className="text-lg font-bold leading-snug">{prompt}</p>
     </Panel>
@@ -204,6 +204,7 @@ export function CommandModeCard({
   );
 }
 
+/* The legacy token-paid Command Mode remains only to finish old persisted rounds safely. */
 export function CustomCommandInput({
   onSubmit,
   disabled,

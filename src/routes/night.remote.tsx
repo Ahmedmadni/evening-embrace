@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { RemoteDarePanel } from "@/components/afterhours/remoteDare";
 import { RemotePreferencesPanel } from "@/components/afterhours/remotePreferences";
 import { useAuth } from "@/lib/auth/auth";
 import { useCouple } from "@/lib/auth/couple";
@@ -35,6 +36,7 @@ function RemoteLobbyPage() {
   const { loading, session, connected, isMyTurn, createOrResumeSession, cancelSession } =
     useRemoteSession();
   const [showPreferences, setShowPreferences] = useState(false);
+  const [showDare, setShowDare] = useState(false);
 
   const linked = Boolean(couple?.partnerId);
 
@@ -45,6 +47,18 @@ function RemoteLobbyPage() {
 
   if (showPreferences) {
     return <RemotePreferencesPanel onBack={() => setShowPreferences(false)} />;
+  }
+
+  if (showDare) {
+    return (
+      <RemoteDarePanel
+        onBack={() => setShowDare(false)}
+        onOpenPreferences={() => {
+          setShowDare(false);
+          setShowPreferences(true);
+        }}
+      />
+    );
   }
 
   if (!remoteAvailable || !user) {
@@ -118,6 +132,9 @@ function RemoteLobbyPage() {
                 >
                   {t("remote_know_me_cta")}
                 </Link>
+                <AhButton variant="wine" block onClick={() => setShowDare(true)}>
+                  {lang === "ar" ? "تحديات عن بعد" : "Remote Dares"}
+                </AhButton>
               </div>
             ) : null}
 
