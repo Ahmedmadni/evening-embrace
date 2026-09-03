@@ -8,9 +8,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import { lovable } from "@/integrations/lovable";
-import { getSupabaseClient, isLovableCloudSupabase } from "@/lib/supabase/client";
+import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
+import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
+import {
+  configureRuntimeSupabaseClient,
+  getSupabaseClient,
+  isLovableCloudSupabase,
+} from "@/lib/supabase/client";
+import { getRemotePublicConfig } from "@/lib/supabase/publicConfig.functions";
 
 export type Profile = {
   id: string;
@@ -24,7 +29,7 @@ type AuthState = {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
-  /** false when Supabase env vars are absent — remote mode is unavailable, local mode is unaffected. */
+  /** false only after both browser and server public config sources are unavailable. */
   remoteAvailable: boolean;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -35,10 +40,46 @@ const AuthContext = createContext<AuthState | null>(null);
 const friendlyAuthError = "حصلت مشكلة في تسجيل الدخول. جرّب تاني.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const supabase = useMemo(() => getSupabaseClient(), []);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  const initialSupabase = useMemo(() => getSupabaseClient(), []);
+  const [supabase, setSupabase] = useState<SupabaseClient | null>(initialSupabase);
+  const [configLoading, setConfigLoading] = useState(!initialSupabase);
+  const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+
+  // Lovable Cloud may expose SUPABASE_* only to the server for a deployed
+  // TanStack Start build. Fetch only the public URL/publishable key through a
+  // server function, then initialize the same browser auth surface at runtime.
+  useEffect(() => {
+    if (supabase) {
+      setConfigLoading(false);
+      return;
+    }
+
+    let active = true;
+
+    void getRemotePublicConfig()
+      .then((config) => {
+        if (!active) return;
+        if (config.url && config.publishableKey) {
+          setSupabase(
+            configureRuntimeSupabaseClient({
+              url: config.url,
+              publishableKey: config.publishableKey,
+            }),
+          );
+        }
+        setConfigLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setConfigLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
 
   const loadProfile = useCallback(
     async (userId: string) => {
@@ -55,13 +96,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) {
-      setLoading(false);
+      if (!configLoading) setLoading(false);
       return;
     }
 
     let active = true;
+    setLoading(true);
 
-    supabase.auth.getSession().then(({ data }) => {
+    void supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       setSession(data.session);
       setLoading(false);
@@ -82,21 +124,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, [supabase, loadProfile]);
+  }, [supabase, configLoading, loadProfile]);
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) return { error: friendlyAuthError };
 
-    // Lovable Cloud brokers OAuth in preview/deployed environments. Its
-    // generated helper stores the returned tokens on the same generated
-    // Supabase client that AuthProvider/Couple/Remote now reuse, so there is
-    // one browser auth session rather than two independent clients.
+    // Lovable Cloud brokers OAuth. Use the broker directly, then store its
+    // returned tokens on whichever unified Supabase client is active. This
+    // also works when the browser had to hydrate public config from the server.
     if (isLovableCloudSupabase()) {
       try {
-        const result = await lovable.auth.signInWithOAuth("google", {
+        const lovableAuth = createLovableAuth();
+        const result = await lovableAuth.signInWithOAuth("google", {
           redirect_uri: window.location.origin,
         });
+
+        if (result.redirected) return { error: null };
         if (result.error) return { error: friendlyAuthError };
+
+        await supabase.auth.setSession(result.tokens);
         return { error: null };
       } catch {
         return { error: friendlyAuthError };
