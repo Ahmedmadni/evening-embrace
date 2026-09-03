@@ -1,7 +1,8 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { RemotePreferencesPanel } from "@/components/afterhours/remotePreferences";
 import { useAuth } from "@/lib/auth/auth";
 import { useCouple } from "@/lib/auth/couple";
 import { useRemoteSession } from "@/lib/remote/remoteSession";
@@ -33,6 +34,7 @@ function RemoteLobbyPage() {
   const { couple, partner } = useCouple();
   const { loading, session, connected, isMyTurn, createOrResumeSession, cancelSession } =
     useRemoteSession();
+  const [showPreferences, setShowPreferences] = useState(false);
 
   const linked = Boolean(couple?.partnerId);
 
@@ -40,6 +42,10 @@ function RemoteLobbyPage() {
     if (linked && !session && !loading) void createOrResumeSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linked, session, loading]);
+
+  if (showPreferences) {
+    return <RemotePreferencesPanel onBack={() => setShowPreferences(false)} />;
+  }
 
   if (!remoteAvailable || !user) {
     return (
@@ -103,12 +109,9 @@ function RemoteLobbyPage() {
 
             {partner ? (
               <div className="grid gap-3">
-                <Link
-                  to="/night/remote/preferences"
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-sm"
-                >
+                <AhButton variant="outline" block onClick={() => setShowPreferences(true)}>
                   {lang === "ar" ? "اختياراتنا وحدود السهرة" : "Our preferences & boundaries"}
-                </Link>
+                </AhButton>
                 <Link
                   to="/night/remote/know-me"
                   className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
