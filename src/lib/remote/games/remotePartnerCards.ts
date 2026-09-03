@@ -189,12 +189,15 @@ export function startRemotePartnerCardExecution(
 }
 
 export function finishRemotePartnerCard(
-  session: RemoteGameSession,
+  session: RemoteGameSession | null,
   state: RemotePartnerCardState,
   outcome: RemotePartnerCardOutcome,
   favorite: boolean,
   repeat: boolean,
 ) {
+  if (!session) {
+    return Promise.resolve({ session: null, error: "remote_error" });
+  }
   return callSessionRpc("finish_remote_partner_card", {
     p_session_id: session.id,
     p_expected_revision: session.revision,
