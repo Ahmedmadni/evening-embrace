@@ -85,9 +85,16 @@ function FriendsPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-primary">{lang === "ar" ? "ليلة أونلاين مفتوحة" : "Online night open"}</p>
                 <p className="truncate text-h3">{session.partnerDisplayName || session.partnerPublicId}</p>
-                <p className="text-xs text-muted-foreground">{lang === "ar" ? "تم قبول الدعوة. الخطوة الجاية تجهيز أحكام وحدود السهرة." : "Invitation accepted. Next: prepare commands and boundaries."}</p>
+                <p className="text-xs text-muted-foreground">{lang === "ar" ? "تم قبول الدعوة. ابدأوا بتجهيز أحكام كل طرف بشكل خاص." : "Invitation accepted. Start by preparing each partner's private commands."}</p>
               </div>
             </div>
+            <Link
+              to="/night/online/commands"
+              className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground"
+            >
+              <Moon className="size-4" />
+              {lang === "ar" ? "جهّز أحكامي" : "Prepare my commands"}
+            </Link>
             <AhButton variant="danger" size="sm" block disabled={nightActionId === session.sessionId} onClick={() => void runNight(session.sessionId, cancelSession)}>
               {lang === "ar" ? "إلغاء الليلة الأونلاين" : "Cancel online night"}
             </AhButton>
