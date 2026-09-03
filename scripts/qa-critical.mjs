@@ -21,8 +21,10 @@ const remoteRoute = read("src/routes/night.remote.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
 
 const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
+const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
+
 assert(!activeCurrencyBlock.includes("command_tokens"), "Command Tokens are retired from the active wallet UI");
-assert(!lucky.match(/LUCKY_OUTCOMES[\s\S]*?type:\s*"command_token"/), "New Lucky spins do not award Command Tokens");
+assert(!luckyOutcomesBlock.includes('type: "command_token"'), "New Lucky spins do not award Command Tokens");
 assert(boardRoute.includes('import { Dice3D }'), "Board uses the dedicated 3D dice component");
 assert(boardRoute.includes("DICE_ROLL_MS = 1050"), "Board waits for the 3D roll before resolving movement");
 assert(dice3d.includes("[transform-style:preserve-3d]"), "3D dice preserves cube depth");
