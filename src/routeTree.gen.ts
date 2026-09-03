@@ -23,6 +23,7 @@ import { Route as NightDareRouteImport } from './routes/night.dare'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
 import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
 import { Route as NightLuckyRouteImport } from './routes/night.lucky'
+import { Route as NightOnlineCommandsRouteImport } from './routes/night.online.commands'
 import { Route as NightPlayRouteImport } from './routes/night.play'
 import { Route as NightPositionsRouteImport } from './routes/night.positions'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
@@ -101,6 +102,11 @@ const NightLuckyRoute = NightLuckyRouteImport.update({
   path: '/lucky',
   getParentRoute: () => NightRoute,
 } as any)
+const NightOnlineCommandsRoute = NightOnlineCommandsRouteImport.update({
+  id: '/online/commands',
+  path: '/online/commands',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightPlayRoute = NightPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -387,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightLuckyRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/online/commands': {
+      id: '/night/online/commands'
+      path: '/online/commands'
+      fullPath: '/night/online/commands'
+      preLoaderRoute: typeof NightOnlineCommandsRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/play': {
       id: '/night/play'
       path: '/play'
@@ -458,6 +477,7 @@ interface NightRouteChildren {
   NightEngineRoute: typeof NightEngineRoute
   NightKnowMeRoute: typeof NightKnowMeRoute
   NightLuckyRoute: typeof NightLuckyRoute
+  NightOnlineCommandsRoute: typeof NightOnlineCommandsRoute
   NightPlayRoute: typeof NightPlayRoute
   NightPositionsRoute: typeof NightPositionsRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
@@ -474,6 +494,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightEngineRoute: NightEngineRoute,
   NightKnowMeRoute: NightKnowMeRoute,
   NightLuckyRoute: NightLuckyRoute,
+  NightOnlineCommandsRoute: NightOnlineCommandsRoute,
   NightPlayRoute: NightPlayRoute,
   NightPositionsRoute: NightPositionsRoute,
   NightPreferencesRoute: NightPreferencesRoute,
