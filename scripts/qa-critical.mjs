@@ -30,6 +30,9 @@ const remoteDare = read("src/lib/remote/games/remoteDare.ts");
 const remoteDareUi = read("src/components/afterhours/remoteDare.tsx");
 const remoteDareMigration = read("supabase/migrations/20260903060000_remote_dare.sql");
 const remoteGameSwitchGuard = read("supabase/migrations/20260903060100_remote_game_switch_guard.sql");
+const remotePositions = read("src/lib/remote/games/remotePositions.ts");
+const remotePositionsUi = read("src/components/afterhours/remotePositions.tsx");
+const remotePositionsMigration = read("supabase/migrations/20260903070000_remote_position_night.sql");
 
 const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
 const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
@@ -123,6 +126,52 @@ assert(
   remoteKnowMeRoute.includes("otherGameActive") &&
     remoteKnowMeRoute.includes("في لعبة شغالة دلوقتي"),
   "Remote Know Me blocks UI-level cross-game overwrite while another round is active",
+);
+assert(
+  remotePositionsMigration.includes("remote_position_deck_state") &&
+    remotePositionsMigration.includes("selected_ids = '{}'::integer[]") &&
+    remotePositionsMigration.includes("last_selected_id"),
+  "Remote Position selected cards stay out until the shared long-cycle deck resets",
+);
+assert(
+  remotePositionsMigration.includes("p_offered_ids") &&
+    remotePositionsMigration.includes("p_selected_night") &&
+    remotePositionsMigration.includes("order by random()"),
+  "Remote Position candidate groups exclude every card already offered or selected that night",
+);
+assert(
+  remotePositionsMigration.includes("position cards not mutually enabled") &&
+    remotePositionsMigration.includes("? 'private_rewards'"),
+  "Remote Position Night is gated by the mutual private-rewards preference",
+);
+assert(
+  remotePositionsMigration.includes("remote_position_history") &&
+    remotePositionsMigration.includes("duration_ms") &&
+    remotePositionsMigration.includes("favorite") &&
+    remotePositionsMigration.includes("repeat"),
+  "Remote Position execution persists duration and feedback history",
+);
+assert(
+  remotePositions.includes("activePositionIds()") &&
+    remotePositions.includes('supabase.rpc(fn, args)') &&
+    remotePositions.includes("elapsedRemotePositionMs"),
+  "Remote Position adapter uses the generated manifest and shared RPC/timer state",
+);
+assert(
+  remotePositionsUi.includes("<PositionHandGrid") &&
+    remotePositionsUi.includes("<PositionRevealCard") &&
+    remotePositionsUi.indexOf("<PositionHandGrid") < remotePositionsUi.indexOf("<PositionRevealCard"),
+  "Remote Position UI keeps selection face-down before revealing the execution card",
+);
+assert(
+  remotePositionsUi.includes("عجبتنا جدًا") &&
+    remotePositionsUi.includes("مش بتاعتنا") &&
+    remotePositionsUi.includes("نكررها"),
+  "Remote Position feedback preserves the approved natural Arabic labels",
+);
+assert(
+  remoteRoute.includes("<RemotePositionsPanel"),
+  "Remote Position Night is available from the Remote lobby",
 );
 
 if (process.exitCode) {
