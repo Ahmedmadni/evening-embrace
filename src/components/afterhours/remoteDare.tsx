@@ -159,6 +159,39 @@ export function RemoteDarePanel({
     );
   }
 
+  const otherGameActive =
+    session.current_game !== null &&
+    session.current_game !== "dare" &&
+    !["completed", "passed", "cancelled"].includes(session.phase ?? "");
+
+  if (otherGameActive) {
+    return (
+      <Screen>
+        <GameHeader
+          title={lang === "ar" ? "تحديات عن بعد" : "Remote Dares"}
+          exitLabel={lang === "ar" ? "رجوع" : "Back"}
+          onExit={onBack}
+        />
+        <div className="pt-10">
+          <EmptyState
+            emoji="⏳"
+            title={lang === "ar" ? "في لعبة شغالة دلوقتي" : "Another remote game is active"}
+            body={
+              lang === "ar"
+                ? "كمّلوا الجولة الحالية الأول، وبعدها افتحوا التحديات."
+                : "Finish the current remote round before starting Remote Dares."
+            }
+            action={
+              <AhButton variant="outline" onClick={onBack}>
+                {lang === "ar" ? "ارجع للعب عن بعد" : "Back to Remote Play"}
+              </AhButton>
+            }
+          />
+        </div>
+      </Screen>
+    );
+  }
+
   if (!state || !card) {
     return (
       <Screen>
