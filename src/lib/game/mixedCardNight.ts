@@ -323,7 +323,25 @@ export function loadMixedCardNight(sessionId: string): MixedCardNightState | nul
     ) {
       return null;
     }
-    return parsed as MixedCardNightState;
+
+    const restored = parsed as MixedCardNightState;
+    if (
+      restored.status === "choosing" &&
+      restored.candidateKind === "command" &&
+      restored.currentCommandCandidateIds.length > 0
+    ) {
+      // Command candidate cards are held in component memory, unlike Position
+      // ids. Clearing only the visible command hand makes the component deal a
+      // fresh hand after refresh; CommandNight.offeredIds still prevents every
+      // card shown before refresh from appearing again in the same night.
+      return {
+        ...restored,
+        currentCommandCandidateIds: [],
+        updatedAt: new Date().toISOString(),
+      };
+    }
+
+    return restored;
   } catch {
     return null;
   }
