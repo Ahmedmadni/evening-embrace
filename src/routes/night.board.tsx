@@ -2,15 +2,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
-import { GameHeader } from "@/components/afterhours/nav";
-import { WalletBar } from "@/components/afterhours/game";
 import {
   BoardEvent,
   BoardGrid,
-  Dice,
   PiecePicker,
   TurnHud,
 } from "@/components/afterhours/board";
+import { Dice3D } from "@/components/afterhours/dice3d";
+import { WalletBar } from "@/components/afterhours/game";
+import { GameHeader } from "@/components/afterhours/nav";
 import {
   RewardExperienceChoice,
   WinnerRewardExperience,
@@ -62,6 +62,7 @@ interface StoredRewardExperience {
   completed: boolean;
 }
 
+const DICE_ROLL_MS = 1050;
 const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
 
 function legacyRewardType(type: RewardExperienceType): WinnerRewardType {
@@ -127,6 +128,7 @@ function CoupleBoardRoute() {
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
+  const [rollingDie, setRollingDie] = useState<number | null>(null);
   const [pendingDie, setPendingDie] = useState<number | null>(null);
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -220,16 +222,22 @@ function CoupleBoardRoute() {
 
   const roll = useCallback(() => {
     if (!board || board.winner || rolling || board.awaiting_pick) return;
+    const die = rollDie();
+    setRollingDie(die);
     setRolling(true);
     buzz(15);
+
     const t1 = setTimeout(() => {
       setRolling(false);
-      const die = rollDie();
+      setRollingDie(null);
+      if (die === 6) buzz(35);
+
       const movable = movablePieces(board, board.turn);
       if (movable.length === 0) {
         setBoard({
           ...board,
           last_die: die,
+          rolls: board.rolls + 1,
           turn: board.turn === "player1" ? "player2" : "player1",
         });
         return;
@@ -240,7 +248,7 @@ function CoupleBoardRoute() {
       }
       setPendingDie(die);
       setBoard({ ...board, last_die: die, awaiting_pick: true });
-    }, 600);
+    }, DICE_ROLL_MS);
     timers.current.push(t1);
   }, [board, rolling, buzz, applyMove]);
 
@@ -278,6 +286,8 @@ function CoupleBoardRoute() {
   const restart = useCallback(() => {
     if (!session) return;
     setBoard(createBoardState(session.id));
+    setRolling(false);
+    setRollingDie(null);
     setPendingDie(null);
     setEvent(null);
     setResumeAsk(null);
@@ -408,8 +418,8 @@ function CoupleBoardRoute() {
             </Panel>
           ) : (
             <Panel className="flex items-center gap-4 p-4">
-              <Dice
-                value={board.last_die}
+              <Dice3D
+                value={rollingDie ?? board.last_die}
                 rolling={rolling}
                 disabled={!!board.winner || board.awaiting_pick}
                 onRoll={roll}
