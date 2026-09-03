@@ -17,6 +17,7 @@ const constants = read("src/lib/game/constants.ts");
 const boardRoute = read("src/routes/night.board.tsx");
 const dice3d = read("src/components/afterhours/dice3d.tsx");
 const dareRoute = read("src/routes/night.dare.tsx");
+const mixedNight = read("src/lib/game/mixedCardNight.ts");
 const remoteRoute = read("src/routes/night.remote.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
 
@@ -30,6 +31,8 @@ assert(boardRoute.includes("DICE_ROLL_MS = 1050"), "Board waits for the 3D roll 
 assert(dice3d.includes("[transform-style:preserve-3d]"), "3D dice preserves cube depth");
 assert(dice3d.includes("FACE_ORIENTATION"), "3D dice maps the real result to a deterministic face");
 assert(!dareRoute.includes("addPoints(round.targetPlayerId, -"), "Passing a Dare never deducts Love Points");
+assert(dareRoute.includes("LEGACY_COMMAND_MODE_ENTRY_ENABLED = false"), "Old token-paid Command Mode cannot start in new Dare rounds");
+assert(mixedNight.includes("CommandNight.offeredIds still prevents"), "Mixed command selection recovers safely after refresh without repeat");
 assert(remoteRoute.includes("<Outlet />"), "Nested Remote games render through the parent Outlet");
 
 if (process.exitCode) {

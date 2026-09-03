@@ -26,7 +26,6 @@ import { dareText, getDareById, type DareCard as DareCardData } from "@/lib/game
 import {
   acceptDare,
   cancelAcceptance,
-  completeDare,
   createCommandIntroRound,
   createDareIntroRound,
   drawCommandRound,
@@ -59,15 +58,22 @@ export const Route = createFileRoute("/night/dare")({
   }),
   head: () => ({
     meta: [
-      { title: "Dare Battle — AFTER HOURS" },
-      { name: "description", content: "تحدٍّ، قبول أو تخطٍّ، ونقاط." },
-      { property: "og:title", content: "Dare Battle — AFTER HOURS" },
-      { property: "og:description", content: "تحديات وأوامر بموافقة الطرفين." },
+      { title: "تحديات — AFTER HOURS" },
+      { name: "description", content: "تحديات اختيارية بموافقة الطرفين، والرفض من غير عقوبة." },
+      { property: "og:title", content: "تحديات — AFTER HOURS" },
+      { property: "og:description", content: "تحديات للسهرة بموافقة الطرفين." },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: DareRoute,
 });
+
+/**
+ * Command Cards replaced the old token-paid Command Mode. Keep the legacy
+ * rendering/actions below only so an already-persisted old round can finish
+ * safely; new sessions can no longer enter that mode from this screen.
+ */
+const LEGACY_COMMAND_MODE_ENTRY_ENABLED = false;
 
 function loadBoard(sessionId: string): BoardState | null {
   if (typeof window === "undefined") return null;
@@ -106,7 +112,6 @@ function DareRoute() {
     actionLockRef.current = false;
   }, [round]);
 
-  // Hydrate once on mount.
   useEffect(() => {
     if (!storeHydrated || !session) return;
     setDareSession(loadDareSessionState(session.id));
@@ -164,14 +169,9 @@ function DareRoute() {
     [dareSession],
   );
 
-  /* ------------------------------------------------------------- actions */
-
   const beginDareMode = useCallback(() => {
     if (actionLockRef.current || !session || !dareSession) return;
     actionLockRef.current = true;
-    // Director-launched rounds: the target player is the Director's chosen
-    // player for this round, validated against the session's actual player
-    // roster. Standalone alternation is unchanged.
     const directorPlayer =
       returnTo === "/night/play" && player && players?.[player] ? player : null;
     const targetSlot: PlayerSlot =
@@ -181,6 +181,7 @@ function DareRoute() {
   }, [session, dareSession, returnTo, player, players]);
 
   const beginCommandMode = useCallback(() => {
+    if (!LEGACY_COMMAND_MODE_ENTRY_ENABLED) return;
     setPendingMode("command");
   }, []);
 
@@ -248,8 +249,6 @@ function DareRoute() {
   const complete = useCallback(() => {
     if (actionLockRef.current || !round) return;
     actionLockRef.current = true;
-    // Custom commands have no library reward — dare stays undefined and 0
-    // points are awarded, matching "no extra Command Token reward" (#31).
     const points = dare?.rewardPoints ?? 0;
     if (!round.rewardCommitted && points > 0) {
       addPoints(round.targetPlayerId, points);
@@ -266,9 +265,6 @@ function DareRoute() {
   const pass = useCallback(() => {
     if (actionLockRef.current || !round) return;
     actionLockRef.current = true;
-    // Consent-first rule: passing is always consequence-free. Keep the
-    // persisted flag for backward-compatible round normalization/idempotency,
-    // but never deduct Love Points for opting out.
     if (round.dareId) finishUsedTracking(round.dareId);
     setRound({
       ...passDare(round),
@@ -302,8 +298,6 @@ function DareRoute() {
     setRound(null);
     setPendingMode(null);
   }, [dareSession]);
-
-  /* --------------------------------------------------------------- guards */
 
   if (!storeHydrated || !hydrated) {
     return (
@@ -366,19 +360,26 @@ function DareRoute() {
   return (
     <>
       <Screen>
-        <GameHeader title={t("dare_title")} exitLabel={t("know_me_exit")} onExit={exitConfirm} />
+        <GameHeader title={lang === "ar" ? "تحديات" : t("dare_title")} exitLabel={t("know_me_exit")} onExit={exitConfirm} />
 
         <div className="space-y-5">
           {!round && !pendingMode ? (
             <div className="animate-rise space-y-4">
-              <ScreenHeader title={t("dare_choose_mode_title")} />
+              <ScreenHeader
+                title={lang === "ar" ? "تحدي جديد" : t("dare_choose_mode_title")}
+                {...(lang === "ar"
+                  ? { subtitle: "التحدي اختياري دايمًا، والتخطي من غير أي خصم." }
+                  : {})}
+              />
               <div className="grid gap-3">
                 <AhButton block onClick={beginDareMode}>
-                  🔥 {t("dare_mode_dare")}
+                  {lang === "ar" ? "هات التحدي" : t("dare_mode_dare")}
                 </AhButton>
-                <AhButton variant="outline" size="md" block onClick={beginCommandMode}>
-                  {t("dare_mode_command")}
-                </AhButton>
+                {LEGACY_COMMAND_MODE_ENTRY_ENABLED ? (
+                  <AhButton variant="outline" size="md" block onClick={beginCommandMode}>
+                    {t("dare_mode_command")}
+                  </AhButton>
+                ) : null}
               </div>
             </div>
           ) : null}
@@ -397,10 +398,10 @@ function DareRoute() {
           {round && round.status === "intro" && round.mode === "dare" ? (
             <div className="animate-rise flex min-h-[50vh] flex-col items-center justify-center gap-5 text-center">
               <ScreenHeader
-                eyebrow={`🔥 ${t("dare_who_target")}`}
+                eyebrow={lang === "ar" ? "الدور على" : t("dare_who_target")}
                 title={players[round.targetPlayerId].name}
               />
-              <AhButton onClick={draw}>{t("dare_draw")}</AhButton>
+              <AhButton onClick={draw}>{lang === "ar" ? "اكشف التحدي" : t("dare_draw")}</AhButton>
             </div>
           ) : null}
 
