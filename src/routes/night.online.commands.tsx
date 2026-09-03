@@ -298,6 +298,7 @@ function IntensityPicker({ value, onChange, lang }: { value: CommandIntensity; o
 }
 
 function intensityLabel(value: CommandIntensity, lang: "ar" | "en") {
-  const item = INTENSITIES.find((entry) => entry.value === value) ?? INTENSITIES[0];
+  const item = INTENSITIES.find((entry) => entry.value === value);
+  if (!item) return value;
   return lang === "ar" ? item.ar : item.en;
 }
