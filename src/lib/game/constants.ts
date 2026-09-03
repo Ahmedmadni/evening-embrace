@@ -103,10 +103,14 @@ export const LEVEL_ORDER: Record<GameLevel, number> = {
   after_hours: 2,
 };
 
+/**
+ * Active economy. `command_tokens` remains in the persisted Wallet type only
+ * as a legacy compatibility field; new UI and reward engines no longer earn
+ * or spend it. Partner-authored Command Cards replaced that currency.
+ */
 export const CURRENCIES: { key: CurrencyKey; emoji: string; icon: string }[] = [
   { key: "love_points", emoji: "❤️", icon: "Heart" },
   { key: "scratch_tokens", emoji: "🎴", icon: "Sparkles" },
-  { key: "command_tokens", emoji: "👑", icon: "Crown" },
   { key: "fire_tokens", emoji: "🔥", icon: "Flame" },
 ];
 

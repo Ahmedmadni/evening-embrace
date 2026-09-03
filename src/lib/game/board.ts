@@ -27,9 +27,8 @@ export interface Tile {
   emoji: string;
 }
 
-export const BOARD_SIZE = 35; // 36 tiles: 0 (start) .. 35 (finish)
+export const BOARD_SIZE = 35;
 export const BOARD_COLS = 6;
-/** Pieces waiting outside the track. */
 export const HOME = -1;
 
 const TILE_EMOJI: Record<TileKind, string> = {
@@ -49,7 +48,6 @@ const TILE_EMOJI: Record<TileKind, string> = {
   finish: "🏁",
 };
 
-/** ~59% of the track stays event-free (normal/safe). */
 const SPECIALS: Record<number, TileKind> = {
   2: "heart",
   4: "question",
@@ -89,8 +87,6 @@ export function tileToCell(index: number): { row: number; col: number } {
   return { row, col };
 }
 
-/* --------------------------------------------------------------- randomness */
-
 function randomInt(max: number) {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
     const buf = new Uint32Array(1);
@@ -104,29 +100,23 @@ export function rollDie(): number {
   return randomInt(6) + 1;
 }
 
-/* ------------------------------------------------------------------ state */
-
 export type PieceId = "a" | "b";
 
 export interface Piece {
   id: PieceId;
-  position: number; // HOME (-1) .. BOARD_SIZE
+  position: number;
 }
 
+/** Legacy storage values kept while Board reward UX uses RewardExperienceType. */
 export type WinnerRewardType = "scratch" | "command" | "mystery";
 
-/** Modular mini-game contract — every board-triggered mini-game speaks this. */
 export type MiniGameType = "know_me" | "dare" | "scratch" | "lucky_wheel";
 
 export interface PendingMiniGame {
   type: MiniGameType;
   triggeredByPieceId: PieceId;
   triggeredByPlayerId: PlayerSlot;
-  /** Turn-handover decision computed at landing time, applied on resume. */
-  returnPhase: {
-    extraRoll: boolean;
-    won: boolean;
-  };
+  returnPhase: { extraRoll: boolean; won: boolean };
 }
 
 export interface MiniGameResult {
@@ -144,9 +134,7 @@ export interface BoardState {
   last_die: number | null;
   rolls: number;
   consecutive_extra_rolls: number;
-  /** Set after a roll, cleared once the player picks a piece. */
   awaiting_pick: boolean;
-  /** True when the current player earned another roll. */
   extra_roll_pending: boolean;
   first_finish_bonus: Record<PlayerSlot, boolean>;
   winner: PlayerSlot | null;
@@ -154,15 +142,7 @@ export interface BoardState {
   winner_reward_type: WinnerRewardType | null;
   round_committed: boolean;
   started_at: string;
-  /** Set while a board tile is waiting on a mini-game (e.g. the Question tile). */
   pendingMiniGame: PendingMiniGame | null;
-  /**
-   * True when this board race was launched by the Game Night Director
-   * (`source=director`). Persisted on the board itself — not just read from
-   * the URL — so it survives the board→know-me/dare tile round-trip
-   * (`continueToBoard`), which always re-navigates back to `/night/board`
-   * without necessarily re-supplying `source=director` (#33).
-   */
   directorMode: boolean;
 }
 
@@ -196,7 +176,6 @@ export function createBoardState(session_id: string, directorMode = false): Boar
   };
 }
 
-/** Accepts a v1 (single position) state and upgrades it; returns null when unusable. */
 export function normalizeBoardState(raw: unknown, session_id: string): BoardState | null {
   if (!raw || typeof raw !== "object") return null;
   const s = raw as Partial<BoardState> & { positions?: Record<string, number> };
@@ -214,7 +193,6 @@ export function normalizeBoardState(raw: unknown, session_id: string): BoardStat
     };
   }
 
-  // v1 migration: one position per player becomes piece "a", piece "b" starts at home.
   if (s.positions && typeof s.positions["player1"] === "number") {
     const fresh = createBoardState(session_id);
     return {
@@ -254,16 +232,14 @@ export function hasWon(state: BoardState, slot: PlayerSlot) {
   return state.pieces[slot].every(isFinished);
 }
 
-/** Pieces the player may move with this die (finished pieces excluded). */
 export function movablePieces(state: BoardState, slot: PlayerSlot): PieceId[] {
   return state.pieces[slot].filter((p) => !isFinished(p)).map((p) => p.id);
 }
 
-/* ---------------------------------------------------------------- rewards */
-
 export interface BoardReward {
   love_points: number;
   scratch_tokens: number;
+  /** Legacy field: retained in serialized reward shapes but no new board outcome grants it. */
   command_tokens: number;
   fire_tokens: number;
 }
@@ -301,7 +277,6 @@ export const MYSTERY_OUTCOMES = [
   { key: "mystery_love", reward: { love_points: 50 } },
   { key: "mystery_fire", reward: { fire_tokens: 2 } },
   { key: "mystery_mix", reward: { scratch_tokens: 1, fire_tokens: 1 } },
-  { key: "mystery_command", reward: { command_tokens: 1 } },
 ] as const;
 
 export function rollMysteryReward() {
@@ -309,22 +284,20 @@ export function rollMysteryReward() {
   return { key: pick.key, reward: addReward(NO_REWARD, pick.reward) };
 }
 
+/** Legacy metadata only; winner reward execution is handled by RewardExperienceChoice. */
 export const WINNER_REWARDS: {
   type: WinnerRewardType;
   emoji: string;
   reward: Partial<BoardReward> | null;
 }[] = [
-  { type: "scratch", emoji: "🎴", reward: { scratch_tokens: 1 } },
-  { type: "command", emoji: "👑", reward: { command_tokens: 1 } },
+  { type: "scratch", emoji: "🎴", reward: null },
+  { type: "command", emoji: "👑", reward: null },
   { type: "mystery", emoji: "🎁", reward: null },
 ];
-
-/* ----------------------------------------------------------------- moving */
 
 export interface MoveOutcome {
   state: BoardState;
   reward: BoardReward;
-  /** i18n keys describing what happened, in order. */
   messageKeys: string[];
   collided: boolean;
   swapped: boolean;
@@ -345,10 +318,6 @@ function clone(state: BoardState): BoardState {
   };
 }
 
-/**
- * Move one piece by the rolled die and resolve tile effect, lucky/swap,
- * collisions, first-finish bonus, win state and turn handover.
- */
 export function movePiece(state: BoardState, pieceId: PieceId, die: number): MoveOutcome {
   const next = clone(state);
   const slot = next.turn;
@@ -376,7 +345,6 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     };
   }
 
-  // 1. Enter from home on any roll, otherwise advance.
   if (piece.position === HOME) {
     piece.position = 0;
     messageKeys.push("tile_enter_msg");
@@ -384,20 +352,15 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     piece.position = Math.min(BOARD_SIZE, piece.position + die);
   }
 
-  // 2. Tile effect.
   const tile = tileAt(piece.position);
   switch (tile.kind) {
     case "heart":
       reward = addReward(reward, { love_points: 5 });
       break;
     case "question":
-      // No direct reward — landing here pauses the board for the Know Me
-      // mini-game; its own result is what pays out.
       requiresMiniGame = "know_me";
       break;
     case "dare":
-      // No direct reward — landing here pauses the board for the Dare
-      // Battle mini-game; its own result is what pays out.
       requiresMiniGame = "dare";
       break;
     case "fire":
@@ -407,7 +370,7 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
       reward = addReward(reward, { scratch_tokens: 1 });
       break;
     case "crown":
-      reward = addReward(reward, { love_points: 4, command_tokens: 1 });
+      reward = addReward(reward, { love_points: 12 });
       break;
     case "forward":
       piece.position = Math.min(BOARD_SIZE, piece.position + 2);
@@ -453,7 +416,6 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     messageKeys.push(`tile_${tile.kind}_msg`);
   }
 
-  // 3. Collision — only against opponent pieces on the track, off safe tiles.
   if (!isFinished(piece) && piece.position > HOME && !SAFE_TILES.includes(piece.position)) {
     for (const p of next.pieces[opp]) {
       if (p.position === piece.position && p.position > HOME && !isFinished(p)) {
@@ -467,7 +429,6 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     }
   }
 
-  // 4. First piece home bonus (once per player) then win when both are done.
   const finishedCount = next.pieces[slot].filter(isFinished).length;
   if (finishedCount >= 1 && !next.first_finish_bonus[slot]) {
     next.first_finish_bonus[slot] = true;
@@ -478,7 +439,6 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   const won = hasWon(next, slot);
   if (won) next.winner = slot;
 
-  // 5. Turn handover / extra roll cap — deferred while a mini-game is pending.
   if (requiresMiniGame) {
     next.pendingMiniGame = {
       type: requiresMiniGame,
@@ -517,11 +477,6 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   };
 }
 
-/**
- * Resolves a pending mini-game: clears the pause and applies the
- * turn-handover decision that was stashed when the tile was landed on.
- * Idempotent — a state with no pendingMiniGame is returned unchanged.
- */
 export function resumeBoardAfterMiniGame(state: BoardState): BoardState {
   const pending = state.pendingMiniGame;
   if (!pending) return state;
