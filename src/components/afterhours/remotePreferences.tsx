@@ -69,6 +69,7 @@ export function RemotePreferencesPanel({ onBack }: { onBack: () => void }) {
         />
         <div className="pt-12">
           <EmptyState
+            emoji="🔒"
             title={lang === "ar" ? "اربطوا حسابين الأول" : "Link both accounts first"}
             body={
               lang === "ar"
@@ -188,7 +189,7 @@ export function RemotePreferencesPanel({ onBack }: { onBack: () => void }) {
           {(["romantic", "hot", "after_hours"] as GameLevel[]).map((item) => (
             <AhButton
               key={item}
-              variant={level === item ? "primary" : "outline"}
+              variant={level === item ? "wine" : "outline"}
               size="sm"
               onClick={() => {
                 setLevel(item);
