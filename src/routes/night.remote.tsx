@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { RemoteDarePanel } from "@/components/afterhours/remoteDare";
+import { RemotePositionsPanel } from "@/components/afterhours/remotePositions";
 import { RemotePreferencesPanel } from "@/components/afterhours/remotePreferences";
 import { useAuth } from "@/lib/auth/auth";
 import { useCouple } from "@/lib/auth/couple";
@@ -37,6 +38,7 @@ function RemoteLobbyPage() {
     useRemoteSession();
   const [showPreferences, setShowPreferences] = useState(false);
   const [showDare, setShowDare] = useState(false);
+  const [showPositions, setShowPositions] = useState(false);
 
   const linked = Boolean(couple?.partnerId);
 
@@ -55,6 +57,18 @@ function RemoteLobbyPage() {
         onBack={() => setShowDare(false)}
         onOpenPreferences={() => {
           setShowDare(false);
+          setShowPreferences(true);
+        }}
+      />
+    );
+  }
+
+  if (showPositions) {
+    return (
+      <RemotePositionsPanel
+        onBack={() => setShowPositions(false)}
+        onOpenPreferences={() => {
+          setShowPositions(false);
           setShowPreferences(true);
         }}
       />
@@ -134,6 +148,9 @@ function RemoteLobbyPage() {
                 </Link>
                 <AhButton variant="wine" block onClick={() => setShowDare(true)}>
                   {lang === "ar" ? "تحديات عن بعد" : "Remote Dares"}
+                </AhButton>
+                <AhButton variant="outline" block onClick={() => setShowPositions(true)}>
+                  {lang === "ar" ? "كروت الوضعيات عن بعد" : "Remote Position Cards"}
                 </AhButton>
               </div>
             ) : null}
