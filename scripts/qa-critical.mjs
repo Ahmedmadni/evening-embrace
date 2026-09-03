@@ -22,6 +22,9 @@ const remoteRoute = read("src/routes/night.remote.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
 const auth = read("src/lib/auth/auth.ts");
 const supabaseBridge = read("src/lib/supabase/client.ts");
+const remotePreferences = read("src/lib/remote/remotePreferences.ts");
+const remotePreferencesUi = read("src/components/afterhours/remotePreferences.tsx");
+const remotePreferencesMigration = read("supabase/migrations/20260903050000_remote_preferences.sql");
 
 const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
 const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
@@ -49,6 +52,26 @@ assert(
   auth.includes('lovable.auth.signInWithOAuth("google"') &&
     auth.includes("redirect_uri: window.location.origin"),
   "Google OAuth uses Lovable Cloud broker with preview-safe redirect",
+);
+assert(
+  remotePreferencesMigration.includes("primary key (session_id, user_id)") &&
+    remotePreferencesMigration.includes("revoke all on table public.remote_preference_submissions from authenticated"),
+  "Remote raw preferences are session-scoped and not directly readable",
+);
+assert(
+  remotePreferencesMigration.includes("a.value = 'want' and b.value in ('want', 'maybe')") &&
+    remotePreferencesMigration.includes("b.value = 'want' and a.value in ('want', 'maybe')"),
+  "Remote mutual preferences require a want+want or want+maybe match",
+);
+assert(
+  remotePreferences.includes('supabase.rpc("get_remote_preferences_status")') &&
+    remotePreferences.includes('supabase.rpc("submit_remote_preferences"'),
+  "Remote preference client uses the privacy-preserving RPC surface",
+);
+assert(
+  remotePreferencesUi.includes("Only mutual choices are shown") &&
+    remotePreferencesUi.includes("إجابتك خاصة"),
+  "Remote preferences UI communicates the private/raw vs mutual-only boundary",
 );
 
 if (process.exitCode) {
