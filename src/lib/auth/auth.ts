@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { getSupabaseClient, isLovableCloudSupabase } from "@/lib/supabase/client";
 
 export type Profile = {
   id: string;
@@ -23,13 +24,15 @@ type AuthState = {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
-  /** null when Supabase env vars are absent — remote mode is unavailable, local mode is unaffected. */
+  /** false when Supabase env vars are absent — remote mode is unavailable, local mode is unaffected. */
   remoteAvailable: boolean;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
+
+const friendlyAuthError = "حصلت مشكلة في تسجيل الدخول. جرّب تاني.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => getSupabaseClient(), []);
@@ -82,12 +85,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [supabase, loadProfile]);
 
   const signInWithGoogle = useCallback(async () => {
-    if (!supabase) return { error: "حصلت مشكلة في تسجيل الدخول. جرّب تاني." };
+    if (!supabase) return { error: friendlyAuthError };
+
+    // Lovable Cloud brokers OAuth in preview/deployed environments. Its
+    // generated helper stores the returned tokens on the same generated
+    // Supabase client that AuthProvider/Couple/Remote now reuse, so there is
+    // one browser auth session rather than two independent clients.
+    if (isLovableCloudSupabase()) {
+      try {
+        const result = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: window.location.origin,
+        });
+        if (result.error) return { error: friendlyAuthError };
+        return { error: null };
+      } catch {
+        return { error: friendlyAuthError };
+      }
+    }
+
+    // Standard Supabase fallback for non-Lovable deployments that still use
+    // the legacy anon-key environment variable.
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/profile` },
     });
-    if (error) return { error: "حصلت مشكلة في تسجيل الدخول. جرّب تاني." };
+    if (error) return { error: friendlyAuthError };
     return { error: null };
   }, [supabase]);
 
