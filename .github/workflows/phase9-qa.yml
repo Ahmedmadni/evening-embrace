@@ -29,7 +29,9 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Critical product invariants
-        run: node scripts/qa-critical.mjs
+        run: |
+          node scripts/qa-critical.mjs
+          node scripts/qa-remote-cards.mjs
 
       - name: Build
         run: npm run build
