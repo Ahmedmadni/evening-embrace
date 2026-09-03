@@ -68,7 +68,7 @@ function SetupPage() {
             body={
               lang === "ar"
                 ? "اللعب المحلي الجديد بيستخدم اسم حسابك كلاعب أساسي."
-                : "New local play uses your account identity as player one." 
+                : "New local play uses your account identity as player one."
             }
             action={
               <Link to="/" className="text-sm font-semibold text-primary">
@@ -81,9 +81,10 @@ function SetupPage() {
     );
   }
 
+  const metadataName = user.user_metadata?.["full_name"];
   const accountName =
     profile?.display_name ||
-    (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null) ||
+    (typeof metadataName === "string" ? metadataName : null) ||
     user.email?.split("@")[0] ||
     (lang === "ar" ? "أنا" : "Me");
 
