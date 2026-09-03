@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { RemoteDarePanel } from "@/components/afterhours/remoteDare";
+import { RemotePartnerCardsPanel } from "@/components/afterhours/remotePartnerCards";
 import { RemotePositionsPanel } from "@/components/afterhours/remotePositions";
 import { RemotePreferencesPanel } from "@/components/afterhours/remotePreferences";
 import { useAuth } from "@/lib/auth/auth";
@@ -17,16 +18,10 @@ export const Route = createFileRoute("/night/remote")({
   component: RemoteRoute,
 });
 
-/**
- * `/night/remote` is both the lobby route and the layout parent for remote
- * game routes. Render the lobby only at the exact parent path; nested game
- * paths must receive an Outlet or the parent lobby shadows the child route.
- */
 function RemoteRoute() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isNestedRemoteGame =
     pathname !== "/night/remote" && pathname.startsWith("/night/remote/");
-
   return isNestedRemoteGame ? <Outlet /> : <RemoteLobbyPage />;
 }
 
@@ -39,6 +34,7 @@ function RemoteLobbyPage() {
   const [showPreferences, setShowPreferences] = useState(false);
   const [showDare, setShowDare] = useState(false);
   const [showPositions, setShowPositions] = useState(false);
+  const [showPartnerCards, setShowPartnerCards] = useState(false);
 
   const linked = Boolean(couple?.partnerId);
 
@@ -69,6 +65,18 @@ function RemoteLobbyPage() {
         onBack={() => setShowPositions(false)}
         onOpenPreferences={() => {
           setShowPositions(false);
+          setShowPreferences(true);
+        }}
+      />
+    );
+  }
+
+  if (showPartnerCards) {
+    return (
+      <RemotePartnerCardsPanel
+        onBack={() => setShowPartnerCards(false)}
+        onOpenPreferences={() => {
+          setShowPartnerCards(false);
           setShowPreferences(true);
         }}
       />
@@ -151,6 +159,9 @@ function RemoteLobbyPage() {
                 </AhButton>
                 <AhButton variant="outline" block onClick={() => setShowPositions(true)}>
                   {lang === "ar" ? "كروت الوضعيات عن بعد" : "Remote Position Cards"}
+                </AhButton>
+                <AhButton variant="outline" block onClick={() => setShowPartnerCards(true)}>
+                  {lang === "ar" ? "ليلة الأحكام عن بعد" : "Remote Partner Cards"}
                 </AhButton>
               </div>
             ) : null}
