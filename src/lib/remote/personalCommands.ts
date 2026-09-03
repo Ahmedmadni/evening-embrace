@@ -47,6 +47,26 @@ type LibraryRow = {
   updated_at: string;
 };
 
+type PrepRaw = {
+  sessionId?: unknown;
+  phase?: unknown;
+  mySlot?: unknown;
+  myReady?: unknown;
+  partnerReady?: unknown;
+  myCount?: unknown;
+  partnerCount?: unknown;
+  bothReady?: unknown;
+  myCommands?: unknown;
+};
+
+type CommandRaw = {
+  id?: unknown;
+  sourceCardId?: unknown;
+  text?: unknown;
+  intensity?: unknown;
+  selectionOrder?: unknown;
+};
+
 function normalizeLibrary(rows: LibraryRow[] | null): PersonalCommandCard[] {
   return (rows ?? []).map((row) => ({
     id: row.id,
@@ -60,23 +80,31 @@ function normalizeLibrary(rows: LibraryRow[] | null): PersonalCommandCard[] {
 
 function normalizePrep(value: unknown): NightCommandPrep | null {
   if (!value || typeof value !== "object") return null;
-  const raw = value as Record<string, unknown>;
-  if (typeof raw.sessionId !== "string" || (raw.mySlot !== "player1" && raw.mySlot !== "player2")) {
+  const raw = value as PrepRaw;
+  if (
+    typeof raw.sessionId !== "string" ||
+    (raw.mySlot !== "player1" && raw.mySlot !== "player2")
+  ) {
     return null;
   }
 
-  const commands = Array.isArray(raw.myCommands)
+  const commands: NightCommandSnapshot[] = Array.isArray(raw.myCommands)
     ? raw.myCommands
-        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
-        .map((item) => ({
-          id: String(item.id ?? ""),
-          sourceCardId: typeof item.sourceCardId === "string" ? item.sourceCardId : null,
-          text: String(item.text ?? ""),
-          intensity:
-            item.intensity === "bold" || item.intensity === "very_bold" ? item.intensity : "romantic",
-          selectionOrder: typeof item.selectionOrder === "number" ? item.selectionOrder : 0,
-        }))
-        .filter((item) => item.id && item.text)
+        .filter((item): item is CommandRaw => Boolean(item) && typeof item === "object")
+        .map((item): NightCommandSnapshot => {
+          const intensity: CommandIntensity =
+            item.intensity === "bold" || item.intensity === "very_bold"
+              ? item.intensity
+              : "romantic";
+          return {
+            id: String(item.id ?? ""),
+            sourceCardId: typeof item.sourceCardId === "string" ? item.sourceCardId : null,
+            text: String(item.text ?? ""),
+            intensity,
+            selectionOrder: typeof item.selectionOrder === "number" ? item.selectionOrder : 0,
+          };
+        })
+        .filter((item) => Boolean(item.id && item.text))
     : [];
 
   return {
