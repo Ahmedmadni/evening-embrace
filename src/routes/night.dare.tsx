@@ -367,7 +367,9 @@ function DareRoute() {
             <div className="animate-rise space-y-4">
               <ScreenHeader
                 title={lang === "ar" ? "تحدي جديد" : t("dare_choose_mode_title")}
-                subtitle={lang === "ar" ? "التحدي اختياري دايمًا، والتخطي من غير أي خصم." : undefined}
+                {...(lang === "ar"
+                  ? { subtitle: "التحدي اختياري دايمًا، والتخطي من غير أي خصم." }
+                  : {})}
               />
               <div className="grid gap-3">
                 <AhButton block onClick={beginDareMode}>
