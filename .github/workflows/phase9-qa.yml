@@ -34,6 +34,7 @@ jobs:
           node scripts/qa-remote-cards.mjs
           node scripts/qa-account-friends.mjs
           node scripts/qa-online-invitations.mjs
+          node scripts/qa-personal-commands.mjs
 
       - name: Build
         run: npm run build
