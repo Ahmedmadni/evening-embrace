@@ -20,6 +20,7 @@ import { getRemotePublicConfig } from "@/lib/supabase/publicConfig.functions";
 
 export type Profile = {
   id: string;
+  public_id: string | null;
   display_name: string | null;
   avatar_url: string | null;
   email: string | null;
@@ -87,10 +88,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) return;
       const { data } = await supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, email")
+        .select("id, public_id, display_name, avatar_url, email")
         .eq("id", userId)
         .maybeSingle();
-      setProfile(data ?? null);
+      setProfile((data as Profile | null) ?? null);
     },
     [supabase],
   );
@@ -168,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // the legacy anon-key environment variable.
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/profile` },
+      options: { redirectTo: `${window.location.origin}/` },
     });
     if (error) return { error: friendlyAuthError };
     return { error: null };
