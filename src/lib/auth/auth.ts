@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
 import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
+import { lovable } from "@/integrations/lovable";
 import {
   configureRuntimeSupabaseClient,
   getSupabaseClient,
@@ -129,11 +130,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) return { error: friendlyAuthError };
 
-    // Lovable Cloud brokers OAuth. Use the broker directly, then store its
-    // returned tokens on whichever unified Supabase client is active. This
-    // also works when the browser had to hydrate public config from the server.
     if (isLovableCloudSupabase()) {
       try {
+        const env = import.meta.env as Record<string, string | undefined>;
+        const generatedBrowserConfig = Boolean(
+          env["VITE_SUPABASE_URL"] && env["VITE_SUPABASE_PUBLISHABLE_KEY"],
+        );
+
+        // Keep Lovable's generated path whenever its browser config is present.
+        if (generatedBrowserConfig) {
+          const result = await lovable.auth.signInWithOAuth("google", {
+            redirect_uri: window.location.origin,
+          });
+          if (result.error) return { error: friendlyAuthError };
+          return { error: null };
+        }
+
+        // Runtime-configured deployments cannot use the generated helper's
+        // internal VITE-only Supabase client. Broker OAuth directly and store
+        // the tokens on the unified runtime client instead.
         const lovableAuth = createLovableAuth();
         const result = await lovableAuth.signInWithOAuth("google", {
           redirect_uri: window.location.origin,
