@@ -1,8 +1,11 @@
 -- Phase 11C: private mutual preferences for Remote Play.
--- Raw answers are never directly readable by either partner; clients only use
--- SECURITY DEFINER RPCs that return submission status + the mutual result.
+-- Preferences are scoped to the active remote session (one "night"), not the
+-- couple forever. Raw answers are never directly readable by either partner;
+-- clients only use SECURITY DEFINER RPCs that return submission status + the
+-- mutual result.
 
 create table if not exists public.remote_preference_submissions (
+  session_id uuid not null references public.remote_game_sessions (id) on delete cascade,
   couple_id uuid not null references public.couples (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   player_slot text not null check (player_slot in ('player1', 'player2')),
@@ -10,8 +13,8 @@ create table if not exists public.remote_preference_submissions (
   answers jsonb not null,
   submitted_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  primary key (couple_id, user_id),
-  unique (couple_id, player_slot)
+  primary key (session_id, user_id),
+  unique (session_id, player_slot)
 );
 
 alter table public.remote_preference_submissions enable row level security;
@@ -36,6 +39,7 @@ set search_path = public
 as $$
 declare
   my_couple_id uuid;
+  active_session_id uuid;
   mine public.remote_preference_submissions;
   theirs public.remote_preference_submissions;
   effective_level text := null;
@@ -55,13 +59,22 @@ begin
     raise exception 'no couple';
   end if;
 
+  select s.id into active_session_id
+  from public.remote_game_sessions s
+  where s.couple_id = my_couple_id and s.status = 'active'
+  limit 1;
+
+  if active_session_id is null then
+    raise exception 'no active remote session';
+  end if;
+
   select * into mine
   from public.remote_preference_submissions p
-  where p.couple_id = my_couple_id and p.user_id = auth.uid();
+  where p.session_id = active_session_id and p.user_id = auth.uid();
 
   select * into theirs
   from public.remote_preference_submissions p
-  where p.couple_id = my_couple_id and p.user_id <> auth.uid()
+  where p.session_id = active_session_id and p.user_id <> auth.uid()
   limit 1;
 
   if mine.user_id is not null and theirs.user_id is not null then
@@ -105,6 +118,7 @@ as $$
 declare
   my_couple_id uuid;
   my_slot text;
+  active_session_id uuid;
   member_count int;
   allowed_ids text[];
   answer_count int;
@@ -136,6 +150,15 @@ begin
 
   if member_count < 2 then
     raise exception 'couple not fully linked';
+  end if;
+
+  select s.id into active_session_id
+  from public.remote_game_sessions s
+  where s.couple_id = my_couple_id and s.status = 'active'
+  limit 1;
+
+  if active_session_id is null then
+    raise exception 'no active remote session';
   end if;
 
   allowed_ids := case p_level
@@ -170,11 +193,11 @@ begin
   end if;
 
   insert into public.remote_preference_submissions (
-    couple_id, user_id, player_slot, game_level, answers, submitted_at
+    session_id, couple_id, user_id, player_slot, game_level, answers, submitted_at
   ) values (
-    my_couple_id, auth.uid(), my_slot, p_level, p_answers, now()
+    active_session_id, my_couple_id, auth.uid(), my_slot, p_level, p_answers, now()
   )
-  on conflict (couple_id, user_id)
+  on conflict (session_id, user_id)
   do update set
     player_slot = excluded.player_slot,
     game_level = excluded.game_level,
