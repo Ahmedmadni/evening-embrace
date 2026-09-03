@@ -1,9 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import * as Icons from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { IconTile } from "@/components/ui/icon-tile";
-import { AhButton, Screen } from "@/components/afterhours/base";
+import { AhButton, EmptyState, Panel, Screen } from "@/components/afterhours/base";
+import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
 import { AVATAR_ICONS, PLAYER_COLORS, PLAYER_COLOR_CLASS } from "@/lib/game/constants";
@@ -13,19 +14,20 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/setup")({
   head: () => ({
     meta: [
-      { title: "مين هيلعب؟ — AFTER HOURS" },
-      { name: "description", content: "اكتبوا الاسمين واختاروا رمز ولون لكل واحد." },
-      { property: "og:title", content: "مين هيلعب؟ — AFTER HOURS" },
-      { property: "og:description", content: "جهّزوا الثنائي قبل أول ليلة." },
+      { title: "اللعب على نفس الجهاز — AFTER HOURS" },
+      { name: "description", content: "جهّز الضيف اللي هيلعب معاك على نفس الجهاز." },
     ],
   }),
   component: SetupPage,
 });
 
-interface Draft {
-  name: string;
+interface PersonaDraft {
   icon: string;
   color: PlayerColor;
+}
+
+interface GuestDraft extends PersonaDraft {
+  name: string;
 }
 
 function iconFor(name: string): Icons.LucideIcon {
@@ -34,29 +36,59 @@ function iconFor(name: string): Icons.LucideIcon {
 
 function SetupPage() {
   const { state, saveCouple, hydrated } = useStore();
+  const { user, profile, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
 
-  const [p1, setP1] = useState<Draft>({
-    name: state.players?.player1.name ?? "",
+  const [me, setMe] = useState<PersonaDraft>({
     icon: AVATAR_ICONS[0],
     color: state.players?.player1.color ?? "rose",
   });
-  const [p2, setP2] = useState<Draft>({
+  const [guest, setGuest] = useState<GuestDraft>({
     name: state.players?.player2.name ?? "",
     icon: AVATAR_ICONS[2],
     color: state.players?.player2.color ?? "wine",
   });
 
-  const valid = p1.name.trim().length > 0 && p2.name.trim().length > 0;
-
-  if (!hydrated) {
+  if (!hydrated || authLoading) {
     return (
       <Screen className="flex items-center justify-center">
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
       </Screen>
     );
   }
+
+  if (!user) {
+    return (
+      <Screen>
+        <div className="pt-16">
+          <EmptyState
+            emoji="🔒"
+            title={lang === "ar" ? "سجّل دخولك الأول" : "Sign in first"}
+            body={
+              lang === "ar"
+                ? "اللعب المحلي الجديد بيستخدم اسم حسابك كلاعب أساسي."
+                : "New local play uses your account identity as player one."
+            }
+            action={
+              <Link to="/" className="text-sm font-semibold text-primary">
+                {lang === "ar" ? "العودة للرئيسية" : "Back home"}
+              </Link>
+            }
+          />
+        </div>
+      </Screen>
+    );
+  }
+
+  const metadataName = user.user_metadata?.["full_name"];
+  const accountName =
+    profile?.display_name ||
+    (typeof metadataName === "string" ? metadataName : null) ||
+    user.email?.split("@")[0] ||
+    (lang === "ar" ? "أنا" : "Me");
+
+  const valid = guest.name.trim().length > 0;
 
   return (
     <Screen>
@@ -68,23 +100,29 @@ function SetupPage() {
             <span className="h-1.5 flex-1 rounded-full bg-muted" />
           </div>
           <h1 className="text-h1 text-foreground">
-            {lang === "ar" ? "مين هيلعب الليلة؟" : t("setup_title")}
+            {lang === "ar" ? "مين معاك على نفس الجهاز؟" : "Who is with you on this device?"}
           </h1>
           <p className="text-body text-muted-foreground">
             {lang === "ar"
-              ? "اسمين بس، ومع كل اسم رمز ولون عشان تعرفوا دور مين بسرعة."
-              : t("setup_sub")}
+              ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
+              : "Your name comes from your account. Add only the guest playing with you on this device."}
           </p>
         </header>
 
-        <PlayerForm label={lang === "ar" ? "الطرف الأول" : t("player1")} value={p1} onChange={setP1} accent="primary" />
-        <PlayerForm label={lang === "ar" ? "الطرف التاني" : t("player2")} value={p2} onChange={setP2} accent="accent" />
+        <AccountPlayerCard
+          name={accountName}
+          avatarUrl={profile?.avatar_url ?? null}
+          value={me}
+          onChange={setMe}
+        />
+
+        <GuestPlayerForm value={guest} onChange={setGuest} />
 
         {valid ? (
           <div className="animate-rise flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-h3 text-foreground">
-            <span>{p1.name}</span>
+            <span>{accountName}</span>
             <Icons.Heart className="size-4 text-accent" fill="currentColor" strokeWidth={0} />
-            <span>{p2.name}</span>
+            <span>{guest.name.trim()}</span>
           </div>
         ) : null}
 
@@ -93,70 +131,76 @@ function SetupPage() {
           disabled={!valid}
           onClick={() => {
             saveCouple(
-              { name: p1.name.trim(), emoji: iconEmoji(p1.icon), color: p1.color },
-              { name: p2.name.trim(), emoji: iconEmoji(p2.icon), color: p2.color },
+              { name: accountName, emoji: iconEmoji(me.icon), color: me.color },
+              { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: guest.color },
             );
-            navigate({ to: "/" });
+            navigate({ to: "/night/setup" });
           }}
         >
-          {lang === "ar" ? "حفظ ونبدأ" : t("save_continue")}
+          {lang === "ar" ? "كمّل تجهيز الليلة" : "Continue night setup"}
         </AhButton>
       </div>
     </Screen>
   );
 }
 
-function iconEmoji(icon: string): string {
-  const map: Record<string, string> = {
-    Moon: "🌙",
-    Sparkles: "✨",
-    Heart: "🌹",
-    Flame: "🔥",
-    Star: "⭐",
-    Gem: "💎",
-    Crown: "👑",
-    Wine: "🍷",
-    Music: "🎵",
-    Sun: "☀️",
-  };
-  return map[icon] ?? "🌙";
-}
-
-function PlayerForm({
-  label,
+function AccountPlayerCard({
+  name,
+  avatarUrl,
   value,
   onChange,
-  accent,
 }: {
-  label: string;
-  value: Draft;
-  onChange: (draft: Draft) => void;
-  accent: "primary" | "accent";
+  name: string;
+  avatarUrl: string | null;
+  value: PersonaDraft;
+  onChange: (draft: PersonaDraft) => void;
 }) {
+  const { lang } = useI18n();
+  const PreviewIcon = iconFor(value.icon);
+
+  return (
+    <section className="surface-card animate-rise space-y-4 rounded-2xl p-5">
+      <div className="flex items-center gap-3">
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="" className="size-12 rounded-full object-cover" />
+        ) : (
+          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <PreviewIcon className="size-6" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="text-label text-muted-foreground">{lang === "ar" ? "أنت" : "You"}</p>
+          <p className="truncate text-h3">{name}</p>
+          <p className="text-xs text-muted-foreground">
+            {lang === "ar" ? "الاسم من حساب Google" : "Name from your Google account"}
+          </p>
+        </div>
+      </div>
+      <PersonaControls value={value} onChange={onChange} />
+    </section>
+  );
+}
+
+function GuestPlayerForm({ value, onChange }: { value: GuestDraft; onChange: (draft: GuestDraft) => void }) {
   const { t, lang } = useI18n();
   const PreviewIcon = iconFor(value.icon);
 
   return (
     <section className="surface-card animate-rise space-y-4 rounded-2xl p-5">
       <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "flex size-12 items-center justify-center rounded-xl text-lg",
-            accent === "primary"
-              ? "bg-primary text-primary-foreground"
-              : "bg-accent text-accent-foreground",
-          )}
-        >
+        <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
           <PreviewIcon className="size-6" strokeWidth={2} />
         </span>
         <div>
-          <p className="text-label text-muted-foreground">{label}</p>
-          <p className="text-h3 text-foreground">{value.name || (lang === "ar" ? "اكتب الاسم" : t("name_placeholder"))}</p>
+          <p className="text-label text-muted-foreground">{lang === "ar" ? "الضيف" : "Guest"}</p>
+          <p className="text-h3 text-foreground">
+            {value.name || (lang === "ar" ? "اكتب الاسم" : t("name_placeholder"))}
+          </p>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-label text-muted-foreground">{lang === "ar" ? "الاسم" : t("name_label")}</label>
+        <label className="text-label text-muted-foreground">{lang === "ar" ? "اسم الضيف" : "Guest name"}</label>
         <Input
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
@@ -165,8 +209,24 @@ function PlayerForm({
         />
       </div>
 
+      <PersonaControls value={value} onChange={(next) => onChange({ ...value, ...next })} />
+    </section>
+  );
+}
+
+function PersonaControls({
+  value,
+  onChange,
+}: {
+  value: PersonaDraft;
+  onChange: (draft: PersonaDraft) => void;
+}) {
+  const { t, lang } = useI18n();
+
+  return (
+    <>
       <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{lang === "ar" ? "الرمز" : t("avatar_label")}</p>
+        <p className="text-label text-muted-foreground">{lang === "ar" ? "الرمز المحلي" : t("avatar_label")}</p>
         <div className="grid grid-cols-5 gap-2">
           {AVATAR_ICONS.map((name) => (
             <IconTile
@@ -182,7 +242,7 @@ function PlayerForm({
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{lang === "ar" ? "اللون" : t("color_label")}</p>
+        <p className="text-label text-muted-foreground">{lang === "ar" ? "اللون داخل الألعاب" : t("color_label")}</p>
         <div className="flex gap-3">
           {PLAYER_COLORS.map((color) => (
             <button
@@ -204,6 +264,22 @@ function PlayerForm({
           ))}
         </div>
       </div>
-    </section>
+    </>
   );
+}
+
+function iconEmoji(icon: string): string {
+  const map: Record<string, string> = {
+    Moon: "🌙",
+    Sparkles: "✨",
+    Heart: "🌹",
+    Flame: "🔥",
+    Star: "⭐",
+    Gem: "💎",
+    Crown: "👑",
+    Wine: "🍷",
+    Music: "🎵",
+    Sun: "☀️",
+  };
+  return map[icon] ?? "🌙";
 }

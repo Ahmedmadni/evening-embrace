@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeckRouteImport } from './routes/deck'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as NightRouteImport } from './routes/night'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
@@ -38,6 +39,11 @@ const IndexRoute = IndexRouteImport.update({
 const DeckRoute = DeckRouteImport.update({
   id: '/deck',
   path: '/deck',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NightRoute = NightRouteImport.update({
@@ -134,6 +140,7 @@ const NightRemoteKnowMeRoute = NightRemoteKnowMeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
+  '/friends': typeof FriendsRoute
   '/night': typeof NightRouteWithChildren
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
+  '/friends': typeof FriendsRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
+  '/friends': typeof FriendsRoute
   '/night': typeof NightRouteWithChildren
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/deck'
+    | '/friends'
     | '/night'
     | '/profile'
     | '/setup'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/deck'
+    | '/friends'
     | '/profile'
     | '/setup'
     | '/join/$code'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/deck'
+    | '/friends'
     | '/night'
     | '/profile'
     | '/setup'
@@ -268,6 +280,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeckRoute: typeof DeckRoute
+  FriendsRoute: typeof FriendsRoute
   NightRoute: typeof NightRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
@@ -288,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/deck'
       fullPath: '/deck'
       preLoaderRoute: typeof DeckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/night': {
@@ -468,6 +488,7 @@ const NightRouteWithChildren = NightRoute._addFileChildren(NightRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeckRoute: DeckRoute,
+  FriendsRoute: FriendsRoute,
   NightRoute: NightRouteWithChildren,
   ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
