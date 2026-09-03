@@ -1,4 +1,4 @@
-name: Phase 9 QA
+name: App QA
 
 on:
   pull_request:
@@ -28,9 +28,12 @@ jobs:
       - name: TypeScript
         run: npx tsc --noEmit
 
+      - name: Critical product invariants
+        run: node scripts/qa-critical.mjs
+
       - name: Build
         run: npm run build
 
-      - name: Lint report (non-blocking)
+      - name: Lint report (legacy debt, non-blocking)
         continue-on-error: true
         run: npm run lint
