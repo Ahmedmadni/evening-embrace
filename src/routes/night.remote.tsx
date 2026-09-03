@@ -28,7 +28,7 @@ function RemoteRoute() {
 }
 
 function RemoteLobbyPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user, remoteAvailable } = useAuth();
   const { couple, partner } = useCouple();
   const { loading, session, connected, isMyTurn, createOrResumeSession, cancelSession } =
@@ -100,14 +100,24 @@ function RemoteLobbyPage() {
             <p className="text-sm">
               {isMyTurn ? t("remote_your_turn") : t("remote_partner_turn")}
             </p>
+
             {partner ? (
-              <Link
-                to="/night/remote/know-me"
-                className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
-              >
-                🧠 {t("remote_know_me_cta")}
-              </Link>
+              <div className="grid gap-3">
+                <Link
+                  to="/night/remote/preferences"
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-sm"
+                >
+                  {lang === "ar" ? "اختياراتنا وحدود السهرة" : "Our preferences & boundaries"}
+                </Link>
+                <Link
+                  to="/night/remote/know-me"
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+                >
+                  {t("remote_know_me_cta")}
+                </Link>
+              </div>
             ) : null}
+
             <AhButton variant="danger" block onClick={() => void cancelSession()}>
               {t("remote_end_session")}
             </AhButton>
