@@ -127,11 +127,25 @@ export function useRemoteGameRuntimeV2(sessionId: string | null, sessionRevision
   const start = useCallback(async (
     expectedSessionRevision: number,
     config: Record<string, unknown> = {},
-  ) => run("start_locked_remote_game_v2", {
-    p_session_id: sessionId,
-    p_expected_session_revision: expectedSessionRevision,
-    p_config: config,
-  }), [run, sessionId]);
+  ) => {
+    const result = await run("start_locked_remote_game_v2", {
+      p_session_id: sessionId,
+      p_expected_session_revision: expectedSessionRevision,
+      p_config: config,
+    });
+    if (!result.runtime || !supabase || !sessionId) return result;
+
+    const { error: shellError } = await supabase.rpc("enter_remote_runtime_shell_v2", {
+      p_session_id: sessionId,
+      p_expected_session_revision: result.runtime.sessionRevision,
+    });
+    if (shellError) {
+      const message = friendlyError(shellError.message);
+      setError(message);
+      return { runtime: result.runtime, error: message };
+    }
+    return result;
+  }, [run, sessionId, supabase]);
 
   const boardRoll = useCallback(() => runtime ? run("remote_board_roll_v2", {
     p_session_id: runtime.sessionId,
