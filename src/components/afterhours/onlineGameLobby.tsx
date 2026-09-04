@@ -115,7 +115,7 @@ export function OnlineGameLobbyPanel({
                 block
                 size="sm"
                 variant={selected ? "outline" : "primary"}
-                disabled={!allowed || busy}
+                disabled={!allowed || busy || selected}
                 onClick={async () => {
                   setActionGame(game.id);
                   await proposeGame(game.id);
