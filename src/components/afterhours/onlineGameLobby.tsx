@@ -1,0 +1,200 @@
+import { useState } from "react";
+import {
+  Brain,
+  CheckCircle2,
+  Dices,
+  Flame,
+  LayoutGrid,
+  Layers3,
+  MessageCircleQuestion,
+  ScrollText,
+  UsersRound,
+} from "lucide-react";
+import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
+import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
+import {
+  useRemoteGameLobby,
+  type RemoteLobbyGameId,
+} from "@/lib/remote/gameLobby";
+
+const GAMES: Array<{
+  id: RemoteLobbyGameId;
+  icon: typeof Dices;
+  ar: string;
+  en: string;
+  descAr: string;
+  descEn: string;
+}> = [
+  { id: "board", icon: Dices, ar: "لوحة اللعب", en: "Game Board", descAr: "جولات وحركة ومفاجآت ونقاط بينكم.", descEn: "Turns, movement, surprises and shared scoring." },
+  { id: "know_me", icon: Brain, ar: "اعرفني", en: "Know Me", descAr: "تخمن إجابة الطرف التاني وتشوفوا مين يعرف مين أكتر.", descEn: "Guess your partner's answer and see who knows whom best." },
+  { id: "truth", icon: MessageCircleQuestion, ar: "الصراحة", en: "Truth", descAr: "أسئلة مباشرة بالتبادل، مع إمكانية التخطي في أي وقت.", descEn: "Direct alternating questions with an always-available skip." },
+  { id: "dare", icon: Flame, ar: "التحديات", en: "Dares", descAr: "تحديات من المستوى المتوافق عليه فقط.", descEn: "Dares limited to your mutually accepted level." },
+  { id: "positions", icon: LayoutGrid, ar: "الوضعيات", en: "Positions", descAr: "اختيار بطاقات الوضعيات من الليلة المشتركة.", descEn: "Choose position cards within your shared night settings." },
+  { id: "commands", icon: ScrollText, ar: "الأحكام", en: "Commands", descAr: "أحكامكم الشخصية المحفوظة والمختارة للسهرة.", descEn: "Your personal saved commands selected for this night." },
+  { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
+];
+
+export function OnlineGameLobbyPanel({
+  session,
+  lang,
+}: {
+  session: RemoteNightSessionV2;
+  lang: "ar" | "en";
+}) {
+  const {
+    status,
+    loading,
+    error,
+    proposeGame,
+    confirmGame,
+  } = useRemoteGameLobby(session.sessionId, session.revision);
+  const [actionGame, setActionGame] = useState<RemoteLobbyGameId | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const proposed = GAMES.find((game) => game.id === status?.proposedGame) ?? null;
+  const locked = GAMES.find((game) => game.id === status?.lockedGame) ?? null;
+  const ProposedIcon = proposed?.icon ?? Dices;
+
+  return (
+    <section className="mt-7 space-y-5">
+      <SectionTitle>{lang === "ar" ? "اختاروا اللعبة معًا" : "Choose the game together"}</SectionTitle>
+
+      <Panel className="space-y-3 border-primary/30">
+        <div className="flex items-start gap-3">
+          <UsersRound className="mt-0.5 size-5 shrink-0 text-primary" />
+          <div>
+            <p className="text-sm font-bold">{lang === "ar" ? "اقتراح واحد وتأكيد من الطرفين" : "One proposal, confirmed by both"}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {lang === "ar"
+                ? "أي طرف يقدر يقترح لعبة. اختيار لعبة مختلفة يلغي تأكيد اللعبة السابقة تلقائيًا، ومفيش لعبة تعتمد غير بعد موافقة الطرفين على نفس الاقتراح."
+                : "Either partner can propose a game. A different proposal automatically clears the old confirmation, and nothing is locked until both confirm the same proposal."}
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <LobbyPill ok={status?.myConfirmed === true} text={lang === "ar" ? "تأكيدي" : "My confirmation"} />
+          <LobbyPill ok={status?.partnerConfirmed === true} text={lang === "ar" ? "تأكيد الطرف التاني" : "Partner confirmation"} />
+        </div>
+      </Panel>
+
+      {loading && !status ? (
+        <Panel className="text-sm text-muted-foreground">
+          {lang === "ar" ? "جاري تجهيز قائمة الألعاب…" : "Loading game lobby…"}
+        </Panel>
+      ) : null}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {GAMES.map((game) => {
+          const Icon = game.icon;
+          const allowed = status?.allowedGameIds.includes(game.id) ?? false;
+          const selected = status?.proposedGame === game.id;
+          const busy = actionGame === game.id;
+
+          return (
+            <Panel
+              key={game.id}
+              className={`space-y-3 p-4 ${selected ? "border-primary/60 bg-primary/[0.05]" : ""} ${allowed ? "" : "opacity-60"}`}
+            >
+              <div className="flex items-start gap-3">
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                  <Icon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold">{lang === "ar" ? game.ar : game.en}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{lang === "ar" ? game.descAr : game.descEn}</p>
+                </div>
+              </div>
+
+              {!allowed ? (
+                <p className="rounded-lg bg-muted px-3 py-2 text-[11px] font-semibold text-muted-foreground">
+                  {lang === "ar" ? "غير متاحة حسب اختياراتكم المشتركة الليلة" : "Unavailable under tonight's mutual choices"}
+                </p>
+              ) : null}
+
+              <AhButton
+                block
+                size="sm"
+                variant={selected ? "outline" : "wine"}
+                disabled={!allowed || busy || selected}
+                onClick={async () => {
+                  setActionGame(game.id);
+                  await proposeGame(game.id);
+                  setActionGame(null);
+                }}
+              >
+                {busy
+                  ? (lang === "ar" ? "جاري الاقتراح…" : "Proposing…")
+                  : selected
+                    ? (lang === "ar" ? "اللعبة المقترحة" : "Current proposal")
+                    : (lang === "ar" ? "اقترح اللعبة دي" : "Propose this game")}
+              </AhButton>
+            </Panel>
+          );
+        })}
+      </div>
+
+      {proposed && status ? (
+        <Panel className="space-y-4 border-accent/35">
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <ProposedIcon className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-muted-foreground">{lang === "ar" ? "الاقتراح الحالي" : "Current proposal"}</p>
+              <p className="mt-0.5 text-base font-bold">{lang === "ar" ? proposed.ar : proposed.en}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {status.proposedByMe
+                  ? (lang === "ar" ? "أنت اقترحت اللعبة دي، وده محسوب كتأكيدك عليها." : "You proposed this game, which counts as your confirmation.")
+                  : (lang === "ar" ? "الطرف التاني اقترح اللعبة دي. راجعها وأكد لو مناسبة." : "Your partner proposed this game. Review it and confirm if it works for you.")}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <LobbyPill ok={status.myConfirmed} text={lang === "ar" ? "أنا موافق" : "I confirm"} />
+            <LobbyPill ok={status.partnerConfirmed} text={lang === "ar" ? "الطرف التاني موافق" : "Partner confirms"} />
+          </div>
+
+          <AhButton
+            block
+            variant={status.myConfirmed ? "outline" : "gold"}
+            disabled={confirming}
+            onClick={async () => {
+              setConfirming(true);
+              await confirmGame(!status.myConfirmed);
+              setConfirming(false);
+            }}
+          >
+            <CheckCircle2 className="size-4" />
+            {status.myConfirmed
+              ? (lang === "ar" ? "اسحب تأكيدي" : "Withdraw my confirmation")
+              : (lang === "ar" ? "موافق على اللعبة دي" : "Confirm this game")}
+          </AhButton>
+        </Panel>
+      ) : null}
+
+      {locked && status?.bothConfirmed ? (
+        <Panel className="space-y-2 border-primary/50 text-center">
+          <CheckCircle2 className="mx-auto size-7 text-primary" />
+          <p className="text-sm font-bold">{lang === "ar" ? "تم اعتماد اللعبة من الطرفين" : "Game confirmed by both"}</p>
+          <p className="text-base font-bold">{lang === "ar" ? locked.ar : locked.en}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {lang === "ar"
+              ? "اختياركم محفوظ ومقفول على نفس نسخة الاقتراح. تقدروا تغيّروه قبل بدء اللعبة؛ أي اقتراح جديد يلغي التأكيد القديم تلقائيًا."
+              : "Your choice is locked to this proposal version. You can still change it before the game starts; a new proposal clears the old confirmation automatically."}
+          </p>
+        </Panel>
+      ) : null}
+
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </section>
+  );
+}
+
+function LobbyPill({ ok, text }: { ok: boolean; text: string }) {
+  return (
+    <div className={`rounded-xl border px-3 py-2 text-center font-semibold ${ok ? "border-primary/35 bg-primary/[0.07] text-primary" : "border-border bg-muted text-muted-foreground"}`}>
+      {ok ? "✓ " : "• "}{text}
+    </div>
+  );
+}

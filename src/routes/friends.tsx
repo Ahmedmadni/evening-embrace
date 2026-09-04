@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Moon, ShieldBan, Trash2, UserPlus, UsersRound, X } from "lucide-react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader, SectionTitle } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { OnlineGameLobbyPanel } from "@/components/afterhours/onlineGameLobby";
 import { OnlineNightPreparationPanel } from "@/components/afterhours/onlineNightPreparation";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth";
@@ -44,6 +45,9 @@ function FriendsPage() {
   const pendingNightByFriendship = useMemo(() => new Map(invitations.map((item) => [item.friendshipId, item])), [invitations]);
   const commandPreparationOpen = Boolean(
     session && (!session.phase || session.phase === "night_preparation" || session.phase === "command_preparation"),
+  );
+  const gameLobbyOpen = Boolean(
+    session && (session.phase === "game_lobby" || session.phase === "game_selected"),
   );
 
   if (authLoading) {
@@ -92,9 +96,11 @@ function FriendsPage() {
                 <p className="text-xs text-muted-foreground">
                   {commandPreparationOpen
                     ? (lang === "ar" ? "ابدأوا بتجهيز أحكام كل طرف بشكل خاص." : "Start by preparing each partner's private commands.")
-                    : session.phase === "game_lobby"
-                      ? (lang === "ar" ? "التجهيز اكتمل. أنتم جاهزين لاختيار اللعبة معًا." : "Preparation is complete. You're ready to choose a game together.")
-                      : (lang === "ar" ? "الأحكام جاهزة. كملوا حدود واختيارات وإرشادات السهرة." : "Commands are ready. Continue with boundaries, choices and pre-night guidance.")}
+                    : session.phase === "game_selected"
+                      ? (lang === "ar" ? "تم اعتماد اختيار اللعبة من الطرفين. تقدروا تغيّروه قبل بدء اللعبة." : "Both partners confirmed the game. You can still change it before play begins.")
+                      : session.phase === "game_lobby"
+                        ? (lang === "ar" ? "التجهيز اكتمل. اختاروا اللعبة وأكدوا عليها معًا." : "Preparation is complete. Choose and confirm the game together.")
+                        : (lang === "ar" ? "الأحكام جاهزة. كملوا حدود واختيارات وإرشادات السهرة." : "Commands are ready. Continue with boundaries, choices and pre-night guidance.")}
                 </p>
               </div>
             </div>
@@ -113,7 +119,8 @@ function FriendsPage() {
           </Panel>
         ) : null}
 
-        {session && !commandPreparationOpen ? <OnlineNightPreparationPanel session={session} lang={lang} /> : null}
+        {session && !commandPreparationOpen && !gameLobbyOpen ? <OnlineNightPreparationPanel session={session} lang={lang} /> : null}
+        {session && gameLobbyOpen ? <OnlineGameLobbyPanel session={session} lang={lang} /> : null}
 
         {incomingNights.length > 0 ? (
           <FriendSection title={lang === "ar" ? "دعوات سهرة وصلتلك" : "Night invitations"}>
