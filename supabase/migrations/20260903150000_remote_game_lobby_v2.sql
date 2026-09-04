@@ -263,7 +263,7 @@ begin
 
   my_slot := case when s.player1_id=auth.uid() then 'player1' else 'player2' end;
 
-  insert into public.remote_night_game_lobby_v2(
+  insert into public.remote_night_game_lobby_v2 as lobby(
     session_id,proposed_game,proposed_by,proposal_version,
     player1_confirmed,player2_confirmed,locked_game
   ) values(
@@ -273,7 +273,7 @@ begin
   on conflict(session_id) do update set
     proposed_game=excluded.proposed_game,
     proposed_by=excluded.proposed_by,
-    proposal_version=public.remote_night_game_lobby_v2.proposal_version+1,
+    proposal_version=lobby.proposal_version+1,
     player1_confirmed=(my_slot='player1'),
     player2_confirmed=(my_slot='player2'),
     locked_game=null;
