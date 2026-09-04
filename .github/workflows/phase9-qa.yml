@@ -35,6 +35,7 @@ jobs:
           node scripts/qa-account-friends.mjs
           node scripts/qa-online-invitations.mjs
           node scripts/qa-personal-commands.mjs
+          node scripts/qa-night-preparation.mjs
 
       - name: Build
         run: npm run build
