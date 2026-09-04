@@ -10,7 +10,7 @@ const checks = [
   [migration.includes("create table if not exists public.remote_night_game_lobby_v2"), "dedicated Remote V2 lobby state"],
   [migration.includes("proposal_version bigint not null default 0"), "proposal version protects stale confirmations"],
   [migration.includes("player1_confirmed boolean not null default false") && migration.includes("player2_confirmed boolean not null default false"), "both players confirm independently"],
-  [migration.includes("proposal_version=public.remote_night_game_lobby_v2.proposal_version+1"), "changing a proposal advances version"],
+  [migration.includes("proposal_version=lobby.proposal_version+1"), "changing a proposal advances version"],
   [migration.includes("player1_confirmed=(my_slot='player1')") && migration.includes("player2_confirmed=(my_slot='player2')"), "new proposal clears old partner confirmation"],
   [migration.includes("game not allowed by mutual preferences"), "server rejects games outside mutual boundaries"],
   [migration.includes("remote_game_lobby_allowed_ids_v2"), "server computes consent-aware allowed games"],
