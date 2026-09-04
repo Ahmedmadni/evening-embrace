@@ -11,6 +11,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   useRemoteGameLobby,
@@ -41,6 +42,13 @@ export function OnlineGameLobbyPanel({
   session: RemoteNightSessionV2;
   lang: "ar" | "en";
 }) {
+  if (session.currentGame) {
+    return <OnlineGameRuntimeV2Panel session={session} lang={lang} />;
+  }
+  return <GameLobbySelection session={session} lang={lang} />;
+}
+
+function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; lang: "ar" | "en" }) {
   const {
     status,
     loading,
@@ -174,16 +182,19 @@ export function OnlineGameLobbyPanel({
       ) : null}
 
       {locked && status?.bothConfirmed ? (
-        <Panel className="space-y-2 border-primary/50 text-center">
-          <CheckCircle2 className="mx-auto size-7 text-primary" />
-          <p className="text-sm font-bold">{lang === "ar" ? "تم اعتماد اللعبة من الطرفين" : "Game confirmed by both"}</p>
-          <p className="text-base font-bold">{lang === "ar" ? locked.ar : locked.en}</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {lang === "ar"
-              ? "اختياركم محفوظ ومقفول على نفس نسخة الاقتراح. تقدروا تغيّروه قبل بدء اللعبة؛ أي اقتراح جديد يلغي التأكيد القديم تلقائيًا."
-              : "Your choice is locked to this proposal version. You can still change it before the game starts; a new proposal clears the old confirmation automatically."}
-          </p>
-        </Panel>
+        <>
+          <Panel className="space-y-2 border-primary/50 text-center">
+            <CheckCircle2 className="mx-auto size-7 text-primary" />
+            <p className="text-sm font-bold">{lang === "ar" ? "تم اعتماد اللعبة من الطرفين" : "Game confirmed by both"}</p>
+            <p className="text-base font-bold">{lang === "ar" ? locked.ar : locked.en}</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {lang === "ar"
+                ? "اختياركم محفوظ ومقفول على نفس نسخة الاقتراح. تقدروا تغيّروه قبل بدء اللعبة؛ أي اقتراح جديد يلغي التأكيد القديم تلقائيًا."
+                : "Your choice is locked to this proposal version. You can still change it before the game starts; a new proposal clears the old confirmation automatically."}
+            </p>
+          </Panel>
+          <OnlineGameRuntimeV2Panel session={session} lang={lang} />
+        </>
       ) : null}
 
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
