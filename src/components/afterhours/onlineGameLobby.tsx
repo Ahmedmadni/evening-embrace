@@ -53,6 +53,7 @@ export function OnlineGameLobbyPanel({
 
   const proposed = GAMES.find((game) => game.id === status?.proposedGame) ?? null;
   const locked = GAMES.find((game) => game.id === status?.lockedGame) ?? null;
+  const ProposedIcon = proposed?.icon ?? Dices;
 
   return (
     <section className="mt-7 space-y-5">
@@ -136,7 +137,7 @@ export function OnlineGameLobbyPanel({
         <Panel className="space-y-4 border-accent/35">
           <div className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <proposed.icon className="size-5" />
+              <ProposedIcon className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-muted-foreground">{lang === "ar" ? "الاقتراح الحالي" : "Current proposal"}</p>
