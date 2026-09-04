@@ -37,6 +37,7 @@ jobs:
           node scripts/qa-personal-commands.mjs
           node scripts/qa-night-preparation.mjs
           node scripts/qa-game-lobby-v2.mjs
+          node scripts/qa-remote-runtime-v2.mjs
 
       - name: Build
         run: npm run build

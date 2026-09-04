@@ -190,7 +190,7 @@ export function PositionHandGrid({
 
 /* --------------------------------------------------------------- Reveal */
 
-export function PositionRevealCard({ card, onError }: { card: PositionCard; onError: () => void }) {
+export function PositionRevealCard({ card, onError }: { card: PositionCard; onError?: () => void }) {
   const { t } = useI18n();
   return (
     <Panel className="animate-flip-in space-y-3 rounded-3xl border-2 p-3 text-center">
