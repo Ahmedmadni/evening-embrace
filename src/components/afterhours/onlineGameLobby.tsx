@@ -114,7 +114,7 @@ export function OnlineGameLobbyPanel({
               <AhButton
                 block
                 size="sm"
-                variant={selected ? "outline" : "primary"}
+                variant={selected ? "outline" : "wine"}
                 disabled={!allowed || busy || selected}
                 onClick={async () => {
                   setActionGame(game.id);
