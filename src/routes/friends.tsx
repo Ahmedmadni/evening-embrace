@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Moon, ShieldBan, Trash2, UserPlus, UsersRound, X } from "lucide-react";
 import { AhButton, EmptyState, Panel, Screen, ScreenHeader, SectionTitle } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { OnlineNightPreparationPanel } from "@/components/afterhours/onlineNightPreparation";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth";
 import { useFriends, type FriendConnection } from "@/lib/auth/friends";
@@ -41,6 +42,9 @@ function FriendsPage() {
   const incomingNights = useMemo(() => invitations.filter((item) => item.direction === "incoming"), [invitations]);
   const outgoingNights = useMemo(() => invitations.filter((item) => item.direction === "outgoing"), [invitations]);
   const pendingNightByFriendship = useMemo(() => new Map(invitations.map((item) => [item.friendshipId, item])), [invitations]);
+  const commandPreparationOpen = Boolean(
+    session && (!session.phase || session.phase === "night_preparation" || session.phase === "command_preparation"),
+  );
 
   if (authLoading) {
     return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">{lang === "ar" ? "جاري التحميل…" : "Loading…"}</p></Screen>;
@@ -85,21 +89,31 @@ function FriendsPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-primary">{lang === "ar" ? "ليلة أونلاين مفتوحة" : "Online night open"}</p>
                 <p className="truncate text-h3">{session.partnerDisplayName || session.partnerPublicId}</p>
-                <p className="text-xs text-muted-foreground">{lang === "ar" ? "تم قبول الدعوة. ابدأوا بتجهيز أحكام كل طرف بشكل خاص." : "Invitation accepted. Start by preparing each partner's private commands."}</p>
+                <p className="text-xs text-muted-foreground">
+                  {commandPreparationOpen
+                    ? (lang === "ar" ? "ابدأوا بتجهيز أحكام كل طرف بشكل خاص." : "Start by preparing each partner's private commands.")
+                    : session.phase === "game_lobby"
+                      ? (lang === "ar" ? "التجهيز اكتمل. أنتم جاهزين لاختيار اللعبة معًا." : "Preparation is complete. You're ready to choose a game together.")
+                      : (lang === "ar" ? "الأحكام جاهزة. كملوا حدود واختيارات وإرشادات السهرة." : "Commands are ready. Continue with boundaries, choices and pre-night guidance.")}
+                </p>
               </div>
             </div>
-            <Link
-              to="/night/online/commands"
-              className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground"
-            >
-              <Moon className="size-4" />
-              {lang === "ar" ? "جهّز أحكامي" : "Prepare my commands"}
-            </Link>
+            {commandPreparationOpen ? (
+              <Link
+                to="/night/online/commands"
+                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground"
+              >
+                <Moon className="size-4" />
+                {lang === "ar" ? "جهّز أحكامي" : "Prepare my commands"}
+              </Link>
+            ) : null}
             <AhButton variant="danger" size="sm" block disabled={nightActionId === session.sessionId} onClick={() => void runNight(session.sessionId, cancelSession)}>
               {lang === "ar" ? "إلغاء الليلة الأونلاين" : "Cancel online night"}
             </AhButton>
           </Panel>
         ) : null}
+
+        {session && !commandPreparationOpen ? <OnlineNightPreparationPanel session={session} lang={lang} /> : null}
 
         {incomingNights.length > 0 ? (
           <FriendSection title={lang === "ar" ? "دعوات سهرة وصلتلك" : "Night invitations"}>
