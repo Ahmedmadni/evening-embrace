@@ -10,6 +10,7 @@ export type GameHelpId =
   | "last_card_standing"
   | "dice_duel"
   | "secret_sequence"
+  | "midnight_draft"
   | "lucky"
   | "scratch";
 
@@ -222,6 +223,26 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "التطابق اقتراح مشترك فقط؛ Accept / Change / Skip تظل متاحة لاحقًا.",
     noteEn: "A match is only a shared suggestion; Accept / Change / Skip remain available later.",
+  },
+  midnight_draft: {
+    titleAr: "مسودة منتصف الليل",
+    titleEn: "Midnight Draft",
+    goalAr: "كوّنوا اختيارات السهرة عبر 3 جولات سرية تنتقل فيها العناصر غير المختارة بينكما.",
+    goalEn: "Build tonight's picks through three private rounds where unpicked items pass between you.",
+    stepsAr: [
+      "يستلم كل طرف حزمة خاصة من 3 عناصر مؤهلة حسب الإعدادات المشتركة.",
+      "اختار عنصرًا أو تخطَّ؛ الشريك يرى فقط أنك قفلت اختيارك.",
+      "بعد قفل الاختيارين يظهر العنصران المختاران فقط، وتمر بقية كل حزمة للطرف الآخر.",
+      "بعد 3 جولات تظهر المسودة النهائية، ويمكن إنهاء اللعبة في أي وقت بدون عقوبة.",
+    ],
+    stepsEn: [
+      "Each partner receives a private pack of three mutually eligible items.",
+      "Pick one or skip; your partner sees only that your choice is locked.",
+      "After both lock, only the two picks are revealed and each remaining pack passes to the other partner.",
+      "The final draft appears after three rounds, and the game can end penalty-free at any time.",
+    ],
+    noteAr: "المسودة اقتراحات فقط وليست موافقة مسبقة؛ Accept / Change / Skip تظل متاحة.",
+    noteEn: "Drafted items are suggestions, not advance consent; Accept / Change / Skip remain available.",
   },
   lucky: {
     titleAr: "الحظ",

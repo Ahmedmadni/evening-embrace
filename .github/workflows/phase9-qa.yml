@@ -45,6 +45,7 @@ jobs:
           node scripts/qa-dice-duel-v2.mjs
           node scripts/qa-pwa-foundation.mjs
           node scripts/qa-secret-sequence-v2.mjs
+          node scripts/qa-midnight-draft-v2.mjs
           node scripts/qa-game-help-hold.mjs
 
       - name: Build
