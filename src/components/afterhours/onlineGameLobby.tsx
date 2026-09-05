@@ -11,7 +11,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R8B";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   useRemoteGameLobby,
