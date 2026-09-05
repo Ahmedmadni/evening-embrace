@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, HeartHandshake, Images, Layers3, Sparkles, Target } from "lucide-react";
+import { Crown, Dice5, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -12,8 +12,10 @@ import {
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { MixedCardNight } from "@/components/afterhours/mixedCardNight";
+import { LocalSharedGameNight } from "@/components/afterhours/localSharedGameNight";
 import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
 import type { GameHelpId } from "@/lib/game/gameHelp";
+import type { LocalSharedGameId } from "@/lib/game/localSharedGames";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
@@ -58,6 +60,7 @@ function NightHub() {
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [cardNightMode, setCardNightMode] = useState<CardNightMode | null>(null);
+  const [sharedGameMode, setSharedGameMode] = useState<LocalSharedGameId | null>(null);
   const { session, players, wallets } = state;
 
   if (!hydrated) {
@@ -106,6 +109,22 @@ function NightHub() {
     );
   }
 
+  if (sharedGameMode) {
+    return (
+      <>
+        <Screen>
+          <LocalSharedGameNight
+            gameId={sharedGameMode}
+            appState={state}
+            lang={lang}
+            onExit={() => setSharedGameMode(null)}
+          />
+        </Screen>
+        <BottomNavigation />
+      </>
+    );
+  }
+
   const coreGames: { route: CoreRoute; title: string; body: string; Icon: typeof Dice5 }[] = [
     {
       route: "/night/board",
@@ -124,6 +143,38 @@ function NightHub() {
       title: lang === "ar" ? "تحديات" : "Dares",
       body: lang === "ar" ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة." : "Consent-first challenges.",
       Icon: Target,
+    },
+  ];
+
+  const sharedGames: {
+    gameId: LocalSharedGameId;
+    title: string;
+    body: string;
+    Icon: typeof Dice5;
+  }[] = [
+    {
+      gameId: "secret_sequence",
+      title: lang === "ar" ? "التسلسل السري" : "Secret Sequence",
+      body: lang === "ar"
+        ? "كل واحد يبني خطة من 3 مراحل سرًا؛ لا يدخل التسلسل المشترك إلا الاختيار المتطابق."
+        : "Build private three-stage plans; only matched votes join the shared sequence.",
+      Icon: LockKeyhole,
+    },
+    {
+      gameId: "midnight_draft",
+      title: lang === "ar" ? "اختيارات منتصف الليل" : "Midnight Draft",
+      body: lang === "ar"
+        ? "3 جولات: اختار بطاقة في السر ومرّر الباقي لشريكك، والتخطي من غير عقوبة."
+        : "Three private-pick rounds; pass the remaining pack with penalty-free skips.",
+      Icon: MoonStar,
+    },
+    {
+      gameId: "intimacy_sync",
+      title: lang === "ar" ? "تناغم القرب" : "Intimacy Sync",
+      body: lang === "ar"
+        ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
+        : "Five timed private-choice rounds; matches raise the for-fun sync score.",
+      Icon: Radio,
     },
   ];
 
@@ -251,6 +302,27 @@ function NightHub() {
                   </div>
                 </div>
               </Panel>
+            </div>
+          </section>
+
+          <section>
+            <SectionTitle>{lang === "ar" ? "ألعاب مشتركة على نفس الهاتف" : "Pass-the-phone games"}</SectionTitle>
+            <div className="grid gap-3">
+              {sharedGames.map(({ gameId, title, body, Icon }) => (
+                <Panel key={gameId} className="animate-rise flex items-start gap-3 p-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-plum/10 text-plum">
+                    <Icon className="size-6" strokeWidth={2} aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-h3">{title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
+                    <AhButton className="mt-3" size="sm" onClick={() => setSharedGameMode(gameId)}>
+                      {lang === "ar" ? "العب محليًا" : "Play locally"}
+                    </AhButton>
+                  </div>
+                  <GameHelpHoldIcon gameId={gameId} lang={lang} compact />
+                </Panel>
+              ))}
             </div>
           </section>
 

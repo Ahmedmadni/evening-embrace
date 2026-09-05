@@ -27,6 +27,8 @@ expect(storage, 'mode === "ephemeral"', "game storage adapter must keep ephemera
 const gameStorageFiles = [
   "src/components/afterhours/commandRewardPicker.tsx",
   "src/components/afterhours/mixedCardNight.tsx",
+  "src/components/afterhours/localSharedGameNight.tsx",
+  "src/lib/game/localSharedGames.ts",
   "src/components/afterhours/rewardCards.tsx",
   "src/lib/game/commandDeck.ts",
   "src/lib/game/commandHistory.ts",
