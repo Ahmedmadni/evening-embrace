@@ -14,7 +14,20 @@ import {
 } from "@/lib/remote/personalCommands";
 
 export const Route = createFileRoute("/night/online/commands")({
-  head: () => ({ meta: [{ title: "أحكام السهرة — AFTER HOURS" }] }),
+  head: () => ({
+    meta: [
+      { title: "أحكام السهرة — AFTER HOURS" },
+      {
+        name: "description",
+        content: "جهّز أحكام سهرتك أونلاين: اختر من مكتبتك أو اكتب أحكام جديدة قبل بدء الليلة.",
+      },
+      { property: "og:title", content: "أحكام السهرة — AFTER HOURS" },
+      {
+        property: "og:description",
+        content: "تحضير أحكام الليلة أونلاين قبل بدء اللعب في AFTER HOURS.",
+      },
+    ],
+  }),
   component: OnlineCommandsPage,
 });
 

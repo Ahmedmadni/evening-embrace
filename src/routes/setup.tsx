@@ -16,6 +16,11 @@ export const Route = createFileRoute("/setup")({
     meta: [
       { title: "اللعب على نفس الجهاز — AFTER HOURS" },
       { name: "description", content: "جهّز الضيف اللي هيلعب معاك على نفس الجهاز." },
+      { property: "og:title", content: "اللعب على نفس الجهاز — AFTER HOURS" },
+      {
+        property: "og:description",
+        content: "اختر اسم ولون وأيقونة الضيف قبل ما تبدأوا اللعب على جهاز واحد.",
+      },
     ],
   }),
   component: SetupPage,
