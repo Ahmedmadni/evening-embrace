@@ -8,10 +8,11 @@ import {
   Layers3,
   MessageCircleQuestion,
   ScrollText,
+  Trophy,
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R9";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R11";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   useRemoteGameLobby,
@@ -31,6 +32,7 @@ const GAMES: Array<{
   { id: "truth", icon: MessageCircleQuestion, ar: "الصراحة", en: "Truth", descAr: "أسئلة مباشرة بالتبادل، مع إمكانية التخطي في أي وقت.", descEn: "Direct alternating questions with an always-available skip." },
   { id: "dare", icon: Flame, ar: "التحديات", en: "Dares", descAr: "تحديات من المستوى المتوافق عليه فقط.", descEn: "Dares limited to your mutually accepted level." },
   { id: "positions", icon: LayoutGrid, ar: "الوضعيات", en: "Positions", descAr: "اختيار بطاقات الوضعيات من الليلة المشتركة.", descEn: "Choose position cards within your shared night settings." },
+  { id: "last_card_standing", icon: Trophy, ar: "الكارت الأخير", en: "Last Card Standing", descAr: "بطولة 8 كروت: اختيارات سرية وكشف متزامن حتى يتبقى بطل واحد بينكم.", descEn: "An 8-card tournament with private votes and simultaneous reveals until one couple champion remains." },
   { id: "commands", icon: ScrollText, ar: "الأحكام", en: "Commands", descAr: "أحكامكم الشخصية المحفوظة والمختارة للسهرة.", descEn: "Your personal saved commands selected for this night." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
