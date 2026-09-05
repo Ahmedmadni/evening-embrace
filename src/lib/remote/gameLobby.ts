@@ -9,10 +9,14 @@ export type RemoteLobbyGameId =
   | "dare"
   | "positions"
   | "commands"
-  | "mixed";
+  | "mixed"
+  | "last_card_standing"
+  | "dice_duel"
+  | "secret_sequence";
 
 export const LAST_CARD_STANDING_GAME_ID = "last_card_standing" as const;
 export const DICE_DUEL_GAME_ID = "dice_duel" as const;
+export const SECRET_SEQUENCE_GAME_ID = "secret_sequence" as const;
 
 export type RemoteGameLobbyStatus = {
   sessionId: string;
@@ -38,7 +42,8 @@ function isGameId(value: unknown): value is RemoteLobbyGameId {
     || value === "commands"
     || value === "mixed"
     || value === LAST_CARD_STANDING_GAME_ID
-    || value === DICE_DUEL_GAME_ID;
+    || value === DICE_DUEL_GAME_ID
+    || value === SECRET_SEQUENCE_GAME_ID;
 }
 
 function normalizeLobby(value: unknown): RemoteGameLobbyStatus | null {
