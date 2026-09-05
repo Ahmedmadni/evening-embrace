@@ -217,8 +217,8 @@ function GuestPlayerForm({
 }: {
   value: GuestDraft;
   onChange: (draft: GuestDraft) => void;
-  roleLabel?: string;
-  nameLabel?: string;
+  roleLabel?: string | undefined;
+  nameLabel?: string | undefined;
 }) {
   const { t, lang } = useI18n();
   const PreviewIcon = iconFor(value.icon);
