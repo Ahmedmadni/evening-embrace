@@ -8,6 +8,7 @@ import {
   Layers3,
   LockKeyhole,
   MessageCircleQuestion,
+  MoonStar,
   ScrollText,
   Swords,
   Trophy,
@@ -15,18 +16,19 @@ import {
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R13";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R14";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   DICE_DUEL_GAME_ID,
   LAST_CARD_STANDING_GAME_ID,
+  MIDNIGHT_DRAFT_GAME_ID,
   SECRET_SEQUENCE_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence";
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft";
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -45,6 +47,7 @@ const GAMES: Array<{
   { id: LAST_CARD_STANDING_GAME_ID, icon: Trophy, ar: "الكارت الأخير", en: "Last Card Standing", descAr: "بطولة 8 كروت: اختيارات سرية وكشف متزامن حتى يتبقى بطل واحد بينكم.", descEn: "An 8-card tournament with private votes and simultaneous reveals until one couple champion remains." },
   { id: "commands", icon: ScrollText, ar: "الأحكام", en: "Commands", descAr: "أحكامكم الشخصية المحفوظة والمختارة للسهرة.", descEn: "Your personal saved commands selected for this night." },
   { id: "secret_sequence", icon: LockKeyhole, ar: "الخطة السرية", en: "Secret Sequence", descAr: "كل واحد يبني 3 مراحل في السر، وبعدها تكشفوا وتختاروا معًا مرحلة بمرحلة.", descEn: "Each partner builds three private stages, then you reveal and match choices one stage at a time." },
+  { id: MIDNIGHT_DRAFT_GAME_ID, icon: MoonStar, ar: "مسودة منتصف الليل", en: "Midnight Draft", descAr: "3 جولات: اختار عنصرًا في السر ومرّر بقية حزمتك لشريكك.", descEn: "Three private-pick rounds where every unpicked item passes to your partner." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
