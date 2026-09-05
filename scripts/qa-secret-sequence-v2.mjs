@@ -4,6 +4,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const sql = read("supabase/migrations/20260905180000_remote_secret_sequence_v2.sql");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const r15Ui = read("src/components/afterhours/onlineGameRuntimeV2R15.tsx");
 const r14Ui = read("src/components/afterhours/onlineGameRuntimeV2R14.tsx");
 const runtimeUi = read("src/components/afterhours/onlineGameRuntimeV2R13.tsx");
 const r12Ui = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
@@ -24,7 +25,7 @@ const checks = [
   [sql.includes("'executionConsent',false") && !sql.includes("skip_penalty") && !sql.includes("must execute"), "shared matches never encode blanket execution consent or skip penalties"],
   [client.includes("get_remote_secret_sequence_assets_v2") && client.includes("remote_secret_sequence_lock_v2") && client.includes("remote_secret_sequence_vote_v2"), "client uses dedicated privacy-aware R13 RPCs"],
   [runtimeUi.includes("Accept / Change / Skip") && runtimeUi.includes("تخطي المرحلة") && runtimeUi.includes("اختيارك مخفي"), "UI communicates ongoing consent, penalty-free skip and hidden decisions"],
-  [lobby.includes("SECRET_SEQUENCE_GAME_ID") && lobbyUi.includes("الخطة السرية") && lobbyUi.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && runtimeUi.includes("onlineGameRuntimeV2R12"), "shared lobby exposes R13 while preserving the R14 -> R13 -> R12 wrapper chain"],
+  [lobby.includes("SECRET_SEQUENCE_GAME_ID") && lobbyUi.includes("الخطة السرية") && lobbyUi.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && runtimeUi.includes("onlineGameRuntimeV2R12"), "shared lobby exposes R13 while preserving the R15 -> R14 -> R13 -> R12 wrapper chain"],
   [r12Ui.includes("R11RuntimePanel"), "R13 preserves previous runtimes through R12 and below"],
 ];
 
