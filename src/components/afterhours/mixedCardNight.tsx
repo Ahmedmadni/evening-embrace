@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
@@ -66,7 +67,7 @@ const POSITION_SHARED_OFFER_PREFIX = "after-hours:position-reward-offers:v1:";
 function loadSharedPositionOffers(sessionId: string): number[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(`${POSITION_SHARED_OFFER_PREFIX}${sessionId}`);
+    const raw = localPlayStorage.getItem(`${POSITION_SHARED_OFFER_PREFIX}${sessionId}`);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { offeredIds?: unknown };
     return Array.isArray(parsed.offeredIds)
@@ -80,7 +81,7 @@ function loadSharedPositionOffers(sessionId: string): number[] {
 function saveSharedPositionOffers(sessionId: string, ids: number[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
+    localPlayStorage.setItem(
       `${POSITION_SHARED_OFFER_PREFIX}${sessionId}`,
       JSON.stringify({ version: 1, sessionId, offeredIds: Array.from(new Set(ids)) }),
     );

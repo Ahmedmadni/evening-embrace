@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Screen } from "@/components/afterhours/base";
@@ -132,7 +133,7 @@ function GameNightDirectorRoute() {
       loadDirectorState(session.id) ?? createDirectorState(session.id, session.duration_mode);
     setDirector(loaded);
     try {
-      setFinalRewardDone(window.localStorage.getItem(finalRewardDoneKey(session.id)) === "1");
+      setFinalRewardDone(localPlayStorage.getItem(finalRewardDoneKey(session.id)) === "1");
     } catch {
       setFinalRewardDone(false);
     }
@@ -242,7 +243,7 @@ function GameNightDirectorRoute() {
       setFinalRewardDone(false);
       if (session) {
         try {
-          window.localStorage.removeItem(finalRewardDoneKey(session.id));
+          localPlayStorage.removeItem(finalRewardDoneKey(session.id));
         } catch {
           /* reward flow still works in memory */
         }
@@ -255,7 +256,7 @@ function GameNightDirectorRoute() {
     setFinalRewardDone(true);
     if (!session) return;
     try {
-      window.localStorage.setItem(finalRewardDoneKey(session.id), "1");
+      localPlayStorage.setItem(finalRewardDoneKey(session.id), "1");
     } catch {
       /* reward completion remains in memory */
     }

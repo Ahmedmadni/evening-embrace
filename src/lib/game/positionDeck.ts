@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import { POSITION_IMAGE_IDS } from "@/generated/position-manifest";
 import { isPositionIdEnabled } from "./positionMetadata";
 
@@ -238,7 +239,7 @@ export function getPositionDeckStatus(state: PositionDeckState): PositionDeckSta
 export function loadPositionDeckState(): PositionDeckState {
   if (typeof window === "undefined") return createPositionDeckState();
   try {
-    const raw = window.localStorage.getItem(POSITION_DECK_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(POSITION_DECK_STORAGE_KEY);
     if (!raw) return createPositionDeckState();
     return normalizePositionDeckState(JSON.parse(raw));
   } catch {
@@ -249,7 +250,7 @@ export function loadPositionDeckState(): PositionDeckState {
 export function savePositionDeckState(state: PositionDeckState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(POSITION_DECK_STORAGE_KEY, JSON.stringify(state));
+    localPlayStorage.setItem(POSITION_DECK_STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* storage unavailable — deck stays in memory for this session */
   }

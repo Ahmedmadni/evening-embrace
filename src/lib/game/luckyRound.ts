@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { MysteryRewardKey } from "./luckyWheel";
 import type { PlayerSlot } from "./types";
 
@@ -140,7 +141,7 @@ export function markCompleted(round: LuckyRoundState): LuckyRoundState {
 export function loadLuckyRoundState(): LuckyRoundState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(LUCKY_ROUND_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(LUCKY_ROUND_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<LuckyRoundState>;
     if (!parsed || typeof parsed.id !== "string" || typeof parsed.status !== "string") return null;
@@ -154,9 +155,9 @@ export function saveLuckyRoundState(round: LuckyRoundState | null) {
   if (typeof window === "undefined") return;
   try {
     if (round) {
-      window.localStorage.setItem(LUCKY_ROUND_STORAGE_KEY, JSON.stringify(round));
+      localPlayStorage.setItem(LUCKY_ROUND_STORAGE_KEY, JSON.stringify(round));
     } else {
-      window.localStorage.removeItem(LUCKY_ROUND_STORAGE_KEY);
+      localPlayStorage.removeItem(LUCKY_ROUND_STORAGE_KEY);
     }
   } catch {
     /* storage unavailable — round stays in memory */

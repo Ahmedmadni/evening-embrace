@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { PositionNightExecution, PositionRating } from "./positionNight";
 
 export const POSITION_HISTORY_STORAGE_KEY = "after-hours:position-history:v1";
@@ -50,7 +51,7 @@ function isEntry(value: unknown): value is PositionHistoryEntry {
 export function loadPositionHistory(): PositionHistoryEntry[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(POSITION_HISTORY_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(POSITION_HISTORY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<PositionHistoryState>;
     if (parsed.version !== 1 || !Array.isArray(parsed.entries)) return [];
@@ -81,7 +82,7 @@ export function savePositionHistory(entries: PositionHistoryEntry[]) {
       version: 1,
       entries: entries.slice(-MAX_HISTORY_ENTRIES),
     };
-    window.localStorage.setItem(POSITION_HISTORY_STORAGE_KEY, JSON.stringify(state));
+    localPlayStorage.setItem(POSITION_HISTORY_STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* history is helpful, not critical to the active game */
   }

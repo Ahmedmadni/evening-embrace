@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import {
   consumeCandidate,
   drawNextPositionCard,
@@ -127,7 +128,7 @@ export function selectedCard(round: PositionRoundState): PositionCard | null {
 export function loadPositionRoundState(): PositionRoundState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(POSITION_ROUND_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(POSITION_ROUND_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PositionRoundState>;
     if (
@@ -148,9 +149,9 @@ export function savePositionRoundState(round: PositionRoundState | null) {
   if (typeof window === "undefined") return;
   try {
     if (round) {
-      window.localStorage.setItem(POSITION_ROUND_STORAGE_KEY, JSON.stringify(round));
+      localPlayStorage.setItem(POSITION_ROUND_STORAGE_KEY, JSON.stringify(round));
     } else {
-      window.localStorage.removeItem(POSITION_ROUND_STORAGE_KEY);
+      localPlayStorage.removeItem(POSITION_ROUND_STORAGE_KEY);
     }
   } catch {
     /* storage unavailable — round stays in memory */

@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import {
   consumeCandidate,
   drawNextPositionCard,
@@ -223,7 +224,7 @@ export function selectedScratchCard(round: ScratchRoundState): PositionCard | nu
 export function loadScratchRoundState(): ScratchRoundState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(SCRATCH_ROUND_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(SCRATCH_ROUND_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ScratchRoundState>;
     if (!parsed || typeof parsed.id !== "string" || typeof parsed.status !== "string") return null;
@@ -244,9 +245,9 @@ export function saveScratchRoundState(round: ScratchRoundState | null) {
   if (typeof window === "undefined") return;
   try {
     if (round) {
-      window.localStorage.setItem(SCRATCH_ROUND_STORAGE_KEY, JSON.stringify(round));
+      localPlayStorage.setItem(SCRATCH_ROUND_STORAGE_KEY, JSON.stringify(round));
     } else {
-      window.localStorage.removeItem(SCRATCH_ROUND_STORAGE_KEY);
+      localPlayStorage.removeItem(SCRATCH_ROUND_STORAGE_KEY);
     }
   } catch {
     /* storage unavailable — round stays in memory */

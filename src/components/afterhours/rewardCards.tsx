@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { useCallback, useEffect, useState } from "react";
 import { Crown, Images, MessageCircleMore, Pause, Play, Sparkles, Timer } from "lucide-react";
 import { AhButton, Panel } from "./base";
@@ -163,7 +164,7 @@ const rewardKey = (rewardId: string) => `after-hours:position-reward:v1:${reward
 function loadOfferState(sessionId: string): PositionOfferState {
   if (typeof window === "undefined") return { version: 1, sessionId, offeredIds: [] };
   try {
-    const raw = window.localStorage.getItem(offerKey(sessionId));
+    const raw = localPlayStorage.getItem(offerKey(sessionId));
     if (!raw) return { version: 1, sessionId, offeredIds: [] };
     const parsed = JSON.parse(raw) as Partial<PositionOfferState>;
     if (parsed.version !== 1 || parsed.sessionId !== sessionId || !Array.isArray(parsed.offeredIds)) {
@@ -182,7 +183,7 @@ function loadOfferState(sessionId: string): PositionOfferState {
 function saveOfferState(state: PositionOfferState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(offerKey(state.sessionId), JSON.stringify(state));
+    localPlayStorage.setItem(offerKey(state.sessionId), JSON.stringify(state));
   } catch {
     /* no-repeat state remains in memory for this view */
   }
@@ -198,7 +199,7 @@ function loadPositionRewardState(rewardId: string): PositionRewardState {
   };
   if (typeof window === "undefined") return empty;
   try {
-    const raw = window.localStorage.getItem(rewardKey(rewardId));
+    const raw = localPlayStorage.getItem(rewardKey(rewardId));
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<PositionRewardState>;
     if (parsed.version !== 1 || parsed.rewardId !== rewardId) return empty;
@@ -218,7 +219,7 @@ function loadPositionRewardState(rewardId: string): PositionRewardState {
 function savePositionRewardState(state: PositionRewardState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(rewardKey(state.rewardId), JSON.stringify(state));
+    localPlayStorage.setItem(rewardKey(state.rewardId), JSON.stringify(state));
   } catch {
     /* keep current reward in memory */
   }
@@ -227,7 +228,7 @@ function savePositionRewardState(state: PositionRewardState) {
 function clearPositionRewardState(rewardId: string) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(rewardKey(rewardId));
+    localPlayStorage.removeItem(rewardKey(rewardId));
   } catch {
     /* ignore */
   }

@@ -47,6 +47,7 @@ jobs:
           node scripts/qa-secret-sequence-v2.mjs
           node scripts/qa-midnight-draft-v2.mjs
           node scripts/qa-game-help-hold.mjs
+          node scripts/qa-local-entry-mode.mjs
 
       - name: Build
         run: npm run build

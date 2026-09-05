@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 /**
  * AFTER HOURS — Fire Reward Modifier core (Phase 7A).
  *
@@ -51,7 +52,7 @@ function isModifier(value: unknown): value is RewardModifier {
 function read(): ModifierFile {
   if (typeof window === "undefined") return EMPTY;
   try {
-    const raw = window.localStorage.getItem(REWARD_MODIFIER_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(REWARD_MODIFIER_STORAGE_KEY);
     if (!raw) return EMPTY;
     const parsed = JSON.parse(raw) as Partial<ModifierFile>;
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.modifiers)) return EMPTY;
@@ -64,7 +65,7 @@ function read(): ModifierFile {
 function write(file: ModifierFile) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(REWARD_MODIFIER_STORAGE_KEY, JSON.stringify(file));
+    localPlayStorage.setItem(REWARD_MODIFIER_STORAGE_KEY, JSON.stringify(file));
   } catch {
     /* storage unavailable — modifier stays in memory for this tick only */
   }

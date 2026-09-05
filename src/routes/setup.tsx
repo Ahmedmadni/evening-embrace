@@ -40,12 +40,13 @@ function iconFor(name: string): Icons.LucideIcon {
 }
 
 function SetupPage() {
-  const { state, saveCouple, hydrated } = useStore();
+  const { state, saveCouple, hydrated, persistenceMode } = useStore();
   const { user, profile, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
 
-  const [me, setMe] = useState<PersonaDraft>({
+  const [me, setMe] = useState<GuestDraft>({
+    name: state.players?.player1.name ?? "",
     icon: AVATAR_ICONS[0],
     color: state.players?.player1.color ?? "rose",
   });
@@ -55,7 +56,9 @@ function SetupPage() {
     color: state.players?.player2.color ?? "wine",
   });
 
-  if (!hydrated || authLoading) {
+  const ephemeral = persistenceMode === "ephemeral";
+
+  if (!hydrated || (!ephemeral && authLoading)) {
     return (
       <Screen className="flex items-center justify-center">
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
@@ -63,7 +66,7 @@ function SetupPage() {
     );
   }
 
-  if (!user) {
+  if (!user && !ephemeral) {
     return (
       <Screen>
         <div className="pt-16">
@@ -87,14 +90,15 @@ function SetupPage() {
     );
   }
 
-  const metadataName = user.user_metadata?.["full_name"];
-  const accountName =
-    profile?.display_name ||
-    (typeof metadataName === "string" ? metadataName : null) ||
-    user.email?.split("@")[0] ||
-    (lang === "ar" ? "أنا" : "Me");
+  const metadataName = user?.user_metadata?.["full_name"];
+  const accountName = ephemeral
+    ? me.name.trim()
+    : profile?.display_name ||
+      (typeof metadataName === "string" ? metadataName : null) ||
+      user?.email?.split("@")[0] ||
+      (lang === "ar" ? "أنا" : "Me");
 
-  const valid = guest.name.trim().length > 0;
+  const valid = accountName.length > 0 && guest.name.trim().length > 0;
 
   return (
     <Screen>
@@ -109,20 +113,38 @@ function SetupPage() {
             {lang === "ar" ? "مين معاك على نفس الجهاز؟" : "Who is with you on this device?"}
           </h1>
           <p className="text-body text-muted-foreground">
-            {lang === "ar"
-              ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
-              : "Your name comes from your account. Add only the guest playing with you on this device."}
+            {ephemeral
+              ? lang === "ar"
+                ? "اكتبوا الاسمين. البيانات هتفضل داخل الجلسة الحالية فقط ومش هتتحفظ."
+                : "Enter both names. Data stays only for this temporary session and is not saved."
+              : lang === "ar"
+                ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
+                : "Your name comes from your account. Add only the guest playing with you on this device."}
           </p>
         </header>
 
-        <AccountPlayerCard
-          name={accountName}
-          avatarUrl={profile?.avatar_url ?? null}
-          value={me}
-          onChange={setMe}
-        />
+        {ephemeral ? (
+          <GuestPlayerForm
+            value={me}
+            onChange={setMe}
+            roleLabel={lang === "ar" ? "اللاعب الأول" : "Player one"}
+            nameLabel={lang === "ar" ? "اسم اللاعب الأول" : "Player one name"}
+          />
+        ) : (
+          <AccountPlayerCard
+            name={accountName}
+            avatarUrl={profile?.avatar_url ?? null}
+            value={me}
+            onChange={(next) => setMe({ ...me, ...next })}
+          />
+        )}
 
-        <GuestPlayerForm value={guest} onChange={setGuest} />
+        <GuestPlayerForm
+          value={guest}
+          onChange={setGuest}
+          roleLabel={ephemeral ? (lang === "ar" ? "اللاعب الثاني" : "Player two") : undefined}
+          nameLabel={ephemeral ? (lang === "ar" ? "اسم اللاعب الثاني" : "Player two name") : undefined}
+        />
 
         {valid ? (
           <div className="animate-rise flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-h3 text-foreground">
@@ -187,7 +209,17 @@ function AccountPlayerCard({
   );
 }
 
-function GuestPlayerForm({ value, onChange }: { value: GuestDraft; onChange: (draft: GuestDraft) => void }) {
+function GuestPlayerForm({
+  value,
+  onChange,
+  roleLabel,
+  nameLabel,
+}: {
+  value: GuestDraft;
+  onChange: (draft: GuestDraft) => void;
+  roleLabel?: string | undefined;
+  nameLabel?: string | undefined;
+}) {
   const { t, lang } = useI18n();
   const PreviewIcon = iconFor(value.icon);
 
@@ -198,7 +230,9 @@ function GuestPlayerForm({ value, onChange }: { value: GuestDraft; onChange: (dr
           <PreviewIcon className="size-6" strokeWidth={2} />
         </span>
         <div>
-          <p className="text-label text-muted-foreground">{lang === "ar" ? "الضيف" : "Guest"}</p>
+          <p className="text-label text-muted-foreground">
+            {roleLabel ?? (lang === "ar" ? "الضيف" : "Guest")}
+          </p>
           <p className="text-h3 text-foreground">
             {value.name || (lang === "ar" ? "اكتب الاسم" : t("name_placeholder"))}
           </p>
@@ -206,7 +240,9 @@ function GuestPlayerForm({ value, onChange }: { value: GuestDraft; onChange: (dr
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-label text-muted-foreground">{lang === "ar" ? "اسم الضيف" : "Guest name"}</label>
+        <label className="text-label text-muted-foreground">
+          {nameLabel ?? (lang === "ar" ? "اسم الضيف" : "Guest name")}
+        </label>
         <Input
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}

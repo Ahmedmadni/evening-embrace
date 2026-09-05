@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import { activePositionIds } from "./positionDeck";
 import type { GameLevel, PlayerSlot, Wallet } from "./types";
 
@@ -340,7 +341,7 @@ export function isUnfinishedRound(state: GameDirectorState): boolean {
 export function loadDirectorState(sessionId: string): GameDirectorState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(DIRECTOR_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(DIRECTOR_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<GameDirectorState>;
     if (!parsed || parsed.sessionId !== sessionId) return null;
@@ -354,9 +355,9 @@ export function saveDirectorState(state: GameDirectorState | null) {
   if (typeof window === "undefined") return;
   try {
     if (state) {
-      window.localStorage.setItem(DIRECTOR_STORAGE_KEY, JSON.stringify(state));
+      localPlayStorage.setItem(DIRECTOR_STORAGE_KEY, JSON.stringify(state));
     } else {
-      window.localStorage.removeItem(DIRECTOR_STORAGE_KEY);
+      localPlayStorage.removeItem(DIRECTOR_STORAGE_KEY);
     }
   } catch {
     /* storage unavailable — director state stays in memory */

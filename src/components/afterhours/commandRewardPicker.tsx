@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { useCallback, useEffect, useState } from "react";
 import { Crown, Sparkles } from "lucide-react";
 import { AhButton, Panel } from "./base";
@@ -29,7 +30,7 @@ function loadSelection(rewardId: string): CommandRewardSelection {
   const empty: CommandRewardSelection = { version: 1, rewardId, selectedId: null };
   if (typeof window === "undefined") return empty;
   try {
-    const raw = window.localStorage.getItem(selectionKey(rewardId));
+    const raw = localPlayStorage.getItem(selectionKey(rewardId));
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<CommandRewardSelection>;
     if (parsed.version !== 1 || parsed.rewardId !== rewardId) return empty;
@@ -46,7 +47,7 @@ function loadSelection(rewardId: string): CommandRewardSelection {
 function saveSelection(value: CommandRewardSelection | null) {
   if (typeof window === "undefined") return;
   try {
-    if (value) window.localStorage.setItem(selectionKey(value.rewardId), JSON.stringify(value));
+    if (value) localPlayStorage.setItem(selectionKey(value.rewardId), JSON.stringify(value));
     else {
       // no-op: callers that clear know the exact key
     }
@@ -126,7 +127,7 @@ export function CommandRewardPicker({
           block
           onClick={() => {
             try {
-              window.localStorage.removeItem(selectionKey(rewardId));
+              localPlayStorage.removeItem(selectionKey(rewardId));
             } catch {
               /* ignore */
             }
