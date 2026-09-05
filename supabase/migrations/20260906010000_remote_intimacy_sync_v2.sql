@@ -30,6 +30,18 @@ alter table public.remote_night_game_runtime_v2
       'last_card_standing','dice_duel','secret_sequence','midnight_draft','intimacy_sync'
     ));
 
+create table if not exists public.remote_intimacy_sync_pools_v2 (
+  session_id uuid primary key references public.remote_night_sessions_v2(id) on delete cascade,
+  items jsonb not null check (jsonb_typeof(items)='array'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.remote_intimacy_sync_pools_v2 enable row level security;
+revoke all on table public.remote_intimacy_sync_pools_v2 from public;
+revoke all on table public.remote_intimacy_sync_pools_v2 from anon;
+revoke all on table public.remote_intimacy_sync_pools_v2 from authenticated;
+
 create or replace function public.remote_game_lobby_allowed_ids_v2(p_session_id uuid)
 returns text[]
 language plpgsql
@@ -416,12 +428,10 @@ begin
   delete from public.remote_night_game_secret_choices_v2
   where session_id=s.id and game_id='intimacy_sync';
 
-  insert into public.remote_night_game_secret_choices_v2(
-    session_id,game_id,choice_key,owner_slot,owner_user_id,payload,locked_at,revealed_at
-  ) values(
-    s.id,'intimacy_sync','intimacy_sync:pool','player1',s.player1_id,
-    jsonb_build_object('items',candidates),now(),null
-  );
+  insert into public.remote_intimacy_sync_pools_v2 as pool(session_id,items,created_at,updated_at)
+  values(s.id,candidates,now(),now())
+  on conflict(session_id) do update
+  set items=excluded.items,updated_at=now();
 
   next_state := jsonb_build_object(
     'version',1,'game','intimacy_sync','phase','choosing',
@@ -646,10 +656,9 @@ begin
   round_index := coalesce((r.state->>'roundIndex')::integer,0);
   if round_index not between 0 and 3 then raise exception 'intimacy sync already complete'; end if;
 
-  select payload->'items' into candidates
-  from public.remote_night_game_secret_choices_v2
-  where session_id=s.id and game_id='intimacy_sync'
-    and choice_key='intimacy_sync:pool' and owner_slot='player1';
+  select items into candidates
+  from public.remote_intimacy_sync_pools_v2
+  where session_id=s.id;
   if candidates is null or jsonb_array_length(candidates) < 2 then
     raise exception 'intimacy sync pool missing';
   end if;

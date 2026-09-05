@@ -14,6 +14,7 @@ const checks = [
   [sql.includes("result := array_append(result,'intimacy_sync')") && sql.includes("cardinality(sequence_kinds) >= 1"), "game availability depends on mutually eligible asset kinds"],
   [sql.includes("start_locked_remote_intimacy_sync_v2") && sql.includes("l.locked_game <> 'intimacy_sync'") && sql.includes("l.player1_confirmed") && sql.includes("l.player2_confirmed"), "start requires the jointly locked proposal"],
   [sql.includes("remote_secret_sequence_dare_allowed_v2") && sql.includes("remote_level_allows_intensity_v2") && sql.includes("active position pool required"), "candidate pool is restricted to mutual level, content and active positions"],
+  [sql.includes("remote_intimacy_sync_pools_v2") && sql.includes("revoke all on table public.remote_intimacy_sync_pools_v2 from authenticated"), "full candidate pool is server-only and cannot expose a partner library"],
   [sql.includes("jsonb_array_length(candidates) < 2") && sql.includes("limit 2"), "server deals exactly two eligible options per round"],
   [sql.includes("'roundDeadline',started + interval '15 seconds'") && sql.includes("clock_timestamp() >= (r.state->>'roundDeadline')::timestamptz"), "15-second deadline is stored and enforced by the server"],
   [sql.includes("remote_intimacy_sync_timeout_v2") && sql.includes("jsonb_build_object('choice','soft_pass')"), "deadline resolves missing choices as Soft Pass"],
