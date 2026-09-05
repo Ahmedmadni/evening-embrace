@@ -273,6 +273,7 @@ function GameNightDirectorRoute() {
     return (
       <Screen>
         <div className="pt-16">
+          <h1 className="sr-only">مخرج الليلة — AFTER HOURS</h1>
           <EmptyState
             emoji="✨"
             title={lang === "ar" ? "مفيش ليلة شغالة" : t("no_session")}
