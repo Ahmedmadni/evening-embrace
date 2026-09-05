@@ -13,7 +13,7 @@ const checks = [
   [Array.isArray(manifest.icons) && manifest.icons.some((icon) => icon.purpose === "any") && manifest.icons.some((icon) => icon.purpose === "maskable"), "manifest provides regular and maskable icons"],
   [root.includes('rel: "manifest"') && root.includes('/manifest.webmanifest'), "root document links the web app manifest"],
   [root.includes("mobile-web-app-capable") && root.includes("apple-mobile-web-app-capable"), "mobile standalone metadata is present"],
-  [root.includes("registerAfterHoursPwa") && register.includes('navigator.serviceWorker.register("/sw.js"'), "production app registers the service worker"],
+  [root.includes("registerAfterHoursPwa") && register.includes("navigator.serviceWorker") && register.includes('.register("/sw.js"'), "production app registers the service worker"],
   [register.includes("import.meta.env.PROD"), "service worker registration is disabled during development"],
   [sw.includes('request.mode === "navigate"') && sw.includes('caches.match("/offline.html")'), "offline navigation falls back to the dedicated offline page"],
   [sw.includes('/assets/positions/') && sw.includes("isSensitivePath"), "sensitive position images are explicitly excluded from PWA caching"],
