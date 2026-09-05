@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { StoreProvider, useStore } from "../lib/game/store";
 import { AuthProvider } from "../lib/auth/auth";
+import { registerAfterHoursPwa } from "../lib/pwa/registerPwa";
 
 function NotFoundComponent() {
   return (
@@ -82,6 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       { name: "theme-color", content: "#FBF4EC" },
+      { name: "application-name", content: "AFTER HOURS" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "AFTER HOURS" },
       { title: "AFTER HOURS — Just You Two" },
       {
         name: "description",
@@ -98,6 +104,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/pwa-icon.svg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -132,6 +140,8 @@ function AppShell() {
   const { state } = useStore();
   const { language, animations, theme } = state.settings;
 
+  useEffect(() => registerAfterHoursPwa(), []);
+
   useEffect(() => {
     const el = document.documentElement;
     el.lang = language;
@@ -139,6 +149,9 @@ function AppShell() {
     el.classList.toggle("no-motion", !animations);
     el.classList.toggle("dark", theme === "dark");
     el.setAttribute("data-theme", theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#1A0B14" : "#FBF4EC");
   }, [language, animations, theme]);
 
   return (
