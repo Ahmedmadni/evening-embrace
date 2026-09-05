@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { PlayerSlot } from "./types";
 import {
   buildGuessOptions,
@@ -69,7 +70,7 @@ export function createEmptySessionState(gameSessionId: string): KnowMeSessionSta
 export function loadKnowMeState(gameSessionId: string): KnowMeSessionState {
   if (typeof window === "undefined") return createEmptySessionState(gameSessionId);
   try {
-    const raw = window.localStorage.getItem(KNOW_ME_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(KNOW_ME_STORAGE_KEY);
     if (!raw) return createEmptySessionState(gameSessionId);
     const parsed = JSON.parse(raw) as Partial<KnowMeSessionState>;
     if (parsed.gameSessionId !== gameSessionId) return createEmptySessionState(gameSessionId);
@@ -89,7 +90,7 @@ export function loadKnowMeState(gameSessionId: string): KnowMeSessionState {
 export function saveKnowMeState(state: KnowMeSessionState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(KNOW_ME_STORAGE_KEY, JSON.stringify(state));
+    localPlayStorage.setItem(KNOW_ME_STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* storage unavailable — round stays in memory */
   }

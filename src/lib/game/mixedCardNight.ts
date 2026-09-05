@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { PositionRating } from "./positionNight";
 import type { PlayerSlot } from "./types";
 
@@ -308,7 +309,7 @@ function advanceExecution(
 export function loadMixedCardNight(sessionId: string): MixedCardNightState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(MIXED_CARD_NIGHT_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(MIXED_CARD_NIGHT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<MixedCardNightState>;
     if (
@@ -350,8 +351,8 @@ export function loadMixedCardNight(sessionId: string): MixedCardNightState | nul
 export function saveMixedCardNight(state: MixedCardNightState | null) {
   if (typeof window === "undefined") return;
   try {
-    if (state) window.localStorage.setItem(MIXED_CARD_NIGHT_STORAGE_KEY, JSON.stringify(state));
-    else window.localStorage.removeItem(MIXED_CARD_NIGHT_STORAGE_KEY);
+    if (state) localPlayStorage.setItem(MIXED_CARD_NIGHT_STORAGE_KEY, JSON.stringify(state));
+    else localPlayStorage.removeItem(MIXED_CARD_NIGHT_STORAGE_KEY);
   } catch {
     /* active mixed night remains available in memory */
   }

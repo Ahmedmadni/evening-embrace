@@ -1,0 +1,62 @@
+import fs from "node:fs";
+
+function read(path) {
+  return fs.readFileSync(path, "utf8");
+}
+
+function expect(source, needle, message) {
+  if (!source.includes(needle)) throw new Error(message);
+}
+
+const index = read("src/routes/index.tsx");
+const setup = read("src/routes/setup.tsx");
+const auth = read("src/lib/auth/auth.ts");
+const store = read("src/lib/game/store.tsx");
+const storage = read("src/lib/game/localPlayStorage.ts");
+
+expect(index, "تسجيل الدخول وحفظ البيانات", "entry screen must offer account saving");
+expect(index, "اللعب محليًا بدون حفظ", "entry screen must offer ephemeral local play");
+expect(index, 'persistenceMode === "undecided"', "entry choice must precede account availability");
+expect(index, "startEphemeralLocalPlay", "local CTA must explicitly enter ephemeral mode");
+expect(index, "خدمة الحسابات غير متاحة حاليًا", "Cloud failure needs a non-blocking local fallback");
+expect(setup, 'persistenceMode === "ephemeral"', "setup must allow account-free local play");
+expect(auth, 'persistenceMode !== "persistent"', "Cloud auth must stay idle outside account mode");
+expect(store, 'persistenceMode !== "persistent"', "root game state must persist only in account mode");
+expect(storage, 'mode === "ephemeral"', "game storage adapter must keep ephemeral data in memory");
+
+const gameStorageFiles = [
+  "src/components/afterhours/commandRewardPicker.tsx",
+  "src/components/afterhours/mixedCardNight.tsx",
+  "src/components/afterhours/rewardCards.tsx",
+  "src/lib/game/commandDeck.ts",
+  "src/lib/game/commandHistory.ts",
+  "src/lib/game/commandSession.ts",
+  "src/lib/game/dareRound.ts",
+  "src/lib/game/gameDirector.ts",
+  "src/lib/game/knowMe.ts",
+  "src/lib/game/luckyRound.ts",
+  "src/lib/game/mixedCardNight.ts",
+  "src/lib/game/positionDeck.ts",
+  "src/lib/game/positionHistory.ts",
+  "src/lib/game/positionNight.ts",
+  "src/lib/game/positionRound.ts",
+  "src/lib/game/rewardModifier.ts",
+  "src/lib/game/scratchRound.ts",
+  "src/routes/night.board.tsx",
+  "src/routes/night.dare.tsx",
+  "src/routes/night.know-me.tsx",
+  "src/routes/night.play.tsx",
+  "src/lib/game/store.tsx",
+];
+
+for (const path of gameStorageFiles) {
+  const source = read(path);
+  if (source.includes("window.localStorage")) {
+    throw new Error(`${path} bypasses the local-play storage boundary`);
+  }
+}
+
+const authStorage = read("src/integrations/supabase/previewAuthStorage.ts");
+expect(authStorage, "window.localStorage", "account auth storage must remain separate");
+
+console.log("R14.1 local entry and ephemeral storage invariants passed.");

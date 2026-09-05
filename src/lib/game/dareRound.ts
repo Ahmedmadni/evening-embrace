@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import { selectDare, type DareCard, type SelectDareOptions } from "./dares";
 import type { PlayerSlot } from "./types";
 
@@ -54,7 +55,7 @@ export function createEmptyDareSession(gameSessionId: string): DareSessionState 
 export function loadDareSessionState(gameSessionId: string): DareSessionState {
   if (typeof window === "undefined") return createEmptyDareSession(gameSessionId);
   try {
-    const raw = window.localStorage.getItem(DARE_SESSION_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(DARE_SESSION_STORAGE_KEY);
     if (!raw) return createEmptyDareSession(gameSessionId);
     const parsed = JSON.parse(raw) as Partial<DareSessionState>;
     if (parsed.gameSessionId !== gameSessionId) return createEmptyDareSession(gameSessionId);
@@ -73,7 +74,7 @@ export function loadDareSessionState(gameSessionId: string): DareSessionState {
 export function saveDareSessionState(state: DareSessionState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(DARE_SESSION_STORAGE_KEY, JSON.stringify(state));
+    localPlayStorage.setItem(DARE_SESSION_STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* storage unavailable */
   }
@@ -82,7 +83,7 @@ export function saveDareSessionState(state: DareSessionState) {
 export function loadDareRoundState(): DareRoundState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(DARE_ROUND_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(DARE_ROUND_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<DareRoundState>;
     if (!parsed || typeof parsed.id !== "string" || typeof parsed.status !== "string") return null;
@@ -95,8 +96,8 @@ export function loadDareRoundState(): DareRoundState | null {
 export function saveDareRoundState(round: DareRoundState | null) {
   if (typeof window === "undefined") return;
   try {
-    if (round) window.localStorage.setItem(DARE_ROUND_STORAGE_KEY, JSON.stringify(round));
-    else window.localStorage.removeItem(DARE_ROUND_STORAGE_KEY);
+    if (round) localPlayStorage.setItem(DARE_ROUND_STORAGE_KEY, JSON.stringify(round));
+    else localPlayStorage.removeItem(DARE_ROUND_STORAGE_KEY);
   } catch {
     /* storage unavailable */
   }

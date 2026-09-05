@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import { STORAGE_KEY } from "./constants";
 import {
   consumeCandidate,
@@ -66,7 +67,7 @@ function isHandLayout(value: unknown): value is PositionHandLayout {
 function currentLocalSessionId(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = localPlayStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { session?: { id?: unknown } | null };
     return typeof parsed.session?.id === "string" ? parsed.session.id : null;
@@ -78,7 +79,7 @@ function currentLocalSessionId(): string | null {
 function loadSharedOfferedIds(sessionId: string): number[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(sharedOfferKey(sessionId));
+    const raw = localPlayStorage.getItem(sharedOfferKey(sessionId));
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { offeredIds?: unknown };
     return Array.isArray(parsed.offeredIds)
@@ -92,7 +93,7 @@ function loadSharedOfferedIds(sessionId: string): number[] {
 function saveSharedOfferedIds(sessionId: string, offeredIds: number[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
+    localPlayStorage.setItem(
       sharedOfferKey(sessionId),
       JSON.stringify({ version: 1, sessionId, offeredIds: uniq(offeredIds) }),
     );
@@ -311,7 +312,7 @@ export function finishCurrentPosition(
 export function loadPositionNightState(): PositionNightState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(POSITION_NIGHT_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(POSITION_NIGHT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PositionNightState>;
     const activeSessionId = currentLocalSessionId();
@@ -346,9 +347,9 @@ export function savePositionNightState(night: PositionNightState | null) {
   if (typeof window === "undefined") return;
   try {
     if (night) {
-      window.localStorage.setItem(POSITION_NIGHT_STORAGE_KEY, JSON.stringify(night));
+      localPlayStorage.setItem(POSITION_NIGHT_STORAGE_KEY, JSON.stringify(night));
     } else {
-      window.localStorage.removeItem(POSITION_NIGHT_STORAGE_KEY);
+      localPlayStorage.removeItem(POSITION_NIGHT_STORAGE_KEY);
     }
   } catch {
     /* storage unavailable — the active night remains in memory */
@@ -358,7 +359,7 @@ export function savePositionNightState(night: PositionNightState | null) {
 export function clearPositionNightState() {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(POSITION_NIGHT_STORAGE_KEY);
+    localPlayStorage.removeItem(POSITION_NIGHT_STORAGE_KEY);
   } catch {
     /* ignore */
   }

@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -61,7 +62,7 @@ export const Route = createFileRoute("/night/know-me")({
 function loadBoard(sessionId: string): BoardState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(BOARD_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(BOARD_STORAGE_KEY);
     if (!raw) return null;
     return normalizeBoardState(JSON.parse(raw), sessionId);
   } catch {
@@ -71,7 +72,7 @@ function loadBoard(sessionId: string): BoardState | null {
 
 function saveBoard(board: BoardState) {
   try {
-    window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
+    localPlayStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
   } catch {
     /* storage unavailable */
   }

@@ -1,3 +1,4 @@
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -81,7 +82,7 @@ function experienceFromLegacy(type: WinnerRewardType | null): RewardExperienceTy
 function loadRewardExperience(sessionId: string): StoredRewardExperience | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(rewardStorageKey(sessionId));
+    const raw = localPlayStorage.getItem(rewardStorageKey(sessionId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredRewardExperience>;
     if (
@@ -100,8 +101,8 @@ function loadRewardExperience(sessionId: string): StoredRewardExperience | null 
 function saveRewardExperience(sessionId: string, value: StoredRewardExperience | null) {
   if (typeof window === "undefined") return;
   try {
-    if (value) window.localStorage.setItem(rewardStorageKey(sessionId), JSON.stringify(value));
-    else window.localStorage.removeItem(rewardStorageKey(sessionId));
+    if (value) localPlayStorage.setItem(rewardStorageKey(sessionId), JSON.stringify(value));
+    else localPlayStorage.removeItem(rewardStorageKey(sessionId));
   } catch {
     /* winner flow remains usable in memory */
   }
@@ -110,7 +111,7 @@ function saveRewardExperience(sessionId: string, value: StoredRewardExperience |
 function loadBoard(sessionId: string): BoardState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(BOARD_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(BOARD_STORAGE_KEY);
     if (!raw) return null;
     return normalizeBoardState(JSON.parse(raw), sessionId);
   } catch {
@@ -162,7 +163,7 @@ function CoupleBoardRoute() {
   useEffect(() => {
     if (!board) return;
     try {
-      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
+      localPlayStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
     } catch {
       /* storage unavailable — board stays in memory */
     }

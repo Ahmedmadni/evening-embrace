@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { PlayerSlot } from "./types";
 
 export type CommandIntensity = "romantic" | "bold" | "very_bold";
@@ -96,7 +97,7 @@ export function normalizeCommandDeckState(raw: unknown): CommandDeckState {
 export function loadCommandDeckState(): CommandDeckState {
   if (typeof window === "undefined") return createCommandDeckState();
   try {
-    const raw = window.localStorage.getItem(COMMAND_DECK_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(COMMAND_DECK_STORAGE_KEY);
     return raw ? normalizeCommandDeckState(JSON.parse(raw)) : createCommandDeckState();
   } catch {
     return createCommandDeckState();
@@ -106,7 +107,7 @@ export function loadCommandDeckState(): CommandDeckState {
 export function saveCommandDeckState(state: CommandDeckState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(COMMAND_DECK_STORAGE_KEY, JSON.stringify(state));
+    localPlayStorage.setItem(COMMAND_DECK_STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* local mode keeps state in memory if storage is unavailable */
   }
@@ -192,7 +193,7 @@ export function createCommandNightState(sessionId: string): CommandNightState {
 export function loadCommandNightState(sessionId: string): CommandNightState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(COMMAND_NIGHT_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(COMMAND_NIGHT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CommandNightState>;
     if (
@@ -213,8 +214,8 @@ export function loadCommandNightState(sessionId: string): CommandNightState | nu
 export function saveCommandNightState(state: CommandNightState | null) {
   if (typeof window === "undefined") return;
   try {
-    if (state) window.localStorage.setItem(COMMAND_NIGHT_STORAGE_KEY, JSON.stringify(state));
-    else window.localStorage.removeItem(COMMAND_NIGHT_STORAGE_KEY);
+    if (state) localPlayStorage.setItem(COMMAND_NIGHT_STORAGE_KEY, JSON.stringify(state));
+    else localPlayStorage.removeItem(COMMAND_NIGHT_STORAGE_KEY);
   } catch {
     /* ignore */
   }

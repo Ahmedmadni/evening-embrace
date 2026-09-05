@@ -1,3 +1,4 @@
+import { localPlayStorage, setLocalPlayPersistenceMode } from "./localPlayStorage";
 import {
   createContext,
   useCallback,
@@ -118,7 +119,7 @@ const initialState: AppState = {
 function load(): AppState {
   if (typeof window === "undefined") return initialState;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = localPlayStorage.getItem(STORAGE_KEY);
     if (!raw) return initialState;
     const parsed = JSON.parse(raw) as Partial<AppState>;
     return {
@@ -133,9 +134,15 @@ function load(): AppState {
   }
 }
 
+export type LocalPlayMode = "undecided" | "persistent" | "ephemeral";
+
 interface StoreValue {
   state: AppState;
   hydrated: boolean;
+  persistenceMode: LocalPlayMode;
+  startPersistentLocalPlay: () => void;
+  startEphemeralLocalPlay: () => void;
+  leaveLocalPlay: () => void;
   /** setup */
   confirmAge: () => void;
   saveCouple: (p1: Omit<Player, "id" | "slot">, p2: Omit<Player, "id" | "slot">) => void;
@@ -178,24 +185,86 @@ interface StoreValue {
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
+const ACCOUNT_MODE_SESSION_KEY = "afterhours:entry-mode";
+
+function freshInitialState(ageConfirmed = false): AppState {
+  return {
+    ...initialState,
+    wallets: {
+      player1: emptyWallet("player1"),
+      player2: emptyWallet("player2"),
+    },
+    achievements: DEFAULT_ACHIEVEMENTS.map((achievement) => ({ ...achievement })),
+    settings: { ...DEFAULT_SETTINGS, age_confirmed: ageConfirmed },
+  };
+}
+
+function rememberAccountMode(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (enabled) window.sessionStorage.setItem(ACCOUNT_MODE_SESSION_KEY, "account");
+    else window.sessionStorage.removeItem(ACCOUNT_MODE_SESSION_KEY);
+  } catch {
+    /* Mode can still remain in memory for this tab. */
+  }
+}
+
+function shouldResumeAccountMode(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(ACCOUNT_MODE_SESSION_KEY) === "account";
+  } catch {
+    return false;
+  }
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
   const [hydrated, setHydrated] = useState(false);
+  const [persistenceMode, setPersistenceMode] = useState<LocalPlayMode>("undecided");
 
   useEffect(() => {
-    setState(load());
+    if (shouldResumeAccountMode()) {
+      setLocalPlayPersistenceMode("persistent");
+      setPersistenceMode("persistent");
+      setState(load());
+    } else {
+      setLocalPlayPersistenceMode("ephemeral");
+      setPersistenceMode("undecided");
+      setState(freshInitialState());
+    }
     setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || persistenceMode !== "persistent") return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localPlayStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       /* storage unavailable — session stays in memory */
     }
-  }, [state, hydrated]);
+  }, [state, hydrated, persistenceMode]);
+
+  const startPersistentLocalPlay = useCallback(() => {
+    rememberAccountMode(true);
+    setLocalPlayPersistenceMode("persistent");
+    setPersistenceMode("persistent");
+    setState(load());
+  }, []);
+
+  const startEphemeralLocalPlay = useCallback(() => {
+    rememberAccountMode(false);
+    setLocalPlayPersistenceMode("ephemeral");
+    setPersistenceMode("ephemeral");
+    setState(freshInitialState(true));
+  }, []);
+
+  const leaveLocalPlay = useCallback(() => {
+    rememberAccountMode(false);
+    setLocalPlayPersistenceMode("ephemeral");
+    setPersistenceMode("undecided");
+    setState(freshInitialState());
+  }, []);
 
   const patch = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(s)), []);
 
@@ -489,6 +558,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       hydrated,
+      persistenceMode,
+      startPersistentLocalPlay,
+      startEphemeralLocalPlay,
+      leaveLocalPlay,
       confirmAge,
       saveCouple,
       startSession,
@@ -515,6 +588,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       state,
       hydrated,
+      persistenceMode,
+      startPersistentLocalPlay,
+      startEphemeralLocalPlay,
+      leaveLocalPlay,
       confirmAge,
       saveCouple,
       startSession,

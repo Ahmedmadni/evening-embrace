@@ -1,6 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Gamepad2, Globe2, LockKeyhole, Moon, ShieldCheck, Smartphone, UsersRound } from "lucide-react";
+import {
+  Gamepad2,
+  Globe2,
+  LockKeyhole,
+  LogIn,
+  Moon,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+  UsersRound,
+  WifiOff,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AhButton, Panel, Screen } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
@@ -28,11 +39,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { state, hydrated } = useStore();
+  const { state, hydrated, persistenceMode } = useStore();
   const { loading, user, remoteAvailable } = useAuth();
   const { lang } = useI18n();
 
-  if (!hydrated || loading) {
+  if (!hydrated) {
     return (
       <Screen className="flex items-center justify-center">
         <p className="text-sm text-muted-foreground">
@@ -42,8 +53,20 @@ function Index() {
     );
   }
 
-  if (!remoteAvailable) return <CloudUnavailable />;
-  if (!user) return <LoginLanding />;
+  if (persistenceMode === "undecided") return <EntryLanding />;
+  if (persistenceMode === "ephemeral") return <LocalPlayHome />;
+
+  if (loading) {
+    return (
+      <Screen className="flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">
+          {lang === "ar" ? "جاري تجهيز تسجيل الدخول…" : "Preparing sign in…"}
+        </p>
+      </Screen>
+    );
+  }
+
+  if (!remoteAvailable || !user) return <AccountLogin cloudUnavailable={!remoteAvailable} />;
   if (!state.settings.age_confirmed) return <SignedInPolicyGate />;
   return <PlayModeChooser />;
 }
@@ -56,28 +79,6 @@ function Emblem() {
     >
       <Moon className="size-11 text-primary-foreground" strokeWidth={1.75} />
     </div>
-  );
-}
-
-function CloudUnavailable() {
-  const { lang } = useI18n();
-  return (
-    <Screen className="flex min-h-screen flex-col justify-center pb-10">
-      <div className="space-y-6 text-center">
-        <Emblem />
-        <div className="space-y-2">
-          <h1 className="text-h1">{lang === "ar" ? "تعذر الاتصال بالحسابات" : "Account service unavailable"}</h1>
-          <p className="text-body text-muted-foreground">
-            {lang === "ar"
-              ? "AFTER HOURS دلوقتي بيعتمد على حساب شخصي للدخول. جرّب تحديث الصفحة، ولو المشكلة مستمرة راجع اتصال Cloud."
-              : "AFTER HOURS now uses personal accounts at entry. Refresh the page or check the Cloud connection."}
-          </p>
-        </div>
-        <AhButton block onClick={() => window.location.reload()}>
-          {lang === "ar" ? "إعادة المحاولة" : "Try again"}
-        </AhButton>
-      </div>
-    </Screen>
   );
 }
 
@@ -113,13 +114,11 @@ function PolicySummary() {
   );
 }
 
-function LoginLanding() {
+function EntryLanding() {
   const { lang } = useI18n();
-  const { confirmAge } = useStore();
-  const { signInWithGoogle } = useAuth();
+  const { confirmAge, startEphemeralLocalPlay, startPersistentLocalPlay } = useStore();
+  const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   return (
     <Screen className="flex min-h-screen flex-col justify-center pb-10">
@@ -132,7 +131,7 @@ function LoginLanding() {
           </h1>
           <p className="text-label tracking-[0.18em] text-accent">Just You Two</p>
           <p className="pt-2 text-h3 leading-relaxed">
-            {lang === "ar" ? "سجّل دخولك وابدأ ليلتك بالطريقة اللي تناسبكم." : "Sign in and start the night your way."}
+            {lang === "ar" ? "اختاروا طريقة الدخول المناسبة لليلتكم." : "Choose how you want to enter tonight."}
           </p>
         </div>
 
@@ -147,18 +146,103 @@ function LoginLanding() {
           />
           <label htmlFor="entry-consent" className="text-sm leading-relaxed">
             {lang === "ar"
-              ? "أؤكد إني بالغ +18، وفهمت إن اللعب قائم على التراضي وإن أي طرف يقدر يوقف في أي وقت."
-              : "I confirm I am 18+, understand the consent rules, and that either person can stop at any time."}
+              ? "أؤكد إن المستخدمين بالغون +18، وإن اللعب قائم على التراضي ويمكن لأي طرف التوقف في أي وقت."
+              : "I confirm both players are 18+, participation is mutual, and either person can stop at any time."}
           </label>
         </Panel>
 
+        <div className="grid gap-3">
+          <button
+            type="button"
+            disabled={!checked}
+            onClick={() => {
+              startPersistentLocalPlay();
+              confirmAge();
+            }}
+            className="surface-card press flex w-full items-start gap-4 rounded-2xl p-5 text-start disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <LogIn className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-h3">
+                {lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save data"}
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                {lang === "ar"
+                  ? "يحفظ تقدمكم ويفتح الأصدقاء واللعب الأونلاين والمزامنة."
+                  : "Save progress and unlock friends, online play, and sync."}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!checked}
+            onClick={() => {
+              startEphemeralLocalPlay();
+              navigate({ to: "/setup" });
+            }}
+            className="surface-card press flex w-full items-start gap-4 rounded-2xl border border-accent/35 p-5 text-start disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <Smartphone className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-h3">
+                {lang === "ar" ? "اللعب محليًا بدون حفظ" : "Play locally without saving"}
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                {lang === "ar"
+                  ? "على نفس الجهاز، بدون حساب أو Cloud. بيانات الليلة تُحذف عند تحديث الصفحة أو إغلاق التطبيق."
+                  : "Same device, no account or Cloud. The night is erased on refresh or close."}
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
+  const { lang } = useI18n();
+  const { signInWithGoogle } = useAuth();
+  const { leaveLocalPlay, startEphemeralLocalPlay } = useStore();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <Screen className="flex min-h-screen flex-col justify-center pb-10">
+      <div className="animate-rise space-y-6 text-center">
+        <Emblem />
+        <div className="space-y-2">
+          <h1 className="text-h1">{lang === "ar" ? "تسجيل الدخول والحفظ" : "Sign in and save"}</h1>
+          <p className="text-body text-muted-foreground">
+            {lang === "ar"
+              ? "الحساب مطلوب فقط للحفظ والمزامنة واللعب الأونلاين."
+              : "An account is required only for saving, sync, and online play."}
+          </p>
+        </div>
+
+        {cloudUnavailable ? (
+          <Panel className="flex items-start gap-3 text-start">
+            <WifiOff className="mt-0.5 size-5 shrink-0 text-destructive" />
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {lang === "ar"
+                ? "خدمة الحسابات غير متاحة حاليًا، لكن اللعب المحلي ما زال متاحًا بالكامل."
+                : "Accounts are unavailable right now, but local play is still fully available."}
+            </p>
+          </Panel>
+        ) : null}
+
         <AhButton
           block
-          disabled={!checked || submitting}
+          disabled={cloudUnavailable || submitting}
           onClick={async () => {
             setSubmitting(true);
             setError(null);
-            confirmAge();
             const result = await signInWithGoogle();
             if (result.error) setError(result.error);
             setSubmitting(false);
@@ -174,13 +258,83 @@ function LoginLanding() {
               : "Continue with Google"}
         </AhButton>
 
-        {error ? <p className="text-center text-xs text-destructive">{error}</p> : null}
+        <AhButton
+          block
+          variant="outline"
+          onClick={() => {
+            startEphemeralLocalPlay();
+            navigate({ to: "/setup" });
+          }}
+        >
+          <Smartphone className="size-5" />
+          {lang === "ar" ? "اللعب محليًا بدلًا من ذلك" : "Play locally instead"}
+        </AhButton>
 
-        <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-          {lang === "ar"
-            ? "بالمتابعة أنت توافق على قواعد اللعب والخصوصية الموضحة فوق."
-            : "By continuing, you accept the play and privacy rules above."}
-        </p>
+        {cloudUnavailable ? (
+          <button type="button" className="text-sm font-semibold text-primary" onClick={() => window.location.reload()}>
+            {lang === "ar" ? "إعادة محاولة الاتصال" : "Retry connection"}
+          </button>
+        ) : null}
+
+        {error ? <p className="text-xs text-destructive">{error}</p> : null}
+
+        <button
+          type="button"
+          className="text-xs text-muted-foreground underline underline-offset-4"
+          onClick={leaveLocalPlay}
+        >
+          {lang === "ar" ? "العودة لاختيار طريقة الدخول" : "Back to entry choices"}
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+function LocalPlayHome() {
+  const { state, leaveLocalPlay } = useStore();
+  const { lang } = useI18n();
+  const navigate = useNavigate();
+  const hasPlayers = Boolean(state.players);
+  const hasSession = Boolean(state.players && state.session);
+
+  return (
+    <Screen className="flex min-h-screen flex-col justify-center pb-10">
+      <div className="animate-rise space-y-6">
+        <Emblem />
+        <div className="space-y-2 text-center">
+          <p className="text-label tracking-[0.18em] text-accent">LOCAL MODE</p>
+          <h1 className="text-h1">{lang === "ar" ? "اللعب المحلي المؤقت" : "Temporary local play"}</h1>
+          <p className="text-body text-muted-foreground">
+            {lang === "ar"
+              ? "لا حساب، لا Cloud، ولا حفظ دائم لبيانات اللعب."
+              : "No account, no Cloud, and no permanent game-data storage."}
+          </p>
+        </div>
+
+        {hasSession ? (
+          <AhButton block onClick={() => navigate({ to: "/night" })}>
+            <Gamepad2 className="size-5" />
+            {lang === "ar" ? "كمّل الليلة الحالية" : "Continue this night"}
+          </AhButton>
+        ) : null}
+
+        <AhButton block onClick={() => navigate({ to: hasPlayers ? "/night/setup" : "/setup" })}>
+          <Smartphone className="size-5" />
+          {lang === "ar" ? "ابدأ ليلة محلية" : "Start a local night"}
+        </AhButton>
+
+        <Panel className="flex items-start gap-3">
+          <Trash2 className="mt-0.5 size-5 shrink-0 text-primary" />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {lang === "ar"
+              ? "تحديث الصفحة أو إغلاق التطبيق ينهي الوضع المؤقت ويمسح بيانات هذه الليلة."
+              : "Refreshing or closing the app ends temporary mode and erases this night's data."}
+          </p>
+        </Panel>
+
+        <AhButton block variant="outline" onClick={leaveLocalPlay}>
+          {lang === "ar" ? "العودة لخيارات الدخول" : "Back to entry choices"}
+        </AhButton>
       </div>
     </Screen>
   );

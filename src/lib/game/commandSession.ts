@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import {
   dealCommandCandidates,
   selectCommandCard,
@@ -196,7 +197,7 @@ export function finishCurrentCommand(
 export function loadCommandSessionState(sessionId: string): CommandSessionState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(COMMAND_SESSION_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(COMMAND_SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CommandSessionState>;
     if (
@@ -220,7 +221,7 @@ export function loadCommandSessionState(sessionId: string): CommandSessionState 
 export function saveCommandSessionState(session: CommandSessionState | null) {
   if (typeof window === "undefined" || !session) return;
   try {
-    window.localStorage.setItem(COMMAND_SESSION_STORAGE_KEY, JSON.stringify(session));
+    localPlayStorage.setItem(COMMAND_SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch {
     /* the active command night remains usable in memory */
   }
@@ -229,7 +230,7 @@ export function saveCommandSessionState(session: CommandSessionState | null) {
 export function clearCommandSessionState() {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(COMMAND_SESSION_STORAGE_KEY);
+    localPlayStorage.removeItem(COMMAND_SESSION_STORAGE_KEY);
   } catch {
     /* ignore */
   }

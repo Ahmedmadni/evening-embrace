@@ -1,3 +1,4 @@
+import { localPlayStorage } from "./localPlayStorage";
 import type { CommandCard } from "./commandDeck";
 import type { CommandSessionExecution } from "./commandSession";
 
@@ -39,7 +40,7 @@ function isEntry(value: unknown): value is CommandHistoryEntry {
 export function loadCommandHistory(): CommandHistoryEntry[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(COMMAND_HISTORY_STORAGE_KEY);
+    const raw = localPlayStorage.getItem(COMMAND_HISTORY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<CommandHistoryState>;
     if (parsed.version !== 1 || !Array.isArray(parsed.entries)) return [];
@@ -67,7 +68,7 @@ export function loadCommandHistory(): CommandHistoryEntry[] {
 export function saveCommandHistory(entries: CommandHistoryEntry[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
+    localPlayStorage.setItem(
       COMMAND_HISTORY_STORAGE_KEY,
       JSON.stringify({ version: 1, entries: entries.slice(-MAX_HISTORY_ENTRIES) }),
     );

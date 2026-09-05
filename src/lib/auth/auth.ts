@@ -17,6 +17,7 @@ import {
   isLovableCloudSupabase,
 } from "@/lib/supabase/client";
 import { getRemotePublicConfig } from "@/lib/supabase/publicConfig.functions";
+import { useStore } from "@/lib/game/store";
 
 export type Profile = {
   id: string;
@@ -42,6 +43,7 @@ const AuthContext = createContext<AuthState | null>(null);
 const friendlyAuthError = "حصلت مشكلة في تسجيل الدخول. جرّب تاني.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { persistenceMode } = useStore();
   const initialSupabase = useMemo(() => getSupabaseClient(), []);
   const [supabase, setSupabase] = useState<SupabaseClient | null>(initialSupabase);
   const [configLoading, setConfigLoading] = useState(!initialSupabase);
@@ -53,12 +55,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // TanStack Start build. Fetch only the public URL/publishable key through a
   // server function, then initialize the same browser auth surface at runtime.
   useEffect(() => {
+    if (persistenceMode !== "persistent") {
+      return;
+    }
+
     if (supabase) {
       setConfigLoading(false);
       return;
     }
 
     let active = true;
+    setConfigLoading(true);
 
     void getRemotePublicConfig()
       .then((config) => {
@@ -81,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [supabase]);
+  }, [persistenceMode, supabase]);
 
   const loadProfile = useCallback(
     async (userId: string) => {
@@ -97,6 +104,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    if (persistenceMode !== "persistent") {
+      setLoading(false);
+      return;
+    }
+
     if (!supabase) {
       if (!configLoading) setLoading(false);
       return;
@@ -126,10 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, [supabase, configLoading, loadProfile]);
+  }, [persistenceMode, supabase, configLoading, loadProfile]);
 
   const signInWithGoogle = useCallback(async () => {
-    if (!supabase) return { error: friendlyAuthError };
+    if (persistenceMode !== "persistent" || !supabase) {
+      return { error: friendlyAuthError };
+    }
 
     if (isLovableCloudSupabase()) {
       try {
@@ -173,7 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) return { error: friendlyAuthError };
     return { error: null };
-  }, [supabase]);
+  }, [persistenceMode, supabase]);
 
   const signOut = useCallback(async () => {
     if (!supabase) return;
@@ -186,7 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     session,
     profile,
-    remoteAvailable: Boolean(supabase),
+    remoteAvailable: persistenceMode === "persistent" && Boolean(supabase),
     signInWithGoogle,
     signOut,
   };
