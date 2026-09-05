@@ -1,0 +1,29 @@
+import fs from "node:fs";
+
+const read = (path) => fs.readFileSync(path, "utf8");
+const sql = read("supabase/migrations/20260905160000_remote_last_card_standing_v2.sql");
+const lobby = read("src/lib/remote/gameLobby.ts");
+const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const runtimeUi = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
+const client = read("src/lib/remote/remoteLastCardV2.ts");
+
+const checks = [
+  [sql.includes("'last_card_standing'") && sql.includes("remote_night_game_runtime_v2_game_id_check"), "lobby/runtime constraints include Last Card Standing"],
+  [sql.includes("result := array_append(result,'last_card_standing')") && sql.includes("'private_rewards'=any(mutual_ids)"), "Last Card Standing is gated by the mutual private-rewards preference"],
+  [sql.includes("start_locked_remote_last_card_v2") && sql.includes("l.locked_game <> 'last_card_standing'") && sql.includes("l.player1_confirmed") && sql.includes("l.player2_confirmed"), "start requires the jointly locked lobby selection"],
+  [sql.includes("remote_game_resolve_card_pool_v2") && sql.includes("jsonb_array_length(sampled) <> 8"), "server selects exactly eight distinct position candidates"],
+  [sql.includes("remote_game_init_elimination_state_v2") && sql.includes("'roundCandidates',sampled"), "R11 reuses the R10 elimination primitive"],
+  [sql.includes("remote_last_card_vote_v2") && sql.includes("p_position_id not in (a_id,b_id)") && sql.includes("remote_game_secret_choice_submit_v2"), "votes are candidate-validated and stored through the R10 private-choice primitive"],
+  [sql.includes("both players must lock before reveal") && sql.includes("revealed_at=coalesce(revealed_at,now())"), "both private votes must be locked before simultaneous reveal"],
+  [sql.includes("remote_game_rng_int_v2(1,6)") && sql.includes("resolution_method := 'server_die'"), "split votes use server-side dice rather than client randomness"],
+  [sql.includes("jsonb_array_length(round_winners)=1") && sql.includes("'championPositionId',winner_id"), "8-to-4-to-2 tournament ends in one shared champion card"],
+  [sql.includes("'type','shared'") && !sql.includes("must execute") && !sql.includes("skip_penalty"), "champion outcome is shared and never encodes forced execution or skip penalties"],
+  [lobby.includes('"last_card_standing"') && lobbyUi.includes("الكارت الأخير") && lobbyUi.includes("onlineGameRuntimeV2R11"), "shared lobby exposes the new game and routes through the R11 runtime wrapper"],
+  [client.includes("POSITION_IMAGE_IDS") && client.includes("start_locked_remote_last_card_v2") && client.includes("remote_last_card_vote_v2") && client.includes("remote_last_card_resolve_v2"), "client uses the generated position manifest and dedicated R11 RPCs"],
+  [runtimeUi.includes("اختيارك سري") && runtimeUi.includes("اكشفوا النتيجة معًا") && runtimeUi.includes("Accept / Change / Skip"), "UI communicates private voting, synchronized reveal and runtime consent"],
+  [runtimeUi.includes("R9RuntimePanel"), "R11 preserves all previous game runtimes through the wrapper chain"],
+];
+
+const failed = checks.filter(([ok]) => !ok);
+for (const [ok, name] of checks) console.log(`${ok ? "✓" : "✗"} ${name}`);
+if (failed.length) process.exit(1);
