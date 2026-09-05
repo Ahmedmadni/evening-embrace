@@ -27,7 +27,7 @@ export function OnlineGameRuntimeV2Panel({ session, lang }: { session: RemoteNig
   const [localError, setLocalError] = useState<string | null>(null);
 
   const locked = lobby.status?.lockedGame ?? null;
-  const isSelection = !session.currentGame && locked === "last_card_standing";
+  const isSelection = !session.currentGame && String(locked ?? "") === "last_card_standing";
   const isRuntime = session.currentGame === "last_card_standing";
 
   if (!isSelection && !isRuntime) {
