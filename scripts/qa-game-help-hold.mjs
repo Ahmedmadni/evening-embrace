@@ -20,6 +20,7 @@ const ids = [
   "dice_duel",
   "secret_sequence",
   "midnight_draft",
+  "intimacy_sync",
   "lucky",
   "scratch",
 ];

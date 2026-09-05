@@ -9,7 +9,8 @@ export type RemoteLobbyGameId =
   | "dare"
   | "positions"
   | "commands"
-  | "mixed";
+  | "mixed"
+  | "intimacy_sync";
 
 export const LAST_CARD_STANDING_GAME_ID = "last_card_standing" as const;
 export const DICE_DUEL_GAME_ID = "dice_duel" as const;
@@ -17,6 +18,7 @@ export const DICE_DUEL_GAME_ID = "dice_duel" as const;
 // core runtime, while the shared lobby still exposes it at runtime.
 export const SECRET_SEQUENCE_GAME_ID = "secret_sequence" as RemoteLobbyGameId;
 export const MIDNIGHT_DRAFT_GAME_ID = "midnight_draft" as RemoteLobbyGameId;
+export const INTIMACY_SYNC_GAME_ID = "intimacy_sync" as RemoteLobbyGameId;
 
 export type RemoteGameLobbyStatus = {
   sessionId: string;
@@ -44,7 +46,8 @@ function isGameId(value: unknown): value is RemoteLobbyGameId {
     || value === LAST_CARD_STANDING_GAME_ID
     || value === DICE_DUEL_GAME_ID
     || value === "secret_sequence"
-    || value === "midnight_draft";
+    || value === "midnight_draft"
+    || value === "intimacy_sync";
 }
 
 function normalizeLobby(value: unknown): RemoteGameLobbyStatus | null {
