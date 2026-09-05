@@ -15,8 +15,8 @@ export type SecretSequencePlanItem = {
 };
 
 export type SecretSequencePublicItem = SecretSequencePlanItem & {
-  text?: string;
-  intensity?: string;
+  text?: string | undefined;
+  intensity?: string | undefined;
 };
 
 export type SecretSequenceRuntime = {
