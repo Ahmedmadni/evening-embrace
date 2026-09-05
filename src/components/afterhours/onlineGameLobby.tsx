@@ -14,7 +14,9 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
+import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R13";
+import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   DICE_DUEL_GAME_ID,
@@ -46,6 +48,10 @@ const GAMES: Array<{
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
+function helpIdForGame(gameId: LobbyCardGameId): GameHelpId {
+  return gameId as GameHelpId;
+}
+
 export function OnlineGameLobbyPanel({
   session,
   lang,
@@ -54,7 +60,20 @@ export function OnlineGameLobbyPanel({
   lang: "ar" | "en";
 }) {
   if (session.currentGame) {
-    return <OnlineGameRuntimeV2Panel session={session} lang={lang} />;
+    const activeGame = GAMES.find((game) => game.id === String(session.currentGame)) ?? null;
+    return (
+      <>
+        {activeGame ? (
+          <div className="mt-4 flex justify-end">
+            <div className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-2 text-[11px] font-semibold text-muted-foreground shadow-sm">
+              <span>{lang === "ar" ? "اضغط باستمرار لطريقة اللعب" : "Hold for how to play"}</span>
+              <GameHelpHoldIcon gameId={helpIdForGame(activeGame.id)} lang={lang} compact />
+            </div>
+          </div>
+        ) : null}
+        <OnlineGameRuntimeV2Panel session={session} lang={lang} />
+      </>
+    );
   }
   return <GameLobbySelection session={session} lang={lang} />;
 }
@@ -123,6 +142,7 @@ function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; 
                   <p className="text-sm font-bold">{lang === "ar" ? game.ar : game.en}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{lang === "ar" ? game.descAr : game.descEn}</p>
                 </div>
+                <GameHelpHoldIcon gameId={helpIdForGame(game.id)} lang={lang} compact />
               </div>
 
               {!allowed ? (
@@ -168,6 +188,7 @@ function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; 
                   : (lang === "ar" ? "الطرف التاني اقترح اللعبة دي. راجعها وأكد لو مناسبة." : "Your partner proposed this game. Review it and confirm if it works for you.")}
               </p>
             </div>
+            <GameHelpHoldIcon gameId={helpIdForGame(proposed.id)} lang={lang} compact />
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -197,7 +218,10 @@ function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; 
         <>
           <Panel className="space-y-2 border-primary/50 text-center">
             <CheckCircle2 className="mx-auto size-7 text-primary" />
-            <p className="text-sm font-bold">{lang === "ar" ? "تم اعتماد اللعبة من الطرفين" : "Game confirmed by both"}</p>
+            <div className="flex items-center justify-center gap-2">
+              <p className="text-sm font-bold">{lang === "ar" ? "تم اعتماد اللعبة من الطرفين" : "Game confirmed by both"}</p>
+              <GameHelpHoldIcon gameId={helpIdForGame(locked.id)} lang={lang} compact />
+            </div>
             <p className="text-base font-bold">{lang === "ar" ? locked.ar : locked.en}</p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {lang === "ar"
