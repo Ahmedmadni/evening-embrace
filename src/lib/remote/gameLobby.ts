@@ -9,8 +9,7 @@ export type RemoteLobbyGameId =
   | "dare"
   | "positions"
   | "commands"
-  | "mixed"
-  | "intimacy_sync";
+  | "mixed";
 
 export const LAST_CARD_STANDING_GAME_ID = "last_card_standing" as const;
 export const DICE_DUEL_GAME_ID = "dice_duel" as const;
