@@ -1,4 +1,4 @@
-+-- R15: Intimacy Sync / تزامن الحميمية on Remote Session V2.
+-- R15: Intimacy Sync / تزامن الحميمية on Remote Session V2.
 -- Both partners see the same two mutually eligible options and lock one private
 -- choice inside a 15-second server window. Choices reveal only after both lock
 -- (or the deadline converts missing choices to Soft Pass). Matches are shared

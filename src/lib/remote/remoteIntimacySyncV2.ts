@@ -1,4 +1,4 @@
-+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth/auth";
 import { activePositionIds } from "@/lib/game/positionDeck";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -179,4 +179,3 @@ export function useRemoteIntimacySyncV2(sessionId: string | null, sessionRevisio
 
   return { runtime, assets, loading, error, refresh };
 }
-
