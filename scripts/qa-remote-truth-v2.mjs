@@ -1,0 +1,27 @@
+import fs from "node:fs";
+
+const read = (path) => fs.readFileSync(path, "utf8");
+const sql = read("supabase/migrations/20260903170000_remote_truth_v2.sql");
+const library = read("src/lib/game/truth.ts");
+const adapter = read("src/lib/remote/remoteTruthV2.ts");
+const ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
+const lobby = read("src/components/afterhours/onlineGameLobby.tsx");
+
+const checks = [
+  [sql.includes("start_locked_remote_truth_v2") && sql.includes("l.locked_game <> 'truth'") && sql.includes("l.player1_confirmed") && sql.includes("l.player2_confirmed"), "Truth start requires the jointly locked lobby selection"],
+  [sql.includes("where m.value = 'deep_questions'") && sql.includes("truth not allowed by mutual preferences"), "Truth remains gated by the mutual deep-questions preference"],
+  [sql.includes("remote_truth_intensity_v2") && sql.includes("remote_level_allows_intensity_v2") && sql.includes("truth exceeds mutual level"), "Truth question intensity is server-checked against the shared level"],
+  [sql.includes("remote_truth_draw_v2") && sql.includes("r.current_turn <> my_slot") && sql.includes("truth already used"), "Truth draw enforces turn and no-repeat rules"],
+  [sql.includes("remote_truth_finish_v2") && sql.includes("not the target player"), "only the current Truth target can finish or skip"],
+  [sql.includes("'answerStored', false") && !sql.includes("p_answer text"), "Truth never accepts or persists answer text"],
+  [sql.includes("p_skipped boolean") && !sql.includes("penalty") && !sql.includes("scoreP1") && !sql.includes("scoreP2"), "Truth skip has no scoring penalty or disclosure score"],
+  [sql.includes("next_slot := public.remote_v2_other_slot(target_slot)"), "Truth alternates target turns authoritatively"],
+  [library.includes("truth_r10") && library.includes("truth_h10") && library.includes("truth_a10"), "Truth ships distinct Romantic, Hot and After Hours question pools"],
+  [adapter.includes("selectTruthQuestion") && adapter.includes("usedTruthIds"), "Truth client reuses a level-aware no-repeat selector"],
+  [ui.includes("لا يتم حفظ نص أي إجابة") && ui.includes("تخطي بدون عقوبة"), "Truth UI clearly communicates private spoken answers and penalty-free skip"],
+  [lobby.includes("onlineGameRuntimeV2R9"), "shared lobby routes through the R9 Truth wrapper"],
+];
+
+const failed = checks.filter(([ok]) => !ok);
+for (const [ok, name] of checks) console.log(`${ok ? "✓" : "✗"} ${name}`);
+if (failed.length) process.exit(1);
