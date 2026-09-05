@@ -4,6 +4,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const sql = read("supabase/migrations/20260905170000_remote_dice_duel_v2.sql");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const r15Ui = read("src/components/afterhours/onlineGameRuntimeV2R15.tsx");
 const r14Ui = read("src/components/afterhours/onlineGameRuntimeV2R14.tsx");
 const r13Ui = read("src/components/afterhours/onlineGameRuntimeV2R13.tsx");
 const runtimeUi = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
@@ -20,7 +21,7 @@ const checks = [
   [sql.includes("remote_dice_duel_bank_v2") && sql.includes("banked >= target_score"), "banking is authoritative and settles the target score"],
   [sql.includes("remote_game_complete_with_outcome_v2") && sql.includes("'type','competitive'") && sql.includes("'winnerSlot',my_slot"), "winner uses the shared R10 outcome contract"],
   [!sql.includes("skip_penalty") && !sql.includes("must execute"), "Dice Duel never creates consent or skip penalties"],
-  [lobby.includes("DICE_DUEL_GAME_ID") && lobbyUi.includes("مبارزة النرد") && lobbyUi.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "shared lobby exposes Dice Duel through the R14 -> R13 -> R12 wrapper chain"],
+  [lobby.includes("DICE_DUEL_GAME_ID") && lobbyUi.includes("مبارزة النرد") && lobbyUi.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "shared lobby exposes Dice Duel through the R15 -> R14 -> R13 -> R12 wrapper chain"],
   [client.includes("start_locked_remote_dice_duel_v2") && client.includes("remote_dice_duel_roll_v2") && client.includes("remote_dice_duel_bank_v2"), "client uses only dedicated R12 RPC mutations"],
   [runtimeUi.includes("Dice3D") && runtimeUi.includes("خاطر وارمِ تاني") && runtimeUi.includes("ثبّت"), "UI reuses the existing 3D die and exposes push-or-bank decisions"],
   [runtimeUi.includes("R11RuntimePanel"), "R12 preserves every previous game runtime through the wrapper chain"],

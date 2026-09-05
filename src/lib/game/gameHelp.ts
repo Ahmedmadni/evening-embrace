@@ -11,6 +11,7 @@ export type GameHelpId =
   | "dice_duel"
   | "secret_sequence"
   | "midnight_draft"
+  | "intimacy_sync"
   | "lucky"
   | "scratch";
 
@@ -243,6 +244,26 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "المسودة اقتراحات فقط وليست موافقة مسبقة؛ Accept / Change / Skip تظل متاحة.",
     noteEn: "Drafted items are suggestions, not advance consent; Accept / Change / Skip remain available.",
+  },
+  intimacy_sync: {
+    titleAr: "تزامن الحميمية",
+    titleEn: "Intimacy Sync",
+    goalAr: "اختبروا مدى تزامن اختياراتكما عبر 5 جولات سرية بكشف متزامن.",
+    goalEn: "Test how closely your choices sync across five private simultaneous-reveal rounds.",
+    stepsAr: [
+      "يظهر للطرفين نفس اختيارين من المحتوى المؤهل حسب الإعدادات المشتركة.",
+      "لكل طرف 15 ثانية ليختار في السر أو يستخدم Soft Pass بدون عقوبة.",
+      "لا يرى أي طرف اختيار الآخر قبل قفل الاختيارين؛ بعدها يُكشفان في اللحظة نفسها.",
+      "التطابق يضيف 20 نقطة، وبعد 5 جولات تظهر النتيجة والاقتراحات المتطابقة.",
+    ],
+    stepsEn: [
+      "Both partners see the same two options from mutually eligible content.",
+      "Each partner has 15 seconds to choose privately or use a penalty-free Soft Pass.",
+      "Neither choice is visible until both lock, then both reveal at the same time.",
+      "A match adds 20 points; after five rounds the score and matched suggestions appear.",
+    ],
+    noteAr: "التطابق اقتراح مشترك فقط وليس موافقة مسبقة؛ Accept / Change / Soft Pass تظل متاحة.",
+    noteEn: "A match is only a shared suggestion, never advance consent; Accept / Change / Soft Pass remain available.",
   },
   lucky: {
     titleAr: "الحظ",
