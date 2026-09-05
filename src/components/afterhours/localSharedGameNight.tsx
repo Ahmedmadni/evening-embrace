@@ -72,7 +72,7 @@ function ItemCard({ item, lang, selected, onClick, disabled = false }: {
     </>
   );
   if (!onClick) return <Panel className="p-4">{content}</Panel>;
-  return <SelectableCard className="p-4" selected={selected} disabled={disabled} onClick={onClick}>{content}</SelectableCard>;
+  return <SelectableCard className="p-4" selected={selected ?? false} disabled={disabled} onClick={onClick}>{content}</SelectableCard>;
 }
 
 function Handoff({ lang, name, onReady }: { lang: Lang; name: string; onReady: () => void }) {
