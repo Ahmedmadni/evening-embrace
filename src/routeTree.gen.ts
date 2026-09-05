@@ -23,13 +23,13 @@ import { Route as NightDareRouteImport } from './routes/night.dare'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
 import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
 import { Route as NightLuckyRouteImport } from './routes/night.lucky'
-import { Route as NightOnlineCommandsRouteImport } from './routes/night.online.commands'
 import { Route as NightPlayRouteImport } from './routes/night.play'
 import { Route as NightPositionsRouteImport } from './routes/night.positions'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
 import { Route as NightRemoteRouteImport } from './routes/night.remote'
 import { Route as NightScratchRouteImport } from './routes/night.scratch'
 import { Route as NightSetupRouteImport } from './routes/night.setup'
+import { Route as NightOnlineCommandsRouteImport } from './routes/night.online.commands'
 import { Route as NightRemoteKnowMeRouteImport } from './routes/night.remote.know-me'
 
 const IndexRoute = IndexRouteImport.update({
@@ -102,11 +102,6 @@ const NightLuckyRoute = NightLuckyRouteImport.update({
   path: '/lucky',
   getParentRoute: () => NightRoute,
 } as any)
-const NightOnlineCommandsRoute = NightOnlineCommandsRouteImport.update({
-  id: '/online/commands',
-  path: '/online/commands',
-  getParentRoute: () => NightRoute,
-} as any)
 const NightPlayRoute = NightPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -137,6 +132,11 @@ const NightSetupRoute = NightSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => NightRoute,
 } as any)
+const NightOnlineCommandsRoute = NightOnlineCommandsRouteImport.update({
+  id: '/online/commands',
+  path: '/online/commands',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightRemoteKnowMeRoute = NightRemoteKnowMeRouteImport.update({
   id: '/know-me',
   path: '/know-me',
@@ -157,7 +157,6 @@ export interface FileRoutesByFullPath {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
-  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -165,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
 }
 export interface FileRoutesByTo {
@@ -180,7 +180,6 @@ export interface FileRoutesByTo {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
-  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -188,6 +187,7 @@ export interface FileRoutesByTo {
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
   '/night': typeof NightIndexRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
 }
 export interface FileRoutesById {
@@ -205,7 +205,6 @@ export interface FileRoutesById {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
-  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -213,6 +212,7 @@ export interface FileRoutesById {
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
   '/night/': typeof NightIndexRoute
+  '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
 }
 export interface FileRouteTypes {
@@ -231,7 +231,6 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
-    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -239,6 +238,7 @@ export interface FileRouteTypes {
     | '/night/scratch'
     | '/night/setup'
     | '/night/'
+    | '/night/online/commands'
     | '/night/remote/know-me'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -254,7 +254,6 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
-    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -262,6 +261,7 @@ export interface FileRouteTypes {
     | '/night/scratch'
     | '/night/setup'
     | '/night'
+    | '/night/online/commands'
     | '/night/remote/know-me'
   id:
     | '__root__'
@@ -278,7 +278,6 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
-    | '/night/online/commands'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -286,6 +285,7 @@ export interface FileRouteTypes {
     | '/night/scratch'
     | '/night/setup'
     | '/night/'
+    | '/night/online/commands'
     | '/night/remote/know-me'
   fileRoutesById: FileRoutesById
 }
@@ -399,13 +399,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightLuckyRouteImport
       parentRoute: typeof NightRoute
     }
-    '/night/online/commands': {
-      id: '/night/online/commands'
-      path: '/online/commands'
-      fullPath: '/night/online/commands'
-      preLoaderRoute: typeof NightOnlineCommandsRouteImport
-      parentRoute: typeof NightRoute
-    }
     '/night/play': {
       id: '/night/play'
       path: '/play'
@@ -448,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightSetupRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/online/commands': {
+      id: '/night/online/commands'
+      path: '/online/commands'
+      fullPath: '/night/online/commands'
+      preLoaderRoute: typeof NightOnlineCommandsRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/remote/know-me': {
       id: '/night/remote/know-me'
       path: '/know-me'
@@ -477,7 +477,6 @@ interface NightRouteChildren {
   NightEngineRoute: typeof NightEngineRoute
   NightKnowMeRoute: typeof NightKnowMeRoute
   NightLuckyRoute: typeof NightLuckyRoute
-  NightOnlineCommandsRoute: typeof NightOnlineCommandsRoute
   NightPlayRoute: typeof NightPlayRoute
   NightPositionsRoute: typeof NightPositionsRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
@@ -485,6 +484,7 @@ interface NightRouteChildren {
   NightScratchRoute: typeof NightScratchRoute
   NightSetupRoute: typeof NightSetupRoute
   NightIndexRoute: typeof NightIndexRoute
+  NightOnlineCommandsRoute: typeof NightOnlineCommandsRoute
 }
 
 const NightRouteChildren: NightRouteChildren = {
@@ -494,7 +494,6 @@ const NightRouteChildren: NightRouteChildren = {
   NightEngineRoute: NightEngineRoute,
   NightKnowMeRoute: NightKnowMeRoute,
   NightLuckyRoute: NightLuckyRoute,
-  NightOnlineCommandsRoute: NightOnlineCommandsRoute,
   NightPlayRoute: NightPlayRoute,
   NightPositionsRoute: NightPositionsRoute,
   NightPreferencesRoute: NightPreferencesRoute,
@@ -502,6 +501,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightScratchRoute: NightScratchRoute,
   NightSetupRoute: NightSetupRoute,
   NightIndexRoute: NightIndexRoute,
+  NightOnlineCommandsRoute: NightOnlineCommandsRoute,
 }
 
 const NightRouteWithChildren = NightRoute._addFileChildren(NightRouteChildren)
