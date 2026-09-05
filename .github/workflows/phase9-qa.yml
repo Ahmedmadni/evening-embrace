@@ -39,6 +39,7 @@ jobs:
           node scripts/qa-game-lobby-v2.mjs
           node scripts/qa-remote-runtime-v2.mjs
           node scripts/qa-remote-know-dare-v2.mjs
+          node scripts/qa-remote-truth-v2.mjs
 
       - name: Build
         run: npm run build
