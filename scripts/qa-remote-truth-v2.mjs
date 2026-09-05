@@ -5,6 +5,7 @@ const sql = read("supabase/migrations/20260903170000_remote_truth_v2.sql");
 const library = read("src/lib/game/truth.ts");
 const adapter = read("src/lib/remote/remoteTruthV2.ts");
 const ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
+const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const lobby = read("src/components/afterhours/onlineGameLobby.tsx");
 
 const checks = [
@@ -19,7 +20,7 @@ const checks = [
   [library.includes("truth_r10") && library.includes("truth_h10") && library.includes("truth_a10"), "Truth ships distinct Romantic, Hot and After Hours question pools"],
   [adapter.includes("selectTruthQuestion") && adapter.includes("usedTruthIds"), "Truth client reuses a level-aware no-repeat selector"],
   [ui.includes("لا يتم حفظ نص أي إجابة") && ui.includes("تخطي بدون عقوبة"), "Truth UI clearly communicates private spoken answers and penalty-free skip"],
-  [lobby.includes("onlineGameRuntimeV2R9"), "shared lobby routes through the R9 Truth wrapper"],
+  [lobby.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9"), "shared lobby preserves Truth through the R11 -> R9 wrapper chain"],
 ];
 
 const failed = checks.filter(([ok]) => !ok);
