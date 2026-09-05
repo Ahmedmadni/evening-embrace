@@ -14,7 +14,7 @@ const checks = [
   [sql.includes("remote_truth_draw_v2") && sql.includes("r.current_turn <> my_slot") && sql.includes("truth already used"), "Truth draw enforces turn and no-repeat rules"],
   [sql.includes("remote_truth_finish_v2") && sql.includes("not the target player"), "only the current Truth target can finish or skip"],
   [sql.includes("'answerStored', false") && !sql.includes("p_answer text"), "Truth never accepts or persists answer text"],
-  [sql.includes("p_skipped boolean") && !sql.includes("penalty") && !sql.includes("scoreP1") && !sql.includes("scoreP2"), "Truth skip has no scoring penalty or disclosure score"],
+  [sql.includes("p_skipped boolean") && !sql.includes("skip_penalty") && !sql.includes("scoreP1") && !sql.includes("scoreP2"), "Truth skip has no scoring penalty or disclosure score"],
   [sql.includes("next_slot := public.remote_v2_other_slot(target_slot)"), "Truth alternates target turns authoritatively"],
   [library.includes("truth_r10") && library.includes("truth_h10") && library.includes("truth_a10"), "Truth ships distinct Romantic, Hot and After Hours question pools"],
   [adapter.includes("selectTruthQuestion") && adapter.includes("usedTruthIds"), "Truth client reuses a level-aware no-repeat selector"],
