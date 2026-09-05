@@ -2,6 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Moon, Layers, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
+import type { GameHelpId } from "@/lib/game/gameHelp";
 
 const ITEMS = [
   { to: "/", labelKey: "nav_home", Icon: Home },
@@ -46,14 +48,21 @@ export function GameHeader({
   title,
   onExit,
   exitLabel,
+  helpGameId,
 }: {
   title: string;
   onExit?: () => void;
   exitLabel?: string;
+  helpGameId?: GameHelpId;
 }) {
+  const { lang } = useI18n();
+
   return (
     <header className="sticky top-0 z-30 -mx-5 mb-4 flex items-center justify-between gap-3 border-b border-border bg-background/80 px-5 py-3 backdrop-blur-xl">
-      <span className="text-sm font-bold uppercase tracking-[0.2em] text-primary/90">{title}</span>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="truncate text-sm font-bold uppercase tracking-[0.2em] text-primary/90">{title}</span>
+        {helpGameId ? <GameHelpHoldIcon gameId={helpGameId} lang={lang} compact /> : null}
+      </div>
       {onExit ? (
         <button
           type="button"
