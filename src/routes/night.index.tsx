@@ -9,9 +9,11 @@ import {
   Screen,
   SectionTitle,
 } from "@/components/afterhours/base";
+import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { MixedCardNight } from "@/components/afterhours/mixedCardNight";
 import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
+import type { GameHelpId } from "@/lib/game/gameHelp";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
 
@@ -29,6 +31,12 @@ export const Route = createFileRoute("/night/")({
 
 type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare";
 type CardNightMode = "position" | "command" | "mixed";
+
+const HELP_BY_ROUTE: Record<CoreRoute, GameHelpId> = {
+  "/night/board": "board",
+  "/night/know-me": "know_me",
+  "/night/dare": "dare",
+};
 
 function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
   switch (route) {
@@ -89,7 +97,7 @@ function NightHub() {
     return (
       <>
         <Screen>
-          <GameHeader title={lang === "ar" ? "ليلة الكروت · مكس" : "Card Night · Mixed"} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={() => setCardNightMode(null)} />
+          <GameHeader helpGameId="mixed" title={lang === "ar" ? "ليلة الكروت · مكس" : "Card Night · Mixed"} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={() => setCardNightMode(null)} />
           <MixedCardNight appState={state} onExit={() => setCardNightMode(null)} />
         </Screen>
         <BottomNavigation />
@@ -152,23 +160,26 @@ function NightHub() {
             </p>
           </Panel>
 
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/night/play" })}
-            className="press active:press-active animate-rise flex w-full items-center gap-4 rounded-2xl bg-primary p-5 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
-              <Sparkles className="size-7" strokeWidth={2} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-h3 text-primary-foreground">
-                {lang === "ar" ? "سيبوا ليلتنا تختار" : "Let the night choose"}
+          <div className="relative animate-rise">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/night/play" })}
+              className="press active:press-active flex w-full items-center gap-4 rounded-2xl bg-primary p-5 pe-16 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
+                <Sparkles className="size-7" strokeWidth={2} aria-hidden />
               </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-primary-foreground/75">
-                {lang === "ar" ? "هنبدّل بين الألعاب والجولات تلقائيًا من غير ما تحتاروا." : t("start_game_night_sub")}
+              <span className="min-w-0 flex-1">
+                <span className="block text-h3 text-primary-foreground">
+                  {lang === "ar" ? "سيبوا ليلتنا تختار" : "Let the night choose"}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-primary-foreground/75">
+                  {lang === "ar" ? "هنبدّل بين الألعاب والجولات تلقائيًا من غير ما تحتاروا." : t("start_game_night_sub")}
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+            <GameHelpHoldIcon gameId="director" lang={lang} className="absolute end-4 top-4 border-primary-foreground/30 bg-primary-foreground/15 text-primary-foreground" />
+          </div>
 
           <section>
             <SectionTitle>{lang === "ar" ? "اختاروا لعبة" : t("game_modes")}</SectionTitle>
@@ -185,6 +196,7 @@ function NightHub() {
                       {lang === "ar" ? "العب" : t("board_play")}
                     </AhButton>
                   </div>
+                  <GameHelpHoldIcon gameId={HELP_BY_ROUTE[route]} lang={lang} compact />
                 </Panel>
               ))}
 
@@ -203,30 +215,39 @@ function NightHub() {
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => chooseCardMode("position")}
-                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 text-xs font-bold"
-                  >
-                    <Images className="size-5 text-coral-strong" />
-                    {lang === "ar" ? "وضعيات" : "Positions"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => chooseCardMode("command")}
-                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 text-xs font-bold"
-                  >
-                    <Crown className="size-5 text-plum" />
-                    {lang === "ar" ? "أحكام" : "Commands"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => chooseCardMode("mixed")}
-                    className="press flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-coral/40 bg-coral/8 px-2 text-xs font-bold text-coral-strong"
-                  >
-                    <Layers3 className="size-5" />
-                    {lang === "ar" ? "مكس" : "Mixed"}
-                  </button>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => chooseCardMode("position")}
+                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 pt-7 text-xs font-bold"
+                    >
+                      <Images className="size-5 text-coral-strong" />
+                      {lang === "ar" ? "وضعيات" : "Positions"}
+                    </button>
+                    <GameHelpHoldIcon gameId="positions" lang={lang} compact className="absolute end-1.5 top-1.5" />
+                  </div>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => chooseCardMode("command")}
+                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 pt-7 text-xs font-bold"
+                    >
+                      <Crown className="size-5 text-plum" />
+                      {lang === "ar" ? "أحكام" : "Commands"}
+                    </button>
+                    <GameHelpHoldIcon gameId="commands" lang={lang} compact className="absolute end-1.5 top-1.5" />
+                  </div>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => chooseCardMode("mixed")}
+                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-coral/40 bg-coral/8 px-2 pt-7 text-xs font-bold text-coral-strong"
+                    >
+                      <Layers3 className="size-5" />
+                      {lang === "ar" ? "مكس" : "Mixed"}
+                    </button>
+                    <GameHelpHoldIcon gameId="mixed" lang={lang} compact className="absolute end-1.5 top-1.5" />
+                  </div>
                 </div>
               </Panel>
             </div>

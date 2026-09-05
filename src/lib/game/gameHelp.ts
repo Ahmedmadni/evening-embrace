@@ -1,0 +1,268 @@
+export type GameHelpId =
+  | "director"
+  | "board"
+  | "know_me"
+  | "truth"
+  | "dare"
+  | "positions"
+  | "commands"
+  | "mixed"
+  | "last_card_standing"
+  | "dice_duel"
+  | "secret_sequence"
+  | "lucky"
+  | "scratch";
+
+export type GameHelpCopy = {
+  titleAr: string;
+  titleEn: string;
+  goalAr: string;
+  goalEn: string;
+  stepsAr: readonly string[];
+  stepsEn: readonly string[];
+  noteAr?: string;
+  noteEn?: string;
+};
+
+export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
+  director: {
+    titleAr: "سيبوا ليلتنا تختار",
+    titleEn: "Let the Night Choose",
+    goalAr: "وضع تلقائي يبدّل بين الألعاب المتاحة لكم حسب إعدادات السهرة.",
+    goalEn: "An automatic mode that rotates through games allowed by tonight's settings.",
+    stepsAr: [
+      "ابدأوا الوضع وسيختار النظام نوع الجولة التالية.",
+      "العبوا الجولة كالمعتاد ثم ارجعوا للمخرج لاختيار الجولة التالية.",
+      "يمكن إنهاء الوضع أو أي جولة بدون عقوبة في أي وقت.",
+    ],
+    stepsEn: [
+      "Start the mode and the system chooses the next round type.",
+      "Play that round normally, then return for the next selection.",
+      "You can end the mode or any round at any time without penalty.",
+    ],
+  },
+  board: {
+    titleAr: "لعبة السهرة",
+    titleEn: "Couple Board",
+    goalAr: "وصل قطعتينك للنهاية قبل الطرف الثاني، مع مفاجآت على الطريق.",
+    goalEn: "Get both of your pieces to the finish before your partner while handling board events.",
+    stepsAr: [
+      "في دورك ارمِ النرد، ثم اختار القطعة التي تريد تحريكها.",
+      "المربعات الخاصة قد تعطي نقاطًا أو حركة إضافية أو حدثًا.",
+      "لو وقفت على قطعة الطرف الثاني في مربع غير آمن، ترجع قطعته للخلف.",
+      "أول لاعب يوصل القطعتين للنهاية يفوز.",
+    ],
+    stepsEn: [
+      "Roll the die on your turn, then choose which piece to move.",
+      "Special tiles can add points, movement, or an event.",
+      "Landing on your partner outside a safe tile sends their piece back.",
+      "The first player to finish both pieces wins.",
+    ],
+  },
+  know_me: {
+    titleAr: "اعرفني",
+    titleEn: "Know Me",
+    goalAr: "اكسب نقاطًا بتخمين إجابة شريكك قبل ما تتكشف.",
+    goalEn: "Score by predicting your partner's private answer before it is revealed.",
+    stepsAr: [
+      "صاحب الإجابة يجاوب في السر.",
+      "الطرف الثاني يختار أو يكتب تخمينه.",
+      "بعد التخمين تظهر النتيجة ويحسب السيرفر النقاط.",
+      "الأدوار تتبادل، والتخطي متاح بدون عقوبة.",
+    ],
+    stepsEn: [
+      "The answering partner submits privately.",
+      "The other partner makes a guess.",
+      "The result is revealed only after the guess and scoring is server-set.",
+      "Turns alternate and skip is always penalty-free.",
+    ],
+  },
+  truth: {
+    titleAr: "الصراحة",
+    titleEn: "Truth",
+    goalAr: "حوار مباشر بينكم بأسئلة متدرجة حسب المستوى المشترك.",
+    goalEn: "A direct conversation using questions limited by your shared level.",
+    stepsAr: [
+      "يظهر سؤال لصاحب الدور.",
+      "الإجابة تكون بينكم شفهيًا ولا يحفظ التطبيق نصها.",
+      "اضغط تمت الإجابة للانتقال للدور التالي، أو تخطَّ بدون عقوبة.",
+    ],
+    stepsEn: [
+      "A prompt appears for the current partner.",
+      "Answer verbally; the app never stores the answer text.",
+      "Mark it answered to continue, or skip without penalty.",
+    ],
+  },
+  dare: {
+    titleAr: "التحديات",
+    titleEn: "Dares",
+    goalAr: "تحديات اختيارية من المستوى المتوافق عليه فقط.",
+    goalEn: "Optional challenges drawn only from your mutually allowed level.",
+    stepsAr: [
+      "اكشف تحدي صاحب الدور.",
+      "يمكن تغيير التحدي مرة واحدة في الجولة إذا كان الخيار متاحًا.",
+      "اختار تم أو تخطي؛ التخطي لا يخصم نقاطًا.",
+      "بعد إنهاء الجولة ينتقل الدور للطرف الآخر.",
+    ],
+    stepsEn: [
+      "Reveal the current partner's challenge.",
+      "One redraw may be available for the round.",
+      "Choose done or skip; skipping never deducts points.",
+      "The turn then passes to the other partner.",
+    ],
+  },
+  positions: {
+    titleAr: "الوضعيات",
+    titleEn: "Positions",
+    goalAr: "اختاروا مجموعة كروت من مكتبة الوضعيات ثم مرّوا بها بالترتيب.",
+    goalEn: "Build a shared selection from the position-card library, then move through it in order.",
+    stepsAr: [
+      "اختاروا عدد الكروت المطلوب للجولة.",
+      "الكروت تعرض مقلوبة أثناء الاختيار وتُستهلك فقط بعد الاختيار.",
+      "بعد اكتمال الاختيارات تبدأ مرحلة العرض والتقييم.",
+      "يمكن إنهاء الجولة أو تخطي أي اختيار بدون عقوبة.",
+    ],
+    stepsEn: [
+      "Choose the target number of cards for the night.",
+      "Cards stay face-down during selection and are consumed only when selected.",
+      "After selection, move through the execution and feedback stage.",
+      "End the round or skip any item without penalty.",
+    ],
+  },
+  commands: {
+    titleAr: "الأحكام",
+    titleEn: "Commands",
+    goalAr: "استخدموا الأحكام الشخصية التي اختارها كل طرف للسهرة.",
+    goalEn: "Play from the personal commands each partner privately selected for the night.",
+    stepsAr: [
+      "قبل اللعب يختار كل طرف أحكامه الخاصة وتُحفظ للسهرة دون كشف النص للشريك.",
+      "في الدور يظهر حكم مناسب لصاحب الدور من نسخة السهرة المحفوظة.",
+      "اختار تم أو تخطي، ثم ينتقل الدور.",
+      "التخطي متاح دائمًا بدون عقوبة.",
+    ],
+    stepsEn: [
+      "Before play, each partner privately selects their own command cards for the night.",
+      "On a turn, one immutable night command is revealed to its target.",
+      "Choose done or skip, then the turn alternates.",
+      "Skipping is always penalty-free.",
+    ],
+  },
+  mixed: {
+    titleAr: "ليلة مختلطة",
+    titleEn: "Mixed Night",
+    goalAr: "جولة تجمع الوضعيات والأحكام في مسار واحد.",
+    goalEn: "A single flow that mixes position cards and personal commands.",
+    stepsAr: [
+      "في كل دور يختار النظام نوع العنصر التالي من المحتوى المتاح.",
+      "يظهر العنصر لصاحب الدور فقط وقت التنفيذ.",
+      "بعد تم أو تخطي ينتقل الدور للطرف الآخر.",
+      "لا توجد عقوبة على التخطي ويمكن إنهاء الجولة في أي وقت.",
+    ],
+    stepsEn: [
+      "Each turn, the system chooses the next available asset type.",
+      "The item is revealed only when its turn begins.",
+      "After done or skip, the turn alternates.",
+      "There is no skip penalty and the round can end at any time.",
+    ],
+  },
+  last_card_standing: {
+    titleAr: "الكارت الأخير",
+    titleEn: "Last Card Standing",
+    goalAr: "بطولة 8 كروت حتى يتبقى كارت واحد تختاروه كبطل مشترك.",
+    goalEn: "An eight-card tournament that narrows down to one shared champion card.",
+    stepsAr: [
+      "كل مواجهة تعرض كارتين.",
+      "كل طرف يصوّت سرًا لكارته المفضل، ولا يرى اختيار الآخر قبل القفل.",
+      "لو اتفقتوا يتأهل الكارت فورًا؛ لو اختلفتوا يحسم نرد السيرفر أيهما يتأهل.",
+      "تستمر البطولة 8 ← 4 ← 2 ← 1 حتى يظهر البطل المشترك.",
+    ],
+    stepsEn: [
+      "Each match shows two cards.",
+      "Both partners vote privately and neither vote is revealed before both lock.",
+      "A matching vote advances that card; a split vote uses the server die as a tie-breaker.",
+      "The bracket runs 8 → 4 → 2 → 1 until one shared champion remains.",
+    ],
+    noteAr: "الكارت البطل نتيجة للعبة فقط، وليس موافقة مسبقة على تنفيذه.",
+    noteEn: "The champion is a game result only, never advance consent to execute it.",
+  },
+  dice_duel: {
+    titleAr: "مبارزة النرد",
+    titleEn: "Dice Duel",
+    goalAr: "اجمع وثبّت نقاطك قبل خصمك من غير ما تخسر رصيد الدور بالمخاطرة.",
+    goalEn: "Build and bank points before your partner without busting the current turn pot.",
+    stepsAr: [
+      "ارمِ النرد في دورك؛ النقاط تدخل أولًا في رصيد الدور غير المثبّت.",
+      "بعد رمية ناجحة اختار: ثبّت النقاط وأنهِ دورك، أو خاطر برمية جديدة.",
+      "كلما واصلت ترتفع المخاطرة؛ بعض الرميات تمنح درعًا أو تأثير هجوم محدود.",
+      "أول لاعب يثبّت مجموع النقاط المطلوب يفوز.",
+    ],
+    stepsEn: [
+      "Roll on your turn; points first enter an unbanked turn pot.",
+      "After a safe roll, bank and end the turn or push for another roll.",
+      "Risk rises as you continue; special rolls can grant a shield or a bounded attack.",
+      "The first player to bank the target score wins.",
+    ],
+  },
+  secret_sequence: {
+    titleAr: "الخطة السرية",
+    titleEn: "Secret Sequence",
+    goalAr: "كل طرف يبني خطة من 3 مراحل سرًا، ثم تكشفوا المراحل وتكوّنوا تسلسلًا مشتركًا.",
+    goalEn: "Each partner builds a private three-stage plan, then stages are revealed into a shared sequence.",
+    stepsAr: [
+      "اختار 3 عناصر مختلفة من الأصول المتاحة لك واقفل خطتك.",
+      "الشريك يرى فقط إنك جاهز، ولا يرى محتوى خطتك قبل أن يقفل خطته.",
+      "تكشف مرحلة واحدة في كل مرة، ثم يصوّت كل طرف سرًا على الاختيار الذي يفضله.",
+      "لا يدخل عنصر للتسلسل المشترك إلا عند تطابق اختياركما.",
+    ],
+    stepsEn: [
+      "Choose three distinct available items and lock your private plan.",
+      "Your partner sees only that you are ready until both plans are locked.",
+      "Reveal one stage at a time, then both partners vote privately on the preferred proposal.",
+      "An item enters the shared sequence only when both votes match.",
+    ],
+    noteAr: "التطابق اقتراح مشترك فقط؛ Accept / Change / Skip تظل متاحة لاحقًا.",
+    noteEn: "A match is only a shared suggestion; Accept / Change / Skip remain available later.",
+  },
+  lucky: {
+    titleAr: "الحظ",
+    titleEn: "Lucky",
+    goalAr: "جولة قصيرة تعتمد على نتيجة عشوائية من الجوائز والتأثيرات المتاحة.",
+    goalEn: "A short random-outcome round using the available rewards and modifiers.",
+    stepsAr: [
+      "ابدأ الجولة ليختار النظام النتيجة عشوائيًا.",
+      "طبّق النتيجة على الجولة أو الرصيد حسب نوعها.",
+      "بعدها ارجع للعبة الأساسية أو أنهِ الوضع.",
+    ],
+    stepsEn: [
+      "Start the round and let the system choose an outcome.",
+      "Apply the result to the current round or wallet when applicable.",
+      "Then return to the main game or end the mode.",
+    ],
+  },
+  scratch: {
+    titleAr: "اكشط واكشف",
+    titleEn: "Scratch",
+    goalAr: "استخدم Scratch Token لكشف كارت مخفي تدريجيًا.",
+    goalEn: "Spend a Scratch Token to progressively reveal a hidden card.",
+    stepsAr: [
+      "ابدأ الجولة لاستهلاك Scratch Token واحد.",
+      "اكشط سطح الكارت بإصبعك حتى تصل نسبة الكشف المطلوبة.",
+      "بعد الكشف الكامل يظهر الكارت ويمكن إنهاء الجولة أو العودة.",
+    ],
+    stepsEn: [
+      "Start the round to spend one Scratch Token.",
+      "Scratch across the card until the reveal threshold is reached.",
+      "Once revealed, finish the round or return to the night.",
+    ],
+  },
+};
+
+export function gameHelpCopy(gameId: GameHelpId, lang: "ar" | "en") {
+  const copy = GAME_HELP[gameId];
+  return {
+    title: lang === "ar" ? copy.titleAr : copy.titleEn,
+    goal: lang === "ar" ? copy.goalAr : copy.goalEn,
+    steps: lang === "ar" ? copy.stepsAr : copy.stepsEn,
+    note: lang === "ar" ? copy.noteAr : copy.noteEn,
+  };
+}
