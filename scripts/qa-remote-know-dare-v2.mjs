@@ -5,6 +5,7 @@ const sql = read("supabase/migrations/20260903160200_remote_knowme_dare_v2.sql")
 const adapter = read("src/lib/remote/remoteKnowDareV2.ts");
 const ui = read("src/components/afterhours/onlineGameRuntimeV2R8B.tsx");
 const r9Ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
+const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const lobby = read("src/components/afterhours/onlineGameLobby.tsx");
 
 const checks = [
@@ -32,7 +33,7 @@ const checks = [
   [adapter.includes("buildOptionsForRound") && adapter.includes("selectDare"), "R8B client reuses existing Know Me and Dare libraries"],
   [ui.includes("إجابتك لا تظهر") && ui.includes("تخطي السؤال بدون عقوبة"), "Know Me UI communicates privacy and consent-safe skip"],
   [ui.includes("تخطي بدون عقوبة") && ui.includes("غيّر التحدي مرة واحدة"), "Dare UI exposes pass-without-penalty and one redraw"],
-  [lobby.includes("onlineGameRuntimeV2R9") && r9Ui.includes("onlineGameRuntimeV2R8B"), "shared lobby keeps R8B runtime through the R9 wrapper composition"],
+  [lobby.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9") && r9Ui.includes("onlineGameRuntimeV2R8B"), "shared lobby preserves the R8B runtime through the R11 -> R9 -> R8B wrapper chain"],
 ];
 
 const failed = checks.filter(([ok]) => !ok);
