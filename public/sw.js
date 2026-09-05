@@ -46,13 +46,14 @@ async function staleWhileRevalidate(request) {
   const networkPromise = fetch(request)
     .then((response) => {
       if (response.ok && response.type === "basic") {
-        cache.put(request, response.clone());
+        void cache.put(request, response.clone());
       }
       return response;
     })
     .catch(() => null);
 
-  return cached || networkPromise || Response.error();
+  if (cached) return cached;
+  return (await networkPromise) || Response.error();
 }
 
 self.addEventListener("fetch", (event) => {
