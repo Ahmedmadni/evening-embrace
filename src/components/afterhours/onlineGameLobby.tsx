@@ -8,19 +8,21 @@ import {
   Layers3,
   MessageCircleQuestion,
   ScrollText,
+  Swords,
   Trophy,
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R11";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R12";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
+  DICE_DUEL_GAME_ID,
   LAST_CARD_STANDING_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID;
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID;
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -31,6 +33,7 @@ const GAMES: Array<{
   descEn: string;
 }> = [
   { id: "board", icon: Dices, ar: "لوحة اللعب", en: "Game Board", descAr: "جولات وحركة ومفاجآت ونقاط بينكم.", descEn: "Turns, movement, surprises and shared scoring." },
+  { id: DICE_DUEL_GAME_ID, icon: Swords, ar: "مبارزة النرد", en: "Dice Duel", descAr: "مخاطرة وتثبيت نقاط بنرد السيرفر لحد ما واحد يوصل للهدف.", descEn: "Push your luck, bank points, and race to the target with server dice." },
   { id: "know_me", icon: Brain, ar: "اعرفني", en: "Know Me", descAr: "تخمن إجابة الطرف التاني وتشوفوا مين يعرف مين أكتر.", descEn: "Guess your partner's answer and see who knows whom best." },
   { id: "truth", icon: MessageCircleQuestion, ar: "الصراحة", en: "Truth", descAr: "أسئلة مباشرة بالتبادل، مع إمكانية التخطي في أي وقت.", descEn: "Direct alternating questions with an always-available skip." },
   { id: "dare", icon: Flame, ar: "التحديات", en: "Dares", descAr: "تحديات من المستوى المتوافق عليه فقط.", descEn: "Dares limited to your mutually accepted level." },

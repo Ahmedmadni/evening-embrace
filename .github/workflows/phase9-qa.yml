@@ -42,6 +42,7 @@ jobs:
           node scripts/qa-remote-truth-v2.mjs
           node scripts/qa-shared-game-foundation-v2.mjs
           node scripts/qa-last-card-standing-v2.mjs
+          node scripts/qa-dice-duel-v2.mjs
 
       - name: Build
         run: npm run build
