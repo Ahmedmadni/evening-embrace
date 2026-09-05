@@ -6,6 +6,7 @@ import {
   Flame,
   LayoutGrid,
   Layers3,
+  LockKeyhole,
   MessageCircleQuestion,
   ScrollText,
   Swords,
@@ -13,16 +14,17 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R12";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R13";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
   DICE_DUEL_GAME_ID,
   LAST_CARD_STANDING_GAME_ID,
+  SECRET_SEQUENCE_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID;
+type LobbyCardGameId = RemoteLobbyGameId;
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -40,6 +42,7 @@ const GAMES: Array<{
   { id: "positions", icon: LayoutGrid, ar: "الوضعيات", en: "Positions", descAr: "اختيار بطاقات الوضعيات من الليلة المشتركة.", descEn: "Choose position cards within your shared night settings." },
   { id: LAST_CARD_STANDING_GAME_ID, icon: Trophy, ar: "الكارت الأخير", en: "Last Card Standing", descAr: "بطولة 8 كروت: اختيارات سرية وكشف متزامن حتى يتبقى بطل واحد بينكم.", descEn: "An 8-card tournament with private votes and simultaneous reveals until one couple champion remains." },
   { id: "commands", icon: ScrollText, ar: "الأحكام", en: "Commands", descAr: "أحكامكم الشخصية المحفوظة والمختارة للسهرة.", descEn: "Your personal saved commands selected for this night." },
+  { id: SECRET_SEQUENCE_GAME_ID, icon: LockKeyhole, ar: "الخطة السرية", en: "Secret Sequence", descAr: "كل واحد يبني 3 مراحل في السر، وبعدها تكشفوا وتختاروا معًا مرحلة بمرحلة.", descEn: "Each partner builds three private stages, then you reveal and match choices one stage at a time." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
@@ -102,9 +105,8 @@ function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; 
       <div className="grid gap-3 sm:grid-cols-2">
         {GAMES.map((game) => {
           const Icon = game.icon;
-          const legacyTypedId = game.id as RemoteLobbyGameId;
-          const allowed = status?.allowedGameIds.includes(legacyTypedId) ?? false;
-          const selected = String(status?.proposedGame ?? "") === game.id;
+          const allowed = status?.allowedGameIds.includes(game.id) ?? false;
+          const selected = status?.proposedGame === game.id;
           const busy = actionGame === game.id;
 
           return (
@@ -135,7 +137,7 @@ function GameLobbySelection({ session, lang }: { session: RemoteNightSessionV2; 
                 disabled={!allowed || busy || selected}
                 onClick={async () => {
                   setActionGame(game.id);
-                  await proposeGame(legacyTypedId);
+                  await proposeGame(game.id);
                   setActionGame(null);
                 }}
               >
