@@ -24,6 +24,11 @@ export const Route = createFileRoute("/profile")({
     meta: [
       { title: "الملف والإعدادات — AFTER HOURS" },
       { name: "description", content: "حسابك، الـ ID الشخصي وإعدادات AFTER HOURS." },
+      { property: "og:title", content: "الملف والإعدادات — AFTER HOURS" },
+      {
+        property: "og:description",
+        content: "إدارة حسابك، اللغة، الصوت والاهتزاز وإعدادات الخصوصية.",
+      },
     ],
   }),
   component: ProfilePage,

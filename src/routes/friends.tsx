@@ -12,7 +12,20 @@ import { useRemoteNightInvitations } from "@/lib/remote/nightInvitations";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/friends")({
-  head: () => ({ meta: [{ title: "الأصدقاء واللعب أونلاين — AFTER HOURS" }] }),
+  head: () => ({
+    meta: [
+      { title: "الأصدقاء واللعب أونلاين — AFTER HOURS" },
+      {
+        name: "description",
+        content: "أضف أصدقاءك بالـ ID، ابعت دعوات ليلة أونلاين، وجهّز اللوبي قبل ما تبدأوا.",
+      },
+      { property: "og:title", content: "الأصدقاء واللعب أونلاين — AFTER HOURS" },
+      {
+        property: "og:description",
+        content: "دعوات الليالي أونلاين وإدارة قائمة أصدقائك في AFTER HOURS.",
+      },
+    ],
+  }),
   component: FriendsPage,
 });
 

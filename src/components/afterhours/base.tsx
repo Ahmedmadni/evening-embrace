@@ -225,7 +225,7 @@ export function EmptyState({
       <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
         {emoji}
       </div>
-      <p className="text-h3 text-foreground">{title}</p>
+      <h2 className="text-h3 text-foreground">{title}</h2>
       {body ? <p className="text-body text-muted-foreground">{body}</p> : null}
       {action}
     </Panel>

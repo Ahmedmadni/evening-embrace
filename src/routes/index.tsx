@@ -17,8 +17,11 @@ export const Route = createFileRoute("/")({
         name: "description",
         content: "تجربة ألعاب خاصة للبالغين، محليًا أو أونلاين بحسابات شخصية.",
       },
-      { property: "og:title", content: "AFTER HOURS — Just You Two" },
-      { property: "og:description", content: "تجربة ألعاب خاصة للبالغين." },
+      { property: "og:title", content: "AFTER HOURS — ليلتكم، لعبتكم، قوانينكم" },
+      {
+        property: "og:description",
+        content: "ألعاب ليلية خاصة للثنائي: على نفس الجهاز أو أونلاين بحسابات شخصية.",
+      },
     ],
   }),
   component: Index,
@@ -123,7 +126,10 @@ function LoginLanding() {
       <div className="animate-rise space-y-6">
         <Emblem />
         <div className="space-y-2 text-center">
-          <h1 className="text-display text-foreground">AFTER HOURS</h1>
+          <h1 className="text-display text-foreground">
+            AFTER HOURS
+            <span className="sr-only"> — ألعاب ليلية خاصة للثنائي</span>
+          </h1>
           <p className="text-label tracking-[0.18em] text-accent">Just You Two</p>
           <p className="pt-2 text-h3 leading-relaxed">
             {lang === "ar" ? "سجّل دخولك وابدأ ليلتك بالطريقة اللي تناسبكم." : "Sign in and start the night your way."}
