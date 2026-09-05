@@ -13,6 +13,9 @@ export type RemoteLobbyGameId =
 
 export const LAST_CARD_STANDING_GAME_ID = "last_card_standing" as const;
 export const DICE_DUEL_GAME_ID = "dice_duel" as const;
+// Transitional bridge: specialized wrappers own this runtime before the legacy
+// core runtime, while the shared lobby still exposes it at runtime.
+export const SECRET_SEQUENCE_GAME_ID = "secret_sequence" as RemoteLobbyGameId;
 
 export type RemoteGameLobbyStatus = {
   sessionId: string;
@@ -38,7 +41,8 @@ function isGameId(value: unknown): value is RemoteLobbyGameId {
     || value === "commands"
     || value === "mixed"
     || value === LAST_CARD_STANDING_GAME_ID
-    || value === DICE_DUEL_GAME_ID;
+    || value === DICE_DUEL_GAME_ID
+    || value === "secret_sequence";
 }
 
 function normalizeLobby(value: unknown): RemoteGameLobbyStatus | null {
