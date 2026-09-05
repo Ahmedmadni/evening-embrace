@@ -57,6 +57,9 @@ for (const path of gameStorageFiles) {
 }
 
 const authStorage = read("src/integrations/supabase/previewAuthStorage.ts");
-expect(authStorage, "window.localStorage", "account auth storage must remain separate");
+expect(authStorage, "return localStorage;", "account auth storage must remain separate");
+if (authStorage.includes("localPlayStorage")) {
+  throw new Error("account auth storage must not use the local-game adapter");
+}
 
 console.log("R14.1 local entry and ephemeral storage invariants passed.");
