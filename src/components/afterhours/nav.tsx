@@ -12,6 +12,21 @@ const ITEMS = [
   { to: "/profile", labelKey: "nav_profile", Icon: User },
 ] as const;
 
+const ROUTE_GAME_HELP: ReadonlyArray<[prefix: string, gameId: GameHelpId]> = [
+  ["/night/know-me", "know_me"],
+  ["/night/positions", "positions"],
+  ["/night/commands", "commands"],
+  ["/night/scratch", "scratch"],
+  ["/night/lucky", "lucky"],
+  ["/night/board", "board"],
+  ["/night/dare", "dare"],
+  ["/night/play", "director"],
+];
+
+function gameHelpForPath(pathname: string): GameHelpId | undefined {
+  return ROUTE_GAME_HELP.find(([prefix]) => pathname.startsWith(prefix))?.[1];
+}
+
 export function BottomNavigation() {
   const { t } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -56,12 +71,14 @@ export function GameHeader({
   helpGameId?: GameHelpId;
 }) {
   const { lang } = useI18n();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const resolvedHelpGameId = helpGameId ?? gameHelpForPath(pathname);
 
   return (
     <header className="sticky top-0 z-30 -mx-5 mb-4 flex items-center justify-between gap-3 border-b border-border bg-background/80 px-5 py-3 backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-sm font-bold uppercase tracking-[0.2em] text-primary/90">{title}</span>
-        {helpGameId ? <GameHelpHoldIcon gameId={helpGameId} lang={lang} compact /> : null}
+        {resolvedHelpGameId ? <GameHelpHoldIcon gameId={resolvedHelpGameId} lang={lang} compact /> : null}
       </div>
       {onExit ? (
         <button
