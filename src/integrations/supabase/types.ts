@@ -395,6 +395,53 @@ export type Database = {
           },
         ]
       }
+      remote_night_game_secret_choices_v2: {
+        Row: {
+          choice_key: string
+          created_at: string
+          game_id: string
+          locked_at: string
+          owner_slot: string
+          owner_user_id: string
+          payload: Json
+          revealed_at: string | null
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          choice_key: string
+          created_at?: string
+          game_id: string
+          locked_at?: string
+          owner_slot: string
+          owner_user_id: string
+          payload: Json
+          revealed_at?: string | null
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          choice_key?: string
+          created_at?: string
+          game_id?: string
+          locked_at?: string
+          owner_slot?: string
+          owner_user_id?: string
+          payload?: Json
+          revealed_at?: string | null
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_night_game_secret_choices_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       remote_night_invitations: {
         Row: {
           created_at: string
@@ -1457,6 +1504,10 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: Json
       }
+      get_remote_game_resume_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
       get_remote_game_runtime_v2: {
         Args: { p_session_id: string }
         Returns: Json
@@ -1470,6 +1521,10 @@ export type Database = {
         Returns: Json
       }
       get_remote_preferences_status: { Args: never; Returns: Json }
+      get_remote_secret_sequence_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
       is_couple_member: { Args: { target_couple_id: string }; Returns: boolean }
       lookup_player_by_public_id: {
         Args: { p_public_id: string }
@@ -1596,9 +1651,83 @@ export type Database = {
         }
         Returns: Json
       }
+      remote_dice_duel_bank_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_dice_duel_roll_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_game_complete_with_outcome_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_outcome: Json
+          p_session_id: string
+        }
+        Returns: {
+          completed_at: string | null
+          current_turn: string | null
+          game_id: string
+          revision: number
+          session_id: string
+          started_at: string
+          state: Json
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "remote_night_game_runtime_v2"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      remote_game_init_draft_state_v2: {
+        Args: { p_pool: Json; p_rounds?: number }
+        Returns: Json
+      }
+      remote_game_init_elimination_state_v2: {
+        Args: { p_candidates: Json }
+        Returns: Json
+      }
+      remote_game_init_risk_state_v2: { Args: never; Returns: Json }
       remote_game_lobby_allowed_ids_v2: {
         Args: { p_session_id: string }
         Returns: string[]
+      }
+      remote_game_resolve_card_pool_v2: {
+        Args: { p_count?: number; p_eligible_pool: Json; p_excluded?: Json }
+        Returns: Json
+      }
+      remote_game_rng_int_v2: {
+        Args: { p_max: number; p_min: number }
+        Returns: number
+      }
+      remote_game_secret_choice_reset_v2: {
+        Args: { p_choice_key: string; p_game_id: string; p_session_id: string }
+        Returns: undefined
+      }
+      remote_game_secret_choice_reveal_v2: {
+        Args: {
+          p_choice_key: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_game_secret_choice_status_v2: {
+        Args: { p_choice_key: string; p_session_id: string }
+        Returns: Json
+      }
+      remote_game_secret_choice_submit_v2: {
+        Args: {
+          p_choice_key: string
+          p_expected_runtime_revision: number
+          p_payload: Json
+          p_session_id: string
+        }
+        Returns: Json
       }
       remote_know_me_advance_v2: {
         Args: {
@@ -1632,6 +1761,18 @@ export type Database = {
           p_expected_runtime_revision: number
           p_guess: string
           p_round_id: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_last_card_resolve_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_last_card_vote_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_position_id: number
           p_session_id: string
         }
         Returns: Json
@@ -1711,6 +1852,46 @@ export type Database = {
       remote_question_type_v2: {
         Args: { p_question_id: string }
         Returns: string
+      }
+      remote_secret_sequence_allowed_kinds_v2: {
+        Args: { p_session_id: string }
+        Returns: string[]
+      }
+      remote_secret_sequence_command_intensity_v2: {
+        Args: { p_intensity: string }
+        Returns: number
+      }
+      remote_secret_sequence_dare_allowed_v2: {
+        Args: { p_dare_id: string; p_level: string; p_mutual_ids: Json }
+        Returns: boolean
+      }
+      remote_secret_sequence_dare_category_v2: {
+        Args: { p_dare_id: string }
+        Returns: string
+      }
+      remote_secret_sequence_lock_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_plan: Json
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_secret_sequence_public_item_v2: {
+        Args: { p_item: Json; p_owner_slot: string; p_session_id: string }
+        Returns: Json
+      }
+      remote_secret_sequence_reveal_next_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_secret_sequence_vote_v2: {
+        Args: {
+          p_choice: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
       }
       remote_truth_draw_v2: {
         Args: {
@@ -1872,6 +2053,14 @@ export type Database = {
         Args: { p_ready: boolean; p_session_id: string }
         Returns: Json
       }
+      start_locked_remote_dice_duel_v2: {
+        Args: {
+          p_expected_session_revision: number
+          p_session_id: string
+          p_target_score?: number
+        }
+        Returns: Json
+      }
       start_locked_remote_game_v2: {
         Args: {
           p_config?: Json
@@ -1885,6 +2074,22 @@ export type Database = {
           p_expected_session_revision: number
           p_session_id: string
           p_target_count?: number
+        }
+        Returns: Json
+      }
+      start_locked_remote_last_card_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      start_locked_remote_secret_sequence_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
         }
         Returns: Json
       }
