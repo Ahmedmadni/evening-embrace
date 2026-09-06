@@ -4,6 +4,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const sql = read("supabase/migrations/20260905190000_remote_midnight_draft_v2.sql");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -28,7 +29,7 @@ const checks = [
   [sql.includes("'executionConsent',false") && !sql.includes("must execute"), "draft outcome never grants execution consent"],
   [client.includes("get_remote_midnight_draft_assets_v2") && client.includes("remote_midnight_draft_pick_v2"), "client uses dedicated privacy-aware R14 RPCs"],
   [runtimeUi.includes("اختيارك اتقفل في السر") && runtimeUi.includes("تخطي الجولة بدون عقوبة") && runtimeUi.includes("Accept / Change / Skip"), "UI communicates hidden picks, skip and ongoing consent"],
-  [lobby.includes("MIDNIGHT_DRAFT_GAME_ID") && lobbyUi.includes("مسودة منتصف الليل") && lobbyUi.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && runtimeUi.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "R14 is exposed through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 wrapper chain"],
+  [lobby.includes("MIDNIGHT_DRAFT_GAME_ID") && lobbyUi.includes("مسودة منتصف الليل") && lobbyUi.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && runtimeUi.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "R14 is exposed through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 wrapper chain"],
   [help.includes("midnight_draft:") && help.includes("تمر") && (help.includes("ليس موافقة مسبقة") || help.includes("مش موافقة مسبقة")), "hold-help documents passing and the consent boundary"],
 ];
 

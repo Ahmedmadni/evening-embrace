@@ -200,6 +200,14 @@ function NightHub() {
         : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
       Icon: Link2,
     },
+    {
+      gameId: "midnight_memory",
+      title: lang === "ar" ? "ذاكرة منتصف الليل" : "Midnight Memory",
+      body: lang === "ar"
+        ? "شبكة 4×4: طابقوا البطاقات واجمعوا النقاط والقوى وبطاقات الوضعيات النهائية."
+        : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
+      Icon: Images,
+    },
   ];
 
   const chooseCardMode = (mode: CardNightMode) => {

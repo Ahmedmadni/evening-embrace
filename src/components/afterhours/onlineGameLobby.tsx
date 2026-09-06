@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R18";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R19";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
@@ -32,11 +32,12 @@ import {
   SECRET_AUCTION_GAME_ID,
   THE_DEAL_GAME_ID,
   CHAIN_REACTION_GAME_ID,
+  MIDNIGHT_MEMORY_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal" | "chain_reaction";
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal" | "chain_reaction" | "midnight_memory";
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -60,6 +61,7 @@ const GAMES: Array<{
   { id: SECRET_AUCTION_GAME_ID, icon: Gavel, ar: "المزاد السري", en: "Secret Auction", descAr: "5 جولات بمزايدات سرية و100 رقاقة لكل طرف؛ No Bid متاح دائمًا.", descEn: "Five private-bid rounds with 100 chips each and an always-available No Bid." },
   { id: THE_DEAL_GAME_ID, icon: Handshake, ar: "الصفقة", en: "The Deal", descAr: "5 بطاقات سرية لكل طرف: اعرضوا القيم فقط، وفاوضوا على التبديل عبر 5 جولات.", descEn: "Five private cards each: reveal values only and negotiate swaps across five rounds." },
   { id: CHAIN_REACTION_GAME_ID, icon: Link2, ar: "سلسلة التفاعل", en: "Chain Reaction", descAr: "ابنوا سلسلة تعاونية، وارفعوا المعامل ثم اختاروا سرًا Cash Out أو Continue.", descEn: "Build a cooperative combo, raise the multiplier, then privately choose Cash Out or Continue." },
+  { id: MIDNIGHT_MEMORY_GAME_ID, icon: MoonStar, ar: "ذاكرة منتصف الليل", en: "Midnight Memory", descAr: "شبكة 4×4: اكشفوا الأزواج واجمعوا النقاط والقوى وبطاقات Final Reward Pool.", descEn: "A 4×4 memory grid with points, powers, and a consent-safe Final Reward Pool." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
