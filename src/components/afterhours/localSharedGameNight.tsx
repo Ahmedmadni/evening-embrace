@@ -25,6 +25,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   chain_reaction: { ar: "سلسلة التفاعل", en: "Chain Reaction", minimum: 1 },
   midnight_memory: { ar: "ذاكرة منتصف الليل", en: "Midnight Memory", minimum: 4 },
   double_or_nothing: { ar: "ضاعف أو لا شيء", en: "Double or Nothing", minimum: 0 },
+  crossroads: { ar: "مفترق الطرق", en: "Crossroads", minimum: 0 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -137,8 +138,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "midnight_memory" ? (
         <LocalMidnightMemory pool={playablePool} state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "double_or_nothing" ? (
         <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} />
+      ) : (
+        <LocalCrossroads state={appState} lang={lang} />
       )}
     </div>
   );
@@ -720,4 +723,71 @@ function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; 
 
 function DoubleLocalStats({ state, health, tokens, points }: { state: AppState; health: Record<PlayerSlot, number>; tokens: Record<PlayerSlot, number>; points: Record<PlayerSlot, number> }) {
   return <div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: ❤️ {health.player1} · 🔥 {tokens.player1} · {points.player1} pts</Pill><Pill tone="gold">{playerName(state, "player2")}: ❤️ {health.player2} · 🔥 {tokens.player2} · {points.player2} pts</Pill></div>;
+}
+
+type CrossroadsLocalChoice = "path_a" | "path_b" | "soft_pass";
+type CrossroadsLocalPhase = "choice_p1" | "handoff" | "choice_p2" | "result" | "done";
+type CrossroadsLocalResult = { result: "aligned" | "bridge" | "soft_pass" | "changed"; route: "path_a" | "path_b" | "bridge" };
+
+const CROSSROADS_LOCAL_SCENES = [
+  { ar: ["طريق هادئ نتكلم فيه", "طريق مرح نضحك فيه"], en: ["A calm road to talk", "A playful road to laugh"] },
+  { ar: ["نسترجع ذكرى جميلة", "نتخيل مغامرة جديدة"], en: ["Revisit a warm memory", "Imagine a new adventure"] },
+  { ar: ["نختار الراحة والبساطة", "نضيف مفاجأة صغيرة"], en: ["Choose comfort and simplicity", "Add a small surprise"] },
+  { ar: ["نشارك امتنانًا", "نشارك أمنية"], en: ["Share gratitude", "Share a wish"] },
+  { ar: ["نختم بلحظة هادئة", "نختم بوعد لطيف"], en: ["Close with a quiet moment", "Close with a kind promise"] },
+] as const;
+
+function LocalCrossroads({ state, lang }: { state: AppState; lang: Lang }) {
+  const [phase, setPhase] = useState<CrossroadsLocalPhase>("choice_p1");
+  const [chapter, setChapter] = useState(1);
+  const [choice1, setChoice1] = useState<CrossroadsLocalChoice | null>(null);
+  const [choice2, setChoice2] = useState<CrossroadsLocalChoice | null>(null);
+  const [harmony, setHarmony] = useState(0);
+  const [journey, setJourney] = useState<CrossroadsLocalResult[]>([]);
+  const [lastResult, setLastResult] = useState<CrossroadsLocalResult | null>(null);
+  const scene = CROSSROADS_LOCAL_SCENES[chapter - 1] ?? CROSSROADS_LOCAL_SCENES[0];
+  const labels = lang === "ar" ? scene.ar : scene.en;
+
+  const choose = (slot: PlayerSlot, value: CrossroadsLocalChoice) => {
+    if (slot === "player1") {
+      setChoice1(value);
+      setPhase("handoff");
+      return;
+    }
+    setChoice2(value);
+    const first = choice1 ?? "soft_pass";
+    const result: CrossroadsLocalResult = first === "soft_pass" || value === "soft_pass"
+      ? { result: "soft_pass", route: "bridge" }
+      : first === value
+        ? { result: "aligned", route: value }
+        : { result: "bridge", route: "bridge" };
+    if (result.result === "aligned") setHarmony((score) => score + 1);
+    setLastResult(result);
+    setJourney((items) => [...items, result]);
+    setPhase(chapter >= 5 ? "done" : "result");
+  };
+
+  const changeScene = () => {
+    const result: CrossroadsLocalResult = { result: "changed", route: "bridge" };
+    setChoice1(null); setChoice2(null); setLastResult(result);
+    setJourney((items) => [...items, result]);
+    setPhase(chapter >= 5 ? "done" : "result");
+  };
+
+  const next = () => {
+    setChapter((value) => value + 1);
+    setChoice1(null); setChoice2(null); setLastResult(null);
+    setPhase("choice_p1");
+  };
+
+  if (phase === "handoff") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("choice_p2")} />;
+  if (phase === "done") return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{lang === "ar" ? "حكايتكم اكتملت" : "Your story is complete"}</h2><Pill tone="gold">{lang === "ar" ? `تناغم ${harmony} من 5` : `Harmony ${harmony} of 5`}</Pill><p className="text-xs text-muted-foreground">{lang === "ar" ? "المؤشر للمرح فقط، وليس تقييمًا للعلاقة. لم يتم حفظ أي اختيار فردي." : "The score is only for fun, never a relationship rating. No individual choice was saved."}</p></Panel>{journey.map((item, index) => <Panel key={index} className="flex items-center justify-between p-3"><span className="text-xs font-bold">{lang === "ar" ? `الفصل ${index + 1}` : `Chapter ${index + 1}`}</span><Pill tone="muted">{item.result === "aligned" ? (lang === "ar" ? "تناغم" : "Aligned") : item.result === "bridge" ? (lang === "ar" ? "جسر" : "Bridge") : item.result === "changed" ? (lang === "ar" ? "تغيير" : "Changed") : "Soft Pass"}</Pill></Panel>)}</div>;
+  if (phase === "result" && lastResult) {
+    const title = lastResult.result === "aligned" ? (lang === "ar" ? "اخترتم نفس الطريق" : "You chose the same path") : lastResult.result === "bridge" ? (lang === "ar" ? "لقيتم جسرًا مشتركًا" : "You found a shared bridge") : lastResult.result === "soft_pass" ? (lang === "ar" ? "مررتم المفترق بهدوء" : "You softly passed this crossroad") : (lang === "ar" ? "غيّرتم المشهد" : "You changed the scene");
+    const route = lastResult.route === "path_a" ? labels[0] : lastResult.route === "path_b" ? labels[1] : (lang === "ar" ? "جسر محايد يحفظ راحة الطرفين" : "A neutral bridge that keeps both partners comfortable");
+    return <Panel className="space-y-4 text-center"><Sparkles className="mx-auto size-8 text-primary"/><h2 className="text-h3">{title}</h2><p className="text-sm text-muted-foreground">{route}</p><p className="text-xs text-muted-foreground">{lang === "ar" ? "النتيجة جماعية؛ لم نعرض الاختيارات الفردية أو سبب التغيير." : "Only the group result is shown; individual choices and reasons stay hidden."}</p><AhButton block onClick={next}>{lang === "ar" ? "المفترق التالي" : "Next crossroad"}</AhButton></Panel>;
+  }
+
+  const slot: PlayerSlot = phase === "choice_p1" ? "player1" : "player2";
+  return <div className="space-y-4"><Panel className="space-y-3 text-center"><p className="text-4xl">🛤️</p><h2 className="text-h3">{playerName(state, slot)} · {lang === "ar" ? `المفترق ${chapter}` : `Crossroad ${chapter}`}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "اختار طريقًا في السر. لا توجد إجابة صحيحة أو خسارة." : "Choose a path privately. There is no wrong answer or penalty."}</p></Panel><div className="space-y-2"><AhButton block onClick={() => choose(slot, "path_a")}>{labels[0]}</AhButton><AhButton block variant="outline" onClick={() => choose(slot, "path_b")}>{labels[1]}</AhButton><AhButton block variant="ghost" onClick={() => choose(slot, "soft_pass")}>Soft Pass</AhButton><AhButton block size="sm" variant="outline" onClick={changeScene}>{lang === "ar" ? "Change · غيّر المشهد" : "Change scene"}</AhButton></div></div>;
 }
