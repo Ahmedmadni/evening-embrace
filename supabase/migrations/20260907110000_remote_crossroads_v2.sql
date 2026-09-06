@@ -1,6 +1,6 @@
 -- R21: Crossroads on Remote Session V2.
 -- Five cooperative narrative chapters with private, immutable choices.
--- Only an aggregate result is exposed; individual payloads remain server-side.
+-- Only an aggregate result is exposed; individual payloads are discarded after resolution.
 
 alter table public.remote_night_game_lobby_v2
   drop constraint if exists remote_night_game_lobby_v2_proposed_game_check,
@@ -280,6 +280,7 @@ begin
   into my_locked,partner_locked,both_locked,is_resolved
   from public.remote_night_game_secret_choices_v2
   where session_id=s.id and game_id='crossroads' and choice_key=v_choice_key;
+  is_resolved:=r.state->>'phase'<>'choice';
   return jsonb_build_object(
     'choiceKey',v_choice_key,'chapter',coalesce((r.state->>'chapter')::integer,1),
     'myLocked',my_locked,'partnerLocked',partner_locked,'bothLocked',both_locked,'resolved',is_resolved
@@ -330,7 +331,7 @@ begin
   where session_id=s.id and game_id='crossroads' and choice_key=v_choice_key and owner_slot='player2';
   choice_p1:=p1->>'choice'; choice_p2:=p2->>'choice';
   if choice_p1 not in ('path_a','path_b','soft_pass') or choice_p2 not in ('path_a','path_b','soft_pass') then raise exception 'invalid locked crossroads choice'; end if;
-  update public.remote_night_game_secret_choices_v2 set revealed_at=coalesce(revealed_at,now())
+  delete from public.remote_night_game_secret_choices_v2
   where session_id=s.id and game_id='crossroads' and choice_key=v_choice_key;
 
   if choice_p1='soft_pass' or choice_p2='soft_pass' then
