@@ -7,6 +7,7 @@ const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
 const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r20Ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
 const r21Ui = read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
+const r22Ui = read("src/components/afterhours/onlineGameRuntimeV2R22.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -31,7 +32,7 @@ const checks = [
   [sql.includes("'executionConsent',false") && !sql.includes("skip_penalty") && !sql.includes("must execute"), "shared matches never encode blanket execution consent or skip penalties"],
   [client.includes("get_remote_secret_sequence_assets_v2") && client.includes("remote_secret_sequence_lock_v2") && client.includes("remote_secret_sequence_vote_v2"), "client uses dedicated privacy-aware R13 RPCs"],
   [runtimeUi.includes("Accept / Change / Skip") && runtimeUi.includes("تخطي المرحلة") && runtimeUi.includes("اختيارك مخفي"), "UI communicates ongoing consent, penalty-free skip and hidden decisions"],
-  [lobby.includes("SECRET_SEQUENCE_GAME_ID") && lobbyUi.includes("الخطة السرية") && lobbyUi.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && runtimeUi.includes("onlineGameRuntimeV2R12"), "shared lobby exposes R13 while preserving the R15 -> R14 -> R13 -> R12 wrapper chain"],
+  [lobby.includes("SECRET_SEQUENCE_GAME_ID") && lobbyUi.includes("الخطة السرية") && lobbyUi.includes("onlineGameRuntimeV2R22") && r22Ui.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && runtimeUi.includes("onlineGameRuntimeV2R12"), "shared lobby exposes R13 while preserving the R15 -> R14 -> R13 -> R12 wrapper chain"],
   [r12Ui.includes("R11RuntimePanel"), "R13 preserves previous runtimes through R12 and below"],
 ];
 

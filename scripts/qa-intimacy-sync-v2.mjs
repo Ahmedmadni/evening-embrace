@@ -7,6 +7,7 @@ const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
 const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r20Ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
 const r21Ui = read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
+const r22Ui = read("src/components/afterhours/onlineGameRuntimeV2R22.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -30,7 +31,7 @@ const checks = [
   [sql.includes("r.game_id in ('secret_sequence','midnight_draft','intimacy_sync')") && sql.includes("use specialized game rpc"), "generic secret RPCs cannot bypass R15 validation"],
   [client.includes("get_remote_intimacy_sync_assets_v2") && client.includes("remote_intimacy_sync_choose_v2") && client.includes("remote_intimacy_sync_timeout_v2"), "client uses dedicated privacy-aware RPCs"],
   [runtimeUi.includes("اختيارك اتقفل في السر") && runtimeUi.includes("Soft Pass — بدون عقوبة") && runtimeUi.includes("Accept / Change / Soft Pass"), "UI communicates hidden choices, Soft Pass and ongoing consent"],
-  [lobby.includes("INTIMACY_SYNC_GAME_ID") && lobbyUi.includes("تزامن الحميمية") && lobbyUi.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && runtimeUi.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13"), "R15 is exposed through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 wrapper chain"],
+  [lobby.includes("INTIMACY_SYNC_GAME_ID") && lobbyUi.includes("تزامن الحميمية") && lobbyUi.includes("onlineGameRuntimeV2R22") && r22Ui.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && runtimeUi.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13"), "R15 is exposed through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 wrapper chain"],
   [help.includes("intimacy_sync:") && help.includes("15 ثانية") && help.includes("ليس موافقة مسبقة"), "hold-help documents the deadline and consent boundary"],
 ];
 
