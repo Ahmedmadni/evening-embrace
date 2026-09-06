@@ -210,11 +210,11 @@ begin
   if jsonb_typeof(p_pool)<>'array' or jsonb_typeof(p_completed)<>'array' then raise exception 'invalid chain pool'; end if;
   select e.value into picked from jsonb_array_elements(p_pool) e
   where (p_preferred is null or e.value->>'kind'=any(p_preferred))
-    and not exists (select 1 from jsonb_array_elements(p_completed) c where c.value->>'key'=e.value->>'key')
+    and not exists (select 1 from jsonb_array_elements(p_completed) c where coalesce(c.value->>'sourceKey',c.value->>'key')=e.value->>'key')
   order by random() limit 1;
   if picked is null then
     select e.value into picked from jsonb_array_elements(p_pool) e
-    where not exists (select 1 from jsonb_array_elements(p_completed) c where c.value->>'key'=e.value->>'key')
+    where not exists (select 1 from jsonb_array_elements(p_completed) c where coalesce(c.value->>'sourceKey',c.value->>'key')=e.value->>'key')
     order by random() limit 1;
   end if;
   if picked is null then select e.value into picked from jsonb_array_elements(p_pool) e order by random() limit 1; end if;
@@ -268,8 +268,20 @@ begin
   if 'position'=any(allowed_kinds) then
     if p_active_position_ids is null or jsonb_typeof(p_active_position_ids)<>'array' then raise exception 'active position pool required'; end if;
     if exists(select 1 from jsonb_array_elements(p_active_position_ids) p where jsonb_typeof(p.value)<>'number' or (p.value::text)::integer<=0) then raise exception 'invalid position pool'; end if;
-    select pool || coalesce(jsonb_agg(jsonb_build_object('key','position:'||id,'kind','position','id',id,'basePoints',20)),'[]'::jsonb)
-    into pool from (select distinct (p.value::text)::integer id from jsonb_array_elements(p_active_position_ids) p) q;
+    select pool || coalesce(jsonb_agg(jsonb_build_object(
+      'key','position_set:'||group_id,'kind','position','id','set_'||group_id,
+      'options',options,'basePoints',20
+    ) order by group_id),'[]'::jsonb) into pool
+    from (
+      select ((ranked.rn-1)/3)::integer group_id,
+        jsonb_agg(ranked.id order by ranked.rn) options
+      from (
+        select ids.id,row_number() over(order by random()) rn
+        from (select distinct (p.value::text)::integer id from jsonb_array_elements(p_active_position_ids) p) ids
+      ) ranked
+      group by ((ranked.rn-1)/3)::integer
+      having count(*)=3
+    ) position_groups;
   end if;
 
   if 'dare'=any(allowed_kinds) then
@@ -348,7 +360,7 @@ end;
 $$;
 
 create or replace function public.remote_chain_reaction_module_vote_v2(
-  p_session_id uuid,p_expected_runtime_revision bigint,p_decision text
+  p_session_id uuid,p_expected_runtime_revision bigint,p_decision text,p_position_id integer default null
 )
 returns jsonb
 language plpgsql
@@ -357,7 +369,7 @@ set search_path = public
 as $$
 declare
   s public.remote_night_sessions_v2; r public.remote_night_game_runtime_v2; p public.remote_chain_reaction_pool_v2;
-  my_slot text; choice_key text; row_count integer; p1 text; p2 text; st jsonb; current_module jsonb;
+  my_slot text; choice_key text; row_count integer; p1 text; p2 text; p1_position integer; p2_position integer; st jsonb; current_module jsonb;
   completed jsonb; next_module jsonb; chain_length integer; attempt integer; dice_roll integer:=null;
   success boolean; new_multiplier numeric; earned integer; new_reward integer;
 begin
@@ -369,17 +381,25 @@ begin
   my_slot:=public.remote_v2_slot_for_user(s,auth.uid()); if my_slot is null then raise exception 'not a participant'; end if;
   chain_length:=coalesce((r.state->>'chainLength')::integer,0); attempt:=coalesce((r.state->>'attempt')::integer,0);
   choice_key:=format('chain:module:%s:%s',chain_length,attempt);
+  current_module:=r.state->'currentModule';
+  if current_module->>'kind'='position' and p_decision='accept' and (
+    p_position_id is null or not exists(
+      select 1 from jsonb_array_elements(current_module->'options') o where (o.value::text)::integer=p_position_id
+    )
+  ) then raise exception 'invalid chain position choice'; end if;
+  if current_module->>'kind'<>'position' and p_position_id is not null then raise exception 'unexpected chain position choice'; end if;
   insert into public.remote_night_game_secret_choices_v2(session_id,game_id,choice_key,owner_slot,owner_user_id,payload,locked_at,revealed_at)
-  values(s.id,'chain_reaction',choice_key,my_slot,auth.uid(),jsonb_build_object('decision',p_decision),now(),null)
+  values(s.id,'chain_reaction',choice_key,my_slot,auth.uid(),jsonb_build_object('decision',p_decision,'positionId',p_position_id),now(),null)
   on conflict(session_id,game_id,choice_key,owner_slot) do nothing;
   if not found then raise exception 'chain module decision already locked'; end if;
   st:=jsonb_set(r.state,array['choiceLocks',my_slot],'true'::jsonb,true);
   select count(*) into row_count from public.remote_night_game_secret_choices_v2 c
   where c.session_id=s.id and c.game_id='chain_reaction' and c.choice_key=choice_key;
   if row_count<2 then update public.remote_night_game_runtime_v2 set state=st,revision=revision+1 where session_id=s.id; return public.get_remote_game_runtime_v2(s.id); end if;
-  select payload->>'decision' into p1 from public.remote_night_game_secret_choices_v2 c where c.session_id=s.id and c.game_id='chain_reaction' and c.choice_key=choice_key and c.owner_slot='player1';
-  select payload->>'decision' into p2 from public.remote_night_game_secret_choices_v2 c where c.session_id=s.id and c.game_id='chain_reaction' and c.choice_key=choice_key and c.owner_slot='player2';
-  current_module:=st->'currentModule'; success:=p1='accept' and p2='accept';
+  select payload->>'decision',(payload->>'positionId')::integer into p1,p1_position from public.remote_night_game_secret_choices_v2 c where c.session_id=s.id and c.game_id='chain_reaction' and c.choice_key=choice_key and c.owner_slot='player1';
+  select payload->>'decision',(payload->>'positionId')::integer into p2,p2_position from public.remote_night_game_secret_choices_v2 c where c.session_id=s.id and c.game_id='chain_reaction' and c.choice_key=choice_key and c.owner_slot='player2';
+  current_module:=st->'currentModule';
+  success:=p1='accept' and p2='accept' and (current_module->>'kind'<>'position' or p1_position=p2_position);
   if success and current_module->>'kind'='dice' then dice_roll:=1+floor(random()*6)::integer; success:=dice_roll>=coalesce((current_module->>'target')::integer,3); end if;
   if not success then
     completed:=coalesce(st->'completedModules','[]'::jsonb) || jsonb_build_array(current_module);
@@ -388,6 +408,12 @@ begin
     st:=jsonb_set(st,'{choiceLocks}',jsonb_build_object('player1',false,'player2',false),true);
     st:=jsonb_set(st,'{lastResult}',jsonb_build_object('type',case when dice_roll is not null then 'dice_retry' else 'replaced' end,'diceRoll',dice_roll,'penalty',0,'executionConsent',false),true);
   else
+    if current_module->>'kind'='position' then
+      current_module:=jsonb_build_object(
+        'key','position:'||p1_position,'sourceKey',current_module->>'key','kind','position',
+        'id',p1_position,'basePoints',coalesce((current_module->>'basePoints')::integer,20)
+      );
+    end if;
     chain_length:=chain_length+1; new_multiplier:=1+(chain_length*0.25); earned:=floor(20*new_multiplier)::integer;
     new_reward:=coalesce((st->>'sharedRewardPool')::integer,0)+earned;
     completed:=coalesce(st->'completedModules','[]'::jsonb) || jsonb_build_array(current_module);
@@ -459,9 +485,9 @@ $$;
 
 revoke execute on function public.start_locked_remote_chain_reaction_v2(uuid,bigint,jsonb,jsonb) from public;
 revoke execute on function public.get_remote_chain_reaction_assets_v2(uuid) from public;
-revoke execute on function public.remote_chain_reaction_module_vote_v2(uuid,bigint,text) from public;
+revoke execute on function public.remote_chain_reaction_module_vote_v2(uuid,bigint,text,integer) from public;
 revoke execute on function public.remote_chain_reaction_cashout_vote_v2(uuid,bigint,text,text) from public;
 grant execute on function public.start_locked_remote_chain_reaction_v2(uuid,bigint,jsonb,jsonb) to authenticated;
 grant execute on function public.get_remote_chain_reaction_assets_v2(uuid) to authenticated;
-grant execute on function public.remote_chain_reaction_module_vote_v2(uuid,bigint,text) to authenticated;
+grant execute on function public.remote_chain_reaction_module_vote_v2(uuid,bigint,text,integer) to authenticated;
 grant execute on function public.remote_chain_reaction_cashout_vote_v2(uuid,bigint,text,text) to authenticated;
