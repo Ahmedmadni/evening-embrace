@@ -350,7 +350,9 @@ begin
   select count(*) into locked_count from public.remote_night_game_secret_choices_v2
   where session_id=s.id and game_id='double_or_nothing' and choice_key=modifier_key;
   update public.remote_night_game_runtime_v2 set
-    state=case when locked_count=2 then jsonb_set(state,'{phase}',to_jsonb('stance'::text),true) else state end,
+    state=case when locked_count=2 then
+      jsonb_set(jsonb_set(state,'{phase}',to_jsonb('stance'::text),true),'{turn}',to_jsonb('player1'::text),true)
+      else state end,
     current_turn=case when locked_count=2 then 'player1' else null end,
     revision=revision+1
   where session_id=s.id;
@@ -380,11 +382,13 @@ begin
   other_slot:=public.remote_v2_other_slot(my_slot); st:=r.state;
   st:=jsonb_set(st,array['stances',my_slot],to_jsonb(p_stance),true);
   if my_slot='player1' then
+    st:=jsonb_set(st,'{turn}',to_jsonb(other_slot),true);
     update public.remote_night_game_runtime_v2 set state=st,current_turn=other_slot,revision=revision+1 where session_id=s.id;
   else
     roll_p1:=public.remote_game_rng_int_v2(1,6); roll_p2:=public.remote_game_rng_int_v2(1,6);
     st:=jsonb_set(st,'{roll}',jsonb_build_object('player1',roll_p1,'player2',roll_p2),true);
     st:=jsonb_set(st,'{phase}',to_jsonb('reroll'::text),true);
+    st:=jsonb_set(st,'{turn}',to_jsonb('player1'::text),true);
     update public.remote_night_game_runtime_v2 set state=st,current_turn='player1',revision=revision+1 where session_id=s.id;
   end if;
   return public.get_remote_game_runtime_v2(s.id);
@@ -423,6 +427,7 @@ begin
   end if;
   st:=jsonb_set(st,array['rerollDecisions',my_slot],to_jsonb(case when p_reroll then 'spend' else 'save' end),true);
   if my_slot='player1' then
+    st:=jsonb_set(st,'{turn}',to_jsonb(other_slot),true);
     update public.remote_night_game_runtime_v2 set state=st,current_turn=other_slot,revision=revision+1 where session_id=s.id;
     return public.get_remote_game_runtime_v2(s.id);
   end if;
@@ -495,10 +500,12 @@ begin
     );
     st:=jsonb_set(st,'{phase}',to_jsonb('complete'::text),true);
     st:=jsonb_set(st,'{outcome}',outcome,true);
+    st:=jsonb_set(st,'{turn}','null'::jsonb,true);
     update public.remote_night_game_runtime_v2 set state=st,current_turn=null where session_id=s.id;
     perform public.remote_game_complete_with_outcome_v2(s.id,p_expected_runtime_revision,outcome);
   else
     st:=jsonb_set(st,'{phase}',to_jsonb('match_result'::text),true);
+    st:=jsonb_set(st,'{turn}',to_jsonb(coalesce(winner_slot,'player1')),true);
     update public.remote_night_game_runtime_v2
     set state=st,current_turn=coalesce(winner_slot,'player1'),revision=revision+1 where session_id=s.id;
   end if;
