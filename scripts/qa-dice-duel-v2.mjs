@@ -6,6 +6,7 @@ const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
 const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r20Ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
+const r21Ui = read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -26,7 +27,7 @@ const checks = [
   [sql.includes("remote_dice_duel_bank_v2") && sql.includes("banked >= target_score"), "banking is authoritative and settles the target score"],
   [sql.includes("remote_game_complete_with_outcome_v2") && sql.includes("'type','competitive'") && sql.includes("'winnerSlot',my_slot"), "winner uses the shared R10 outcome contract"],
   [!sql.includes("skip_penalty") && !sql.includes("must execute"), "Dice Duel never creates consent or skip penalties"],
-  [lobby.includes("DICE_DUEL_GAME_ID") && lobbyUi.includes("مبارزة النرد") && lobbyUi.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "shared lobby exposes Dice Duel through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 wrapper chain"],
+  [lobby.includes("DICE_DUEL_GAME_ID") && lobbyUi.includes("مبارزة النرد") && lobbyUi.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12"), "shared lobby exposes Dice Duel through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 wrapper chain"],
   [client.includes("start_locked_remote_dice_duel_v2") && client.includes("remote_dice_duel_roll_v2") && client.includes("remote_dice_duel_bank_v2"), "client uses only dedicated R12 RPC mutations"],
   [runtimeUi.includes("Dice3D") && runtimeUi.includes("خاطر وارمِ تاني") && runtimeUi.includes("ثبّت"), "UI reuses the existing 3D die and exposes push-or-bank decisions"],
   [runtimeUi.includes("R11RuntimePanel"), "R12 preserves every previous game runtime through the wrapper chain"],

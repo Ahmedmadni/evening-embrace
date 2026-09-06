@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R20";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R21";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
@@ -34,11 +34,12 @@ import {
   CHAIN_REACTION_GAME_ID,
   MIDNIGHT_MEMORY_GAME_ID,
   DOUBLE_OR_NOTHING_GAME_ID,
+  CROSSROADS_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal" | "chain_reaction" | "midnight_memory" | "double_or_nothing";
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal" | "chain_reaction" | "midnight_memory" | "double_or_nothing" | "crossroads";
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -64,6 +65,7 @@ const GAMES: Array<{
   { id: CHAIN_REACTION_GAME_ID, icon: Link2, ar: "سلسلة التفاعل", en: "Chain Reaction", descAr: "ابنوا سلسلة تعاونية، وارفعوا المعامل ثم اختاروا سرًا Cash Out أو Continue.", descEn: "Build a cooperative combo, raise the multiplier, then privately choose Cash Out or Continue." },
   { id: MIDNIGHT_MEMORY_GAME_ID, icon: MoonStar, ar: "ذاكرة منتصف الليل", en: "Midnight Memory", descAr: "شبكة 4×4: اكشفوا الأزواج واجمعوا النقاط والقوى وبطاقات Final Reward Pool.", descEn: "A 4×4 memory grid with points, powers, and a consent-safe Final Reward Pool." },
   { id: DOUBLE_OR_NOTHING_GAME_ID, icon: Dices, ar: "ضاعف أو لا شيء", en: "Double or Nothing", descAr: "5 مواجهات: Modifier سري، Risk أو Safe، وFire Tokens لإعادة الرمية.", descEn: "Five matches with private modifiers, Risk or Safe, and Fire Token rerolls." },
+  { id: CROSSROADS_GAME_ID, icon: Link2, ar: "مفترق الطرق", en: "Crossroads", descAr: "5 فصول واختيارات سرية تصنع مسارًا مشتركًا بلا خسارة أو ضغط.", descEn: "Five chapters of private choices that build a shared, pressure-free path." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 

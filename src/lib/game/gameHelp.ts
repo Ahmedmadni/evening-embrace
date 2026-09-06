@@ -17,6 +17,7 @@ export type GameHelpId =
   | "chain_reaction"
   | "midnight_memory"
   | "double_or_nothing"
+  | "crossroads"
   | "lucky"
   | "scratch";
 
@@ -385,6 +386,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "الـModifier السري وحده خاص حتى الكشف. المحتوى لا يدخل إلا في Reward layer، وكل نتيجة اقتراح وليست موافقة على التنفيذ.",
     noteEn: "Only the modifier is private until reveal. Content enters only the reward layer, and every result is a suggestion—not execution consent.",
+  },
+  crossroads: {
+    titleAr: "مفترق الطرق",
+    titleEn: "Crossroads",
+    goalAr: "اصنعوا حكاية مشتركة عبر خمس مفترقات واختيارات سرية بلا إجابة خاطئة.",
+    goalEn: "Build a shared story through five private-choice crossroads with no wrong answer.",
+    stepsAr: [
+      "تمرون عبر خمس مفترقات سردية، وفي كل فصل يظهر طريقان آمنان.",
+      "يختار كل طرف طريقًا في السر، ولا يعرض النظام الاختيارات الفردية مطلقًا.",
+      "إذا تطابق الاختياران يرتفع مؤشر التناغم؛ وإذا اختلفا تنتقلون إلى جسر محايد بلا خسارة.",
+      "Soft Pass يمرر الفصل، وChange يبدل المشهد ويمحو أي اختيار معلق بلا حفظ سبب.",
+      "مؤشر التناغم للمرح فقط، ويمكن إنهاء اللعبة في أي وقت بلا عقوبة.",
+    ],
+    stepsEn: [
+      "Travel through five narrative crossroads, each with two safe paths.",
+      "Both partners choose privately; individual choices are never shown.",
+      "A match raises the for-fun harmony score; a mismatch takes a neutral bridge with no loss.",
+      "Soft Pass skips a chapter, while Change replaces the scene and discards pending choices without storing a reason.",
+      "Harmony is only for fun, and the game can end at any time without penalty.",
+    ],
+    noteAr: "كل نتيجة جماعية فقط وليست موافقة على تنفيذ شيء. Change وSoft Pass والإنهاء متاحة دائمًا بلا عقوبة.",
+    noteEn: "Every result is aggregate only and never consent to perform anything. Change, Soft Pass, and ending are always penalty-free.",
   },
   lucky: {
     titleAr: "الحظ",
