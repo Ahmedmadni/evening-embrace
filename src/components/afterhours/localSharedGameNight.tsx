@@ -611,7 +611,7 @@ type LocalDoubleResult = {
   powers: Record<PlayerSlot, number>;
   modifiers: Record<PlayerSlot, LocalDoubleModifier>;
   stances: Record<PlayerSlot, LocalDoubleStance>;
-  position?: LocalSharedItem;
+  position: LocalSharedItem | undefined;
 };
 
 function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
