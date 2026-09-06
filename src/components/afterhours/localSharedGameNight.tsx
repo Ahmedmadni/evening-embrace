@@ -23,6 +23,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   secret_auction: { ar: "المزاد السري", en: "Secret Auction", minimum: 1 },
   the_deal: { ar: "الصفقة", en: "The Deal", minimum: 10 },
   chain_reaction: { ar: "سلسلة التفاعل", en: "Chain Reaction", minimum: 1 },
+  midnight_memory: { ar: "ذاكرة منتصف الليل", en: "Midnight Memory", minimum: 4 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -105,9 +106,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
 }) {
   const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
   const meta = GAME_META[gameId];
-  const playablePool = gameId === "the_deal" || gameId === "chain_reaction" ? pool.filter((item) => item.kind !== "private_card") : pool;
+  const playablePool = gameId === "the_deal" || gameId === "chain_reaction" || gameId === "midnight_memory" ? pool.filter((item) => item.kind !== "private_card") : pool;
   const chainHasQuestions = appState.session?.mutual_preference_ids.some((id) => id === "guess_partner" || id === "deep_questions") === true;
-  const insufficientPool = gameId === "chain_reaction" ? playablePool.length < 1 && !chainHasQuestions : playablePool.length < meta.minimum;
+  const midnightPositionCount = playablePool.filter((item) => item.kind === "position").length;
+  const insufficientPool = gameId === "midnight_memory" ? midnightPositionCount < 4 : gameId === "chain_reaction" ? playablePool.length < 1 && !chainHasQuestions : playablePool.length < meta.minimum;
 
   return (
     <div className="space-y-4">
@@ -130,8 +132,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <LocalSecretAuction pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "the_deal" ? (
         <LocalTheDeal pool={playablePool} state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "chain_reaction" ? (
         <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
+      ) : (
+        <LocalMidnightMemory pool={playablePool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -519,3 +523,78 @@ function LocalCashoutChoice({ slot, state, lang, kinds, maxReached, onChoose }: 
 }
 
 function LocalChainStats({ length, multiplier, reward, lang }: { length: number; multiplier: number; reward: number; lang: Lang }) { return <div className="grid grid-cols-3 gap-2"><Pill tone="gold">{lang === "ar" ? "السلسلة" : "Chain"}: {length}/5</Pill><Pill tone="success">×{multiplier.toFixed(2)}</Pill><Pill tone="muted">{lang === "ar" ? "رصيد" : "Reward"}: {reward}</Pill></div>; }
+type LocalMemoryKind = "position" | "command" | "fire" | "love" | "swap";
+type LocalMemoryCard = { slot: number; pairKey: string; kind: LocalMemoryKind; points: number; position?: LocalSharedItem };
+type LocalMemoryResult = { matched: boolean; kind?: LocalMemoryKind; points: number; turnKept: boolean };
+
+function LocalMidnightMemory({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const [board] = useState<LocalMemoryCard[]>(() => {
+    const positions = shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 4);
+    const pairs: Omit<LocalMemoryCard, "slot">[] = [
+      ...positions.map((position) => ({ pairKey: `position:${position.id}`, kind: "position" as const, points: 20, position })),
+      { pairKey: "power:command", kind: "command", points: 15 },
+      { pairKey: "power:fire", kind: "fire", points: 25 },
+      { pairKey: "power:love", kind: "love", points: 10 },
+      { pairKey: "power:swap", kind: "swap", points: 10 },
+    ];
+    return shuffleLocalSharedItems([...pairs, ...pairs]).map((card, slot) => ({ ...card, slot }));
+  });
+  const [phase, setPhase] = useState<"play" | "power" | "done">("play");
+  const [turn, setTurn] = useState<PlayerSlot>("player1");
+  const [revealed, setRevealed] = useState<number[]>([]);
+  const [matchedSlots, setMatchedSlots] = useState<number[]>([]);
+  const [scores, setScores] = useState<Record<PlayerSlot, number>>({ player1: 0, player2: 0 });
+  const [finalPool, setFinalPool] = useState<LocalSharedItem[]>([]);
+  const [lastResult, setLastResult] = useState<LocalMemoryResult | null>(null);
+  const [completeAfterPower, setCompleteAfterPower] = useState(false);
+  const [rewardIndex, setRewardIndex] = useState(0);
+  const [rewardChoice, setRewardChoice] = useState<"suggestion" | "soft_pass" | null>(null);
+  const other = turn === "player1" ? "player2" : "player1";
+
+  const flip = (slot: number) => {
+    if (phase !== "play" || revealed.length >= 2 || revealed.includes(slot) || matchedSlots.includes(slot)) return;
+    setLastResult(null);
+    setRevealed((value) => [...value, slot]);
+  };
+
+  const resolve = () => {
+    const first = board[revealed[0] ?? -1]; const second = board[revealed[1] ?? -1];
+    if (!first || !second) return;
+    const didMatch = first.pairKey === second.pairKey;
+    if (!didMatch) {
+      setLastResult({ matched: false, points: 0, turnKept: false });
+      setRevealed([]); setTurn(other); return;
+    }
+    const nextMatched = [...matchedSlots, first.slot, second.slot];
+    const sharedBonus = first.kind === "love" ? 5 : 0;
+    setScores((value) => ({ ...value, [turn]: value[turn] + first.points, [other]: value[other] + sharedBonus }));
+    setMatchedSlots(nextMatched); setRevealed([]);
+    if (first.kind === "position" && first.position) setFinalPool((value) => [...value, first.position as LocalSharedItem]);
+    setLastResult({ matched: true, kind: first.kind, points: first.points, turnKept: first.kind === "command" });
+    const complete = nextMatched.length === 16;
+    if (first.kind === "swap") { setCompleteAfterPower(complete); setPhase("power"); return; }
+    if (complete) { setPhase("done"); return; }
+    if (first.kind !== "command") setTurn(other);
+  };
+
+  const chooseSwap = (usePower: boolean) => {
+    if (usePower) setScores((value) => ({ player1: value.player2, player2: value.player1 }));
+    if (completeAfterPower) setPhase("done");
+    else { setTurn(other); setPhase("play"); }
+  };
+
+  if (phase === "done") {
+    const winner = scores.player1 === scores.player2 ? null : scores.player1 > scores.player2 ? "player1" : "player2";
+    const activeReward = finalPool[rewardIndex];
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary" /><h2 className="text-h2">{winner ? `${playerName(state, winner)} ${lang === "ar" ? "فاز بأعلى Score" : "wins with the highest Score"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: {scores.player1}</Pill><Pill tone="gold">{playerName(state, "player2")}: {scores.player2}</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "بطاقات الوضعيات المتطابقة انتقلت إلى Final Reward Pool فقط ولم تُنفذ تلقائيًا." : "Matched Position cards moved only into the Final Reward Pool and were never auto-executed."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang} /><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "تمرير هادئ بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "محفوظة كاقتراح؛ التنفيذ يحتاج موافقة جديدة." : "Saved as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>Soft Pass</AhButton></div></div> : null}</div>;
+  }
+
+  if (phase === "power") return <div className="space-y-4"><Panel className="space-y-3 text-center"><p className="text-4xl">🔄</p><h2 className="text-h2">{lang === "ar" ? "قوة Swap" : "Swap power"}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? `${playerName(state, turn)} يختار: تبديل رصيدَي النقاط أو الاحتفاظ بالنتيجة الحالية.` : `${playerName(state, turn)} chooses whether to swap both scores or keep them.`}</p></Panel><div className="grid grid-cols-2 gap-2"><AhButton onClick={() => chooseSwap(true)}>{lang === "ar" ? "استخدم التبديل" : "Use Swap"}</AhButton><AhButton variant="outline" onClick={() => chooseSwap(false)}>{lang === "ar" ? "احتفظ بالنقاط" : "Keep scores"}</AhButton></div></div>;
+
+  return <div className="space-y-4"><div className="grid grid-cols-2 gap-2"><Pill tone={turn === "player1" ? "gold" : "muted"}>{playerName(state, "player1")}: {scores.player1}</Pill><Pill tone={turn === "player2" ? "gold" : "muted"}>{playerName(state, "player2")}: {scores.player2}</Pill></div>{lastResult ? <Panel className="text-center"><p className="font-bold">{lastResult.matched ? (lang === "ar" ? `تطابق! +${lastResult.points} نقطة` : `Match! +${lastResult.points} points`) : (lang === "ar" ? "لا يوجد تطابق — انتقل الدور" : "No match — turn passed")}</p>{lastResult.turnKept ? <p className="text-xs font-semibold text-success">{lang === "ar" ? "قوة Command أبقت الدور" : "Command power kept the turn"}</p> : null}</Panel> : null}<Panel className="space-y-3"><div className="flex items-center justify-between"><h2 className="font-bold">{playerName(state, turn)}</h2><p className="text-xs text-muted-foreground">{revealed.length === 0 ? (lang === "ar" ? "اكشف بطاقة" : "Reveal a card") : revealed.length === 1 ? (lang === "ar" ? "اكشف بطاقة ثانية" : "Reveal a second card") : (lang === "ar" ? "البطاقتان مكشوفتان" : "Two cards revealed")}</p></div><div className="grid grid-cols-4 gap-2">{board.map((card) => <LocalMemoryCardFace key={card.slot} card={card} visible={revealed.includes(card.slot) || matchedSlots.includes(card.slot)} matched={matchedSlots.includes(card.slot)} lang={lang} onFlip={() => flip(card.slot)} />)}</div></Panel>{revealed.length === 2 ? <AhButton block onClick={resolve}>{lang === "ar" ? "تحقق من التطابق" : "Resolve pair"}</AhButton> : null}<p className="text-center text-xs text-muted-foreground">{lang === "ar" ? "المحتوى من اختياراتكم المشتركة فقط؛ كل مكافأة اقتراح وليست موافقة على التنفيذ." : "Content comes only from mutual choices; every reward is a suggestion, not execution consent."}</p></div>;
+}
+
+function LocalMemoryCardFace({ card, visible, matched, lang, onFlip }: { card: LocalMemoryCard; visible: boolean; matched: boolean; lang: Lang; onFlip: () => void }) {
+  const emoji = card.kind === "command" ? "📜" : card.kind === "fire" ? "🔥" : card.kind === "love" ? "❤️" : "🔄";
+  return <button type="button" disabled={visible} onClick={onFlip} className={(matched ? "border-success/35 bg-success/5 opacity-75" : visible ? "border-primary bg-primary/5" : "border-border bg-card") + " flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border p-1"}>{!visible ? <span className="text-2xl">🌙</span> : card.kind === "position" && card.position?.imageUrl ? <img src={card.position.imageUrl} alt={itemText(card.position, lang)} className="h-full w-full rounded-lg object-contain" /> : <div className="text-center"><span className="text-2xl">{emoji}</span><span className="block text-[9px] font-bold">{card.kind}</span></div>}</button>;
+}
