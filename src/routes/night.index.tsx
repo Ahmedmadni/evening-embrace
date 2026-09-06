@@ -224,6 +224,14 @@ function NightHub() {
         : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
       Icon: Link2,
     },
+    {
+      gameId: "the_vault",
+      title: lang === "ar" ? "الخزنة" : "The Vault",
+      body: lang === "ar"
+        ? "افتحوا ثلاثة أقفال تعاونية: شفرة مشتركة، نرد، ثم مفتاح سري متطابق."
+        : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
+      Icon: LockKeyhole,
+    },
   ];
 
   const chooseCardMode = (mode: CardNightMode) => {
