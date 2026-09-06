@@ -249,7 +249,7 @@ declare
   st jsonb := p_state;
 begin
   select (payload->>'bid')::integer into p1_bid
-  from public.remote_night_game_secret_choices_v2
+  from public.remote_night_game_secret_choices_v2 c
   where session_id=p_session_id and game_id='secret_auction' and c.choice_key=v_choice_key and owner_slot='player1';
   select (payload->>'bid')::integer into p2_bid
   from public.remote_night_game_secret_choices_v2 c
