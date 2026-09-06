@@ -8,6 +8,7 @@ import {
   Handshake,
   LayoutGrid,
   Layers3,
+  Link2,
   LockKeyhole,
   MessageCircleQuestion,
   MoonStar,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R17";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R18";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
@@ -30,11 +31,12 @@ import {
   SECRET_SEQUENCE_GAME_ID,
   SECRET_AUCTION_GAME_ID,
   THE_DEAL_GAME_ID,
+  CHAIN_REACTION_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal";
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal" | "chain_reaction";
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -57,6 +59,7 @@ const GAMES: Array<{
   { id: INTIMACY_SYNC_GAME_ID, icon: Radio, ar: "تزامن الحميمية", en: "Intimacy Sync", descAr: "5 جولات متزامنة: اختيارات سرية خلال 15 ثانية وكشف معًا.", descEn: "Five synchronized rounds with 15-second private choices and simultaneous reveals." },
   { id: SECRET_AUCTION_GAME_ID, icon: Gavel, ar: "المزاد السري", en: "Secret Auction", descAr: "5 جولات بمزايدات سرية و100 رقاقة لكل طرف؛ No Bid متاح دائمًا.", descEn: "Five private-bid rounds with 100 chips each and an always-available No Bid." },
   { id: THE_DEAL_GAME_ID, icon: Handshake, ar: "الصفقة", en: "The Deal", descAr: "5 بطاقات سرية لكل طرف: اعرضوا القيم فقط، وفاوضوا على التبديل عبر 5 جولات.", descEn: "Five private cards each: reveal values only and negotiate swaps across five rounds." },
+  { id: CHAIN_REACTION_GAME_ID, icon: Link2, ar: "سلسلة التفاعل", en: "Chain Reaction", descAr: "ابنوا سلسلة تعاونية، وارفعوا المعامل ثم اختاروا سرًا Cash Out أو Continue.", descEn: "Build a cooperative combo, raise the multiplier, then privately choose Cash Out or Continue." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
