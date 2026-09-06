@@ -13,6 +13,7 @@ export type GameHelpId =
   | "midnight_draft"
   | "intimacy_sync"
   | "secret_auction"
+  | "the_deal"
   | "lucky"
   | "scratch";
 
@@ -287,6 +288,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "الفوز بالبطاقة اقتراح فقط وليست موافقة على تنفيذها؛ Accept / Change / Soft Pass تظل متاحة.",
     noteEn: "Winning a card is only a suggestion, never consent to execute it; Accept / Change / Soft Pass remain available.",
+  },
+  the_deal: {
+    titleAr: "الصفقة",
+    titleEn: "The Deal",
+    goalAr: "تفاوضوا على مجموعتين من خمس بطاقات سرية عبر خمس جولات، مع كشف القيم فقط حتى النهاية.",
+    goalEn: "Negotiate two private five-card collections across five rounds while exposing values only until the end.",
+    stepsAr: [
+      "يستلم كل طرف خمس بطاقات سرية من المحتوى المؤهل حسب اختياراتكم المشتركة.",
+      "في كل جولة يعرض كل طرف بطاقة مقلوبة؛ لا يظهر للطرفين إلا قيمة كل عرض.",
+      "يختار كل طرف سرًا قبول أو تغيير أو تمرير هادئ. التبديل يحدث فقط عند قبول الطرفين.",
+      "التغيير متاح مرة واحدة في الجولة، والتمرير لا يخصم نقاطًا ولا يكشف سبب القرار.",
+      "بعد خمس جولات تُكشف المجموعتان معًا؛ جمع ثلاثة أنواع أو أكثر يمنح 15 نقطة تنوع.",
+    ],
+    stepsEn: [
+      "Each partner receives five private cards drawn only from mutually eligible content.",
+      "Each round, both offer one card face down; only the two values become visible.",
+      "Each privately chooses Accept, Change, or Soft Pass. A swap requires two Accepts.",
+      "Change is available once per round; Soft Pass has no penalty and no decision reason is exposed.",
+      "After five rounds, both collections reveal together; three or more types earn a 15-point diversity bonus.",
+    ],
+    noteAr: "كل بطاقة ونتيجة اقتراح فقط وليست موافقة على التنفيذ؛ يمكن التوقف أو تغيير القرار بدون عقوبة.",
+    noteEn: "Every card and result is only a suggestion, never execution consent; either partner may stop or change without penalty.",
   },
   lucky: {
     titleAr: "الحظ",

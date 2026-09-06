@@ -19,6 +19,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   midnight_draft: { ar: "اختيارات منتصف الليل", en: "Midnight Draft", minimum: 6 },
   intimacy_sync: { ar: "تناغم القرب", en: "Intimacy Sync", minimum: 2 },
   secret_auction: { ar: "المزاد السري", en: "Secret Auction", minimum: 1 },
+  the_deal: { ar: "الصفقة", en: "The Deal", minimum: 10 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -101,12 +102,13 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
 }) {
   const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
   const meta = GAME_META[gameId];
+  const playablePool = gameId === "the_deal" ? pool.filter((item) => item.kind !== "private_card") : pool;
 
   return (
     <div className="space-y-4">
       <GameHeader helpGameId={gameId} title={lang === "ar" ? meta.ar : meta.en} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={onExit} />
       <ConsentNotice lang={lang} />
-      {pool.length < meta.minimum ? (
+      {playablePool.length < meta.minimum ? (
         <EmptyState
           emoji="🃏"
           title={lang === "ar" ? "محتاجين اختيارات مشتركة أكتر" : "More mutual choices needed"}
@@ -114,13 +116,15 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
           action={<AhButton onClick={onExit}>{lang === "ar" ? "رجوع للألعاب" : "Back to games"}</AhButton>}
         />
       ) : gameId === "secret_sequence" ? (
-        <SecretSequence pool={pool} state={appState} lang={lang} />
+        <SecretSequence pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "midnight_draft" ? (
-        <MidnightDraft pool={pool} state={appState} lang={lang} />
+        <MidnightDraft pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "intimacy_sync" ? (
-        <IntimacySync pool={pool} state={appState} lang={lang} />
+        <IntimacySync pool={playablePool} state={appState} lang={lang} />
+      ) : gameId === "secret_auction" ? (
+        <LocalSecretAuction pool={playablePool} state={appState} lang={lang} />
       ) : (
-        <LocalSecretAuction pool={pool} state={appState} lang={lang} />
+        <LocalTheDeal pool={playablePool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -359,4 +363,74 @@ function LocalBidControl({ balance, lang, onLock }: { balance: number; lang: Lan
       <AhButton block onClick={() => onLock(bid)}>{bid === 0 ? (lang === "ar" ? "No Bid — قفل" : "Lock No Bid") : (lang === "ar" ? "اقفل المزايدة" : "Lock bid")}</AhButton>
     </Panel>
   );
+}
+
+type LocalDealPhase = "p1_offer" | "handoff_offer" | "p2_offer" | "values" | "p1_decision" | "handoff_decision" | "p2_decision" | "result" | "done";
+
+function LocalTheDeal({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const [dealt] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind !== "private_card")).slice(0, 10));
+  const [hand1, setHand1] = useState(() => dealt.slice(0, 5));
+  const [hand2, setHand2] = useState(() => dealt.slice(5, 10));
+  const [round, setRound] = useState(1);
+  const [phase, setPhase] = useState<LocalDealPhase>("p1_offer");
+  const [offer1, setOffer1] = useState<LocalSharedItem | null>(null);
+  const [offer2, setOffer2] = useState<LocalSharedItem | null>(null);
+  const [decision1, setDecision1] = useState<ConsentOutcome | null>(null);
+  const [decision2, setDecision2] = useState<ConsentOutcome | null>(null);
+  const [changeUsed, setChangeUsed] = useState(false);
+  const p1 = playerName(state, "player1");
+  const p2 = playerName(state, "player2");
+  const changed = !changeUsed && (decision1 === "change" || decision2 === "change");
+  const swapped = decision1 === "accept" && decision2 === "accept";
+
+  if (phase === "handoff_offer") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_offer")} />;
+  if (phase === "handoff_decision") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_decision")} />;
+  if (phase === "done") {
+    const score = (hand: LocalSharedItem[]) => {
+      const base = hand.reduce((sum, item) => sum + item.value, 0);
+      const diversityBonus = new Set(hand.map((item) => item.kind)).size >= 3 ? 15 : 0;
+      return { base, diversityBonus, total: base + diversityBonus };
+    };
+    const score1 = score(hand1); const score2 = score(hand2);
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary" /><h2 className="text-h2">{lang === "ar" ? "الكشف المتزامن للمجموعتين" : "Both collections revealed together"}</h2><p className="font-bold text-primary">{score1.total === score2.total ? (lang === "ar" ? "تعادل" : "Tie") : score1.total > score2.total ? `${p1} ${lang === "ar" ? "كسب" : "wins"}` : `${p2} ${lang === "ar" ? "كسب" : "wins"}`}</p><p className="text-xs text-muted-foreground">{lang === "ar" ? "مكافأة تنوع 15 نقطة عند جمع 3 أنواع أو أكثر." : "A collection with three or more types earns a 15-point diversity bonus."}</p></Panel><DealCollection title={p1} hand={hand1} total={score1.total} bonus={score1.diversityBonus} lang={lang} /><DealCollection title={p2} hand={hand2} total={score2.total} bonus={score2.diversityBonus} lang={lang} /></div>;
+  }
+  if (phase === "p1_offer" || phase === "p2_offer") {
+    const slot: PlayerSlot = phase === "p1_offer" ? "player1" : "player2";
+    const hand = slot === "player1" ? hand1 : hand2;
+    const choose = (item: LocalSharedItem) => {
+      if (slot === "player1") { setOffer1(item); setPhase("handoff_offer"); }
+      else { setOffer2(item); setPhase("values"); }
+    };
+    return <div className="space-y-4"><Panel><Pill tone="gold">{lang === "ar" ? `جولة ${round} من 5` : `Round ${round} of 5`}</Pill><h2 className="mt-2 text-h3">{playerName(state, slot)}</h2><p className="mt-1 text-xs text-muted-foreground">{lang === "ar" ? "اختار بطاقة من مجموعتك سرًا. شريكك سيشوف قيمتها فقط." : "Privately offer one card. Your partner will see its value only."}</p></Panel>{hand.map((item) => <div key={item.key} className="relative"><ItemCard item={item} lang={lang} onClick={() => choose(item)} /><span className="absolute end-3 top-3 rounded-full bg-primary px-2 py-1 text-xs font-black text-primary-foreground">{item.value}</span></div>)}</div>;
+  }
+  if (phase === "values") {
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><h2 className="text-h2">{lang === "ar" ? "القيم فقط — النوع والمحتوى مخفيان" : "Values only — type and content stay hidden"}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{p1}: {offer1?.value ?? 0}</Pill><Pill tone="gold">{p2}: {offer2?.value ?? 0}</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "التبديل يحتاج قبول الطرفين. التغيير مرة واحدة في الجولة، والتمرير بلا عقوبة." : "A swap needs two Accepts. Change is once per round, and Soft Pass has no penalty."}</p></Panel><AhButton block onClick={() => setPhase("p1_decision")}>{lang === "ar" ? `قرار ${p1} السري` : `${p1}'s private decision`}</AhButton></div>;
+  }
+  if (phase === "p1_decision" || phase === "p2_decision") {
+    const slot: PlayerSlot = phase === "p1_decision" ? "player1" : "player2";
+    const choose = (decision: ConsentOutcome) => {
+      if (slot === "player1") { setDecision1(decision); setPhase("handoff_decision"); }
+      else { setDecision2(decision); setPhase("result"); }
+    };
+    return <div className="space-y-4"><Panel className="space-y-2 text-center"><EyeOff className="mx-auto size-8 text-primary" /><h2 className="text-h3">{playerName(state, slot)}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "قرارك سري ولا يظهر إلا كحصيلة مشتركة بعد قرار الطرفين." : "Your decision stays private and only the joint result appears after both decide."}</p></Panel><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => choose("accept")}>{lang === "ar" ? "قبول" : "Accept"}</AhButton><AhButton size="sm" variant="outline" disabled={changeUsed} onClick={() => choose("change")}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => choose("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div></div>;
+  }
+
+  const advance = () => {
+    if (changed) {
+      setChangeUsed(true); setOffer1(null); setOffer2(null); setDecision1(null); setDecision2(null); setPhase("p1_offer"); return;
+    }
+    let next1 = hand1; let next2 = hand2;
+    if (swapped && offer1 && offer2) {
+      next1 = hand1.map((item) => item.key === offer1.key ? offer2 : item);
+      next2 = hand2.map((item) => item.key === offer2.key ? offer1 : item);
+      setHand1(next1); setHand2(next2);
+    }
+    if (round >= 5) { setPhase("done"); return; }
+    setRound((value) => value + 1); setOffer1(null); setOffer2(null); setDecision1(null); setDecision2(null); setChangeUsed(false); setPhase("p1_offer");
+  };
+  return <div className="space-y-4"><Panel className="space-y-3 text-center"><h2 className="text-h2">{changed ? (lang === "ar" ? "إعادة العرض — بلا كشف أو عقوبة" : "New offers — no reveal or penalty") : swapped ? (lang === "ar" ? "تمت الصفقة" : "Deal accepted") : (lang === "ar" ? "لا تبديل — بدون عقوبة" : "No swap — no penalty")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{p1}: {offer1?.value ?? 0}</Pill><Pill tone="gold">{p2}: {offer2?.value ?? 0}</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "هويات البطاقات تظل سرية حتى نهاية الجولة الخامسة، ولا يتم استنتاج سبب الرفض أو التغيير." : "Card identities stay secret until round five ends; no rejection or change reason is inferred."}</p></Panel><AhButton block onClick={advance}>{changed ? (lang === "ar" ? "اختاروا عرضين جديدين" : "Choose new offers") : round >= 5 ? (lang === "ar" ? "اكشفوا المجموعتين" : "Reveal both collections") : (lang === "ar" ? "الجولة التالية" : "Next round")}</AhButton></div>;
+}
+
+function DealCollection({ title, hand, total, bonus, lang }: { title: string; hand: LocalSharedItem[]; total: number; bonus: number; lang: Lang }) {
+  return <div className="space-y-3"><Panel className="flex items-center justify-between"><h3 className="font-bold">{title}</h3><p className="text-xl font-black text-primary">{total}</p></Panel>{hand.map((item, index) => <div key={`${item.key}:${index}`} className="relative"><ItemCard item={item} lang={lang} /><span className="absolute end-3 top-3 rounded-full bg-primary px-2 py-1 text-xs font-black text-primary-foreground">{item.value}</span></div>)}{bonus ? <p className="text-center text-xs font-semibold text-success">+15 {lang === "ar" ? "تنوع" : "diversity"}</p> : null}</div>;
 }
