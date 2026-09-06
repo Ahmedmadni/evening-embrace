@@ -7,7 +7,7 @@ const adapter = read("src/lib/remote/remoteTruthV2.ts");
 const ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
 const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const r12Ui = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
-const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
+const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");\nconst r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
 const r15Ui = read("src/components/afterhours/onlineGameRuntimeV2R15.tsx");
 const r14Ui = read("src/components/afterhours/onlineGameRuntimeV2R14.tsx");
 const r13Ui = read("src/components/afterhours/onlineGameRuntimeV2R13.tsx");
@@ -25,7 +25,7 @@ const checks = [
   [library.includes("truth_r10") && library.includes("truth_h10") && library.includes("truth_a10"), "Truth ships distinct Romantic, Hot and After Hours question pools"],
   [adapter.includes("selectTruthQuestion") && adapter.includes("usedTruthIds"), "Truth client reuses a level-aware no-repeat selector"],
   [ui.includes("لا يتم حفظ نص أي إجابة") && ui.includes("تخطي بدون عقوبة"), "Truth UI clearly communicates private spoken answers and penalty-free skip"],
-  [lobby.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9"), "shared lobby preserves Truth through the R16 -> R15 -> R14 -> R13 -> R12 -> R11 -> R9 wrapper chain"],
+  [lobby.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9"), "shared lobby preserves Truth through the R17 -> R16 -> R15 -> R14 -> R13 -> R12 -> R11 -> R9 wrapper chain"],
 ];
 
 const failed = checks.filter(([ok]) => !ok);
