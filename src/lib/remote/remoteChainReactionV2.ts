@@ -17,6 +17,7 @@ export type ChainModule = {
   intensity?: string | undefined;
   ownerSlot?: ChainSlot | undefined;
   target?: number | undefined;
+  options?: number[] | undefined;
 };
 export type ChainRuntime = {
   sessionId: string;
@@ -53,6 +54,8 @@ export function normalizeChainModule(value: unknown): ChainModule | null {
     intensity: typeof raw["intensity"] === "string" ? raw["intensity"] : undefined,
     ownerSlot: owner === "player1" || owner === "player2" ? owner : undefined,
     target: typeof raw["target"] === "number" ? raw["target"] : undefined,
+    options: Array.isArray(raw["options"])
+      ? raw["options"].filter((item): item is number => typeof item === "number" && Number.isInteger(item)) : undefined,
   };
 }
 
@@ -110,11 +113,12 @@ export function startRemoteChainReactionV2(sessionId: string, expectedSessionRev
   });
 }
 
-export function voteRemoteChainModuleV2(runtime: ChainRuntime, decision: ChainModuleDecision) {
+export function voteRemoteChainModuleV2(runtime: ChainRuntime, decision: ChainModuleDecision, positionId?: number) {
   return runtimeRpc("remote_chain_reaction_module_vote_v2", {
     p_session_id: runtime.sessionId,
     p_expected_runtime_revision: runtime.runtimeRevision,
     p_decision: decision,
+    p_position_id: decision === "accept" ? positionId ?? null : null,
   });
 }
 
