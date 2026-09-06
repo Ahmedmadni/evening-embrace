@@ -7,6 +7,7 @@ const ui = read("src/components/afterhours/onlineGameRuntimeV2R8B.tsx");
 const r9Ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
 const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const r12Ui = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
+const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
