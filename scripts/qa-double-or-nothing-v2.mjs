@@ -23,7 +23,7 @@ const checks = [
   [sql.includes("revealed_at=coalesce(revealed_at,now())") && sql.includes("'modifierP1',modifier_p1") && sql.includes("'modifierP2',modifier_p2"), "modifiers reveal only after both final roll decisions"],
   [sql.includes("jsonb_array_length(saved.position_ids)>=match_number") && sql.includes("'{finalPool}'") && sql.includes("'winnerSlot',winner_slot"), "a match winner alone adds the next eligible Position reward"],
   [sql.includes("'executionConsent',false") && sql.includes("'passPenalty',0"), "outcome never implies consent or pass penalty"],
-  [sql.includes("'double_or_nothing')") && sql.includes("raise exception 'use specialized game rpc'"), "generic secret RPCs cannot bypass specialized validation"],
+  [sql.includes("'midnight_memory','double_or_nothing'") && sql.includes("raise exception 'use specialized game rpc'"), "generic secret RPCs cannot bypass specialized validation"],
   [client.includes("get_remote_double_or_nothing_modifier_status_v2") && client.includes("remote_double_or_nothing_submit_modifier_v2") && client.includes("remote_double_or_nothing_reroll_v2"), "client uses dedicated status and action RPCs"],
   [ui.includes("Dice3D") && ui.includes("Keep · Save token") && ui.includes("Reroll · Spend token") && ui.includes("Final Reward Pool"), "remote UI exposes the approved dice and reward loop"],
   [lobby.includes("DOUBLE_OR_NOTHING_GAME_ID") && lobbyUi.includes("Double or Nothing") && lobbyUi.includes("onlineGameRuntimeV2R20") && ui.includes("onlineGameRuntimeV2R19") && r19.includes("onlineGameRuntimeV2R18"), "R20 is exposed through the additive wrapper chain"],
