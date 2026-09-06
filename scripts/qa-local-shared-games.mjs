@@ -12,7 +12,7 @@ const hub = read("src/routes/night.index.tsx");
 const runtime = read("src/components/afterhours/localSharedGameNight.tsx");
 const pool = read("src/lib/game/localSharedGames.ts");
 
-for (const gameId of ["secret_sequence", "midnight_draft", "intimacy_sync", "secret_auction", "the_deal", "chain_reaction", "midnight_memory", "double_or_nothing"]) {
+for (const gameId of ["secret_sequence", "midnight_draft", "intimacy_sync", "secret_auction", "the_deal", "chain_reaction", "midnight_memory", "double_or_nothing", "crossroads"]) {
   expect(hub, gameId, `${gameId} must be visible in the local night hub`);
   expect(runtime, gameId, `${gameId} must have a local runtime`);
 }
@@ -36,6 +36,9 @@ expect(runtime, "LocalMidnightMemory", "Midnight Memory must have a local 4x4 ru
 expect(runtime, "completeAfterPower", "Midnight Memory Swap must remain an optional power even on the final pair");
 expect(runtime, "Final Reward Pool", "matched Position cards must move to the final suggestion pool");
 expect(runtime, "LocalDoubleOrNothing", "Double or Nothing must have a local pass-the-phone runtime");
+expect(runtime, "LocalCrossroads", "Crossroads must have a local pass-the-phone runtime");
+expect(runtime, "choice_p1", "Crossroads must begin with a private first-player choice");
+expect(runtime, "لم يتم حفظ أي اختيار فردي", "Crossroads must state its local no-persistence invariant");
 expect(runtime, "modifier_p1", "Double or Nothing modifiers must start behind the privacy handoff");
 expect(runtime, "القيم فقط — النوع والمحتوى مخفيان", "The Deal must expose values without card identities");
 expect(runtime, "decision1 === \"accept\" && decision2 === \"accept\"", "The Deal swaps only after two Accept decisions");
