@@ -4,6 +4,7 @@ const sql=read("supabase/migrations/20260906070000_remote_chain_reaction_v2.sql"
 const client=read("src/lib/remote/remoteChainReactionV2.ts");
 const r19=read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r20Ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
+const r21Ui = read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
 const ui=read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17=read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const lobby=read("src/lib/remote/gameLobby.ts");
@@ -30,7 +31,7 @@ const checks=[
  [client.includes("get_remote_chain_reaction_assets_v2")&&client.includes("remote_chain_reaction_module_vote_v2")&&client.includes("remote_chain_reaction_cashout_vote_v2"),"client uses dedicated privacy-aware RPCs"],
  [ui.includes("اختيارك اتقفل في السر")&&ui.includes("Soft Pass")&&ui.includes("نستنتج سبب القرار"),"remote UI communicates private decisions and ongoing consent"],
  [ui.includes("module.options ?? []")&&ui.includes("لا تدخل السلسلة إلا البطاقة المتطابقة"),"remote UI implements the three-card Position contract"],
- [lobby.includes("CHAIN_REACTION_GAME_ID")&&lobbyUi.includes("سلسلة التفاعل")&&lobbyUi.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19")&&r19.includes("onlineGameRuntimeV2R18")&&ui.includes("onlineGameRuntimeV2R17")&&r17.includes("onlineGameRuntimeV2R16"),"R18 is exposed through the additive wrapper chain"],
+ [lobby.includes("CHAIN_REACTION_GAME_ID")&&lobbyUi.includes("سلسلة التفاعل")&&lobbyUi.includes("onlineGameRuntimeV2R21") && r21Ui.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19")&&r19.includes("onlineGameRuntimeV2R18")&&ui.includes("onlineGameRuntimeV2R17")&&r17.includes("onlineGameRuntimeV2R16"),"R18 is exposed through the additive wrapper chain"],
  [help.includes("chain_reaction:")&&help.includes("Cash Out")&&help.includes("لا يوجد فائز فردي"),"help documents the cooperative cashout rules"],
  [localPool.includes('"chain_reaction"')&&local.includes("LocalChainReaction")&&local.includes("handoff_cashout")&&local.includes("jointBreak")&&local.includes("positionSets"),"local pass-the-phone version preserves private joint decisions and Position matching"],
 ];
