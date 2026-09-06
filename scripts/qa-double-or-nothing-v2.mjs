@@ -5,6 +5,7 @@ const client = read("src/lib/remote/remoteDoubleOrNothingV2.ts");
 const ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
 const r19 = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r21 = read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
+const r22 = read("src/components/afterhours/onlineGameRuntimeV2R22.tsx");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
 const help = read("src/lib/game/gameHelp.ts");
@@ -27,7 +28,7 @@ const checks = [
   [sql.includes("'midnight_memory','double_or_nothing'") && sql.includes("raise exception 'use specialized game rpc'"), "generic secret RPCs cannot bypass specialized validation"],
   [client.includes("get_remote_double_or_nothing_modifier_status_v2") && client.includes("remote_double_or_nothing_submit_modifier_v2") && client.includes("remote_double_or_nothing_reroll_v2"), "client uses dedicated status and action RPCs"],
   [ui.includes("Dice3D") && ui.includes("Keep · Save token") && ui.includes("Reroll · Spend token") && ui.includes("Final Reward Pool"), "remote UI exposes the approved dice and reward loop"],
-  [lobby.includes("DOUBLE_OR_NOTHING_GAME_ID") && lobbyUi.includes("Double or Nothing") && lobbyUi.includes("onlineGameRuntimeV2R21") && r21.includes("onlineGameRuntimeV2R20") && ui.includes("onlineGameRuntimeV2R19") && r19.includes("onlineGameRuntimeV2R18"), "R20 is exposed through the additive wrapper chain"],
+  [lobby.includes("DOUBLE_OR_NOTHING_GAME_ID") && lobbyUi.includes("Double or Nothing") && lobbyUi.includes("onlineGameRuntimeV2R22") && r22.includes("onlineGameRuntimeV2R21") && r21.includes("onlineGameRuntimeV2R20") && ui.includes("onlineGameRuntimeV2R19") && r19.includes("onlineGameRuntimeV2R18"), "R20 is exposed through the additive wrapper chain"],
   [help.includes("double_or_nothing:") && help.includes("Attack أو Defend") && help.includes("Risk") && help.includes("Soft Pass"), "help documents strategy and consent behavior"],
   [localPool.includes('"double_or_nothing"') && local.includes("LocalDoubleOrNothing") && local.includes("modifier_p1") && local.includes("Final Reward Pool"), "local pass-the-phone runtime preserves secret modifiers and rewards"],
 ];
