@@ -227,6 +227,35 @@ export type Database = {
           },
         ]
       }
+      remote_intimacy_sync_pools_v2: {
+        Row: {
+          created_at: string
+          items: Json
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          items: Json
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          items?: Json
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_intimacy_sync_pools_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       remote_night_command_prep: {
         Row: {
           player_slot: string
@@ -1002,6 +1031,67 @@ export type Database = {
           },
         ]
       }
+      remote_secret_auction_pools_v2: {
+        Row: {
+          created_at: string
+          items: Json
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          items: Json
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          items?: Json
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_secret_auction_pools_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      remote_the_deal_hands_v2: {
+        Row: {
+          created_at: string
+          player1_hand: Json
+          player2_hand: Json
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          player1_hand: Json
+          player2_hand: Json
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          player1_hand?: Json
+          player2_hand?: Json
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_the_deal_hands_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_command_cards: {
         Row: {
           active: boolean
@@ -1512,6 +1602,14 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: Json
       }
+      get_remote_intimacy_sync_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_midnight_draft_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
       get_remote_night_command_prep: {
         Args: { p_session_id: string }
         Returns: Json
@@ -1521,7 +1619,15 @@ export type Database = {
         Returns: Json
       }
       get_remote_preferences_status: { Args: never; Returns: Json }
+      get_remote_secret_auction_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
       get_remote_secret_sequence_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_the_deal_assets_v2: {
         Args: { p_session_id: string }
         Returns: Json
       }
@@ -1729,6 +1835,26 @@ export type Database = {
         }
         Returns: Json
       }
+      remote_intimacy_sync_advance_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_intimacy_sync_choose_v2: {
+        Args: {
+          p_choice: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_intimacy_sync_resolve_round_v2: {
+        Args: { p_session_id: string; p_state: Json }
+        Returns: Json
+      }
+      remote_intimacy_sync_timeout_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
       remote_know_me_advance_v2: {
         Args: {
           p_expected_runtime_revision: number
@@ -1780,6 +1906,14 @@ export type Database = {
       remote_level_allows_intensity_v2: {
         Args: { p_intensity: number; p_level: string }
         Returns: boolean
+      }
+      remote_midnight_draft_pick_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_item_key: string
+          p_session_id: string
+        }
+        Returns: Json
       }
       remote_mixed_draw_v2: {
         Args: { p_expected_runtime_revision: number; p_session_id: string }
@@ -1853,6 +1987,22 @@ export type Database = {
         Args: { p_question_id: string }
         Returns: string
       }
+      remote_secret_auction_advance_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_secret_auction_bid_v2: {
+        Args: {
+          p_bid: number
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_secret_auction_resolve_round_v2: {
+        Args: { p_session_id: string; p_state: Json }
+        Returns: Json
+      }
       remote_secret_sequence_allowed_kinds_v2: {
         Args: { p_session_id: string }
         Returns: string[]
@@ -1893,6 +2043,27 @@ export type Database = {
         }
         Returns: Json
       }
+      remote_the_deal_advance_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_the_deal_decide_v2: {
+        Args: {
+          p_decision: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_the_deal_offer_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_item_key: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_the_deal_score_v2: { Args: { p_hand: Json }; Returns: Json }
       remote_truth_draw_v2: {
         Args: {
           p_expected_runtime_revision: number
@@ -2069,6 +2240,14 @@ export type Database = {
         }
         Returns: Json
       }
+      start_locked_remote_intimacy_sync_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
       start_locked_remote_know_dare_v2: {
         Args: {
           p_expected_session_revision: number
@@ -2085,7 +2264,31 @@ export type Database = {
         }
         Returns: Json
       }
+      start_locked_remote_midnight_draft_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      start_locked_remote_secret_auction_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
       start_locked_remote_secret_sequence_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      start_locked_remote_the_deal_v2: {
         Args: {
           p_active_position_ids: Json
           p_expected_session_revision: number
