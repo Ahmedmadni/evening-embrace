@@ -47,6 +47,7 @@ jobs:
           node scripts/qa-secret-sequence-v2.mjs
           node scripts/qa-midnight-draft-v2.mjs
           node scripts/qa-intimacy-sync-v2.mjs
+          node scripts/qa-secret-auction-v2.mjs
           node scripts/qa-local-shared-games.mjs
           node scripts/qa-game-help-hold.mjs
           node scripts/qa-local-entry-mode.mjs
