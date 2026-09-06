@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
+import { Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, Link2, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -191,6 +191,14 @@ function NightHub() {
         ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
         : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
       Icon: Handshake,
+    },
+    {
+      gameId: "chain_reaction",
+      title: lang === "ar" ? "سلسلة التفاعل" : "Chain Reaction",
+      body: lang === "ar"
+        ? "ابنوا سلسلة مشتركة وارفعوا المعامل، ثم اختاروا سرًا Cash Out أو Continue."
+        : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
+      Icon: Link2,
     },
   ];
 
