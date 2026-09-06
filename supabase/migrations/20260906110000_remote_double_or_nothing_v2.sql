@@ -334,7 +334,7 @@ declare
   s public.remote_night_sessions_v2; r public.remote_night_game_runtime_v2;
   my_slot text; modifier_key text; locked_count integer;
 begin
-  if p_modifier not in ('attack','defend') then raise exception 'invalid modifier'; end if;
+  if p_modifier is null or p_modifier not in ('attack','defend') then raise exception 'invalid modifier'; end if;
   r:=public.assert_remote_runtime_v2(p_session_id,p_expected_runtime_revision);
   if r.game_id<>'double_or_nothing' or r.status<>'active' then raise exception 'double or nothing not active'; end if;
   if r.state->>'phase'<>'modifier_choice' then raise exception 'modifier choice is closed'; end if;
@@ -372,7 +372,7 @@ declare
   s public.remote_night_sessions_v2; r public.remote_night_game_runtime_v2;
   st jsonb; my_slot text; other_slot text; roll_p1 integer; roll_p2 integer;
 begin
-  if p_stance not in ('risk','safe') then raise exception 'invalid stance'; end if;
+  if p_stance is null or p_stance not in ('risk','safe') then raise exception 'invalid stance'; end if;
   r:=public.assert_remote_runtime_v2(p_session_id,p_expected_runtime_revision);
   if r.game_id<>'double_or_nothing' or r.status<>'active' then raise exception 'double or nothing not active'; end if;
   if r.state->>'phase'<>'stance' then raise exception 'stance choice is closed'; end if;
@@ -412,6 +412,7 @@ declare
   payload_p1 jsonb; payload_p2 jsonb; power_p1 integer; power_p2 integer; damage integer := 0;
   winner_slot text; overall_winner text; position_id integer; final_pool jsonb; modifier_key text; outcome jsonb;
 begin
+  if p_reroll is null then raise exception 'reroll decision required'; end if;
   r:=public.assert_remote_runtime_v2(p_session_id,p_expected_runtime_revision);
   if r.game_id<>'double_or_nothing' or r.status<>'active' then raise exception 'double or nothing not active'; end if;
   if r.state->>'phase'<>'reroll' then raise exception 'reroll choice is closed'; end if;
