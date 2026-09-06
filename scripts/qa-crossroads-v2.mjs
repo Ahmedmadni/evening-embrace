@@ -16,6 +16,7 @@ const checks = [
   [sql.includes("start_locked_remote_crossroads_v2") && sql.includes("l.locked_game<>'crossroads'") && sql.includes("'maxChapters',5"), "joint confirmation starts exactly five chapters"],
   [sql.includes("p_choice not in ('path_a','path_b','soft_pass')") && sql.includes("crossroads choice already locked"), "specialized RPC validates immutable private choices"],
   [sql.includes("get_remote_crossroads_choice_status_v2") && !sql.includes("'myPayload'") && !sql.includes("'partnerPayload'"), "choice status exposes no private payload"],
+  [sql.includes("individual payloads are discarded after resolution") && sql.includes("choice_p1:=p1->>'choice'; choice_p2:=p2->>'choice';") && sql.includes("delete from public.remote_night_game_secret_choices_v2"), "resolved choices are discarded after aggregate computation"],
   [sql.includes("choice_p1='soft_pass' or choice_p2='soft_pass'") && sql.includes("result_kind:='bridge'"), "Soft Pass and mismatch resolve without penalty"],
   [sql.includes("'individualChoicesExposed',false") && sql.includes("'executionConsent',false") && sql.includes("'passPenalty',0"), "outcomes explicitly preserve privacy and consent"],
   [sql.includes("remote_crossroads_change_scene_v2") && sql.includes("delete from public.remote_night_game_secret_choices_v2"), "Change discards pending choices without retaining a reason"],
