@@ -216,6 +216,14 @@ function NightHub() {
         : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
       Icon: Dice5,
     },
+    {
+      gameId: "crossroads",
+      title: lang === "ar" ? "مفترق الطرق" : "Crossroads",
+      body: lang === "ar"
+        ? "5 مفترقات باختيارات سرية؛ التطابق يصنع الطريق والاختلاف يعبر جسرًا آمنًا بلا خسارة."
+        : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
+      Icon: Link2,
+    },
   ];
 
   const chooseCardMode = (mode: CardNightMode) => {
