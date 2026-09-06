@@ -3,7 +3,7 @@ import { DARES, DARE_CATEGORY_PREFERENCE_MAP } from "./dares";
 import { activePositionIds } from "./positionDeck";
 import type { AppState, GameLevel } from "./types";
 
-export type LocalSharedGameId = "secret_sequence" | "midnight_draft" | "intimacy_sync";
+export type LocalSharedGameId = "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction";
 export type LocalSharedItemKind = "position" | "dare" | "command" | "private_card";
 
 export interface LocalSharedItem {
