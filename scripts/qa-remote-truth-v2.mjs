@@ -8,6 +8,7 @@ const ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
 const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const r12Ui = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
 const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
+const r20Ui = read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -28,7 +29,7 @@ const checks = [
   [library.includes("truth_r10") && library.includes("truth_h10") && library.includes("truth_a10"), "Truth ships distinct Romantic, Hot and After Hours question pools"],
   [adapter.includes("selectTruthQuestion") && adapter.includes("usedTruthIds"), "Truth client reuses a level-aware no-repeat selector"],
   [ui.includes("لا يتم حفظ نص أي إجابة") && ui.includes("تخطي بدون عقوبة"), "Truth UI clearly communicates private spoken answers and penalty-free skip"],
-  [lobby.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9"), "shared lobby preserves Truth through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 -> R11 -> R9 wrapper chain"],
+  [lobby.includes("onlineGameRuntimeV2R20") && r20Ui.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9"), "shared lobby preserves Truth through the R18 -> R17 -> R16 -> R15 -> R14 -> R13 -> R12 -> R11 -> R9 wrapper chain"],
 ];
 
 const failed = checks.filter(([ok]) => !ok);
