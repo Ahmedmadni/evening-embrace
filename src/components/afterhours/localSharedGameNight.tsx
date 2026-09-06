@@ -24,6 +24,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   the_deal: { ar: "الصفقة", en: "The Deal", minimum: 10 },
   chain_reaction: { ar: "سلسلة التفاعل", en: "Chain Reaction", minimum: 1 },
   midnight_memory: { ar: "ذاكرة منتصف الليل", en: "Midnight Memory", minimum: 4 },
+  double_or_nothing: { ar: "ضاعف أو لا شيء", en: "Double or Nothing", minimum: 0 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -106,7 +107,7 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
 }) {
   const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
   const meta = GAME_META[gameId];
-  const playablePool = gameId === "the_deal" || gameId === "chain_reaction" || gameId === "midnight_memory" ? pool.filter((item) => item.kind !== "private_card") : pool;
+  const playablePool = gameId === "the_deal" || gameId === "chain_reaction" || gameId === "midnight_memory" || gameId === "double_or_nothing" ? pool.filter((item) => item.kind !== "private_card") : pool;
   const chainHasQuestions = appState.session?.mutual_preference_ids.some((id) => id === "guess_partner" || id === "deep_questions") === true;
   const midnightPositionCount = playablePool.filter((item) => item.kind === "position").length;
   const insufficientPool = gameId === "midnight_memory" ? midnightPositionCount < 4 : gameId === "chain_reaction" ? playablePool.length < 1 && !chainHasQuestions : playablePool.length < meta.minimum;
@@ -134,8 +135,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <LocalTheDeal pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "chain_reaction" ? (
         <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "midnight_memory" ? (
         <LocalMidnightMemory pool={playablePool} state={appState} lang={lang} />
+      ) : (
+        <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -597,4 +600,124 @@ function LocalMidnightMemory({ pool, state, lang }: { pool: LocalSharedItem[]; s
 function LocalMemoryCardFace({ card, visible, matched, lang, onFlip }: { card: LocalMemoryCard; visible: boolean; matched: boolean; lang: Lang; onFlip: () => void }) {
   const emoji = card.kind === "command" ? "📜" : card.kind === "fire" ? "🔥" : card.kind === "love" ? "❤️" : "🔄";
   return <button type="button" disabled={visible} onClick={onFlip} className={(matched ? "border-success/35 bg-success/5 opacity-75" : visible ? "border-primary bg-primary/5" : "border-border bg-card") + " flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border p-1"}>{!visible ? <span className="text-2xl">🌙</span> : card.kind === "position" && card.position?.imageUrl ? <img src={card.position.imageUrl} alt={itemText(card.position, lang)} className="h-full w-full rounded-lg object-contain" /> : <div className="text-center"><span className="text-2xl">{emoji}</span><span className="block text-[9px] font-bold">{card.kind}</span></div>}</button>;
+}
+type LocalDoublePhase = "modifier_p1" | "handoff_modifier" | "modifier_p2" | "stance_p1" | "handoff_stance" | "stance_p2" | "reroll_p1" | "handoff_reroll" | "reroll_p2" | "result" | "done";
+type LocalDoubleModifier = "attack" | "defend";
+type LocalDoubleStance = "risk" | "safe";
+type LocalDoubleResult = {
+  winner: PlayerSlot | null;
+  damage: number;
+  rolls: Record<PlayerSlot, number>;
+  powers: Record<PlayerSlot, number>;
+  modifiers: Record<PlayerSlot, LocalDoubleModifier>;
+  stances: Record<PlayerSlot, LocalDoubleStance>;
+  position: LocalSharedItem | undefined;
+};
+
+function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const [rewardPositions] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 5));
+  const [phase, setPhase] = useState<LocalDoublePhase>("modifier_p1");
+  const [matchNumber, setMatchNumber] = useState(1);
+  const [health, setHealth] = useState<Record<PlayerSlot, number>>({ player1: 12, player2: 12 });
+  const [tokens, setTokens] = useState<Record<PlayerSlot, number>>({ player1: 2, player2: 2 });
+  const [points, setPoints] = useState<Record<PlayerSlot, number>>({ player1: 0, player2: 0 });
+  const [modifiers, setModifiers] = useState<Partial<Record<PlayerSlot, LocalDoubleModifier>>>({});
+  const [stances, setStances] = useState<Partial<Record<PlayerSlot, LocalDoubleStance>>>({});
+  const [rolls, setRolls] = useState<Partial<Record<PlayerSlot, number>>>({});
+  const [lastResult, setLastResult] = useState<LocalDoubleResult | null>(null);
+  const [finalPool, setFinalPool] = useState<LocalSharedItem[]>([]);
+  const [rewardIndex, setRewardIndex] = useState(0);
+  const [rewardChoice, setRewardChoice] = useState<"suggestion" | "soft_pass" | null>(null);
+
+  const rollDie = () => shuffleLocalSharedItems([1, 2, 3, 4, 5, 6])[0] ?? 1;
+  const chooseModifier = (slot: PlayerSlot, modifier: LocalDoubleModifier) => {
+    setModifiers((value) => ({ ...value, [slot]: modifier }));
+    setPhase(slot === "player1" ? "handoff_modifier" : "stance_p1");
+  };
+  const chooseStance = (slot: PlayerSlot, stance: LocalDoubleStance) => {
+    setStances((value) => ({ ...value, [slot]: stance }));
+    if (slot === "player1") setPhase("handoff_stance");
+    else {
+      setRolls({ player1: rollDie(), player2: rollDie() });
+      setPhase("reroll_p1");
+    }
+  };
+  const powerFor = (roll: number, stance: LocalDoubleStance, mine: LocalDoubleModifier, other: LocalDoubleModifier) => {
+    let power = stance === "risk" && roll === 1 ? 0 : roll * (stance === "risk" ? 2 : 1);
+    if (mine === "attack") power += 2;
+    if (other === "defend") power = Math.max(0, power - 2);
+    return power;
+  };
+  const chooseReroll = (slot: PlayerSlot, spend: boolean) => {
+    if (spend && tokens[slot] < 1) return;
+    const finalRolls = {
+      player1: rolls.player1 ?? 1,
+      player2: rolls.player2 ?? 1,
+      [slot]: spend ? rollDie() : (rolls[slot] ?? 1),
+    } as Record<PlayerSlot, number>;
+    setRolls(finalRolls);
+    if (spend) setTokens((value) => ({ ...value, [slot]: value[slot] - 1 }));
+    if (slot === "player1") { setPhase("handoff_reroll"); return; }
+
+    const finalModifiers = modifiers as Record<PlayerSlot, LocalDoubleModifier>;
+    const finalStances = stances as Record<PlayerSlot, LocalDoubleStance>;
+    const powers = {
+      player1: powerFor(finalRolls.player1, finalStances.player1, finalModifiers.player1, finalModifiers.player2),
+      player2: powerFor(finalRolls.player2, finalStances.player2, finalModifiers.player2, finalModifiers.player1),
+    };
+    const winner: PlayerSlot | null = powers.player1 === powers.player2 ? null : powers.player1 > powers.player2 ? "player1" : "player2";
+    const damage = winner ? Math.min(6, Math.max(1, Math.abs(powers.player1 - powers.player2))) : 0;
+    const loser: PlayerSlot | null = winner === "player1" ? "player2" : winner === "player2" ? "player1" : null;
+    const nextHealth = { ...health };
+    const nextPoints = { ...points };
+    if (winner && loser) {
+      nextHealth[loser] = Math.max(0, nextHealth[loser] - damage);
+      nextPoints[winner] += damage;
+    }
+    const position = winner ? rewardPositions[matchNumber - 1] : undefined;
+    if (position) setFinalPool((value) => [...value, position]);
+    setHealth(nextHealth); setPoints(nextPoints);
+    setLastResult({ winner, damage, rolls: finalRolls, powers, modifiers: finalModifiers, stances: finalStances, position });
+    setPhase(nextHealth.player1 === 0 || nextHealth.player2 === 0 || matchNumber >= 5 ? "done" : "result");
+  };
+  const nextMatch = () => {
+    setMatchNumber((value) => value + 1);
+    setModifiers({}); setStances({}); setRolls({}); setLastResult(null);
+    setPhase("modifier_p1");
+  };
+
+  if (phase === "handoff_modifier") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("modifier_p2")} />;
+  if (phase === "handoff_stance") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("stance_p2")} />;
+  if (phase === "handoff_reroll") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("reroll_p2")} />;
+
+  if (phase === "done") {
+    const winner = health.player1 === health.player2
+      ? points.player1 === points.player2 ? null : points.player1 > points.player2 ? "player1" : "player2"
+      : health.player1 > health.player2 ? "player1" : "player2";
+    const activeReward = finalPool[rewardIndex];
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{winner ? `${playerName(state, winner)} ${lang === "ar" ? "فاز" : "wins"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: ❤️ {health.player1} · {points.player1} pts</Pill><Pill tone="gold">{playerName(state, "player2")}: ❤️ {health.player2} · {points.player2} pts</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "الحسم بالصحة ثم النقاط. Final Reward Pool اقتراحات فقط." : "Health, then points, decides the winner. The Final Reward Pool contains suggestions only."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang}/><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "Soft Pass بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "مقبولة كاقتراح فقط؛ التنفيذ يحتاج موافقة جديدة." : "Accepted only as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>Soft Pass</AhButton></div></div> : null}</div>;
+  }
+
+  if ((phase === "modifier_p1" || phase === "modifier_p2")) {
+    const slot: PlayerSlot = phase === "modifier_p1" ? "player1" : "player2";
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><p className="text-4xl">🛡️</p><h2 className="text-h3">{playerName(state, slot)} · {lang === "ar" ? "Modifier سري" : "Private modifier"}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "اختار Attack أو Defend. لن يظهر الاختيار قبل تثبيت الرميات." : "Choose Attack or Defend. It stays hidden until both rolls are final."}</p></Panel><div className="grid grid-cols-2 gap-2"><AhButton onClick={() => chooseModifier(slot, "attack")}>⚔️ Attack</AhButton><AhButton variant="outline" onClick={() => chooseModifier(slot, "defend")}>🛡️ Defend</AhButton></div></div>;
+  }
+
+  if (phase === "stance_p1" || phase === "stance_p2") {
+    const slot: PlayerSlot = phase === "stance_p1" ? "player1" : "player2";
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><p className="text-4xl">🔥</p><h2 className="text-h3">{playerName(state, slot)} · Risk / Safe</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "Risk يضاعف الرمية، لكن رقم 1 يصبح Bust بقوة صفر. Safe يحسب الرقم كما هو." : "Risk doubles the roll, but a one busts to zero power. Safe uses the face value."}</p></Panel><div className="grid grid-cols-2 gap-2"><AhButton onClick={() => chooseStance(slot, "risk")}>Risk ×2</AhButton><AhButton variant="outline" onClick={() => chooseStance(slot, "safe")}>Safe</AhButton></div></div>;
+  }
+
+  if (phase === "reroll_p1" || phase === "reroll_p2") {
+    const slot: PlayerSlot = phase === "reroll_p1" ? "player1" : "player2";
+    return <div className="space-y-4"><DoubleLocalStats state={state} health={health} tokens={tokens} points={points}/><Panel className="space-y-3 text-center"><h2 className="text-h3">{playerName(state, slot)} · {lang === "ar" ? "احتفظ أم أعد الرمية؟" : "Keep or reroll?"}</h2><p className="text-5xl font-black text-primary">🎲 {rolls[slot]}</p><p className="text-xs text-muted-foreground">{lang === "ar" ? "Modifier ما زال سريًا. إعادة الرمية تستهلك Fire Token واحد." : "The modifier is still private. A reroll spends one Fire Token."}</p></Panel><div className="grid grid-cols-2 gap-2"><AhButton variant="gold" onClick={() => chooseReroll(slot, false)}>{lang === "ar" ? "Keep · وفّر Token" : "Keep · Save token"}</AhButton><AhButton disabled={tokens[slot] < 1} onClick={() => chooseReroll(slot, true)}>🔄 {lang === "ar" ? "Reroll · اصرف Token" : "Reroll · Spend token"}</AhButton></div></div>;
+  }
+
+  if (phase === "result" && lastResult) return <div className="space-y-4"><DoubleLocalStats state={state} health={health} tokens={tokens} points={points}/><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-8 text-primary"/><h2 className="text-h3">{lastResult.winner ? `${playerName(state, lastResult.winner)} ${lang === "ar" ? "كسب المواجهة" : "won the match"}` : (lang === "ar" ? "تعادل في المواجهة" : "Match tied")}</h2><p className="text-xs text-muted-foreground">P1: 🎲 {lastResult.rolls.player1} · {lastResult.modifiers.player1} · {lastResult.stances.player1} · ⚡ {lastResult.powers.player1}<br/>P2: 🎲 {lastResult.rolls.player2} · {lastResult.modifiers.player2} · {lastResult.stances.player2} · ⚡ {lastResult.powers.player2}</p><Pill tone="gold">{lang === "ar" ? `الضرر ${lastResult.damage}` : `Damage ${lastResult.damage}`}</Pill>{lastResult.position ? <div className="space-y-2"><ItemCard item={lastResult.position} lang={lang}/><p className="text-xs text-muted-foreground">{lang === "ar" ? "أضيفت كاقتراح فقط إلى Final Reward Pool." : "Added only as a suggestion to the Final Reward Pool."}</p></div> : null}<AhButton block onClick={nextMatch}>{lang === "ar" ? `ابدأ المواجهة ${matchNumber + 1}` : `Start match ${matchNumber + 1}`}</AhButton></Panel></div>;
+
+  return null;
+}
+
+function DoubleLocalStats({ state, health, tokens, points }: { state: AppState; health: Record<PlayerSlot, number>; tokens: Record<PlayerSlot, number>; points: Record<PlayerSlot, number> }) {
+  return <div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: ❤️ {health.player1} · 🔥 {tokens.player1} · {points.player1} pts</Pill><Pill tone="gold">{playerName(state, "player2")}: ❤️ {health.player2} · 🔥 {tokens.player2} · {points.player2} pts</Pill></div>;
 }

@@ -16,6 +16,7 @@ export type GameHelpId =
   | "the_deal"
   | "chain_reaction"
   | "midnight_memory"
+  | "double_or_nothing"
   | "lucky"
   | "scratch";
 
@@ -360,6 +361,30 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "كل المحتوى من الاختيارات المشتركة فقط، والنتيجة أو بطاقة الوضعية ليست موافقة على التنفيذ وتحتاج موافقة جديدة وقتها.",
     noteEn: "All content comes from mutual choices; no result or Position card is execution consent and fresh consent is still required.",
+  },
+  double_or_nothing: {
+    titleAr: "ضاعف أو لا شيء",
+    titleEn: "Double or Nothing",
+    goalAr: "احمِ صحتك واكسب أكبر عدد من المواجهات عبر الموازنة بين المخاطرة والـFire Tokens.",
+    goalEn: "Protect your health and win the matches by balancing risk against your Fire Tokens.",
+    stepsAr: [
+      "تبدأون بـ12 صحة و2 Fire Tokens لكل طرف، وتستمر اللعبة حتى خمس مواجهات أو وصول صحة طرف إلى صفر.",
+      "في كل مواجهة يختار الطرفان Attack أو Defend في السر؛ لا يظهر الـModifier قبل تثبيت الرميتين.",
+      "بعدها يختار كل طرف Risk أو Safe. Risk يضاعف قوة الرمية لكن الرقم 1 يصبح Bust، وSafe يحسب الرقم كما هو.",
+      "السيرفر يرمي النرد للطرفين. اختر Keep لتوفير الـToken أو Reroll لصرف Fire Token واحد وإعادة رميتك.",
+      "بعد اختيار الطرفين تُكشف الـModifiers ويُحسب الهجوم والدفاع والضرر. الفائز بالمواجهة يضيف Position مؤهلة إلى Final Reward Pool إن كانت المكافآت الخاصة متفقًا عليها.",
+      "بعد النهاية يمكن قبول أي Position كاقتراح أو تغييرها أو Soft Pass بلا عقوبة، ويمكن إنهاء اللعبة نفسها في أي وقت.",
+    ],
+    stepsEn: [
+      "Each partner starts with 12 health and two Fire Tokens; play up to five matches or until one health reaches zero.",
+      "Each match starts with a private Attack or Defend modifier; it stays hidden until both rolls are final.",
+      "Each chooses Risk or Safe. Risk doubles roll power but a one busts, while Safe keeps the face value.",
+      "The server rolls for both players. Keep saves the token; Reroll spends one Fire Token on a new roll.",
+      "After both decisions, modifiers reveal and attack, defense, and damage resolve. A match winner adds an eligible Position to the Final Reward Pool when private rewards are mutually enabled.",
+      "At the end, accept any Position as a suggestion, change it, or Soft Pass without penalty; the game itself can end at any time.",
+    ],
+    noteAr: "الـModifier السري وحده خاص حتى الكشف. المحتوى لا يدخل إلا في Reward layer، وكل نتيجة اقتراح وليست موافقة على التنفيذ.",
+    noteEn: "Only the modifier is private until reveal. Content enters only the reward layer, and every result is a suggestion—not execution consent.",
   },
   lucky: {
     titleAr: "الحظ",
