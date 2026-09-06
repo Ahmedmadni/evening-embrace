@@ -18,6 +18,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   secret_sequence: { ar: "التسلسل السري", en: "Secret Sequence", minimum: 3 },
   midnight_draft: { ar: "اختيارات منتصف الليل", en: "Midnight Draft", minimum: 6 },
   intimacy_sync: { ar: "تناغم القرب", en: "Intimacy Sync", minimum: 2 },
+  secret_auction: { ar: "المزاد السري", en: "Secret Auction", minimum: 1 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -116,8 +117,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <SecretSequence pool={pool} state={appState} lang={lang} />
       ) : gameId === "midnight_draft" ? (
         <MidnightDraft pool={pool} state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "intimacy_sync" ? (
         <IntimacySync pool={pool} state={appState} lang={lang} />
+      ) : (
+        <LocalSecretAuction pool={pool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -273,4 +276,87 @@ function IntimacySync({ pool, state, lang }: { pool: LocalSharedItem[]; state: A
     setUsed(nextUsed); setPair(pickLocalPair(pool, nextUsed)); setChoice1(null); setChoice2(null); setRound((value) => value + 1); setPhase("p1");
   };
   return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{matched ? (lang === "ar" ? "تناغم! +20" : "In sync! +20") : (lang === "ar" ? "مفيش تطابق — بدون عقوبة" : "No match — no penalty")}</h2><p className="text-sm text-muted-foreground">{choice1 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player1")}: تمرير هادئ` : `${playerName(state, "player1")}: Soft Pass`) : null}</p><p className="text-sm text-muted-foreground">{choice2 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player2")}: تمرير هادئ` : `${playerName(state, "player2")}: Soft Pass`) : null}</p>{matchedItem ? <p className="text-body">{itemText(matchedItem, lang)}</p> : null}<Pill tone="success">{score + (matched ? 20 : 0)}/100</Pill></Panel><OutcomeButtons lang={lang} onChoose={advance} /></div>;
+}
+type LocalAuctionPhase = "p1" | "handoff_auction" | "p2" | "reveal" | "done";
+
+function LocalSecretAuction({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const [items] = useState(() => shuffleLocalSharedItems(pool).slice(0, 5));
+  const [round, setRound] = useState(0);
+  const [phase, setPhase] = useState<LocalAuctionPhase>("p1");
+  const [bid1, setBid1] = useState(0);
+  const [bid2, setBid2] = useState(0);
+  const [chips, setChips] = useState({ player1: 100, player2: 100 });
+  const [wins, setWins] = useState<Array<{ item: LocalSharedItem; winner: PlayerSlot; bid: number }>>([]);
+  const item = items[round] ?? pool[round % pool.length];
+  const winner: PlayerSlot | null = bid1 > bid2 && bid1 > 0 ? "player1" : bid2 > bid1 && bid2 > 0 ? "player2" : null;
+
+  if (!item) return null;
+  if (phase === "handoff_auction") {
+    return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("p2")} />;
+  }
+  if (phase === "done") {
+    return (
+      <div className="space-y-4">
+        <Panel className="space-y-3 text-center">
+          <Sparkles className="mx-auto size-10 text-primary" />
+          <h2 className="text-h2">{lang === "ar" ? "اكتمل المزاد السري" : "Secret Auction complete"}</h2>
+          <p className="font-bold text-primary">{lang === "ar" ? `الرصيد المتبقي: ${chips.player1} / ${chips.player2}` : `Remaining chips: ${chips.player1} / ${chips.player2}`}</p>
+          <p className="text-xs text-muted-foreground">{lang === "ar" ? "البطاقات الفائزة اقتراحات فقط، وليست موافقة على التنفيذ." : "Winning cards are suggestions only, never execution consent."}</p>
+        </Panel>
+        {wins.length ? wins.map((win, index) => <div key={`${win.item.key}:${index}`} className="space-y-2"><Pill tone="gold">{playerName(state, win.winner)} · {win.bid}</Pill><ItemCard item={win.item} lang={lang} /></div>) : <Panel className="text-center text-sm text-muted-foreground">{lang === "ar" ? "لا توجد بطاقات فائزة — وده تمام تمامًا." : "No winning cards — and that is completely okay."}</Panel>}
+      </div>
+    );
+  }
+  if (phase === "p1" || phase === "p2") {
+    const slot: PlayerSlot = phase === "p1" ? "player1" : "player2";
+    const balance = chips[slot];
+    return (
+      <div className="space-y-4">
+        <Panel className="flex items-center justify-between gap-3">
+          <div><Pill tone="gold">{lang === "ar" ? `جولة ${round + 1} من 5` : `Round ${round + 1} of 5`}</Pill><h2 className="mt-2 text-h3">{playerName(state, slot)}</h2></div>
+          <div className="text-center"><p className="text-2xl font-black text-primary">{balance}</p><p className="text-[10px] text-muted-foreground">{lang === "ar" ? "رقاقة" : "chips"}</p></div>
+        </Panel>
+        <ItemCard item={item} lang={lang} />
+        <LocalBidControl
+          key={`${round}:${slot}`}
+          balance={balance}
+          lang={lang}
+          onLock={(bid) => {
+            if (slot === "player1") { setBid1(bid); setPhase("handoff_auction"); }
+            else { setBid2(bid); setPhase("reveal"); }
+          }}
+        />
+      </div>
+    );
+  }
+
+  const advance = () => {
+    const nextChips = { player1: chips.player1 - bid1, player2: chips.player2 - bid2 };
+    setChips(nextChips);
+    if (winner) setWins((current) => [...current, { item, winner, bid: winner === "player1" ? bid1 : bid2 }]);
+    setBid1(0); setBid2(0);
+    if (round >= 4) setPhase("done"); else { setRound((value) => value + 1); setPhase("p1"); }
+  };
+  return (
+    <div className="space-y-4">
+      <ItemCard item={item} lang={lang} />
+      <Panel className="space-y-3 text-center">
+        <h2 className="text-h2">{winner ? (lang === "ar" ? `${playerName(state, winner)} فاز بالمزاد` : `${playerName(state, winner)} won`) : bid1 === bid2 && bid1 > 0 ? (lang === "ar" ? "تعادل — لا فائز" : "Tie — no winner") : "No Bid"}</h2>
+        <div className="grid grid-cols-2 gap-2 text-sm"><Pill tone={winner === "player1" ? "success" : "muted"}>{playerName(state, "player1")}: {bid1}</Pill><Pill tone={winner === "player2" ? "success" : "muted"}>{playerName(state, "player2")}: {bid2}</Pill></div>
+        <p className="text-xs text-muted-foreground">{lang === "ar" ? "المزايدتان ستُخصمان. الفوز اقتراح فقط." : "Both bids will be spent. Winning is only a suggestion."}</p>
+      </Panel>
+      <OutcomeButtons lang={lang} onChoose={advance} />
+    </div>
+  );
+}
+
+function LocalBidControl({ balance, lang, onLock }: { balance: number; lang: Lang; onLock: (bid: number) => void }) {
+  const [bid, setBid] = useState(0);
+  return (
+    <Panel className="space-y-4">
+      <div className="flex items-center justify-between"><p className="font-bold">{lang === "ar" ? "مزايدتك السرية" : "Your secret bid"}</p><span className="text-2xl font-black text-primary">{bid}</span></div>
+      <input aria-label={lang === "ar" ? "قيمة المزايدة" : "Bid amount"} type="range" min={0} max={balance} step={1} value={bid} onChange={(event) => setBid(Number(event.target.value))} className="w-full accent-primary" />
+      <AhButton block onClick={() => onLock(bid)}>{bid === 0 ? (lang === "ar" ? "No Bid — قفل" : "Lock No Bid") : (lang === "ar" ? "اقفل المزايدة" : "Lock bid")}</AhButton>
+    </Panel>
+  );
 }
