@@ -12,6 +12,7 @@ export type GameHelpId =
   | "secret_sequence"
   | "midnight_draft"
   | "intimacy_sync"
+  | "secret_auction"
   | "lucky"
   | "scratch";
 
@@ -264,6 +265,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "التطابق اقتراح مشترك فقط وليس موافقة مسبقة؛ Accept / Change / Soft Pass تظل متاحة.",
     noteEn: "A match is only a shared suggestion, never advance consent; Accept / Change / Soft Pass remain available.",
+  },
+  secret_auction: {
+    titleAr: "المزاد السري",
+    titleEn: "Secret Auction",
+    goalAr: "استخدموا 100 رقاقة لكل طرف للمزايدة سرًا على خمس بطاقات مؤهلة من اختياراتكم المشتركة.",
+    goalEn: "Use 100 chips each to bid privately across five mutually eligible cards.",
+    stepsAr: [
+      "يظهر للطرفين نفس العنصر المؤهل حسب المستوى والاختيارات المشتركة.",
+      "كل طرف يحدد مزايدته في السر من رصيده الحالي، أو يختار No Bid بقيمة صفر.",
+      "لا تظهر القيم حتى يقفل الطرفان؛ بعدها تُكشف المزايدتان معًا ويفوز العرض الأعلى.",
+      "كل مزايدة مقفلة تُخصم، والتعادل لا يمنح البطاقة لأي طرف.",
+      "بعد خمس جولات تظهر البطاقات الفائزة والرصيد المتبقي.",
+    ],
+    stepsEn: [
+      "Both partners see the same item allowed by the shared level and mutual choices.",
+      "Each privately bids from their current balance, or chooses a zero-value No Bid.",
+      "Amounts stay hidden until both lock, then reveal together and the higher bid wins.",
+      "Every locked bid is spent, and a tie awards the card to neither player.",
+      "After five rounds, winning cards and remaining balances are shown.",
+    ],
+    noteAr: "الفوز بالبطاقة اقتراح فقط وليست موافقة على تنفيذها؛ Accept / Change / Soft Pass تظل متاحة.",
+    noteEn: "Winning a card is only a suggestion, never consent to execute it; Accept / Change / Soft Pass remain available.",
   },
   lucky: {
     titleAr: "الحظ",
