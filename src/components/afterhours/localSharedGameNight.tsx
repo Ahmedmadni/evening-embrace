@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Clock3, EyeOff, Hand, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Clock3, EyeOff, Hand, ShieldCheck, Sparkles, Unlink } from "lucide-react";
 import { AhButton, EmptyState, Panel, Pill, SelectableCard } from "./base";
 import { GameHeader } from "./nav";
 import {
@@ -8,7 +8,9 @@ import {
   shuffleLocalSharedItems,
   type LocalSharedGameId,
   type LocalSharedItem,
+  type LocalSharedItemKind,
 } from "@/lib/game/localSharedGames";
+import { QUESTIONS } from "@/lib/game/questions";
 import type { AppState, PlayerSlot } from "@/lib/game/types";
 
 type Lang = "ar" | "en";
@@ -20,6 +22,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   intimacy_sync: { ar: "تناغم القرب", en: "Intimacy Sync", minimum: 2 },
   secret_auction: { ar: "المزاد السري", en: "Secret Auction", minimum: 1 },
   the_deal: { ar: "الصفقة", en: "The Deal", minimum: 10 },
+  chain_reaction: { ar: "سلسلة التفاعل", en: "Chain Reaction", minimum: 1 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -102,13 +105,15 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
 }) {
   const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
   const meta = GAME_META[gameId];
-  const playablePool = gameId === "the_deal" ? pool.filter((item) => item.kind !== "private_card") : pool;
+  const playablePool = gameId === "the_deal" || gameId === "chain_reaction" ? pool.filter((item) => item.kind !== "private_card") : pool;
+  const chainHasQuestions = appState.session?.mutual_preference_ids.some((id) => id === "guess_partner" || id === "deep_questions") === true;
+  const insufficientPool = gameId === "chain_reaction" ? playablePool.length < 1 && !chainHasQuestions : playablePool.length < meta.minimum;
 
   return (
     <div className="space-y-4">
       <GameHeader helpGameId={gameId} title={lang === "ar" ? meta.ar : meta.en} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={onExit} />
       <ConsentNotice lang={lang} />
-      {playablePool.length < meta.minimum ? (
+      {insufficientPool ? (
         <EmptyState
           emoji="🃏"
           title={lang === "ar" ? "محتاجين اختيارات مشتركة أكتر" : "More mutual choices needed"}
@@ -123,8 +128,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <IntimacySync pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "secret_auction" ? (
         <LocalSecretAuction pool={playablePool} state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "the_deal" ? (
         <LocalTheDeal pool={playablePool} state={appState} lang={lang} />
+      ) : (
+        <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -434,3 +441,71 @@ function LocalTheDeal({ pool, state, lang }: { pool: LocalSharedItem[]; state: A
 function DealCollection({ title, hand, total, bonus, lang }: { title: string; hand: LocalSharedItem[]; total: number; bonus: number; lang: Lang }) {
   return <div className="space-y-3"><Panel className="flex items-center justify-between"><h3 className="font-bold">{title}</h3><p className="text-xl font-black text-primary">{total}</p></Panel>{hand.map((item, index) => <div key={`${item.key}:${index}`} className="relative"><ItemCard item={item} lang={lang} /><span className="absolute end-3 top-3 rounded-full bg-primary px-2 py-1 text-xs font-black text-primary-foreground">{item.value}</span></div>)}{bonus ? <p className="text-center text-xs font-semibold text-success">+15 {lang === "ar" ? "تنوع" : "diversity"}</p> : null}</div>;
 }
+
+type LocalChainPhase = "p1_module" | "handoff_module" | "p2_module" | "module_result" | "p1_cashout" | "handoff_cashout" | "p2_cashout" | "cashout_result" | "done";
+type LocalCashout = { choice: "continue" | "cash_out" | "break_chain"; nextKind?: LocalSharedItemKind };
+
+function LocalChainReaction({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const modules = useMemo(() => {
+    const max = state.session?.game_level === "after_hours" ? 3 : state.session?.game_level === "hot" ? 2 : 1;
+    const allowQuestions = state.session?.mutual_preference_ids.some((id) => id === "guess_partner" || id === "deep_questions") === true;
+    const questions: LocalSharedItem[] = QUESTIONS.filter((q) => allowQuestions && q.enabled && q.intensity <= max).map((q) => ({
+      key: `know_me:${q.id}`, id: q.id, kind: "know_me", textAr: q.promptAr, textEn: q.promptEn, value: 20,
+    }));
+    const dice: LocalSharedItem = { key: "dice:shared", id: "shared", kind: "dice", textAr: "ارموا النرد: النجاح من 3 فأعلى", textEn: "Roll the die: 3 or higher succeeds", value: 20 };
+    return shuffleLocalSharedItems([...pool.filter((item) => item.kind !== "private_card"), ...questions, dice]);
+  }, [pool, state.session?.game_level, state.session?.mutual_preference_ids]);
+  const [phase, setPhase] = useState<LocalChainPhase>("p1_module");
+  const [current, setCurrent] = useState<LocalSharedItem>(() => modules.find((item) => item.kind === "know_me") ?? modules[0] as LocalSharedItem);
+  const [module1, setModule1] = useState<ConsentOutcome | null>(null);
+  const [module2, setModule2] = useState<ConsentOutcome | null>(null);
+  const [cash1, setCash1] = useState<LocalCashout | null>(null);
+  const [cash2, setCash2] = useState<LocalCashout | null>(null);
+  const [chainLength, setChainLength] = useState(0);
+  const [reward, setReward] = useState(0);
+  const [completed, setCompleted] = useState<LocalSharedItem[]>([]);
+  const [diceRoll, setDiceRoll] = useState<number | null>(null);
+  const [broken, setBroken] = useState(false);
+  const p1 = playerName(state, "player1"); const p2 = playerName(state, "player2");
+  const multiplier = 1 + chainLength * 0.25;
+
+  if (phase === "handoff_module") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_module")} />;
+  if (phase === "handoff_cashout") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_cashout")} />;
+  if (phase === "done") return <div className="space-y-4"><Panel className="space-y-3 text-center">{broken ? <Unlink className="mx-auto size-10 text-muted-foreground" /> : <Sparkles className="mx-auto size-10 text-primary" />}<h2 className="text-h2">{broken ? (lang === "ar" ? "تم كسر السلسلة بقرار مشترك" : "Chain jointly broken") : (lang === "ar" ? "تم تحصيل السلسلة" : "Chain cashed out")}</h2><p className="text-4xl font-black text-primary">{broken ? 0 : reward}</p><p className="text-xs text-muted-foreground">{lang === "ar" ? `طول السلسلة ${chainLength} — لا يوجد فائز فردي.` : `Chain length ${chainLength} — there is no individual winner.`}</p></Panel>{completed.map((item, index) => <ItemCard key={`${item.key}:${index}`} item={item} lang={lang} />)}</div>;
+  if (phase === "p1_module" || phase === "p2_module") {
+    const slot: PlayerSlot = phase === "p1_module" ? "player1" : "player2";
+    const choose = (value: ConsentOutcome) => { if (slot === "player1") { setModule1(value); setPhase("handoff_module"); } else { setModule2(value); if (module1 === "accept" && value === "accept" && current.kind === "dice") setDiceRoll(1 + Math.floor(Math.random() * 6)); setPhase("module_result"); } };
+    return <div className="space-y-4"><LocalChainStats length={chainLength} multiplier={multiplier} reward={reward} lang={lang} /><ItemCard item={current} lang={lang} /><Panel className="space-y-3 text-center"><EyeOff className="mx-auto size-8 text-primary" /><h2 className="text-h3">{playerName(state, slot)}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "قرارك سري. الوحدة تنجح فقط بقبول الطرفين، والتخطي يستبدلها بلا عقوبة." : "Your decision is private. The module succeeds only with two Accepts; passing replaces it without penalty."}</p><OutcomeButtons lang={lang} onChoose={choose} /></Panel></div>;
+  }
+  if (phase === "module_result") {
+    const succeeded = module1 === "accept" && module2 === "accept" && (current.kind !== "dice" || (diceRoll ?? 0) >= 3);
+    const next = () => {
+      if (succeeded) { const nextLength=chainLength+1; setChainLength(nextLength); setReward((value)=>value+Math.floor(20*(1+nextLength*0.25))); setCompleted((value)=>[...value,current]); setPhase("p1_cashout"); }
+      else { const available=modules.filter((item)=>item.key!==current.key&&!completed.some((done)=>done.key===item.key)); setCurrent(shuffleLocalSharedItems(available.length?available:modules)[0] as LocalSharedItem); setModule1(null); setModule2(null); setDiceRoll(null); setPhase("p1_module"); }
+    };
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><h2 className="text-h2">{succeeded ? (lang === "ar" ? "الوحدة نجحت" : "Module completed") : (lang === "ar" ? "استبدال بلا خسارة" : "Replaced with no loss")}</h2>{diceRoll !== null ? <p className="text-4xl font-black text-primary">🎲 {diceRoll}</p> : null}<p className="text-xs text-muted-foreground">{lang === "ar" ? "لا يتم عرض أو استنتاج سبب أي تغيير أو تمرير." : "No reason for a Change or Soft Pass is shown or inferred."}</p></Panel><AhButton block onClick={next}>{succeeded ? (lang === "ar" ? "قرار التحصيل أو الاستمرار" : "Cash out or continue") : (lang === "ar" ? "وحدة بديلة" : "Replacement module")}</AhButton></div>;
+  }
+  if (phase === "p1_cashout" || phase === "p2_cashout") {
+    const slot: PlayerSlot = phase === "p1_cashout" ? "player1" : "player2";
+    return <LocalCashoutChoice key={`${chainLength}:${slot}`} slot={slot} state={state} lang={lang} kinds={Array.from(new Set(modules.map((item)=>item.kind)))} maxReached={chainLength>=5} onChoose={(value)=>{if(slot==="player1"){setCash1(value);setPhase("handoff_cashout");}else{setCash2(value);setPhase("cashout_result");}}} />;
+  }
+
+  const jointBreak = cash1?.choice === "break_chain" && cash2?.choice === "break_chain";
+  const cashOut = chainLength >= 5 || cash1?.choice !== "continue" || cash2?.choice !== "continue";
+  const finishCashout = () => {
+    if (jointBreak || cashOut) { setBroken(jointBreak); setPhase("done"); return; }
+    const preferred = [cash1?.nextKind,cash2?.nextKind].filter((kind): kind is LocalSharedItemKind => !!kind);
+    const available=modules.filter((item)=>preferred.includes(item.kind)&&!completed.some((done)=>done.key===item.key));
+    const fallback=modules.filter((item)=>!completed.some((done)=>done.key===item.key));
+    setCurrent(shuffleLocalSharedItems(available.length?available:fallback.length?fallback:modules)[0] as LocalSharedItem);
+    setModule1(null);setModule2(null);setCash1(null);setCash2(null);setDiceRoll(null);setPhase("p1_module");
+  };
+  return <div className="space-y-4"><Panel className="space-y-3 text-center"><h2 className="text-h2">{jointBreak ? (lang === "ar" ? "قرار مشترك بكسر السلسلة" : "Joint chain-break decision") : cashOut ? (lang === "ar" ? "Cash Out آمن ويحفظ المكافأة" : "Safe cash out preserves the reward") : (lang === "ar" ? "Continue — السلسلة مستمرة" : "Continue — chain stays alive")}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "لا نعرض قرار كل طرف منفردًا. أي اختلاف يُحل دائمًا بالخيار الأكثر أمانًا." : "Individual choices are not shown. Any mismatch resolves to the safer option."}</p></Panel><AhButton block onClick={finishCashout}>{jointBreak || cashOut ? (lang === "ar" ? "عرض النتيجة" : "Show result") : (lang === "ar" ? "الوحدة التالية" : "Next module")}</AhButton></div>;
+}
+
+function LocalCashoutChoice({ slot, state, lang, kinds, maxReached, onChoose }: { slot: PlayerSlot; state: AppState; lang: Lang; kinds: LocalSharedItemKind[]; maxReached: boolean; onChoose: (value: LocalCashout) => void }) {
+  const [nextKind,setNextKind]=useState<LocalSharedItemKind>(kinds[0] ?? "dice");
+  return <div className="space-y-4"><Panel className="space-y-2 text-center"><EyeOff className="mx-auto size-8 text-primary" /><h2 className="text-h3">{playerName(state,slot)}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "اختار في السر. قرار الطرفين يظهر كحصيلة مشتركة فقط." : "Choose privately. Only the joint result will be shown."}</p></Panel>{maxReached ? <AhButton block onClick={()=>onChoose({choice:"cash_out"})}>{lang === "ar" ? "تحصيل السلسلة المكتملة" : "Cash out completed chain"}</AhButton> : <><Panel className="space-y-3"><p className="text-xs font-bold">{lang === "ar" ? "نوع الوحدة التالية عند الاستمرار" : "Next module type when continuing"}</p><div className="flex flex-wrap gap-2">{kinds.filter((kind)=>kind!=="private_card").map((kind)=><button type="button" key={kind} onClick={()=>setNextKind(kind)} className={(nextKind===kind?"border-primary bg-primary/10 text-primary":"border-border bg-muted text-muted-foreground")+" rounded-full border px-3 py-2 text-xs font-semibold"}>{kind}</button>)}</div></Panel><div className="grid grid-cols-2 gap-2"><AhButton onClick={()=>onChoose({choice:"continue",nextKind})}>Continue</AhButton><AhButton variant="outline" onClick={()=>onChoose({choice:"cash_out"})}>Cash Out</AhButton></div><AhButton block variant="ghost" onClick={()=>onChoose({choice:"break_chain"})}><Unlink className="size-4" />{lang === "ar" ? "طلب كسر السلسلة" : "Request chain break"}</AhButton></>}</div>;
+}
+
+function LocalChainStats({ length, multiplier, reward, lang }: { length: number; multiplier: number; reward: number; lang: Lang }) { return <div className="grid grid-cols-3 gap-2"><Pill tone="gold">{lang === "ar" ? "السلسلة" : "Chain"}: {length}/5</Pill><Pill tone="success">×{multiplier.toFixed(2)}</Pill><Pill tone="muted">{lang === "ar" ? "رصيد" : "Reward"}: {reward}</Pill></div>; }
