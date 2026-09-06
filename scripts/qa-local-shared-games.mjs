@@ -28,7 +28,10 @@ expect(runtime, "setSeconds(15)", "each local Intimacy Sync choice must get 15 s
 expect(runtime, "setChoice1(\"soft_pass\")", "player-one timeout must become Soft Pass");
 expect(runtime, "setChoice2(\"soft_pass\")", "player-two timeout must become Soft Pass");
 expect(runtime, "score + (matched ? 20 : 0)", "a mutual Intimacy Sync match must add exactly 20");
-expect(runtime, "LocalTheDeal", "The Deal must have a same-device pass-the-phone runtime");\nexpect(runtime, "القيم فقط — النوع والمحتوى مخفيان", "The Deal must expose values without card identities");\nexpect(runtime, "decision1 === \"accept\" && decision2 === \"accept\"", "The Deal swaps only after two Accept decisions");\nexpect(runtime, "اقتراح فقط وليست موافقة على التنفيذ", "local results must not imply execution consent");
+expect(runtime, "LocalTheDeal", "The Deal must have a same-device pass-the-phone runtime");
+expect(runtime, "القيم فقط — النوع والمحتوى مخفيان", "The Deal must expose values without card identities");
+expect(runtime, "decision1 === \"accept\" && decision2 === \"accept\"", "The Deal swaps only after two Accept decisions");
+expect(runtime, "اقتراح فقط وليست موافقة على التنفيذ", "local results must not imply execution consent");
 expect(pool, "executionConsent: false", "local outcomes must explicitly deny execution consent");
 expect(pool, "passPenalty: 0", "Soft Pass must never carry a penalty");
 expect(pool, "mutual_preference_ids", "the local pool must use only the mutual preference result");
