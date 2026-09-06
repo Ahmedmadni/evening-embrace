@@ -13,7 +13,7 @@ const localPool = read("src/lib/game/localSharedGames.ts");
 
 const checks = [
   [sql.includes("'the_deal'") && sql.includes("remote_night_game_runtime_v2_game_id_check"), "lobby/runtime constraints include The Deal"],
-  [sql.includes("result := array_append(result,'the_deal')") && sql.includes("cardinality(sequence_kinds) >= 1"), "availability requires mutually eligible assets"],
+  [sql.includes("result := array_append(result,'the_deal')") && sql.includes("eligible_command_count >= 10") && sql.includes("'position'=any(sequence_kinds) or 'dare'=any(sequence_kinds)"), "availability requires enough mutually eligible supported assets"],
   [sql.includes("start_locked_remote_the_deal_v2") && sql.includes("l.locked_game <> 'the_deal'") && sql.includes("l.player1_confirmed") && sql.includes("l.player2_confirmed"), "start requires joint lobby confirmation"],
   [sql.includes("remote_secret_sequence_dare_allowed_v2") && sql.includes("remote_level_allows_intensity_v2") && sql.includes("active position pool required"), "server pool enforces mutual level and eligibility"],
   [sql.includes("remote_the_deal_hands_v2") && sql.includes("revoke all on table public.remote_the_deal_hands_v2 from authenticated"), "full hands table is server-only"],
