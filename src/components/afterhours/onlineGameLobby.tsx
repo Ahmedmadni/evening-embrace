@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Dices,
   Flame,
+  Gavel,
   LayoutGrid,
   Layers3,
   LockKeyhole,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
-import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R15";
+import { OnlineGameRuntimeV2Panel } from "@/components/afterhours/onlineGameRuntimeV2R16";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { RemoteNightSessionV2 } from "@/lib/remote/nightInvitations";
 import {
@@ -26,11 +27,12 @@ import {
   MIDNIGHT_DRAFT_GAME_ID,
   INTIMACY_SYNC_GAME_ID,
   SECRET_SEQUENCE_GAME_ID,
+  SECRET_AUCTION_GAME_ID,
   useRemoteGameLobby,
   type RemoteLobbyGameId,
 } from "@/lib/remote/gameLobby";
 
-type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync";
+type LobbyCardGameId = RemoteLobbyGameId | typeof LAST_CARD_STANDING_GAME_ID | typeof DICE_DUEL_GAME_ID | "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction";
 
 const GAMES: Array<{
   id: LobbyCardGameId;
@@ -51,6 +53,7 @@ const GAMES: Array<{
   { id: "secret_sequence", icon: LockKeyhole, ar: "الخطة السرية", en: "Secret Sequence", descAr: "كل واحد يبني 3 مراحل في السر، وبعدها تكشفوا وتختاروا معًا مرحلة بمرحلة.", descEn: "Each partner builds three private stages, then you reveal and match choices one stage at a time." },
   { id: MIDNIGHT_DRAFT_GAME_ID, icon: MoonStar, ar: "مسودة منتصف الليل", en: "Midnight Draft", descAr: "3 جولات: اختار عنصرًا في السر ومرّر بقية حزمتك لشريكك.", descEn: "Three private-pick rounds where every unpicked item passes to your partner." },
   { id: INTIMACY_SYNC_GAME_ID, icon: Radio, ar: "تزامن الحميمية", en: "Intimacy Sync", descAr: "5 جولات متزامنة: اختيارات سرية خلال 15 ثانية وكشف معًا.", descEn: "Five synchronized rounds with 15-second private choices and simultaneous reveals." },
+  { id: SECRET_AUCTION_GAME_ID, icon: Gavel, ar: "المزاد السري", en: "Secret Auction", descAr: "5 جولات بمزايدات سرية و100 رقاقة لكل طرف؛ No Bid متاح دائمًا.", descEn: "Five private-bid rounds with 100 chips each and an always-available No Bid." },
   { id: "mixed", icon: Layers3, ar: "ليلة مختلطة", en: "Mixed Night", descAr: "مزيج من الوضعيات والأحكام في نفس الجولة.", descEn: "A mix of positions and commands in one flow." },
 ];
 
