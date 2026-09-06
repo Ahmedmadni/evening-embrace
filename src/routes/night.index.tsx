@@ -208,6 +208,14 @@ function NightHub() {
         : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
       Icon: Images,
     },
+    {
+      gameId: "double_or_nothing",
+      title: lang === "ar" ? "ضاعف أو لا شيء" : "Double or Nothing",
+      body: lang === "ar"
+        ? "5 مواجهات بنرد وModifier سري وRisk أو Safe وFire Tokens لإعادة الرمية."
+        : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
+      Icon: Dice5,
+    },
   ];
 
   const chooseCardMode = (mode: CardNightMode) => {
