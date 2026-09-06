@@ -3,7 +3,7 @@ import { DARES, DARE_CATEGORY_PREFERENCE_MAP } from "./dares";
 import { activePositionIds } from "./positionDeck";
 import type { AppState, GameLevel } from "./types";
 
-export type LocalSharedGameId = "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction";
+export type LocalSharedGameId = "secret_sequence" | "midnight_draft" | "intimacy_sync" | "secret_auction" | "the_deal";
 export type LocalSharedItemKind = "position" | "dare" | "command" | "private_card";
 
 export interface LocalSharedItem {
@@ -13,6 +13,7 @@ export interface LocalSharedItem {
   textAr: string;
   textEn: string;
   imageUrl?: string;
+  value: number;
 }
 
 export const LOCAL_SHARED_CONSENT = {
@@ -65,6 +66,7 @@ export function buildLocalSharedGamePool(state: AppState): LocalSharedItem[] {
         textAr: `وضعية رقم ${id}`,
         textEn: `Position ${id}`,
         imageUrl: `/assets/positions/${id}.webp`,
+        value: 20,
       });
     }
   }
@@ -78,6 +80,7 @@ export function buildLocalSharedGamePool(state: AppState): LocalSharedItem[] {
       kind: "dare",
       textAr: dare.textAr,
       textEn: dare.textEn,
+      value: dare.intensity * 10,
     });
   }
 
@@ -90,6 +93,7 @@ export function buildLocalSharedGamePool(state: AppState): LocalSharedItem[] {
         kind: "command",
         textAr: command.text,
         textEn: command.text,
+        value: (COMMAND_LEVEL[command.intensity] ?? 2) * 10,
       });
     }
   }
@@ -107,6 +111,7 @@ export function buildLocalSharedGamePool(state: AppState): LocalSharedItem[] {
       kind: "private_card",
       textAr: card.short_description ? `${card.title} — ${card.short_description}` : card.title,
       textEn: card.short_description ? `${card.title} — ${card.short_description}` : card.title,
+      value: LEVEL_MAX[card.intensity] * 10,
     });
   }
 
