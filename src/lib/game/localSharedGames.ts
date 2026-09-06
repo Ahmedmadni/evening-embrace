@@ -14,6 +14,7 @@ export interface LocalSharedItem {
   textEn: string;
   imageUrl?: string;
   value: number;
+  options?: string[];
 }
 
 export const LOCAL_SHARED_CONSENT = {
