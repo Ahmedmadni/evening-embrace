@@ -319,6 +319,7 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     goalEn: "Build the longest cooperative chain you can and jointly decide when to claim the shared reward.",
     stepsAr: [
       "تبدأ السلسلة بمعامل ×1، وتظهر وحدة مؤهلة من اعرفني أو التحديات أو النرد أو الوضعيات أو الأحكام.",
+      "في وحدة الوضعيات تظهر 3 بطاقات، ويختار كل طرف سرًا؛ لا تدخل السلسلة إلا البطاقة المتطابقة.",
       "يختار كل طرف سرًا قبول أو تغيير أو Soft Pass؛ لا تكتمل الوحدة إلا بقبول الطرفين.",
       "التغيير أو التمرير يستبدل الوحدة بلا عقوبة وبلا كشف أو استنتاج لسبب القرار.",
       "كل وحدة مكتملة تضيف حلقة وترفع المعامل 0.25 وتزيد المكافأة المشتركة.",
@@ -327,6 +328,7 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     stepsEn: [
       "The chain starts at ×1 and offers an eligible Know Me, Dare, Dice, Position, or Command module.",
+      "A Position module shows three cards; each partner picks privately and only a matching card enters the chain.",
       "Each partner privately chooses Accept, Change, or Soft Pass; a module completes only with two Accepts.",
       "Change or Soft Pass replaces the module without penalty and without exposing or inferring a reason.",
       "Every completed module adds a link, raises the multiplier by 0.25, and grows the shared reward.",
