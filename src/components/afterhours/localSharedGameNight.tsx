@@ -754,7 +754,6 @@ function LocalCrossroads({ state, lang }: { state: AppState; lang: Lang }) {
       setPhase("handoff");
       return;
     }
-    setChoice2(value);
     const first = choice1 ?? "soft_pass";
     const result: CrossroadsLocalResult = first === "soft_pass" || value === "soft_pass"
       ? { result: "soft_pass", route: "bridge" }
@@ -762,6 +761,7 @@ function LocalCrossroads({ state, lang }: { state: AppState; lang: Lang }) {
         ? { result: "aligned", route: value }
         : { result: "bridge", route: "bridge" };
     if (result.result === "aligned") setHarmony((score) => score + 1);
+    setChoice1(null); setChoice2(null);
     setLastResult(result);
     setJourney((items) => [...items, result]);
     setPhase(chapter >= 5 ? "done" : "result");
