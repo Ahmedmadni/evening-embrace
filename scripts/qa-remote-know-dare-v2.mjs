@@ -7,6 +7,7 @@ const ui = read("src/components/afterhours/onlineGameRuntimeV2R8B.tsx");
 const r9Ui = read("src/components/afterhours/onlineGameRuntimeV2R9.tsx");
 const r11Ui = read("src/components/afterhours/onlineGameRuntimeV2R11.tsx");
 const r12Ui = read("src/components/afterhours/onlineGameRuntimeV2R12.tsx");
+const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
 const r15Ui = read("src/components/afterhours/onlineGameRuntimeV2R15.tsx");
 const r14Ui = read("src/components/afterhours/onlineGameRuntimeV2R14.tsx");
 const r13Ui = read("src/components/afterhours/onlineGameRuntimeV2R13.tsx");
@@ -37,7 +38,7 @@ const checks = [
   [adapter.includes("buildOptionsForRound") && adapter.includes("selectDare"), "R8B client reuses existing Know Me and Dare libraries"],
   [ui.includes("إجابتك لا تظهر") && ui.includes("تخطي السؤال بدون عقوبة"), "Know Me UI communicates privacy and consent-safe skip"],
   [ui.includes("تخطي بدون عقوبة") && ui.includes("غيّر التحدي مرة واحدة"), "Dare UI exposes pass-without-penalty and one redraw"],
-  [lobby.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9") && r9Ui.includes("onlineGameRuntimeV2R8B"), "shared lobby preserves the R8B runtime through the R15 -> R14 -> R13 -> R12 -> R11 -> R9 -> R8B wrapper chain"],
+  [lobby.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14") && r14Ui.includes("onlineGameRuntimeV2R13") && r13Ui.includes("onlineGameRuntimeV2R12") && r12Ui.includes("onlineGameRuntimeV2R11") && r11Ui.includes("onlineGameRuntimeV2R9") && r9Ui.includes("onlineGameRuntimeV2R8B"), "shared lobby preserves the R8B runtime through the R16 -> R15 -> R14 -> R13 -> R12 -> R11 -> R9 -> R8B wrapper chain"],
 ];
 
 const failed = checks.filter(([ok]) => !ok);

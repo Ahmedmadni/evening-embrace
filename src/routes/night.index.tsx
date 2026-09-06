@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
+import { Crown, Dice5, Gavel, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -175,6 +175,14 @@ function NightHub() {
         ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
         : "Five timed private-choice rounds; matches raise the for-fun sync score.",
       Icon: Radio,
+    },
+    {
+      gameId: "secret_auction",
+      title: lang === "ar" ? "المزاد السري" : "Secret Auction",
+      body: lang === "ar"
+        ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
+        : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
+      Icon: Gavel,
     },
   ];
 
