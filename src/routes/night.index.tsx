@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, Gavel, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
+import { Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -183,6 +183,14 @@ function NightHub() {
         ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
         : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
       Icon: Gavel,
+    },
+    {
+      gameId: "the_deal",
+      title: lang === "ar" ? "الصفقة" : "The Deal",
+      body: lang === "ar"
+        ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
+        : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
+      Icon: Handshake,
     },
   ];
 
