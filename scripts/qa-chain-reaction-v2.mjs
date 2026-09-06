@@ -18,6 +18,7 @@ const checks=[
  [sql.includes("remote_question_intensity_v2")&&sql.includes("remote_secret_sequence_dare_allowed_v2")&&sql.includes("remote_level_allows_intensity_v2"),"server filters questions, dares and commands by shared level"],
  [sql.includes("'chainLength',0,'multiplier',1.0")&&sql.includes("'sharedRewardPool',0")&&sql.includes("'cashoutState',null"),"runtime initializes the approved chain state fields"],
  [sql.includes("p_decision not in ('accept','change','soft_pass')")&&sql.includes("success:=p1='accept' and p2='accept'"),"a module succeeds only after two private Accept decisions"],
+ [sql.includes("'options',options")&&sql.includes("p_position_id")&&sql.includes("p1_position=p2_position"),"Position modules show three cards and add only a private matching choice"],
  [sql.includes("'penalty',0")&&sql.includes("'replaced'")&&sql.includes("'dice_retry'"),"Change, Soft Pass and failed dice replace without penalty"],
  [sql.includes("new_multiplier:=1+(chain_length*0.25)")&&sql.includes("floor(20*new_multiplier)"),"each completed link adds 0.25 to the shared multiplier"],
  [sql.includes("p_choice not in ('continue','cash_out','break_chain')")&&sql.includes("p1_choice='break_chain' and p2_choice='break_chain'"),"breaking the chain requires an explicit joint choice"],
@@ -26,9 +27,10 @@ const checks=[
  [sql.includes("'chain_reaction') then raise exception 'use specialized game rpc'"),"generic secret RPCs cannot bypass chain validators"],
  [client.includes("get_remote_chain_reaction_assets_v2")&&client.includes("remote_chain_reaction_module_vote_v2")&&client.includes("remote_chain_reaction_cashout_vote_v2"),"client uses dedicated privacy-aware RPCs"],
  [ui.includes("قرارك اتقفل في السر")&&ui.includes("Soft Pass")&&ui.includes("لا نعرض أو نستنتج سبب القرار"),"remote UI communicates private decisions and ongoing consent"],
+ [ui.includes("module.options ?? []")&&ui.includes("لا تدخل السلسلة إلا البطاقة المتطابقة"),"remote UI implements the three-card Position contract"],
  [lobby.includes("CHAIN_REACTION_GAME_ID")&&lobbyUi.includes("سلسلة التفاعل")&&lobbyUi.includes("onlineGameRuntimeV2R18")&&ui.includes("onlineGameRuntimeV2R17")&&r17.includes("onlineGameRuntimeV2R16"),"R18 is exposed through the additive wrapper chain"],
  [help.includes("chain_reaction:")&&help.includes("Cash Out")&&help.includes("لا يوجد فائز فردي"),"help documents the cooperative cashout rules"],
- [localPool.includes('"chain_reaction"')&&local.includes("LocalChainReaction")&&local.includes("handoff_cashout")&&local.includes("jointBreak"),"local pass-the-phone version preserves private joint decisions"],
+ [localPool.includes('"chain_reaction"')&&local.includes("LocalChainReaction")&&local.includes("handoff_cashout")&&local.includes("jointBreak")&&local.includes("positionSets"),"local pass-the-phone version preserves private joint decisions and Position matching"],
 ];
 const failed=checks.filter(([ok])=>!ok);
 for(const [ok,name] of checks)console.log(`${ok?"✓":"✗"} ${name}`);
