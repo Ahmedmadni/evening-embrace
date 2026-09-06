@@ -1,4 +1,5 @@
 -- R17: The Deal / الصفقة on Remote Session V2.
+-- Prerequisite: apply the R13-R16 Remote Session V2 migrations first.
 -- Two private five-card collections negotiate for five rounds. During a
 -- round, only the offered values are public. Full card identities reveal at
 -- completion. A swap requires two Accept decisions; Change is available once
@@ -61,6 +62,7 @@ declare
   mutual_ids text[] := array[]::text[];
   sequence_kinds text[] := array[]::text[];
   result text[] := array['board','dice_duel']::text[];
+  eligible_command_count integer := 0;
 begin
   select * into s from public.remote_night_sessions_v2 where id=p_session_id;
   if s.id is null then raise exception 'remote night not found'; end if;
@@ -84,7 +86,18 @@ begin
     result := array_append(result,'midnight_draft');
     result := array_append(result,'intimacy_sync');
     result := array_append(result,'secret_auction');
+  end if;
+  if 'position'=any(sequence_kinds) or 'dare'=any(sequence_kinds) then
     result := array_append(result,'the_deal');
+  elsif 'command'=any(sequence_kinds) then
+    select count(*) into eligible_command_count
+    from public.remote_night_command_snapshots c
+    where c.session_id=s.id and c.owner_user_id in (s.player1_id,s.player2_id)
+      and public.remote_level_allows_intensity_v2(
+        coalesce(s.state #>> '{nightPreparation,effectiveLevel}','romantic'),
+        public.remote_secret_sequence_command_intensity_v2(c.intensity)
+      );
+    if eligible_command_count >= 10 then result := array_append(result,'the_deal'); end if;
   end if;
   return result;
 end;
@@ -263,7 +276,8 @@ begin
   then raise exception 'the deal not jointly confirmed'; end if;
 
   allowed_kinds := public.remote_secret_sequence_allowed_kinds_v2(s.id);
-  if cardinality(allowed_kinds) < 1 then raise exception 'the deal has no mutual assets'; end if;
+  if not (allowed_kinds && array['position','dare','command']::text[])
+  then raise exception 'the deal has no mutual assets'; end if;
   effective_level := coalesce(s.state #>> '{nightPreparation,effectiveLevel}','romantic');
   mutual_ids := coalesce(s.state #> '{nightPreparation,mutualIds}','[]'::jsonb);
   if effective_level not in ('romantic','hot','after_hours') then raise exception 'invalid effective level'; end if;
