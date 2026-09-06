@@ -15,6 +15,7 @@ export type GameHelpId =
   | "secret_auction"
   | "the_deal"
   | "chain_reaction"
+  | "midnight_memory"
   | "lucky"
   | "scratch";
 
@@ -337,6 +338,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "لا يوجد فائز فردي، وكل وحدة أو مكافأة اقتراح فقط وليست موافقة على التنفيذ.",
     noteEn: "There is no individual winner, and every module or reward is only a suggestion—not execution consent.",
+  },
+  midnight_memory: {
+    titleAr: "ذاكرة منتصف الليل",
+    titleEn: "Midnight Memory",
+    goalAr: "اكشفوا أزواج شبكة 4×4 واجمعوا أعلى Score مع استخدام القوى في الوقت المناسب.",
+    goalEn: "Match a 4×4 board, build the highest Score, and use powers at the right time.",
+    stepsAr: [
+      "السيرفر يخلط 16 بطاقة: 4 أزواج وضعيات، وأزواج Command وFire وLove وSwap.",
+      "في دورك اكشف بطاقتين. لا يظهر وجه أي بطاقة مخفية قبل اختيارها.",
+      "التطابق يمنح نقاطًا؛ Command يحتفظ بالدور، Fire يمنح نقاطًا أعلى، Love يمنح الشريك 5 نقاط، وSwap اختياري لتبديل الرصيدين.",
+      "تطابق الوضعية لا ينفذها؛ ينقلها فقط إلى Final Reward Pool.",
+      "بعد مطابقة كل البطاقات يفوز صاحب أعلى Score، ويمكن قبول أي بطاقة نهائية كاقتراح أو تغييرها أو Soft Pass بلا عقوبة.",
+    ],
+    stepsEn: [
+      "The server shuffles sixteen cards: four Position pairs plus Command, Fire, Love, and Swap pairs.",
+      "Reveal two cards on your turn. No hidden face is exposed before selection.",
+      "A match grants points; Command keeps the turn, Fire scores more, Love gives the partner five points, and Swap optionally exchanges both scores.",
+      "A Position match never executes it; it only moves into the Final Reward Pool.",
+      "After all cards match, the highest Score wins; every final card can be accepted as a suggestion, changed, or Soft Passed without penalty.",
+    ],
+    noteAr: "كل المحتوى من الاختيارات المشتركة فقط، والنتيجة أو بطاقة الوضعية ليست موافقة على التنفيذ وتحتاج موافقة جديدة وقتها.",
+    noteEn: "All content comes from mutual choices; no result or Position card is execution consent and fresh consent is still required.",
   },
   lucky: {
     titleAr: "الحظ",
