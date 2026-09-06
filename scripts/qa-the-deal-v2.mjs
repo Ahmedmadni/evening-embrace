@@ -4,6 +4,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const sql = read("supabase/migrations/20260906050000_remote_the_deal_v2.sql");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const r19Ui = read("src/components/afterhours/onlineGameRuntimeV2R19.tsx");
 const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const runtimeUi = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const r16Ui = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
@@ -29,7 +30,7 @@ const checks = [
   [sql.includes("r.game_id in ('secret_sequence','midnight_draft','intimacy_sync','secret_auction','the_deal')"), "generic secret RPCs cannot bypass The Deal validators"],
   [client.includes("get_remote_the_deal_assets_v2") && client.includes("remote_the_deal_offer_v2") && client.includes("remote_the_deal_decide_v2"), "client uses dedicated privacy-aware RPCs"],
   [runtimeUi.includes("القيم فقط") && runtimeUi.includes("Accept / Change / Soft Pass") && runtimeUi.includes("لا يتم استنتاج سبب"), "remote UI communicates value-only privacy and consent"],
-  [lobby.includes("THE_DEAL_GAME_ID") && lobbyUi.includes("الصفقة") && lobbyUi.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && runtimeUi.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15"), "R17 is exposed through the additive runtime wrapper chain"],
+  [lobby.includes("THE_DEAL_GAME_ID") && lobbyUi.includes("الصفقة") && lobbyUi.includes("onlineGameRuntimeV2R19") && r19Ui.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && runtimeUi.includes("onlineGameRuntimeV2R16") && r16Ui.includes("onlineGameRuntimeV2R15"), "R17 is exposed through the additive runtime wrapper chain"],
   [help.includes("the_deal:") && help.includes("15 نقطة تنوع") && help.includes("ليست موافقة"), "hold-help documents scoring and consent"],
   [localPool.includes('"the_deal"') && localRuntime.includes("LocalTheDeal") && localRuntime.includes("handoff_decision") && localRuntime.includes("item.kind !== \"private_card\""), "same-device pass-the-phone version uses the approved card types"],
 ];
