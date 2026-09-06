@@ -18,6 +18,7 @@ export type GameHelpId =
   | "midnight_memory"
   | "double_or_nothing"
   | "crossroads"
+  | "the_vault"
   | "lucky"
   | "scratch";
 
@@ -408,6 +409,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "كل نتيجة جماعية فقط وليست موافقة على تنفيذ شيء. Change وSoft Pass والإنهاء متاحة دائمًا بلا عقوبة.",
     noteEn: "Every result is aggregate only and never consent to perform anything. Change, Soft Pass, and ending are always penalty-free.",
+  },
+  the_vault: {
+    titleAr: "الخزنة",
+    titleEn: "The Vault",
+    goalAr: "افتحوا ثلاثة أقفال بالتعاون باستخدام آليات الشفرة والنرد والاختيار السري.",
+    goalEn: "Open three cooperative locks using code, dice, and private-choice mechanics.",
+    stepsAr: [
+      "في قفل الشفرة يرى كل طرف رقمين فقط من شفرة رباعية؛ شاركوا الأرقام بالكلام وأدخل كل طرف الشفرة كاملة.",
+      "في قفل النرد يرمي السيرفر مرة لكل طرف، ويفتح مجموع 7 أو أكثر القفل؛ أي مجموع أقل يعيد المحاولة بلا خصم.",
+      "في القفل الأخير يختار كل طرف Bronze أو Silver أو Gold في السر، ويفتح التطابق الخزنة.",
+      "الأكواد والمفاتيح الفردية تُحذف بعد كل محاولة ولا تظهر للطرف الآخر.",
+      "Change يبدأ محاولة بديلة ويمحو المعلق، وSoft Pass يتجاوز القفل بلا عقوبة، ويمكن إنهاء اللعبة دائمًا.",
+    ],
+    stepsEn: [
+      "For the code lock, each partner sees two digits of a four-digit code; share them verbally and both submit the full code.",
+      "For the dice lock, the server rolls once per partner; a total of seven or more opens it, while lower totals retry without penalty.",
+      "For the final lock, both privately choose Bronze, Silver, or Gold; a match opens the Vault.",
+      "Individual codes and keys are discarded after every attempt and never shown to the other partner.",
+      "Change starts an alternative attempt and clears pending input; Soft Pass bypasses a lock without penalty, and the game can always end.",
+    ],
+    noteAr: "النجاح تعاوني بلا فائز فردي. لا توجد نتيجة تُعد موافقة على تنفيذ شيء، ولا عقوبة على Change أو Soft Pass.",
+    noteEn: "Success is cooperative with no individual winner. No result is execution consent, and Change or Soft Pass never carries a penalty.",
   },
   lucky: {
     titleAr: "الحظ",
