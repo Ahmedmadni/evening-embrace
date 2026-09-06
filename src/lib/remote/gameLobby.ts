@@ -20,6 +20,7 @@ export const MIDNIGHT_DRAFT_GAME_ID = "midnight_draft" as RemoteLobbyGameId;
 export const INTIMACY_SYNC_GAME_ID = "intimacy_sync" as RemoteLobbyGameId;
 export const SECRET_AUCTION_GAME_ID = "secret_auction" as RemoteLobbyGameId;
 export const THE_DEAL_GAME_ID = "the_deal" as RemoteLobbyGameId;
+export const CHAIN_REACTION_GAME_ID = "chain_reaction" as RemoteLobbyGameId;
 
 export type RemoteGameLobbyStatus = {
   sessionId: string;
@@ -50,7 +51,8 @@ function isGameId(value: unknown): value is RemoteLobbyGameId {
     || value === "midnight_draft"
     || value === "intimacy_sync"
     || value === "secret_auction"
-    || value === "the_deal";
+    || value === "the_deal"
+    || value === "chain_reaction";
 }
 
 function normalizeLobby(value: unknown): RemoteGameLobbyStatus | null {

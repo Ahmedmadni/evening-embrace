@@ -4,6 +4,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const sql = read("supabase/migrations/20260906030000_remote_secret_auction_v2.sql");
 const lobby = read("src/lib/remote/gameLobby.ts");
 const lobbyUi = read("src/components/afterhours/onlineGameLobby.tsx");
+const r18Ui = read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r17Ui = read("src/components/afterhours/onlineGameRuntimeV2R17.tsx");
 const runtimeUi = read("src/components/afterhours/onlineGameRuntimeV2R16.tsx");
 const r15Ui = read("src/components/afterhours/onlineGameRuntimeV2R15.tsx");
@@ -27,7 +28,7 @@ const checks = [
   [sql.includes("r.game_id in ('secret_sequence','midnight_draft','intimacy_sync','secret_auction')"), "generic secret RPCs cannot bypass auction validation"],
   [client.includes("get_remote_secret_auction_assets_v2") && client.includes("remote_secret_auction_bid_v2"), "client uses dedicated privacy-aware RPCs"],
   [runtimeUi.includes("مزايدتك اتقفلت في السر") && runtimeUi.includes("No Bid") && runtimeUi.includes("Accept / Change / Soft Pass"), "remote UI communicates privacy and ongoing consent"],
-  [lobby.includes("SECRET_AUCTION_GAME_ID") && lobbyUi.includes("المزاد السري") && lobbyUi.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && runtimeUi.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14"), "R16 is exposed through the R17 additive runtime wrapper chain"],
+  [lobby.includes("SECRET_AUCTION_GAME_ID") && lobbyUi.includes("المزاد السري") && lobbyUi.includes("onlineGameRuntimeV2R18") && r18Ui.includes("onlineGameRuntimeV2R17") && r17Ui.includes("onlineGameRuntimeV2R16") && runtimeUi.includes("onlineGameRuntimeV2R15") && r15Ui.includes("onlineGameRuntimeV2R14"), "R16 is exposed through the R18 -> R17 additive runtime wrapper chain"],
   [help.includes("secret_auction:") && help.includes("100 رقاقة") && help.includes("ليست موافقة"), "hold-help documents economy and consent"],
   [localPool.includes('"secret_auction"') && localRuntime.includes("LocalSecretAuction") && localRuntime.includes("handoff_auction"), "same-device pass-the-phone auction is available"],
 ];

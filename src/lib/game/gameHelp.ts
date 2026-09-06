@@ -14,6 +14,7 @@ export type GameHelpId =
   | "intimacy_sync"
   | "secret_auction"
   | "the_deal"
+  | "chain_reaction"
   | "lucky"
   | "scratch";
 
@@ -310,6 +311,32 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "كل بطاقة ونتيجة اقتراح فقط وليست موافقة على التنفيذ؛ يمكن التوقف أو تغيير القرار بدون عقوبة.",
     noteEn: "Every card and result is only a suggestion, never execution consent; either partner may stop or change without penalty.",
+  },
+  chain_reaction: {
+    titleAr: "سلسلة التفاعل",
+    titleEn: "Chain Reaction",
+    goalAr: "ابنوا أطول سلسلة تعاونية ممكنة وقرروا معًا متى تحصلون المكافأة المشتركة.",
+    goalEn: "Build the longest cooperative chain you can and jointly decide when to claim the shared reward.",
+    stepsAr: [
+      "تبدأ السلسلة بمعامل ×1، وتظهر وحدة مؤهلة من اعرفني أو التحديات أو النرد أو الوضعيات أو الأحكام.",
+      "في وحدة الوضعيات تظهر 3 بطاقات، ويختار كل طرف سرًا؛ لا تدخل السلسلة إلا البطاقة المتطابقة.",
+      "يختار كل طرف سرًا قبول أو تغيير أو Soft Pass؛ لا تكتمل الوحدة إلا بقبول الطرفين.",
+      "التغيير أو التمرير يستبدل الوحدة بلا عقوبة وبلا كشف أو استنتاج لسبب القرار.",
+      "كل وحدة مكتملة تضيف حلقة وترفع المعامل 0.25 وتزيد المكافأة المشتركة.",
+      "بعد النجاح يختار كل طرف سرًا Cash Out أو Continue ونوع الوحدة التالية. أي اختلاف يُحل بالخيار الأكثر أمانًا.",
+      "كسر السلسلة وتصفير المكافأة لا يحدث إلا إذا اختاره الطرفان صراحة، والحد الأقصى خمس حلقات.",
+    ],
+    stepsEn: [
+      "The chain starts at ×1 and offers an eligible Know Me, Dare, Dice, Position, or Command module.",
+      "A Position module shows three cards; each partner picks privately and only a matching card enters the chain.",
+      "Each partner privately chooses Accept, Change, or Soft Pass; a module completes only with two Accepts.",
+      "Change or Soft Pass replaces the module without penalty and without exposing or inferring a reason.",
+      "Every completed module adds a link, raises the multiplier by 0.25, and grows the shared reward.",
+      "After success, each privately chooses Cash Out or Continue and a next module type. Any mismatch resolves to the safer option.",
+      "The chain and reward are lost only when both explicitly choose to break it; the maximum is five links.",
+    ],
+    noteAr: "لا يوجد فائز فردي، وكل وحدة أو مكافأة اقتراح فقط وليست موافقة على التنفيذ.",
+    noteEn: "There is no individual winner, and every module or reward is only a suggestion—not execution consent.",
   },
   lucky: {
     titleAr: "الحظ",
