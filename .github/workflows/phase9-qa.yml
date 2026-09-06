@@ -51,6 +51,7 @@ jobs:
           node scripts/qa-the-deal-v2.mjs
           node scripts/qa-chain-reaction-v2.mjs
           node scripts/qa-midnight-memory-v2.mjs
+          node scripts/qa-double-or-nothing-v2.mjs
           node scripts/qa-local-shared-games.mjs
           node scripts/qa-game-help-hold.mjs
           node scripts/qa-local-entry-mode.mjs
