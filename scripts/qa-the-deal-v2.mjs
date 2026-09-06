@@ -20,7 +20,7 @@ const checks = [
   [sql.includes("remote_secret_sequence_dare_allowed_v2") && sql.includes("remote_level_allows_intensity_v2") && sql.includes("active position pool required"), "server pool enforces mutual level and eligibility"],
   [sql.includes("remote_the_deal_hands_v2") && sql.includes("revoke all on table public.remote_the_deal_hands_v2 from authenticated"), "full hands table is server-only"],
   [sql.includes("limit 10") && sql.includes("d.ord <= 5") && sql.includes("d.ord > 5") && sql.includes("'totalRounds',5"), "server deals five cards each for five rounds"],
-  [sql.includes("'offerValues',jsonb_build_object") && !sql.includes("'offerItems',jsonb_build_object"), "public round state exposes offer values, not identities"],
+  [sql.includes("jsonb_set(st,'{offerValues}',jsonb_build_object('player1',(p1_item->>'value')::integer,'player2',(p2_item->>'value')::integer),true)") && !sql.includes("'{offerItems}'"), "public round state exposes offer values, not identities"],
   [sql.includes("jsonb_build_object('itemKey',p_item_key)") && sql.includes("jsonb_build_object('decision',p_decision)"), "offers and decisions remain in the secret-choice store"],
   [sql.includes("swapped := p1_decision='accept' and p2_decision='accept'"), "a swap requires both players to Accept"],
   [sql.includes("and not coalesce((st->>'changeUsed')::boolean,false)") && sql.includes("'{changeUsed}','true'::jsonb"), "Change is limited to once per round"],
