@@ -1,12 +1,14 @@
-const VERSION = "after-hours-pwa-v1";
+const VERSION = "after-hours-pwa-v2";
 const CORE_CACHE = `${VERSION}:core`;
 const STATIC_CACHE = `${VERSION}:static`;
 const CORE = [
   "/offline.html",
   "/manifest.webmanifest",
-  "/pwa-icon.svg",
-  "/pwa-maskable.svg",
-  "/favicon.ico",
+  "/pwa-icon-192.png",
+  "/pwa-icon-512.png",
+  "/pwa-maskable-512.png",
+  "/apple-touch-icon.png",
+  "/favicon.png",
 ];
 
 self.addEventListener("install", (event) => {

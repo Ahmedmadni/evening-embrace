@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AFTER HOURS">
-  <rect width="512" height="512" rx="112" fill="#FBF4EC"/>
-  <circle cx="256" cy="256" r="176" fill="#4A1734"/>
-  <path d="M318 132c-73 18-120 86-104 159 14 64 70 111 136 111 11 0 22-1 32-4-30 31-72 50-119 50-92 0-167-75-167-167 0-76 51-140 121-160 34-10 69-8 101 11Z" fill="#F08A78"/>
-  <circle cx="352" cy="166" r="13" fill="#F6C980"/>
-  <circle cx="389" cy="218" r="8" fill="#F6C980"/>
-</svg>
