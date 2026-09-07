@@ -15,6 +15,7 @@ import { I18nProvider } from "../lib/i18n";
 import { StoreProvider, useStore } from "../lib/game/store";
 import { AuthProvider } from "../lib/auth/auth";
 import { registerAfterHoursPwa } from "../lib/pwa/registerPwa";
+import { NightMusicPlayer } from "../components/afterhours/nightMusicPlayer";
 
 function NotFoundComponent() {
   return (
@@ -82,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#FBF4EC" },
+      { name: "theme-color", content: "#F7F9FC" },
       { name: "application-name", content: "AFTER HOURS" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -151,13 +152,14 @@ function AppShell() {
     el.setAttribute("data-theme", theme);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#1A0B14" : "#FBF4EC");
+      ?.setAttribute("content", theme === "dark" ? "#11172A" : "#F7F9FC");
   }, [language, animations, theme]);
 
   return (
     <I18nProvider lang={language}>
       {/* Required: nested routes render here. */}
       <Outlet />
+      <NightMusicPlayer />
     </I18nProvider>
   );
 }
