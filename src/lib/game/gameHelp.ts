@@ -19,6 +19,7 @@ export type GameHelpId =
   | "double_or_nothing"
   | "crossroads"
   | "the_vault"
+  | "midnight_heist"
   | "lucky"
   | "scratch";
 
@@ -431,6 +432,28 @@ export const GAME_HELP: Record<GameHelpId, GameHelpCopy> = {
     ],
     noteAr: "النجاح تعاوني بلا فائز فردي. لا توجد نتيجة تُعد موافقة على تنفيذ شيء، ولا عقوبة على Change أو Soft Pass.",
     noteEn: "Success is cooperative with no individual winner. No result is execution consent, and Change or Soft Pass never carries a penalty.",
+  },
+  midnight_heist: {
+    titleAr: "سرقة منتصف الليل",
+    titleEn: "Midnight Heist",
+    goalAr: "أكملوا أربع مراحل ألغاز غير متماثلة بالتواصل وتبادل دوري المرشد والمنفّذ.",
+    goalEn: "Complete four asymmetric puzzle stages by communicating and alternating Guide and Operative roles.",
+    stepsAr: [
+      "المهمة تضم أربع مراحل: الاستطلاع، الإشارة، شبكة الليزر، ثم الخروج.",
+      "في كل مرحلة يرى المرشد وحده الدليل، بينما يرى المنفّذ خيارات التنفيذ من غير الإجابة.",
+      "اشرحوا الدليل بالكلام من غير عرض الشاشة؛ تتبدل الأدوار تلقائيًا بعد كل مرحلة.",
+      "الإجابة تُقارن على السيرفر ولا تدخل سجل النتائج؛ الحالة العامة تعرض حل/محاولة جديدة فقط.",
+      "Change يولد لغزًا بديلًا وSoft Pass يتجاوز المرحلة بلا عقوبة، ويمكن إنهاء المهمة دائمًا.",
+    ],
+    stepsEn: [
+      "The mission has four stages: Recon, Signal, Laser Grid, and Extraction.",
+      "In each stage only the Guide sees the clue, while the Operative sees action options without the answer.",
+      "Describe the clue aloud without showing the screen; roles alternate automatically after every stage.",
+      "The server checks the answer without adding it to the result history; public state shows solved or retry only.",
+      "Change generates another puzzle, Soft Pass skips a stage without penalty, and the mission can always end.",
+    ],
+    noteAr: "النتيجة تعاونية بلا فائز فردي، والنقاط للمرح فقط. لا يوجد حل أو نتيجة تُعد موافقة على تنفيذ شيء.",
+    noteEn: "The result is cooperative with no individual winner, and points are only for fun. No solution or result is execution consent.",
   },
   lucky: {
     titleAr: "الحظ",

@@ -12,7 +12,7 @@ const hub = read("src/routes/night.index.tsx");
 const runtime = read("src/components/afterhours/localSharedGameNight.tsx");
 const pool = read("src/lib/game/localSharedGames.ts");
 
-for (const gameId of ["secret_sequence", "midnight_draft", "intimacy_sync", "secret_auction", "the_deal", "chain_reaction", "midnight_memory", "double_or_nothing", "crossroads", "the_vault"]) {
+for (const gameId of ["secret_sequence", "midnight_draft", "intimacy_sync", "secret_auction", "the_deal", "chain_reaction", "midnight_memory", "double_or_nothing", "crossroads", "the_vault", "midnight_heist"]) {
   expect(hub, gameId, `${gameId} must be visible in the local night hub`);
   expect(runtime, gameId, `${gameId} must have a local runtime`);
 }
