@@ -142,7 +142,7 @@ export function RemotePartnerCardsPanel({
       <Screen>
         <GameHeader title={title(lang)} exitLabel={back(lang)} onExit={onBack} />
         <div className="pt-12">
-          <EmptyState emoji="🔒" title={lang === "ar" ? "اربطوا حسابين الأول" : "Link both accounts first"} />
+          <EmptyState emoji="LockKeyhole" title={lang === "ar" ? "اربطوا حسابين الأول" : "Link both accounts first"} />
         </div>
       </Screen>
     );
@@ -259,7 +259,7 @@ export function RemotePartnerCardsPanel({
   if (usableCards.length === 0) {
     return (
       <Screen><GameHeader title={title(lang)} exitLabel={back(lang)} onExit={() => setView("menu")} />
-        <div className="pt-10"><EmptyState emoji="👑" title={lang === "ar" ? "مفيش أحكام مفعّلة للسحب" : "No cards enabled for draws"} action={<AhButton onClick={() => setView("manage")}>{lang === "ar" ? "إدارة أحكامي" : "Manage cards"}</AhButton>} /></div>
+        <div className="pt-10"><EmptyState emoji="Crown" title={lang === "ar" ? "مفيش أحكام مفعّلة للسحب" : "No cards enabled for draws"} action={<AhButton onClick={() => setView("manage")}>{lang === "ar" ? "إدارة أحكامي" : "Manage cards"}</AhButton>} /></div>
       </Screen>
     );
   }
@@ -365,7 +365,7 @@ export function RemotePartnerCardsPanel({
 }
 
 function Locked({ lang, onBack, onOpenPreferences, titleAr, bodyAr }: { lang: "ar" | "en"; onBack: () => void; onOpenPreferences?: () => void; titleAr: string; bodyAr: string }) {
-  return <Screen><GameHeader title={title(lang)} exitLabel={back(lang)} onExit={onBack} /><div className="pt-10"><EmptyState emoji="🫶" title={lang === "ar" ? titleAr : "This option is not available yet"} body={lang === "ar" ? bodyAr : "Finish the current setup or game first."} action={onOpenPreferences ? <AhButton variant="outline" onClick={onOpenPreferences}>{lang === "ar" ? "راجع اختياراتنا" : "Review preferences"}</AhButton> : undefined} /></div></Screen>;
+  return <Screen><GameHeader title={title(lang)} exitLabel={back(lang)} onExit={onBack} /><div className="pt-10"><EmptyState emoji="HeartHandshake" title={lang === "ar" ? titleAr : "This option is not available yet"} body={lang === "ar" ? bodyAr : "Finish the current setup or game first."} action={onOpenPreferences ? <AhButton variant="outline" onClick={onOpenPreferences}>{lang === "ar" ? "راجع اختياراتنا" : "Review preferences"}</AhButton> : undefined} /></div></Screen>;
 }
 
 function FaceDownHand({ cards, layout, disabled, onPick }: { cards: RemotePartnerCard[]; layout: RemotePartnerCardLayout; disabled: boolean; onPick: (id: string) => void }) {
