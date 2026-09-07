@@ -311,17 +311,5 @@ function PersonaControls({
 }
 
 function iconEmoji(icon: string): string {
-  const map: Record<string, string> = {
-    Moon: "🌙",
-    Sparkles: "✨",
-    Heart: "🌹",
-    Flame: "🔥",
-    Star: "⭐",
-    Gem: "💎",
-    Crown: "👑",
-    Wine: "🍷",
-    Music: "🎵",
-    Sun: "☀️",
-  };
-  return map[icon] ?? "🌙";
+  return icon;
 }
