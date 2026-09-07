@@ -74,7 +74,7 @@ function FriendsPage() {
         <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الأصدقاء" : "Friends"} />
         <div className="pt-12">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "سجّل دخولك الأول" : "Sign in first"}
             body={lang === "ar" ? "الأصدقاء واللعب أونلاين مرتبطين بحسابك الشخصي." : "Friends and online play are tied to your personal account."}
             action={<Link to="/" className="text-sm font-semibold text-primary">{lang === "ar" ? "العودة لتسجيل الدخول" : "Back to sign in"}</Link>}
@@ -175,7 +175,7 @@ function FriendsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold">{invite.otherDisplayName || invite.otherPublicId}</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {lang === "ar" ? `${invite.otherDisplayName || "صاحبك"} عايز يبدأ جولة معاك 🌙 يلا نقضي ليلة سعيدة؟` : `${invite.otherDisplayName || "Your friend"} wants to start a night with you.`}
+                      {lang === "ar" ? `${invite.otherDisplayName || "صاحبك"} عايز يبدأ جولة معاك، يلا نقضي ليلة سعيدة؟` : `${invite.otherDisplayName || "Your friend"} wants to start a night with you.`}
                     </p>
                   </div>
                 </div>
@@ -249,7 +249,7 @@ function FriendsPage() {
 
         {blocked.length > 0 ? <FriendSection title={lang === "ar" ? "المحظورون" : "Blocked"}>{blocked.map((item) => <FriendRow key={item.friendshipId} item={item}><AhButton variant="outline" size="sm" block disabled={actionId === item.friendshipId} onClick={() => void run(item.friendshipId, () => unblock(item.friendshipId))}>{lang === "ar" ? "إلغاء الحظر" : "Unblock"}</AhButton></FriendRow>)}</FriendSection> : null}
 
-        {!loading && items.length === 0 ? <div className="mt-8"><EmptyState emoji="👥" title={lang === "ar" ? "لسه مفيش أصدقاء" : "No friends yet"} body={lang === "ar" ? "ضيف شخص بالـ ID بتاعه. بعد ما يقبل، هيظهر هنا وتقدر تبعتله دعوة سهرة." : "Add someone using their ID. Once accepted, you can invite them to an online night."} /></div> : null}
+        {!loading && items.length === 0 ? <div className="mt-8"><EmptyState emoji="UsersRound" title={lang === "ar" ? "لسه مفيش أصدقاء" : "No friends yet"} body={lang === "ar" ? "ضيف شخص بالـ ID بتاعه. بعد ما يقبل، هيظهر هنا وتقدر تبعتله دعوة سهرة." : "Add someone using their ID. Once accepted, you can invite them to an online night."} /></div> : null}
       </Screen>
       <BottomNavigation />
     </>
