@@ -11,6 +11,7 @@ import {
   ScreenHeader,
 } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { AppIcon } from "@/components/afterhours/appIcon";
 import { CommandDeckManager } from "@/components/afterhours/commandCards";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -192,7 +193,7 @@ function DeckPage() {
                       selected={draft.category === category}
                       onClick={() => setDraft({ ...draft, category })}
                     >
-                      {CATEGORY_EMOJI[category]} {t(`cat_${category}`)}
+                      <AppIcon name={CATEGORY_EMOJI[category]} className="me-1 inline size-4" /> {t(`cat_${category}`)}
                     </Chip>
                   ))}
                 </div>
@@ -205,7 +206,7 @@ function DeckPage() {
                       selected={draft.intensity === level.key}
                       onClick={() => setDraft({ ...draft, intensity: level.key })}
                     >
-                      {level.emoji} {t(`level_${level.key}`)}
+                      <AppIcon name={level.icon} className="me-1 inline size-4" /> {t(`level_${level.key}`)}
                     </Chip>
                   ))}
                 </div>
@@ -376,7 +377,7 @@ function PrivateApprovalReview({
                 <p className="text-sm leading-relaxed text-muted-foreground">{card.short_description}</p>
               ) : null}
               <div className="flex justify-center gap-2">
-                <Pill>{CATEGORY_EMOJI[card.category]} {card.category}</Pill>
+                <Pill><AppIcon name=<AppIcon name={CATEGORY_EMOJI[card.category]} className="size-5" /> className="me-1 inline size-4" /> {t(`cat_${card.category}`)}</Pill>
                 <Pill>{card.intensity}</Pill>
               </div>
             </Panel>
