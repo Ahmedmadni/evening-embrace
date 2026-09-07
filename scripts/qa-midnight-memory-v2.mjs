@@ -7,6 +7,7 @@ const r18=read("src/components/afterhours/onlineGameRuntimeV2R18.tsx");
 const r20=read("src/components/afterhours/onlineGameRuntimeV2R20.tsx");
 const r21=read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
 const r22=read("src/components/afterhours/onlineGameRuntimeV2R22.tsx");
+const r23Ui = read("src/components/afterhours/onlineGameRuntimeV2R23.tsx");
 const lobby=read("src/lib/remote/gameLobby.ts");
 const lobbyUi=read("src/components/afterhours/onlineGameLobby.tsx");
 const help=read("src/lib/game/gameHelp.ts");
@@ -31,7 +32,7 @@ const checks=[
  [sql.includes("'midnight_memory') then raise exception 'use specialized game rpc'"),"generic secret RPCs cannot bypass Midnight Memory validators"],
  [client.includes("get_remote_midnight_memory_assets_v2")&&client.includes("remote_midnight_memory_flip_v2")&&client.includes("remote_midnight_memory_power_v2"),"client uses dedicated board and action RPCs"],
  [ui.includes("grid grid-cols-4")&&ui.includes("Final Reward Pool")&&ui.includes("Accept suggestion")&&ui.includes("Soft Pass"),"remote UI implements the 4x4 board and replaceable suggestion pool"],
- [lobby.includes("MIDNIGHT_MEMORY_GAME_ID")&&lobbyUi.includes("ذاكرة منتصف الليل")&&lobbyUi.includes("onlineGameRuntimeV2R22")&&r22.includes("onlineGameRuntimeV2R21")&&r21.includes("onlineGameRuntimeV2R20")&&r20.includes("onlineGameRuntimeV2R19")&&ui.includes("onlineGameRuntimeV2R18")&&r18.includes("onlineGameRuntimeV2R17"),"R19 is exposed through the additive wrapper chain"],
+ [lobby.includes("MIDNIGHT_MEMORY_GAME_ID")&&lobbyUi.includes("ذاكرة منتصف الليل")&&lobbyUi.includes("onlineGameRuntimeV2R23") && r23Ui.includes("onlineGameRuntimeV2R22")&&r22.includes("onlineGameRuntimeV2R21")&&r21.includes("onlineGameRuntimeV2R20")&&r20.includes("onlineGameRuntimeV2R19")&&ui.includes("onlineGameRuntimeV2R18")&&r18.includes("onlineGameRuntimeV2R17"),"R19 is exposed through the additive wrapper chain"],
  [help.includes("midnight_memory:")&&help.includes("4×4")&&help.includes("Final Reward Pool"),"help documents the memory loop and final pool"],
  [localPool.includes('"midnight_memory"')&&local.includes("LocalMidnightMemory")&&local.includes("completeAfterPower")&&local.includes("LocalMemoryCardFace"),"local runtime implements matching, powers and final pool"],
 ];
