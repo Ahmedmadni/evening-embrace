@@ -27,6 +27,7 @@ const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: nu
   double_or_nothing: { ar: "ضاعف أو لا شيء", en: "Double or Nothing", minimum: 0 },
   crossroads: { ar: "مفترق الطرق", en: "Crossroads", minimum: 0 },
   the_vault: { ar: "الخزنة", en: "The Vault", minimum: 0 },
+  midnight_heist: { ar: "سرقة منتصف الليل", en: "Midnight Heist", minimum: 0 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -143,8 +144,10 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
         <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "crossroads" ? (
         <LocalCrossroads state={appState} lang={lang} />
-      ) : (
+      ) : gameId === "the_vault" ? (
         <LocalVault state={appState} lang={lang} />
+      ) : (
+        <LocalMidnightHeist state={appState} lang={lang} />
       )}
     </div>
   );
@@ -904,3 +907,71 @@ function LocalVault({ state, lang }: { state: AppState; lang: Lang }) {
 function VaultLocalStatus({ opened, attempt, notice, lang }: { opened: number; attempt: number; notice: string | null; lang: Lang }) {
   return <Panel className="space-y-2 p-3 text-center"><Pill tone="gold">{lang === "ar" ? `${opened}/3 أقفال · محاولة ${attempt}` : `${opened}/3 locks · Attempt ${attempt}`}</Pill>{notice ? <p className="text-xs text-muted-foreground">{notice}</p> : null}</Panel>;
 }
+
+type LocalHeistPhase = "guide" | "heist_handoff" | "operative" | "result" | "done";
+type LocalHeistPuzzle = { id: string; answer: string; clueAr: string; clueEn: string; options: string[]; inputKind: "choice" | "code" };
+type LocalHeistJourney = { stage: number; result: "solved" | "soft_pass" };
+
+const LOCAL_HEIST_CHOICES: Record<string, { ar: string; en: string }> = {
+  roof: { ar: "السطح", en: "Roof" }, alley: { ar: "الممر", en: "Alley" }, tunnel: { ar: "النفق", en: "Tunnel" },
+  moon: { ar: "القمر", en: "Moon" }, ember: { ar: "الجمر", en: "Ember" }, echo: { ar: "الصدى", en: "Echo" },
+  bridge: { ar: "الجسر", en: "Bridge" }, river: { ar: "النهر", en: "River" }, market: { ar: "السوق", en: "Market" },
+};
+
+function localHeistPuzzle(stage: number): LocalHeistPuzzle {
+  const pick = shuffleLocalSharedItems([0, 1, 2])[0] ?? 0;
+  if (stage === 1) return [
+    { id: "route_roof", answer: "roof", clueAr: "الكاميرات الأرضية متقاطعة؛ نقطة العمى الوحيدة فوقكم.", clueEn: "Ground cameras overlap; the only blind spot is above you.", options: ["roof", "alley", "tunnel"], inputKind: "choice" as const },
+    { id: "route_alley", answer: "alley", clueAr: "المدخل والسطح تحت المراقبة؛ الممر الضيق خالٍ.", clueEn: "The entrance and roof are watched; the narrow passage is clear.", options: ["roof", "alley", "tunnel"], inputKind: "choice" as const },
+    { id: "route_tunnel", answer: "tunnel", clueAr: "كل الطرق مكشوفة ما عدا المسار تحت الشارع.", clueEn: "Every route is exposed except the path beneath the street.", options: ["roof", "alley", "tunnel"], inputKind: "choice" as const },
+  ][pick] as LocalHeistPuzzle;
+  if (stage === 2) return [
+    { id: "signal_moon", answer: "moon", clueAr: "الإشارة هي الشيء الذي يضيء السماء بعد الغروب.", clueEn: "The signal is the light that hangs in the sky after sunset.", options: ["moon", "ember", "echo"], inputKind: "choice" as const },
+    { id: "signal_ember", answer: "ember", clueAr: "الإشارة هي آخر ضوء دافئ بعد هدوء النار.", clueEn: "The signal is the last warm glow after the fire settles.", options: ["moon", "ember", "echo"], inputKind: "choice" as const },
+    { id: "signal_echo", answer: "echo", clueAr: "الإشارة صوت يعود من غير متكلم جديد.", clueEn: "The signal is a sound that returns without a new speaker.", options: ["moon", "ember", "echo"], inputKind: "choice" as const },
+  ][pick] as LocalHeistPuzzle;
+  if (stage === 3) {
+    const code=Array.from({length:4},()=>String((shuffleLocalSharedItems([1,2,3,4])[0]??1))).join("");
+    return { id: `laser_${code}`, answer: code, clueAr: `تسلسل شبكة الليزر: ${code}`, clueEn: `Laser-grid sequence: ${code}`, options: [], inputKind: "code" };
+  }
+  return [
+    { id: "exit_bridge", answer: "bridge", clueAr: "قارب النهر متوقف والسوق مزدحم؛ الخروج فوق الماء.", clueEn: "The river boat is stalled and the market is crowded; extraction is above the water.", options: ["bridge", "river", "market"], inputKind: "choice" as const },
+    { id: "exit_river", answer: "river", clueAr: "الجسر مراقب والسوق مغلق؛ الخروج يتحرك مع التيار.", clueEn: "The bridge is watched and the market is closed; extraction moves with the current.", options: ["bridge", "river", "market"], inputKind: "choice" as const },
+    { id: "exit_market", answer: "market", clueAr: "الجسر والنهر مراقبان؛ اختفوا وسط الحشود.", clueEn: "The bridge and river are watched; disappear into the crowd.", options: ["bridge", "river", "market"], inputKind: "choice" as const },
+  ][pick] as LocalHeistPuzzle;
+}
+
+function LocalMidnightHeist({ state, lang }: { state: AppState; lang: Lang }) {
+  const [phase,setPhase]=useState<LocalHeistPhase>("guide");
+  const [stage,setStage]=useState(1);
+  const [attempt,setAttempt]=useState(1);
+  const [score,setScore]=useState(0);
+  const [puzzle,setPuzzle]=useState(()=>localHeistPuzzle(1));
+  const [code,setCode]=useState("");
+  const [lastResult,setLastResult]=useState<"solved"|"retry"|"changed"|"soft_pass"|null>(null);
+  const [journey,setJourney]=useState<LocalHeistJourney[]>([]);
+  const firstGuide: PlayerSlot="player1";
+  const guide: PlayerSlot=stage%2===1?firstGuide:"player2";
+  const operative: PlayerSlot=guide==="player1"?"player2":"player1";
+  const stageNames=lang==="ar"?["الاستطلاع","الإشارة","شبكة الليزر","الخروج"]:["Recon","Signal","Laser Grid","Extraction"];
+  const advance=(result:"solved"|"soft_pass")=>{
+    setJourney((items)=>[...items,{stage,result}]);
+    if(result==="solved")setScore((value)=>value+100);
+    if(stage>=4){setPhase("done");return;}
+    const nextStage=stage+1;setStage(nextStage);setAttempt(1);setPuzzle(localHeistPuzzle(nextStage));setCode("");setLastResult(null);setPhase("guide");
+  };
+  const submit=(answer:string)=>{
+    if(answer===puzzle.answer){setLastResult("solved");setPhase("result");}
+    else{setAttempt((value)=>value+1);setLastResult("retry");setCode("");setPhase("guide");}
+  };
+  const change=()=>{setPuzzle(localHeistPuzzle(stage));setAttempt((value)=>value+1);setCode("");setLastResult("changed");setPhase("guide");};
+  const softPass=()=>{setLastResult("soft_pass");advance("soft_pass");};
+
+  if(phase==="heist_handoff")return <Handoff lang={lang} name={playerName(state,operative)} onReady={()=>setPhase("operative")}/>;
+  if(phase==="done")return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{lang==="ar"?"المهمة اكتملت":"Mission complete"}</h2><Pill tone="gold">{lang==="ar"?`${score} نقطة تعاون`:`${score} co-op points`}</Pill><p className="text-xs text-muted-foreground">{lang==="ar"?"لا يوجد فائز فردي، ولم يتم حفظ أي دليل أو إجابة. النقاط للمرح فقط وليست موافقة تنفيذ.":"There is no individual winner, and no clue or answer was saved. Points are only for fun and never execution consent."}</p></Panel>{journey.map((item)=><Panel key={item.stage} className="flex items-center justify-between p-3"><span className="text-xs font-bold">{lang==="ar"?`المرحلة ${item.stage}`:`Stage ${item.stage}`}</span><Pill tone="muted">{item.result==="solved"?(lang==="ar"?"تم الحل":"Solved"):"Soft Pass"}</Pill></Panel>)}</div>;
+  const controls=<div className="grid grid-cols-2 gap-2"><AhButton size="sm" variant="outline" onClick={change}>Change</AhButton><AhButton size="sm" variant="ghost" onClick={softPass}>Soft Pass</AhButton></div>;
+  if(phase==="guide")return <div className="space-y-4"><Panel className="space-y-4 text-center"><p className="text-4xl">🕵️</p><Pill tone="gold">{stageNames[stage-1]} · {lang==="ar"?`محاولة ${attempt}`:`Attempt ${attempt}`}</Pill><h2 className="text-h3">{playerName(state,guide)} · {lang==="ar"?"المرشد":"Guide"}</h2><p className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm font-bold">{lang==="ar"?puzzle.clueAr:puzzle.clueEn}</p><p className="text-xs text-muted-foreground">{lang==="ar"?"اشرح الدليل بالكلام من غير عرض الشاشة أو قول الإجابة مباشرة.":"Describe the clue aloud without showing the screen or stating the answer."}</p><AhButton block onClick={()=>setPhase("heist_handoff")}>{lang==="ar"?"سلّم الهاتف للمنفّذ":"Pass to operative"}</AhButton></Panel>{lastResult?<Panel className="text-center text-xs text-muted-foreground">{lastResult==="retry"?(lang==="ar"?"محاولة جديدة بلا خصم":"Retry without penalty"):(lang==="ar"?"تم تغيير اللغز":"Puzzle changed")}</Panel>:null}{controls}</div>;
+  if(phase==="result")return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-8 text-primary"/><h2 className="text-h3">{lang==="ar"?"تم حل المرحلة":"Stage solved"}</h2><p className="text-xs text-muted-foreground">{lang==="ar"?"النتيجة جماعية، والإجابة لم تُحفظ.":"The result is cooperative and the answer was not saved."}</p><AhButton block onClick={()=>advance("solved")}>{stage>=4?(lang==="ar"?"إنهاء المهمة":"Finish mission"):(lang==="ar"?"المرحلة التالية":"Next stage")}</AhButton></Panel></div>;
+  return <div className="space-y-4"><Panel className="space-y-4 text-center"><p className="text-4xl">🎯</p><Pill tone="gold">{stageNames[stage-1]} · {lang==="ar"?`محاولة ${attempt}`:`Attempt ${attempt}`}</Pill><h2 className="text-h3">{playerName(state,operative)} · {lang==="ar"?"المنفّذ":"Operative"}</h2><p className="text-xs text-muted-foreground">{lang==="ar"?"استمع للمرشد واختر. الإجابة الصحيحة لا تظهر هنا، والخطأ بلا خسارة.":"Listen to the guide and choose. The answer is not shown here, and misses carry no loss."}</p>{puzzle.inputKind==="code"?<><input value={code} onChange={(event)=>setCode(event.target.value.replace(/[^1-4]/g,"").slice(0,4))} inputMode="numeric" aria-label="Laser sequence" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-center text-xl font-black tracking-[0.5em]"/><AhButton block disabled={code.length!==4} onClick={()=>submit(code)}>{lang==="ar"?"ثبّت التسلسل":"Lock sequence"}</AhButton></>:<div className="grid grid-cols-3 gap-2">{puzzle.options.map((option)=><AhButton key={option} size="sm" variant="outline" onClick={()=>submit(option)}>{LOCAL_HEIST_CHOICES[option]?.[lang]??option}</AhButton>)}</div>}</Panel>{controls}</div>;
+}
+
