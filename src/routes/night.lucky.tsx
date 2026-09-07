@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CircleDashed, Dices } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -283,7 +284,7 @@ function LuckyRoute() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🎰"
+            emoji="CircleDashed"
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
@@ -325,7 +326,7 @@ function LuckyRoute() {
             <div className="animate-rise space-y-6">
               {round.playerId ? (
                 <p className="text-center text-sm font-semibold text-muted-foreground">
-                  🎰 {players[round.playerId].name}
+                  <CircleDashed className="size-5" aria-hidden /> {players[round.playerId].name}
                 </p>
               ) : null}
               <LuckyWheel
@@ -358,7 +359,7 @@ function LuckyRoute() {
             >
               {outcome.type === "spin_again" ? (
                 <AhButton block disabled={round.extraSpinUsed} onClick={spinAgain}>
-                  🎲 {t("lucky_spin_again_cta")}
+                  <Dices className="size-4" aria-hidden /> {t("lucky_spin_again_cta")}
                 </AhButton>
               ) : MINI_GAME_ROUTE[outcome.type] ? (
                 <div className="grid gap-2">
