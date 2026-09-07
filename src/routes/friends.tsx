@@ -8,7 +8,7 @@ import { OnlineNightPreparationPanel } from "@/components/afterhours/onlineNight
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth";
 import { useFriends, type FriendConnection } from "@/lib/auth/friends";
-import { useRemoteNightInvitations } from "@/lib/remote/nightInvitations";
+import { useRemoteNightInvitations, useRemotePartnerPresence } from "@/lib/remote/nightInvitations";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/friends")({
@@ -43,6 +43,7 @@ function FriendsPage() {
     cancelInvitation,
     cancelSession,
   } = useRemoteNightInvitations();
+  const partnerPresence = useRemotePartnerPresence(session?.sessionId ?? null, session?.mySlot ?? null);
   const [publicId, setPublicId] = useState("");
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -116,6 +117,36 @@ function FriendsPage() {
                         : (lang === "ar" ? "الأحكام جاهزة. كملوا حدود واختيارات وإرشادات السهرة." : "Commands are ready. Continue with boundaries, choices and pre-night guidance.")}
                 </p>
               </div>
+            </div>
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-border bg-muted/50 px-3 py-2.5"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <span
+                  className={`size-2.5 rounded-full ${
+                    partnerPresence === "online"
+                      ? "bg-emerald-500"
+                      : partnerPresence === "away"
+                        ? "bg-accent"
+                        : "animate-pulse bg-muted-foreground"
+                  }`}
+                  aria-hidden
+                />
+                {partnerPresence === "online"
+                  ? (lang === "ar" ? "شريكك متصل بالليلة" : "Your partner is connected")
+                  : partnerPresence === "away"
+                    ? (lang === "ar" ? "في انتظار شريكك…" : "Waiting for your partner…")
+                    : (lang === "ar" ? "جاري التحقق من اتصال شريكك…" : "Checking your partner's connection…")}
+              </div>
+              {partnerPresence === "away" ? (
+                <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                  {lang === "ar"
+                    ? "حالة اللعبة محفوظة على الخادم وهتكمل تلقائيًا لما يرجع. تقدر تنهي الليلة بدون عقوبة، وساعتها تُمسح بيانات اللعب السرية المؤقتة."
+                    : "The server keeps the game state ready to resume when they return. You can end the night without penalty, which purges transient private game data."}
+                </p>
+              ) : null}
             </div>
             {commandPreparationOpen ? (
               <Link

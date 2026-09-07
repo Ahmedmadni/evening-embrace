@@ -68,6 +68,73 @@ function friendlyError(message?: string) {
   return "حصلت مشكلة في دعوة السهرة. جرّب تاني.";
 }
 
+export type RemotePartnerPresence = "connecting" | "online" | "away";
+
+export function useRemotePartnerPresence(
+  sessionId: string | null,
+  mySlot: "player1" | "player2" | null,
+): RemotePartnerPresence {
+  const { user, remoteAvailable } = useAuth();
+  const [presence, setPresence] = useState<RemotePartnerPresence>("connecting");
+  const supabase = useMemo(
+    () => (remoteAvailable ? getSupabaseClient() : null),
+    [remoteAvailable],
+  );
+
+  useEffect(() => {
+    if (!supabase || !user || !sessionId || !mySlot) {
+      setPresence("connecting");
+      return;
+    }
+
+    let active = true;
+    const partnerSlot = mySlot === "player1" ? "player2" : "player1";
+    const channel = supabase.channel(`remote-night-presence:${sessionId}`, {
+      config: {
+        presence: {
+          // The key deliberately contains only a session slot and random tab id.
+          // It never publishes an auth UUID, profile, command, choice, or game state.
+          key: `${mySlot}:${crypto.randomUUID()}`,
+        },
+      },
+    });
+
+    const syncPresence = () => {
+      if (!active) return;
+      const state = channel.presenceState();
+      const partnerOnline = Object.values(state)
+        .flat()
+        .some((entry) => (
+          typeof entry === "object" &&
+          entry !== null &&
+          (entry as Record<string, unknown>)["slot"] === partnerSlot
+        ));
+      setPresence(partnerOnline ? "online" : "away");
+    };
+
+    channel
+      .on("presence", { event: "sync" }, syncPresence)
+      .on("presence", { event: "join" }, syncPresence)
+      .on("presence", { event: "leave" }, syncPresence)
+      .subscribe(async (status) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          await channel.track({ slot: mySlot });
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setPresence("connecting");
+        }
+      });
+
+    return () => {
+      active = false;
+      void channel.untrack();
+      void supabase.removeChannel(channel);
+    };
+  }, [mySlot, sessionId, supabase, user]);
+
+  return presence;
+}
+
 export function useRemoteNightInvitations() {
   const { user, remoteAvailable } = useAuth();
   const [invitations, setInvitations] = useState<NightInvitation[]>([]);
