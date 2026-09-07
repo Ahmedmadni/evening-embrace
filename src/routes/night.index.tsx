@@ -232,6 +232,14 @@ function NightHub() {
         : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
       Icon: LockKeyhole,
     },
+    {
+      gameId: "midnight_heist",
+      title: lang === "ar" ? "سرقة منتصف الليل" : "Midnight Heist",
+      body: lang === "ar"
+        ? "أربع مراحل ألغاز غير متماثلة؛ مرشد يرى الدليل ومنفّذ يتصرف، ثم تتبدل الأدوار."
+        : "Four asymmetric puzzle stages where a Guide sees the clue, an Operative acts, and roles alternate.",
+      Icon: Target,
+    },
   ];
 
   const chooseCardMode = (mode: CardNightMode) => {
