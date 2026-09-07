@@ -25,6 +25,7 @@ export const MIDNIGHT_MEMORY_GAME_ID = "midnight_memory" as RemoteLobbyGameId;
 export const DOUBLE_OR_NOTHING_GAME_ID = "double_or_nothing" as RemoteLobbyGameId;
 export const CROSSROADS_GAME_ID = "crossroads" as RemoteLobbyGameId;
 export const THE_VAULT_GAME_ID = "the_vault" as RemoteLobbyGameId;
+export const MIDNIGHT_HEIST_GAME_ID = "midnight_heist" as RemoteLobbyGameId;
 
 export type RemoteGameLobbyStatus = {
   sessionId: string;
@@ -60,7 +61,8 @@ function isGameId(value: unknown): value is RemoteLobbyGameId {
     || value === "midnight_memory"
     || value === "double_or_nothing"
     || value === "crossroads"
-    || value === "the_vault";
+    || value === "the_vault"
+    || value === "midnight_heist";
 }
 
 function normalizeLobby(value: unknown): RemoteGameLobbyStatus | null {
