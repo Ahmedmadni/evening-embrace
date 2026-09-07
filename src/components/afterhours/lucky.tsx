@@ -212,7 +212,7 @@ export function LuckyOutcomeLabel({ outcome }: { outcome: LuckyOutcome }) {
   const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-2 text-lg font-bold">
-      <AppIcon name=<AppIcon name={outcome.icon} className="size-5" /> className="size-5" />
+      <AppIcon name={outcome.icon} className="size-5" />
       {t(outcome.labelKey)}
     </span>
   );
@@ -233,8 +233,8 @@ export function LuckyResultPanel({
       <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
         {t("lucky_result_title")}
       </p>
-      <div className="text-4xl" aria-hidden>
-        {outcome.icon}
+      <div className="flex justify-center" aria-hidden>
+        <AppIcon name={outcome.icon} className="size-10" />
       </div>
       <LuckyOutcomeLabel outcome={outcome} />
       {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}
