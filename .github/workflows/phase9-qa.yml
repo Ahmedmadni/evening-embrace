@@ -54,6 +54,7 @@ jobs:
           node scripts/qa-double-or-nothing-v2.mjs
           node scripts/qa-crossroads-v2.mjs
           node scripts/qa-vault-v2.mjs
+          node scripts/qa-midnight-heist-v2.mjs
           node scripts/qa-local-shared-games.mjs
           node scripts/qa-game-help-hold.mjs
           node scripts/qa-local-entry-mode.mjs
