@@ -51,7 +51,7 @@ export function OnlineGameRuntimeV2Panel({ session, lang }: { session: RemoteNig
           </div>
           <p className="rounded-xl bg-muted px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
             {lang === "ar"
-              ? "كل مزايدة مقفلة تُخصم حتى لو لم تفز. No Bid متاح دائمًا، والفوز اقتراح فقط وليس موافقة على التنفيذ."
+              ? "كل مزايدة مقفلة تُخصم حتى لو لم تفز. خيار بلا مزايدة متاح دائمًا، والفوز اقتراح فقط وليس موافقة على التنفيذ."
               : "Every locked bid is spent, even if it loses. No Bid is always available, and winning is only a suggestion—not execution consent."}
           </p>
           <AhButton
@@ -142,7 +142,7 @@ export function OnlineGameRuntimeV2Panel({ session, lang }: { session: RemoteNig
 
       <Panel className="text-center text-[11px] leading-relaxed text-muted-foreground">
         {lang === "ar"
-          ? "الفوز لا يغيّر حدود الموافقة: Accept / Change / Soft Pass متاحة قبل استخدام أي اقتراح."
+          ? "الفوز لا يغيّر حدود الموافقة: القبول والتغيير والتمرير الهادئ متاحة قبل استخدام أي اقتراح."
           : "Winning never changes consent boundaries: Accept / Change / Soft Pass remain available before using any suggestion."}
       </Panel>
 
