@@ -5,11 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AFTER HOURS — Design System (Phase 8A)
- * Arabic-first, warm, editorial-couples aesthetic.
- * Identity built from solid color, borders, spacing, shape & type — no gradients.
- * Light theme (warm ivory + deep plum + coral) is the default; dark theme is a
- * warmer, higher-contrast mirror, not an afterthought.
+ * AFTER HOURS — calm, mobile-first design system.
+ * Arabic-first, icon-led, and intentionally simple.
+ * Identity uses clean white surfaces, confident blue, equal-strength pink,
+ * clear spacing and bold vector icons — no orange and no gradients.
  * All colors are oklch semantic tokens. Never hardcode colors in components.
  */
 
@@ -70,119 +69,118 @@
 :root {
   --radius: 1rem;
 
-  /* ---- Warm Light Theme (default) ---- */
-  --background: oklch(0.975 0.012 75);
-  --foreground: oklch(0.24 0.03 25);
+  /* ---- Clean Light Theme (default): blue + pink + white ---- */
+  --background: oklch(0.985 0.006 255);
+  --foreground: oklch(0.22 0.04 258);
 
-  --surface: oklch(0.995 0.008 70);
-  --surface-strong: oklch(0.96 0.016 70);
+  --surface: oklch(1 0 0);
+  --surface-strong: oklch(0.96 0.014 255);
 
-  --card: oklch(0.995 0.007 68);
-  --card-foreground: oklch(0.24 0.03 25);
-  --popover: oklch(0.995 0.007 68);
-  --popover-foreground: oklch(0.24 0.03 25);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
 
-  /* Primary dark: deep plum / black cherry — used for headlines & primary surfaces */
-  --plum: oklch(0.28 0.075 18);
-  --plum-strong: oklch(0.2 0.065 18);
+  /* Legacy token names remain for compatibility; visually they are blue. */
+  --plum: oklch(0.55 0.2 257);
+  --plum-strong: oklch(0.45 0.2 258);
   --primary: var(--plum);
-  --primary-foreground: oklch(0.98 0.012 75);
-  --primary-glow: oklch(0.38 0.09 20);
+  --primary-foreground: oklch(1 0 0);
+  --primary-glow: oklch(0.66 0.16 250);
 
-  /* Accent: coral / burnt orange / copper */
-  --coral: oklch(0.68 0.16 40);
-  --coral-strong: oklch(0.58 0.17 35);
+  /* Legacy coral token names remain for compatibility; visually they are pink. */
+  --coral: oklch(0.68 0.19 350);
+  --coral-strong: oklch(0.57 0.21 350);
   --accent: var(--coral);
-  --accent-foreground: oklch(0.16 0.03 25);
+  --accent-foreground: oklch(1 0 0);
 
-  /* Secondary accent: deep berry / muted rose */
-  --berry: oklch(0.5 0.11 8);
-  --berry-strong: oklch(0.4 0.11 6);
-  --secondary: oklch(0.93 0.03 30);
-  --secondary-foreground: var(--plum-strong);
+  --berry: oklch(0.68 0.19 350);
+  --berry-strong: oklch(0.56 0.2 350);
+  --secondary: oklch(0.95 0.035 350);
+  --secondary-foreground: oklch(0.34 0.12 350);
 
-  --ivory: oklch(0.98 0.012 75);
-  --cream: oklch(0.95 0.02 70);
+  --ivory: oklch(1 0 0);
+  --cream: oklch(0.965 0.014 255);
 
-  --muted: oklch(0.94 0.014 65);
-  --muted-foreground: oklch(0.46 0.03 30);
+  --muted: oklch(0.95 0.012 255);
+  --muted-foreground: oklch(0.5 0.035 258);
 
-  --destructive: oklch(0.56 0.19 25);
-  --destructive-foreground: oklch(0.98 0.01 80);
+  --destructive: oklch(0.58 0.21 25);
+  --destructive-foreground: oklch(1 0 0);
 
-  --success: oklch(0.58 0.11 152);
-  --success-foreground: oklch(0.98 0.01 80);
+  --success: oklch(0.58 0.13 153);
+  --success-foreground: oklch(1 0 0);
 
-  --border: oklch(0.32 0.03 30 / 12%);
-  --input: oklch(0.28 0.03 25 / 16%);
-  --ring: oklch(0.68 0.16 40 / 55%);
+  --border: oklch(0.45 0.04 255 / 14%);
+  --input: oklch(0.45 0.04 255 / 18%);
+  --ring: oklch(0.55 0.2 257 / 55%);
 
-  --level-romantic: oklch(0.62 0.1 20);
-  --level-hot: oklch(0.62 0.17 38);
-  --level-after: oklch(0.46 0.09 8);
+  --level-romantic: oklch(0.68 0.16 350);
+  --level-hot: oklch(0.58 0.21 350);
+  --level-after: oklch(0.48 0.2 258);
 
-  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.5) inset, 0 6px 18px -12px oklch(0.2 0.05 20 / 0.28);
-  --shadow-elegant: 0 16px 40px -20px oklch(0.2 0.05 20 / 0.35);
-  --shadow-accent: 0 10px 28px -14px oklch(0.68 0.16 40 / 0.45);
+  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.9) inset, 0 10px 28px -18px oklch(0.35 0.1 255 / 0.3);
+  --shadow-elegant: 0 20px 48px -24px oklch(0.35 0.14 255 / 0.35);
+  --shadow-accent: 0 12px 30px -18px oklch(0.62 0.2 350 / 0.42);
 
   --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- Dark theme: warmer & higher-contrast than a generic "dark mode" ---- */
+/* ---- Dark theme: deep navy with the same blue/pink identity ---- */
 :root[data-theme="dark"],
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.16 0.022 22);
-  --foreground: oklch(0.96 0.014 78);
+  --background: oklch(0.17 0.035 258);
+  --foreground: oklch(0.97 0.008 255);
 
-  --surface: oklch(0.205 0.026 20);
-  --surface-strong: oklch(0.25 0.032 18);
+  --surface: oklch(0.215 0.04 258);
+  --surface-strong: oklch(0.27 0.05 258);
 
-  --card: oklch(0.205 0.026 20);
-  --card-foreground: oklch(0.96 0.014 78);
-  --popover: oklch(0.195 0.026 18);
-  --popover-foreground: oklch(0.96 0.014 78);
+  --card: oklch(0.215 0.04 258);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.205 0.04 258);
+  --popover-foreground: var(--foreground);
 
-  --plum: oklch(0.78 0.08 45);
-  --plum-strong: oklch(0.7 0.08 40);
+  --plum: oklch(0.7 0.16 250);
+  --plum-strong: oklch(0.62 0.18 254);
   --primary: var(--plum);
-  --primary-foreground: oklch(0.17 0.03 22);
-  --primary-glow: oklch(0.85 0.07 55);
+  --primary-foreground: oklch(0.15 0.04 258);
+  --primary-glow: oklch(0.78 0.13 245);
 
-  --coral: oklch(0.72 0.15 42);
-  --coral-strong: oklch(0.64 0.16 38);
+  --coral: oklch(0.74 0.17 350);
+  --coral-strong: oklch(0.66 0.19 350);
   --accent: var(--coral);
-  --accent-foreground: oklch(0.15 0.03 22);
+  --accent-foreground: oklch(0.17 0.04 258);
 
-  --berry: oklch(0.62 0.1 10);
-  --berry-strong: oklch(0.5 0.1 8);
-  --secondary: oklch(0.3 0.05 15);
-  --secondary-foreground: oklch(0.96 0.014 78);
+  --berry: oklch(0.74 0.17 350);
+  --berry-strong: oklch(0.64 0.18 350);
+  --secondary: oklch(0.3 0.075 350);
+  --secondary-foreground: oklch(0.98 0.008 255);
 
-  --ivory: oklch(0.96 0.014 78);
-  --cream: oklch(0.28 0.03 20);
+  --ivory: oklch(0.97 0.008 255);
+  --cream: oklch(0.27 0.045 258);
 
-  --muted: oklch(0.26 0.028 18);
-  --muted-foreground: oklch(0.74 0.024 60);
+  --muted: oklch(0.27 0.04 258);
+  --muted-foreground: oklch(0.74 0.025 255);
 
-  --destructive: oklch(0.62 0.19 24);
-  --destructive-foreground: oklch(0.97 0.01 80);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(1 0 0);
 
-  --success: oklch(0.68 0.11 152);
-  --success-foreground: oklch(0.16 0.02 20);
+  --success: oklch(0.69 0.12 153);
+  --success-foreground: oklch(0.16 0.03 258);
 
-  --border: oklch(0.98 0.02 70 / 14%);
-  --input: oklch(0.98 0.02 70 / 16%);
-  --ring: oklch(0.78 0.08 45 / 55%);
+  --border: oklch(0.94 0.02 255 / 15%);
+  --input: oklch(0.94 0.02 255 / 18%);
+  --ring: oklch(0.7 0.16 250 / 58%);
 
-  --level-romantic: oklch(0.74 0.1 20);
-  --level-hot: oklch(0.7 0.16 40);
-  --level-after: oklch(0.66 0.08 12);
+  --level-romantic: oklch(0.74 0.14 350);
+  --level-hot: oklch(0.68 0.18 350);
+  --level-after: oklch(0.7 0.15 250);
 
-  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 8px 24px -12px oklch(0 0 0 / 0.6);
-  --shadow-elegant: 0 20px 50px -24px oklch(0 0 0 / 0.75);
-  --shadow-accent: 0 12px 34px -16px oklch(0.72 0.15 42 / 0.4);
+  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 12px 30px -16px oklch(0 0 0 / 0.65);
+  --shadow-elegant: 0 22px 52px -24px oklch(0 0 0 / 0.78);
+  --shadow-accent: 0 14px 34px -18px oklch(0.7 0.18 350 / 0.38);
 }
 
 @layer base {
@@ -209,7 +207,7 @@
   }
 
   ::selection {
-    background: oklch(0.68 0.16 40 / 0.3);
+    background: oklch(0.68 0.19 350 / 0.22);
   }
 
   :focus-visible {

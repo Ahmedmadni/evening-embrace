@@ -18,7 +18,7 @@ expect(index, "تسجيل الدخول وحفظ البيانات", "entry screen
 expect(index, "اللعب محليًا بدون حفظ", "entry screen must offer ephemeral local play");
 expect(index, 'persistenceMode === "undecided"', "entry choice must precede account availability");
 expect(index, "startEphemeralLocalPlay", "local CTA must explicitly enter ephemeral mode");
-expect(index, "خدمة الحسابات غير متاحة حاليًا", "Cloud failure needs a non-blocking local fallback");
+expect(index, "اللعب المحلي متاح الآن بدون انتظار", "Cloud failure needs a non-blocking local fallback");
 expect(setup, 'persistenceMode === "ephemeral"', "setup must allow account-free local play");
 expect(auth, 'persistenceMode !== "persistent"', "Cloud auth must stay idle outside account mode");
 expect(store, 'persistenceMode !== "persistent"', "root game state must persist only in account mode");
