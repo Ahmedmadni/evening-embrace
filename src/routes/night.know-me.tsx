@@ -1,6 +1,7 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -268,7 +269,7 @@ function KnowMeRoute() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🧠"
+            emoji="Brain"
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
@@ -296,7 +297,7 @@ function KnowMeRoute() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🤔"
+            emoji="CircleHelp"
             title={t("know_me_recovery_title")}
             body={t(
               reason === "board_not_pending"
@@ -343,7 +344,7 @@ function KnowMeRoute() {
           {round.status === "intro" ? (
             <div className="animate-rise flex min-h-[60vh] flex-col items-center justify-center gap-5 text-center">
               <ScreenHeader
-                eyebrow="🔒"
+                eyebrow="خاص"
                 title={t("know_me_your_turn").replace("{name}", answeringPlayer.name)}
                 subtitle={t("know_me_secret_instruction")}
               />
@@ -363,7 +364,7 @@ function KnowMeRoute() {
           {round.status === "answering" ? (
             <div className="space-y-4">
               <QuestionCard
-                eyebrow={`🔒 ${answeringPlayer.name}`}
+                eyebrow={answeringPlayer.name}
                 prompt={prompt}
                 type={question.type}
                 category={question.category}
@@ -396,7 +397,7 @@ function KnowMeRoute() {
           {round.status === "pass_phone" ? (
             <div className="space-y-3">
               <p className="text-center text-sm font-semibold text-success">
-                ✅ {t("know_me_answer_saved")}
+                <Check className="size-4" aria-hidden /> {t("know_me_answer_saved")}
               </p>
               <PassPhoneScreen player={guessingPlayer} onReady={startGuessing} />
             </div>
@@ -405,7 +406,7 @@ function KnowMeRoute() {
           {round.status === "guessing" && round.generatedOptions ? (
             <div className="space-y-4">
               <QuestionCard
-                eyebrow={`🔓 ${guessingPlayer.name}`}
+                eyebrow={guessingPlayer.name}
                 prompt={`${t("know_me_guess_title").replace("{name}", answeringPlayer.name)}`}
                 type={question.type}
                 category={question.category}
