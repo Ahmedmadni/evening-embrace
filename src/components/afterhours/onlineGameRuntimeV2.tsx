@@ -351,7 +351,7 @@ function RemoteMixed({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2; lan
       {targetIsMe ? (
         kind === "position" ? (
           <div className="grid grid-cols-2 gap-2">
-            <AhButton variant="outline" onClick={() => void api.mixedFinish(true, "love")}>❤️ {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
+            <AhButton variant="outline" onClick={() => void api.mixedFinish(true, "love")}><Heart className="size-4" aria-hidden /> {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
             <AhButton variant="outline" onClick={() => void api.mixedFinish(false, "skip")}>{lang === "ar" ? "تخطي" : "Skip"}</AhButton>
           </div>
         ) : (
@@ -425,7 +425,7 @@ function boardEvent(event: string, lang: Lang) {
     return lang === "ar" ? `نتيجة النرد: ${die}` : `Die: ${die}`;
   }
   const ar: Record<string, string> = {
-    heart: "وقفت على قلب ❤️",
+    heart: "وقفت على قلب",
     question: "وقفت على سؤال ",
     dare: "وقفت على تحدي ",
     scratch: "كسبت رمز خدش ",
