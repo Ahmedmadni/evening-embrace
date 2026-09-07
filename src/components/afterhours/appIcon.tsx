@@ -16,6 +16,20 @@ const LEGACY_GLYPH_TO_ICON: Record<string, string> = {
   "⭐": "Star",
   "🎵": "Music2",
   "☀️": "Sun",
+  "🔐": "LockKeyhole",
+  "🔒": "LockKeyhole",
+  "🔓": "Unlock",
+  "🎲": "Dices",
+  "🧠": "Brain",
+  "🤔": "CircleHelp",
+  "🎰": "CircleDashed",
+  "💌": "MailHeart",
+  "✅": "Check",
+  "❤️": "Heart",
+  "❤": "Heart",
+  "♥": "Heart",
+  "✦": "Sparkles",
+  "🎯": "Target",
 };
 
 export function iconForName(value: string | null | undefined): LucideIcon {
