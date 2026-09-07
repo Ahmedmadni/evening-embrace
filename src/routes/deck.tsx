@@ -123,7 +123,7 @@ function DeckPage() {
             </div>
 
             {state.deck.length === 0 ? (
-              <EmptyState emoji="🔐" title={t("deck_empty")} body={t("deck_empty_sub")} />
+              <EmptyState emoji="LockKeyhole" title={t("deck_empty")} body={t("deck_empty_sub")} />
             ) : (
               <div className="grid gap-3">
                 {state.deck.map((card) => (
