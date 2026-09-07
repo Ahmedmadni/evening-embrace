@@ -62,6 +62,7 @@ jobs:
           node scripts/qa-local-shared-games.mjs
           node scripts/qa-game-help-hold.mjs
           node scripts/qa-local-entry-mode.mjs
+          node scripts/qa-arabic-vector-icons.mjs
 
       - name: Build
         run: npm run build

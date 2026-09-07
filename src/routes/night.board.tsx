@@ -1,6 +1,6 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Trophy } from "lucide-react";
+import { Brain, Flame, Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/afterhours/board";
 import { Dice3D } from "@/components/afterhours/dice3d";
 import { WalletBar } from "@/components/afterhours/game";
+import { AppIcon } from "@/components/afterhours/appIcon";
 import { GameHeader } from "@/components/afterhours/nav";
 import {
   RewardExperienceChoice,
@@ -311,7 +312,7 @@ function CoupleBoardRoute() {
         <div className="pt-16">
           <h1 className="sr-only">لوحة الثنائي — AFTER HOURS</h1>
           <EmptyState
-            emoji="🎲"
+            emoji="Dices"
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
@@ -386,7 +387,7 @@ function CoupleBoardRoute() {
 
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
-              <div className="text-3xl">🧠</div>
+              <Brain className="mx-auto size-8 text-primary" aria-hidden />
               <p className="text-base font-bold">{t("know_me_board_cta_title")}</p>
               <p className="text-sm text-muted-foreground">{t("know_me_board_cta_body")}</p>
               <AhButton
@@ -403,7 +404,7 @@ function CoupleBoardRoute() {
             </Panel>
           ) : board.pendingMiniGame?.type === "dare" ? (
             <Panel className="animate-rise space-y-3 text-center">
-              <div className="text-3xl">🔥</div>
+              <Flame className="mx-auto size-8 text-accent" aria-hidden />
               <p className="text-base font-bold">{t("dare_board_cta_title")}</p>
               <p className="text-sm text-muted-foreground">{t("dare_board_cta_body")}</p>
               <AhButton
@@ -435,7 +436,7 @@ function CoupleBoardRoute() {
                 ) : (
                   <>
                     <p className="text-sm font-bold">
-                      {t("board_turn_of")} {turnPlayer.emoji} {turnPlayer.name}
+                      {t("board_turn_of")} <AppIcon name={turnPlayer.emoji} className="inline size-4" /> {turnPlayer.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {board.awaiting_pick ? t("board_pick_piece") : t("board_roll_hint")}

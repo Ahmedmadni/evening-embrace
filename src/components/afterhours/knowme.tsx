@@ -1,27 +1,29 @@
 import type { ReactNode } from "react";
+import { CircleHelp, Heart, HeartHandshake, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { Panel, Pill } from "./base";
+import { AppIcon } from "./appIcon";
 import { Textarea } from "@/components/ui/textarea";
 import type { QuestionCategory, QuestionType } from "@/lib/game/questions";
 
 /* ------------------------------------------------------------ QuestionCard */
 
 const TYPE_EMOJI: Record<QuestionType, string> = {
-  free_answer: "✍️",
-  preference_choice: "🎯",
-  this_or_that: "⚖️",
+  free_answer: "PenLine",
+  preference_choice: "Target",
+  this_or_that: "Scale",
 };
 
 const CATEGORY_ICON: Record<QuestionCategory, string> = {
-  romance: "🌹",
-  memories: "🕰️",
-  preferences: "💭",
-  personality: "🪞",
-  fun: "✨",
-  private: "🔒",
-  couple: "💞",
-  surprise: "🎁",
+  romance: "Flower2",
+  memories: "Clock3",
+  preferences: "MessageCircleQuestion",
+  personality: "ScanFace",
+  fun: "Sparkles",
+  private: "LockKeyhole",
+  couple: "HeartHandshake",
+  surprise: "Gift",
 };
 
 export function QuestionCard({
@@ -45,10 +47,10 @@ export function QuestionCard({
       ) : null}
       <div className="flex items-center justify-center gap-2">
         <Pill tone="muted">
-          {CATEGORY_ICON[category]} {t(`cat_${category}`, category)}
+          <AppIcon name={CATEGORY_ICON[category]} className="size-4" /> {t(`cat_${category}`, category)}
         </Pill>
         <Pill tone="gold">
-          {TYPE_EMOJI[type]} {t(`know_me_type_${type}`)}
+          <AppIcon name={TYPE_EMOJI[type]} className="size-4" /> {t(`know_me_type_${type}`)}
         </Pill>
       </div>
       <p className="text-lg font-bold leading-snug">{prompt}</p>
@@ -225,7 +227,7 @@ export function KnowMeResult({
   const { t } = useI18n();
   return (
     <Panel className="animate-rise space-y-4 text-center">
-      <div className="text-4xl">{correct ? "❤️" : "😏"}</div>
+      <div className="flex justify-center">{correct ? <Heart className="size-10 fill-primary text-primary" aria-hidden /> : <CircleHelp className="size-10 text-muted-foreground" aria-hidden />}</div>
       <div className="space-y-1">
         <h2 className="text-xl font-bold">
           {correct ? t("know_me_correct_title") : t("know_me_wrong_title")}
@@ -245,17 +247,17 @@ export function KnowMeResult({
       <div className="flex flex-wrap items-center justify-center gap-2">
         {guesserPoints > 0 ? (
           <Pill tone="gold">
-            ❤️ {guesserName} +{guesserPoints}
+            <Heart className="size-4" aria-hidden /> {guesserName} +{guesserPoints}
           </Pill>
         ) : null}
         {answererPoints > 0 ? (
           <Pill tone="gold">
-            ❤️ {answererName} +{answererPoints}
+            <Heart className="size-4" aria-hidden /> {answererName} +{answererPoints}
           </Pill>
         ) : null}
-        {speedBonus ? <Pill tone="success">⚡ {t("know_me_speed_bonus_label")} +10</Pill> : null}
+        {speedBonus ? <Pill tone="success"><Zap className="size-4" aria-hidden /> {t("know_me_speed_bonus_label")} +10</Pill> : null}
         {perfectMatch ? (
-          <Pill tone="success">💞 {t("know_me_perfect_match_label")} +10</Pill>
+          <Pill tone="success"><HeartHandshake className="size-4" aria-hidden /> {t("know_me_perfect_match_label")} +10</Pill>
         ) : null}
       </div>
     </Panel>

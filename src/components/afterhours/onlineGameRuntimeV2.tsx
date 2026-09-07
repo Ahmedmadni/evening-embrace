@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Dices, DoorOpen, Layers3, Play, ScrollText } from "lucide-react";
+import { CheckCircle2, Dices, DoorOpen, Heart, Layers3, Play, ScrollText, Trophy } from "lucide-react";
+import { AppIcon } from "@/components/afterhours/appIcon";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { PositionRevealCard } from "@/components/afterhours/positions";
 import { BOARD, tileToCell } from "@/lib/game/board";
@@ -170,7 +171,7 @@ function RemoteBoard({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2; lan
             const pieces = Object.entries(positions).filter(([, position]) => position === tile.index).map(([key]) => key);
             return (
               <div key={tile.index} className="relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border border-border bg-surface text-[10px]">
-                <span>{tile.emoji}</span>
+                <AppIcon name={tile.emoji} className="size-4" />
                 <span className="text-[9px] text-muted-foreground">{tile.index}</span>
                 {pieces.length ? (
                   <div className="absolute -bottom-1 flex gap-0.5">
@@ -210,7 +211,7 @@ function RemoteBoard({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2; lan
       ) : null}
 
       {typeof state["winner"] === "string" ? (
-        <Panel className="text-center font-bold">🏆 {lang === "ar" ? `الفائز: ${state["winner"] === "player1" ? "اللاعب 1" : "اللاعب 2"}` : `Winner: ${state["winner"] === "player1" ? "Player 1" : "Player 2"}`}</Panel>
+        <Panel className="flex items-center justify-center gap-2 text-center font-bold"><Trophy className="size-5 text-primary" aria-hidden /> {lang === "ar" ? `الفائز: ${state["winner"] === "player1" ? "اللاعب 1" : "اللاعب 2"}` : `Winner: ${state["winner"] === "player1" ? "Player 1" : "Player 2"}`}</Panel>
       ) : null}
     </div>
   );
@@ -245,7 +246,7 @@ function RemotePositions({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2;
                 onClick={() => void api.positionsSelect(id)}
                 className="aspect-[3/4] rounded-xl border border-primary/25 bg-muted text-sm font-bold disabled:opacity-50"
               >
-                🎴<br />{lang === "ar" ? `بطاقة ${indexInHand + 1}` : `Card ${indexInHand + 1}`}
+                <Layers3 className="mx-auto size-8 text-primary" aria-hidden /><br />{lang === "ar" ? `بطاقة ${indexInHand + 1}` : `Card ${indexInHand + 1}`}
               </button>
             ))}
           </div>
@@ -271,8 +272,8 @@ function RemotePositions({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2;
         <Panel className="text-center text-xs text-muted-foreground">{lang === "ar" ? `البطاقة ${index + 1} من ${selected.length}` : `Card ${index + 1} of ${selected.length}`}</Panel>
         <PositionRevealCard card={card} />
         <div className="grid grid-cols-2 gap-2">
-          <AhButton variant="outline" onClick={() => void api.positionsFinish("love", true, true)}>❤️ {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
-          <AhButton variant="outline" onClick={() => void api.positionsFinish("good")}>👍 {lang === "ar" ? "حلوة" : "Good"}</AhButton>
+          <AhButton variant="outline" onClick={() => void api.positionsFinish("love", true, true)}><Heart className="size-4" aria-hidden /> {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
+          <AhButton variant="outline" onClick={() => void api.positionsFinish("good")}><CheckCircle2 className="size-4" aria-hidden /> {lang === "ar" ? "حلوة" : "Good"}</AhButton>
           <AhButton variant="outline" onClick={() => void api.positionsFinish("okay")}>{lang === "ar" ? "عادية" : "Okay"}</AhButton>
           <AhButton variant="outline" onClick={() => void api.positionsFinish("skip")}>{lang === "ar" ? "تخطي" : "Skip"}</AhButton>
         </div>
@@ -350,7 +351,7 @@ function RemoteMixed({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2; lan
       {targetIsMe ? (
         kind === "position" ? (
           <div className="grid grid-cols-2 gap-2">
-            <AhButton variant="outline" onClick={() => void api.mixedFinish(true, "love")}>❤️ {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
+            <AhButton variant="outline" onClick={() => void api.mixedFinish(true, "love")}><Heart className="size-4" aria-hidden /> {lang === "ar" ? "عجبتنا" : "Loved it"}</AhButton>
             <AhButton variant="outline" onClick={() => void api.mixedFinish(false, "skip")}>{lang === "ar" ? "تخطي" : "Skip"}</AhButton>
           </div>
         ) : (
@@ -370,7 +371,7 @@ function ScoreBox({ label, value, active }: { label: string; value: number; acti
   return (
     <div className={`rounded-xl border px-3 py-2 ${active ? "border-primary/40 bg-primary/[0.06]" : "border-border bg-muted"}`}>
       <p className="font-semibold">{label}</p>
-      <p className="mt-1 text-lg font-bold">❤️ {value}</p>
+      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold"><Heart className="size-4" aria-hidden /> {value}</p>
     </div>
   );
 }
@@ -424,12 +425,12 @@ function boardEvent(event: string, lang: Lang) {
     return lang === "ar" ? `نتيجة النرد: ${die}` : `Die: ${die}`;
   }
   const ar: Record<string, string> = {
-    heart: "وقفت على قلب ❤️",
-    question: "وقفت على سؤال 🧠",
-    dare: "وقفت على تحدي 🎯",
-    scratch: "كسبت رمز خدش 🎴",
-    crown: "وقفت على التاج 👑",
-    fire: "كسبت رمز نار 🔥",
+    heart: "وقفت على قلب",
+    question: "وقفت على سؤال ",
+    dare: "وقفت على تحدي ",
+    scratch: "كسبت رمز خدش ",
+    crown: "وقفت على التاج ",
+    fire: "كسبت رمز نار ",
     back: "رجوع للخلف",
     forward: "تقدم للأمام",
     swap: "تبديل أماكن",

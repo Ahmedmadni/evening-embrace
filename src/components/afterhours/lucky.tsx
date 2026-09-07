@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { Panel } from "./base";
 import { PlayerBadge } from "./game";
+import { AppIcon } from "./appIcon";
 import { LUCKY_OUTCOMES, wheelSectorAngles, type LuckyOutcome } from "@/lib/game/luckyWheel";
 import type { Player, PlayerSlot } from "@/lib/game/types";
 
@@ -174,7 +175,7 @@ export function LuckyWheel({
                 fontSize={20}
                 transform={`rotate(${mid}, ${labelPos.x}, ${labelPos.y})`}
               >
-                {o.icon}
+                <AppIcon name={o.icon} className="size-5" />
               </text>
             </g>
           );
@@ -211,7 +212,7 @@ export function LuckyOutcomeLabel({ outcome }: { outcome: LuckyOutcome }) {
   const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-2 text-lg font-bold">
-      <span aria-hidden>{outcome.icon}</span>
+      <AppIcon name={outcome.icon} className="size-5" />
       {t(outcome.labelKey)}
     </span>
   );
@@ -232,8 +233,8 @@ export function LuckyResultPanel({
       <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
         {t("lucky_result_title")}
       </p>
-      <div className="text-4xl" aria-hidden>
-        {outcome.icon}
+      <div className="flex justify-center" aria-hidden>
+        <AppIcon name={outcome.icon} className="size-10" />
       </div>
       <LuckyOutcomeLabel outcome={outcome} />
       {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}

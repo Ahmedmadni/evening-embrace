@@ -178,7 +178,7 @@ export function OnlineGameRuntimeV2Panel({ session, lang }: { session: RemoteNig
 
       <Panel className="text-center text-[11px] leading-relaxed text-muted-foreground">
         {lang === "ar"
-          ? "التطابق لا يغيّر حدود الموافقة: Accept / Change / Soft Pass متاحة قبل استخدام أي اقتراح."
+          ? "التطابق لا يغيّر حدود الموافقة: القبول والتغيير والتمرير الهادئ متاحة قبل استخدام أي اقتراح."
           : "A match never changes consent boundaries: Accept / Change / Soft Pass remain available before using any suggestion."}
       </Panel>
 
@@ -392,7 +392,7 @@ function TimerPill({ seconds, lang }: { seconds: number; lang: Lang }) {
     <p className={"mx-auto w-fit rounded-full px-3 py-1 text-xs font-bold " + (seconds <= 5 ? "bg-destructive/10 text-destructive" : "bg-muted text-foreground")}>
       {seconds > 0
         ? (lang === "ar" ? `متبقي ${seconds} ثانية` : `${seconds}s left`)
-        : (lang === "ar" ? "انتهى الوقت — Soft Pass" : "Time ended — Soft Pass")}
+        : (lang === "ar" ? "انتهى الوقت — تمرير هادئ" : "Time ended — Soft Pass")}
     </p>
   );
 }

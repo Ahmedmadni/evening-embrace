@@ -1,3 +1,4 @@
+import { ImageOff, Layers3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel } from "./base";
@@ -38,7 +39,7 @@ export function ScratchPlayerSelector({
             <PlayerBadge player={player} size="lg" />
             <p className="text-sm font-bold">{player.name}</p>
             <p className="text-xs font-semibold text-muted-foreground tabular-nums">
-              🎴 {tokens} {t("scratch_tokens")}
+              <Layers3 className="inline size-4" aria-hidden /> {tokens} {t("scratch_tokens")}
             </p>
           </button>
         );
@@ -53,7 +54,7 @@ export function ScratchNoTokens({ onBack }: { onBack: () => void }) {
   const { t } = useI18n();
   return (
     <Panel className="animate-rise flex flex-col items-center gap-3 py-10 text-center">
-      <div className="text-3xl">🎴</div>
+      <Layers3 className="size-9 text-primary" aria-hidden />
       <p className="font-semibold text-foreground">{t("scratch_no_tokens_title")}</p>
       <AhButton variant="outline" size="md" onClick={onBack}>
         {t("position_back_hub")}
@@ -68,7 +69,7 @@ export function ScratchLoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useI18n();
   return (
     <Panel className="animate-rise space-y-3 p-5 text-center">
-      <div className="text-3xl">🖼️</div>
+      <ImageOff className="mx-auto size-9 text-muted-foreground" aria-hidden />
       <p className="text-sm font-semibold text-destructive">{t("scratch_load_error")}</p>
       <AhButton size="md" onClick={onRetry}>
         {t("position_pick_another")}

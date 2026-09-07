@@ -32,20 +32,20 @@ export const BOARD_COLS = 6;
 export const HOME = -1;
 
 const TILE_EMOJI: Record<TileKind, string> = {
-  start: "🚩",
-  normal: "•",
-  heart: "❤️",
-  question: "🧠",
-  dare: "🎯",
-  fire: "🔥",
-  scratch: "🎴",
-  crown: "👑",
-  lucky: "🎰",
-  swap: "🔄",
-  forward: "⏩",
-  back: "⏪",
-  safe: "🛡️",
-  finish: "🏁",
+  start: "Flag",
+  normal: "Circle",
+  heart: "Heart",
+  question: "Brain",
+  dare: "Target",
+  fire: "Flame",
+  scratch: "Layers3",
+  crown: "Crown",
+  lucky: "CircleDashed",
+  swap: "RefreshCw",
+  forward: "FastForward",
+  back: "Rewind",
+  safe: "Shield",
+  finish: "FlagTriangleRight",
 };
 
 const SPECIALS: Record<number, TileKind> = {
@@ -290,9 +290,9 @@ export const WINNER_REWARDS: {
   emoji: string;
   reward: Partial<BoardReward> | null;
 }[] = [
-  { type: "scratch", emoji: "🎴", reward: null },
-  { type: "command", emoji: "👑", reward: null },
-  { type: "mystery", emoji: "🎁", reward: null },
+  { type: "scratch", emoji: "Layers3", reward: null },
+  { type: "command", emoji: "Crown", reward: null },
+  { type: "mystery", emoji: "Gift", reward: null },
 ];
 
 export interface MoveOutcome {

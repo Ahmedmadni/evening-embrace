@@ -66,7 +66,7 @@ function ProfilePage() {
         <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الملف الشخصي" : "Profile"} />
         <div className="pt-12">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "سجّل دخولك الأول" : "Sign in first"}
             body={
               lang === "ar"

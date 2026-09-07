@@ -24,7 +24,7 @@ export const PLAYER_COLOR_CLASS: Record<PlayerColor, string> = {
 };
 
 /** Decorative accents only — the primary icon language is Lucide, not emoji. */
-export const AVATAR_EMOJIS = ["🌙", "🥂", "🖤", "🌹", "🔥", "✨", "🎴", "👑", "💫", "🍷"];
+export const AVATAR_EMOJIS = ["Moon", "GlassWater", "Heart", "Flower2", "Flame", "Sparkles", "Layers3", "Crown", "Orbit", "Wine"];
 
 /** Lucide icon names for structured avatar icon-tiles (Couple Setup). */
 export const AVATAR_ICONS = [
@@ -48,9 +48,9 @@ export const DURATIONS: { key: DurationMode; minutes: number | null; rounds: num
 ];
 
 export const LEVELS: { key: GameLevel; emoji: string; icon: string; colorVar: string }[] = [
-  { key: "romantic", emoji: "🌹", icon: "Heart", colorVar: "var(--level-romantic)" },
-  { key: "hot", emoji: "🔥", icon: "Flame", colorVar: "var(--level-hot)" },
-  { key: "after_hours", emoji: "🖤", icon: "Moon", colorVar: "var(--level-after)" },
+  { key: "romantic", emoji: "Heart", icon: "Heart", colorVar: "var(--level-romantic)" },
+  { key: "hot", emoji: "Flame", icon: "Flame", colorVar: "var(--level-hot)" },
+  { key: "after_hours", emoji: "Moon", icon: "Moon", colorVar: "var(--level-after)" },
 ];
 
 export const PREFERENCE_CATEGORIES: PreferenceCategory[] = [
@@ -65,14 +65,14 @@ export const PREFERENCE_CATEGORIES: PreferenceCategory[] = [
 ];
 
 export const CATEGORY_EMOJI: Record<PreferenceCategory, string> = {
-  romance: "🌹",
-  questions: "🧠",
-  challenges: "🎯",
-  surprise: "✨",
-  private_rewards: "🎴",
-  winners_choice: "👑",
-  partners_choice: "💞",
-  mystery: "🌙",
+  romance: "Heart",
+  questions: "Brain",
+  challenges: "Target",
+  surprise: "Sparkles",
+  private_rewards: "Layers3",
+  winners_choice: "Crown",
+  partners_choice: "HeartHandshake",
+  mystery: "Moon",
 };
 
 /** Preference items offered during Mutual Preferences (Phase 1 = generic, non explicit). */
@@ -109,9 +109,9 @@ export const LEVEL_ORDER: Record<GameLevel, number> = {
  * or spend it. Partner-authored Command Cards replaced that currency.
  */
 export const CURRENCIES: { key: CurrencyKey; emoji: string; icon: string }[] = [
-  { key: "love_points", emoji: "❤️", icon: "Heart" },
-  { key: "scratch_tokens", emoji: "🎴", icon: "Sparkles" },
-  { key: "fire_tokens", emoji: "🔥", icon: "Flame" },
+  { key: "love_points", emoji: "Heart", icon: "Heart" },
+  { key: "scratch_tokens", emoji: "Sparkles", icon: "Sparkles" },
+  { key: "fire_tokens", emoji: "Flame", icon: "Flame" },
 ];
 
 export interface GameModeDef {
@@ -122,12 +122,12 @@ export interface GameModeDef {
 }
 
 export const GAME_MODES: GameModeDef[] = [
-  { id: "couple_board", emoji: "🎲", icon: "Dices", status: "playable" },
-  { id: "know_me", emoji: "🧠", icon: "Brain", status: "playable" },
-  { id: "position_cards", emoji: "🃏", icon: "LayoutGrid", status: "playable" },
-  { id: "scratch_night", emoji: "🎴", icon: "Sparkles", status: "playable" },
-  { id: "dare_battle", emoji: "🔥", icon: "Flame", status: "playable" },
-  { id: "lucky_night", emoji: "🎰", icon: "CircleDashed", status: "playable" },
+  { id: "couple_board", emoji: "Dices", icon: "Dices", status: "playable" },
+  { id: "know_me", emoji: "Brain", icon: "Brain", status: "playable" },
+  { id: "position_cards", emoji: "LayoutGrid", icon: "LayoutGrid", status: "playable" },
+  { id: "scratch_night", emoji: "Sparkles", icon: "Sparkles", status: "playable" },
+  { id: "dare_battle", emoji: "Flame", icon: "Flame", status: "playable" },
+  { id: "lucky_night", emoji: "CircleDashed", icon: "CircleDashed", status: "playable" },
 ];
 
 export const STORAGE_KEY = "after-hours:state:v1";

@@ -123,7 +123,7 @@ function RemoteKnowMePage() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🧠"
+            emoji="Brain"
             title={t("remote_know_me_cta")}
             body={t("couple_no_couple_body")}
             action={
@@ -193,7 +193,7 @@ function RemoteKnowMePage() {
           <GameHeader title={t("know_me_title")} exitLabel={t("know_me_exit")} onExit={exit} />
           <div className="pt-12">
             <EmptyState
-              emoji="🔒"
+              emoji="LockKeyhole"
               title={lang === "ar" ? "اختيارات السهرة الأول" : "Set tonight's preferences first"}
               body={
                 lang === "ar"
@@ -253,7 +253,7 @@ function RemoteKnowMePage() {
         {role === "answering" ? (
           <div className="space-y-4">
             <QuestionCard
-              eyebrow={`🔒 ${t("know_me_answer_label")}`}
+              eyebrow={t("know_me_answer_label")}
               prompt={prompt}
               type={question.type}
               category={question.category}
@@ -302,7 +302,7 @@ function RemoteKnowMePage() {
 
         {role === "guessing" && state.generatedOptions ? (
           <div className="space-y-4">
-            <QuestionCard eyebrow="🔓" prompt={prompt} type={question.type} category={question.category} />
+            <QuestionCard eyebrow={t("know_me_guess_label")} prompt={prompt} type={question.type} category={question.category} />
             {question.type === "this_or_that" ? (
               <ThisOrThatChoice
                 options={state.generatedOptions as [string, string]}

@@ -11,6 +11,7 @@ import {
   ScreenHeader,
 } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
+import { AppIcon } from "@/components/afterhours/appIcon";
 import { CommandDeckManager } from "@/components/afterhours/commandCards";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -122,7 +123,7 @@ function DeckPage() {
             </div>
 
             {state.deck.length === 0 ? (
-              <EmptyState emoji="🔐" title={t("deck_empty")} body={t("deck_empty_sub")} />
+              <EmptyState emoji="LockKeyhole" title={t("deck_empty")} body={t("deck_empty_sub")} />
             ) : (
               <div className="grid gap-3">
                 {state.deck.map((card) => (
@@ -192,7 +193,7 @@ function DeckPage() {
                       selected={draft.category === category}
                       onClick={() => setDraft({ ...draft, category })}
                     >
-                      {CATEGORY_EMOJI[category]} {t(`cat_${category}`)}
+                      <AppIcon name={CATEGORY_EMOJI[category]} className="me-1 inline size-4" /> {t(`cat_${category}`)}
                     </Chip>
                   ))}
                 </div>
@@ -205,7 +206,7 @@ function DeckPage() {
                       selected={draft.intensity === level.key}
                       onClick={() => setDraft({ ...draft, intensity: level.key })}
                     >
-                      {level.emoji} {t(`level_${level.key}`)}
+                      <AppIcon name={level.icon} className="me-1 inline size-4" /> {t(`level_${level.key}`)}
                     </Chip>
                   ))}
                 </div>
@@ -316,7 +317,7 @@ function PrivateApprovalReview({
   onDecision: (cardId: string, slot: PlayerSlot, status: ApprovalStatus) => void;
   onDone: () => void;
 }) {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const reviewerName = reviewer === "player1" ? p1Name : p2Name;
   const pendingCards = useMemo(() => {
     if (!reviewer) return [];
@@ -376,7 +377,7 @@ function PrivateApprovalReview({
                 <p className="text-sm leading-relaxed text-muted-foreground">{card.short_description}</p>
               ) : null}
               <div className="flex justify-center gap-2">
-                <Pill>{CATEGORY_EMOJI[card.category]} {card.category}</Pill>
+                <Pill><AppIcon name={CATEGORY_EMOJI[card.category]} className="me-1 inline size-4" /> {t(`cat_${card.category}`)}</Pill>
                 <Pill>{card.intensity}</Pill>
               </div>
             </Panel>
@@ -483,7 +484,7 @@ function DeckCardItem({
           ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <Pill>{t(`cat_${card.category}`)}</Pill>
-            {level ? <Pill>{level.emoji} {t(`level_${level.key}`)}</Pill> : null}
+            {level ? <Pill><AppIcon name={level.emoji} className="size-4" /> {t(`level_${level.key}`)}</Pill> : null}
             <Pill tone={statusKey === "approved_by_both" ? "success" : "muted"}>
               {t(statusKey)}
             </Pill>

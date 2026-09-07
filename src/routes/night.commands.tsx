@@ -670,7 +670,7 @@ function CommandSummary({
               </div>
               <p className="text-sm font-bold leading-6">{card?.text ?? "الحكم المحفوظ"}</p>
               <div className="flex gap-2 text-[11px] text-muted-foreground">
-                {execution.favorite ? <span>♥ مفضلة</span> : null}
+                {execution.favorite ? <span className="inline-flex items-center gap-1"><Heart className="size-4" aria-hidden /> مفضلة</span> : null}
                 {execution.repeat ? <span>↻ نكررها</span> : null}
               </div>
             </Panel>
