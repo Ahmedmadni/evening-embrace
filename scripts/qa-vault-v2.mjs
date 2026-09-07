@@ -3,6 +3,7 @@ const read=(path)=>fs.readFileSync(path,"utf8");
 const sql=read("supabase/migrations/20260907130000_remote_vault_v2.sql");
 const client=read("src/lib/remote/remoteVaultV2.ts");
 const ui=read("src/components/afterhours/onlineGameRuntimeV2R22.tsx");
+const r23=read("src/components/afterhours/onlineGameRuntimeV2R23.tsx");
 const r21=read("src/components/afterhours/onlineGameRuntimeV2R21.tsx");
 const lobby=read("src/lib/remote/gameLobby.ts");
 const lobbyUi=read("src/components/afterhours/onlineGameLobby.tsx");
@@ -24,7 +25,7 @@ const checks=[
  [sql.includes("'midnight_memory','double_or_nothing','crossroads','the_vault'")&&sql.includes("raise exception 'use specialized game rpc'"),"generic secret RPCs cannot bypass Vault validation"],
  [client.includes("get_remote_vault_private_status_v2")&&client.includes("remote_vault_roll_die_v2")&&client.includes("remote_vault_consent_action_v2"),"client uses dedicated Vault RPCs"],
  [ui.includes("three locks")&&ui.includes("Change")&&ui.includes("Soft Pass")&&ui.includes("not execution consent"),"remote UI documents cooperation and ongoing consent"],
- [lobby.includes("THE_VAULT_GAME_ID")&&lobbyUi.includes("The Vault")&&lobbyUi.includes("onlineGameRuntimeV2R22")&&ui.includes("onlineGameRuntimeV2R21")&&r21.includes("onlineGameRuntimeV2R20"),"R22 is exposed through the additive wrapper chain"],
+ [lobby.includes("THE_VAULT_GAME_ID")&&lobbyUi.includes("The Vault")&&lobbyUi.includes("onlineGameRuntimeV2R23")&&r23.includes("onlineGameRuntimeV2R22")&&ui.includes("onlineGameRuntimeV2R21")&&r21.includes("onlineGameRuntimeV2R20"),"R22 is exposed through the additive wrapper chain"],
  [help.includes("the_vault:")&&help.includes("ثلاثة أقفال")&&help.includes("Soft Pass"),"help documents all locks and consent controls"],
  [localPool.includes('"the_vault"')&&local.includes("LocalVault")&&local.includes("sequence_handoff")&&local.includes("key_handoff")&&local.includes("لم يتم حفظ أي شفرة أو مفتاح"),"local pass-the-phone runtime keeps code and key private and ephemeral"],
 ];
