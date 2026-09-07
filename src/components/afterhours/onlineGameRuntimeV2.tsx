@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Dices, DoorOpen, Heart, Layers3, Play, ScrollText, Trophy } from "lucide-react";
+import { AppIcon } from "@/components/afterhours/appIcon";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { PositionRevealCard } from "@/components/afterhours/positions";
 import { BOARD, tileToCell } from "@/lib/game/board";
@@ -170,7 +171,7 @@ function RemoteBoard({ runtime, lang, api }: { runtime: RemoteGameRuntimeV2; lan
             const pieces = Object.entries(positions).filter(([, position]) => position === tile.index).map(([key]) => key);
             return (
               <div key={tile.index} className="relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border border-border bg-surface text-[10px]">
-                <span>{tile.emoji}</span>
+                <AppIcon name={tile.emoji} className="size-4" />
                 <span className="text-[9px] text-muted-foreground">{tile.index}</span>
                 {pieces.length ? (
                   <div className="absolute -bottom-1 flex gap-0.5">
