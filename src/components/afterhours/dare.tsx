@@ -113,7 +113,7 @@ export function DareResult({
       <h2 className="text-xl font-bold">
         {completed ? t("dare_result_completed_title") : t("dare_result_passed_title")}
       </h2>
-      {points > 0 ? <Pill tone="gold">❤️ +{points}</Pill> : null}
+      {points > 0 ? <Pill tone="gold"><Heart className="size-4" aria-hidden /> +{points}</Pill> : null}
       <div className="grid gap-2 pt-2">
         {boardMode ? (
           <AhButton block onClick={onBackHub}>
