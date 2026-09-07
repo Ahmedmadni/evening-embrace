@@ -55,12 +55,13 @@ assert(
   "Friend requests are published to Realtime for in-app updates",
 );
 assert(
-  index.includes("<PolicySummary />") &&
+  index.includes("<ConsentPoints />") &&
     index.includes("<GoogleMark") &&
     index.includes("signInWithGoogle") &&
-    index.includes("على نفس الجهاز") &&
-    index.includes("أونلاين"),
-  "App entry is account-first with policies, Google login and Local/Online choice",
+    index.includes("startEphemeralLocalPlay") &&
+    index.includes("<HomeDashboard ephemeral") &&
+    index.includes('navigate({ to: "/friends" })'),
+  "App entry preserves consent and offers explicit account/local modes plus signed-in friends",
 );
 assert(
   setup.includes("profile?.display_name") &&
