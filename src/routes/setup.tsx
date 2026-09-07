@@ -72,7 +72,7 @@ function SetupPage() {
         <div className="pt-16">
           <h1 className="sr-only">اللعب على نفس الجهاز — AFTER HOURS</h1>
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "سجّل دخولك الأول" : "Sign in first"}
             body={
               lang === "ar"
