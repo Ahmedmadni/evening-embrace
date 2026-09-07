@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useI18n } from "@/lib/i18n";
+import { AppIcon } from "./appIcon";
 
 /* ---------------------------------------------------------------- Button */
 
@@ -222,8 +223,8 @@ export function EmptyState({
 }) {
   return (
     <Panel className="flex flex-col items-center gap-3 py-9 text-center">
-      <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
-        {emoji}
+      <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-primary">
+        <AppIcon name={emoji} className="size-6" />
       </div>
       <h2 className="text-h3 text-foreground">{title}</h2>
       {body ? <p className="text-body text-muted-foreground">{body}</p> : null}
