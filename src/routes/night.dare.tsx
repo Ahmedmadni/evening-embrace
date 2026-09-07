@@ -1,6 +1,7 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Crown } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -313,7 +314,7 @@ function DareRoute() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🔥"
+            emoji="Flame"
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
@@ -332,7 +333,7 @@ function DareRoute() {
       <Screen>
         <div className="pt-16">
           <EmptyState
-            emoji="🤔"
+            emoji="CircleHelp"
             title={t("know_me_recovery_title")}
             body={t("know_me_recovery_board_not_pending")}
             action={
@@ -428,7 +429,7 @@ function DareRoute() {
                 {players[round.issuerPlayerId].name} → {players[round.targetPlayerId].name}
               </p>
               <AhButton block onClick={spendCommandToken}>
-                👑 {t("dare_command_use_token")}
+                <Crown className="size-4" aria-hidden /> {t("dare_command_use_token")}
               </AhButton>
             </div>
           ) : null}
