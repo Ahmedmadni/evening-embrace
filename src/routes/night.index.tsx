@@ -78,7 +78,7 @@ function NightHub() {
           <div className="pt-16">
           <h1 className="sr-only">ليلتنا — AFTER HOURS</h1>
             <EmptyState
-              emoji="🌙"
+              emoji="Moon"
               title={lang === "ar" ? "مفيش ليلة شغالة دلوقتي" : t("no_session")}
               body={lang === "ar" ? "ابدأوا ليلة جديدة واختاروا مزاجكم الأول." : t("no_session_sub")}
               action={
