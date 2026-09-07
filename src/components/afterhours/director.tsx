@@ -359,7 +359,7 @@ export function FinalNightResult({
             <div key={slot} className="rounded-2xl border border-border p-3 text-center text-xs">
               <p className="mb-1 font-semibold">{players[slot].name}</p>
               <p className="tabular-nums">
-                <Layers3 className="inline size-4" aria-hidden /> {wallets[slot].scratch_tokens} · 👑 {wallets[slot].command_tokens} · 🔥{" "}
+                <Layers3 className="inline size-4" aria-hidden /> {wallets[slot].scratch_tokens} · <Crown className="inline size-4" aria-hidden /> {wallets[slot].command_tokens} · <Flame className="inline size-4" aria-hidden />{" "}
                 {wallets[slot].fire_tokens}
               </p>
             </div>
