@@ -91,7 +91,7 @@ function OnlineCommandsPage() {
         <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "أحكام السهرة" : "Night commands"} />
         <div className="pt-10">
           <EmptyState
-            emoji="🌙"
+            emoji="Moon"
             title={lang === "ar" ? "مفيش ليلة أونلاين مفتوحة" : "No online night is open"}
             body={lang === "ar" ? "اختار صديق وابعتله دعوة، وبعد ما يقبل تقدروا تجهزوا أحكامكم." : "Invite a friend first. Command preparation opens after acceptance."}
             action={<Link to="/friends" className="text-sm font-semibold text-primary">{lang === "ar" ? "الذهاب للأصدقاء" : "Go to friends"}</Link>}
