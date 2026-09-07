@@ -312,7 +312,7 @@ function CoupleBoardRoute() {
         <div className="pt-16">
           <h1 className="sr-only">لوحة الثنائي — AFTER HOURS</h1>
           <EmptyState
-            emoji="🎲"
+            emoji="Dices"
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
