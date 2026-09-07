@@ -89,7 +89,7 @@ function RemoteLobbyPage() {
         <ScreenHeader eyebrow={t("app_name")} title={t("remote_lobby_title")} />
         <div className="pt-10">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={t("auth_section_title")}
             body={t("auth_signed_out_body")}
             action={
@@ -110,7 +110,7 @@ function RemoteLobbyPage() {
         <ScreenHeader eyebrow={t("app_name")} title={t("remote_lobby_title")} />
         <div className="pt-10">
           <EmptyState
-            emoji="💌"
+            emoji="MailHeart"
             title={t("couple_section_title")}
             body={t("couple_no_couple_body")}
             action={
