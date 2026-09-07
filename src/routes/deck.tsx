@@ -484,7 +484,7 @@ function DeckCardItem({
           ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <Pill>{t(`cat_${card.category}`)}</Pill>
-            {level ? <Pill>{level.emoji} {t(`level_${level.key}`)}</Pill> : null}
+            {level ? <Pill><AppIcon name={level.emoji} className="size-4" /> {t(`level_${level.key}`)}</Pill> : null}
             <Pill tone={statusKey === "approved_by_both" ? "success" : "muted"}>
               {t(statusKey)}
             </Pill>
