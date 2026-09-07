@@ -514,7 +514,7 @@ function ReadyRevealPanel({
       <div>
         <p className="text-lg font-bold">
           {result === "matched"
-            ? (lang === "ar" ? "اتفقتم على نفس الاقتراح ✨" : "You matched on the same proposal ✨")
+            ? (lang === "ar" ? "اتفقتم على نفس الاقتراح" : "You matched on the same proposal")
             : result === "skipped"
               ? (lang === "ar" ? "اتفقتم على تخطي المرحلة" : "You both skipped the stage")
               : (lang === "ar" ? "اختياراتكم مختلفة — ومفيش مشكلة" : "Your choices differed — that's okay")}
