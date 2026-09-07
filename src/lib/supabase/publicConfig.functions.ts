@@ -5,6 +5,10 @@ export type RemotePublicConfig = {
   publishableKey: string | null;
 };
 
+function firstNonEmpty(...values: Array<string | undefined>): string | null {
+  return values.find((value) => typeof value === "string" && value.trim().length > 0) ?? null;
+}
+
 /**
  * Lovable Cloud always keeps the canonical Supabase configuration on the
  * server. Vite-prefixed values are convenient when they are injected into the
@@ -16,7 +20,15 @@ export type RemotePublicConfig = {
  */
 export const getRemotePublicConfig = createServerFn({ method: "GET" }).handler(
   async (): Promise<RemotePublicConfig> => ({
-    url: process.env["SUPABASE_URL"] ?? null,
-    publishableKey: process.env["SUPABASE_PUBLISHABLE_KEY"] ?? null,
+    url: firstNonEmpty(
+      process.env["SUPABASE_URL"],
+      process.env["VITE_SUPABASE_URL"],
+    ),
+    publishableKey: firstNonEmpty(
+      process.env["SUPABASE_PUBLISHABLE_KEY"],
+      process.env["SUPABASE_ANON_KEY"],
+      process.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
+      process.env["VITE_SUPABASE_ANON_KEY"],
+    ),
   }),
 );
