@@ -284,7 +284,7 @@ function CompletedDraft({ drafted, lang }: { drafted: Array<{ slot: string; item
       )}
       <Panel className="text-center text-[11px] leading-relaxed text-muted-foreground">
         {lang === "ar"
-          ? "قبل استخدام أي اختيار: Accept / Change / Skip تظل متاحة دائمًا."
+          ? "قبل استخدام أي اختيار: القبول والتغيير والتخطي تظل متاحة دائمًا."
           : "Before using any pick, Accept / Change / Skip must remain available."}
       </Panel>
     </div>
