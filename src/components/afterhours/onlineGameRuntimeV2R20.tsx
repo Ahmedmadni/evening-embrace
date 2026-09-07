@@ -113,7 +113,7 @@ function Completed({ runtime, partnerName, lang }: { runtime: DoubleOrNothingRun
 }
 
 function PlayerCard({ name, health, tokens, points, active }: { name: string; health: number; tokens: number; points: number; active: boolean }) {
-  return <Panel className={`space-y-2 p-3 text-center ${active ? "border-primary/50 bg-primary/5" : ""}`}><p className="truncate text-xs font-bold">{name}</p><div className="flex items-center justify-center gap-1 text-xl font-black text-primary"><HeartPulse className="size-4"/>{health}</div><p className="text-[10px] text-muted-foreground">🔥 {tokens} · {points} pts</p></Panel>;
+  return <Panel className={`space-y-2 p-3 text-center ${active ? "border-primary/50 bg-primary/5" : ""}`}><p className="truncate text-xs font-bold">{name}</p><div className="flex items-center justify-center gap-1 text-xl font-black text-primary"><HeartPulse className="size-4"/>{health}</div><p className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground"><Flame className="size-3" aria-hidden /> {tokens} · {points} pts</p></Panel>;
 }
 
 function Die({ label, value }: { label: string; value: number }) { return <div className="space-y-2"><p className="text-xs font-semibold text-muted-foreground">{label}</p><div className="flex justify-center"><Dice3D value={value || null} rolling={false} disabled onRoll={() => undefined} label={label}/></div></div>; }
