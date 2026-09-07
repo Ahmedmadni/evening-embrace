@@ -1,20 +1,22 @@
 import { useState } from "react";
+import { CheckCircle2, Crown, Heart, Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel, Pill } from "./base";
 import { PlayerBadge } from "./game";
+import { AppIcon } from "./appIcon";
 import type { DareCategory, DareIntensity } from "@/lib/game/dares";
 import type { Player, PlayerSlot } from "@/lib/game/types";
 
 /* -------------------------------------------------------------- DareCard */
 
 const CATEGORY_EMOJI: Record<DareCategory, string> = {
-  romance: "🌹",
-  fun: "✨",
-  connection: "💞",
-  surprise: "🎁",
-  private: "🔒",
-  command: "👑",
+  romance: "Flower2",
+  fun: "Sparkles",
+  connection: "HeartHandshake",
+  surprise: "Gift",
+  private: "LockKeyhole",
+  command: "Crown",
 };
 
 export function DareCard({
@@ -40,9 +42,9 @@ export function DareCard({
       ) : null}
       <div className="flex items-center justify-center gap-2">
         <Pill tone="muted">
-          {CATEGORY_EMOJI[category]} {t(`cat_${category}`, category)}
+          <AppIcon name={CATEGORY_EMOJI[category]} className="size-4" /> {t(`cat_${category}`, category)}
         </Pill>
-        {points > 0 ? <Pill tone="gold">❤️ +{points}</Pill> : null}
+        {points > 0 ? <Pill tone="gold"><Heart className="size-4" aria-hidden /> +{points}</Pill> : null}
       </div>
       <p className="text-lg font-bold leading-snug">{prompt}</p>
     </Panel>
@@ -107,7 +109,7 @@ export function DareResult({
   const { t } = useI18n();
   return (
     <Panel className="animate-rise space-y-4 text-center">
-      <div className="text-4xl">{completed ? "🎉" : "😌"}</div>
+      <div className="flex justify-center">{completed ? <CheckCircle2 className="size-10 text-primary" aria-hidden /> : <Smile className="size-10 text-muted-foreground" aria-hidden />}</div>
       <h2 className="text-xl font-bold">
         {completed ? t("dare_result_completed_title") : t("dare_result_passed_title")}
       </h2>
@@ -146,7 +148,7 @@ export function CommandTokenBadge({ player, tokens }: { player: Player; tokens: 
       <div className="min-w-0">
         <p className="truncate text-xs font-bold">{player.name}</p>
         <p className="text-[11px] text-muted-foreground tabular-nums">
-          👑 {tokens} {t("dare_command_tokens_label")}
+          <Crown className="inline size-4" aria-hidden /> {tokens} {t("dare_command_tokens_label")}
         </p>
       </div>
     </div>
@@ -189,7 +191,7 @@ export function CommandModeCard({
               <PlayerBadge player={players[slot]} size="lg" />
               <p className="text-sm font-bold">{players[slot].name}</p>
               <p className="text-xs font-semibold text-muted-foreground tabular-nums">
-                👑 {tokens} {t("dare_command_tokens_label")}
+                <Crown className="inline size-4" aria-hidden /> {tokens} {t("dare_command_tokens_label")}
               </p>
               {tokens <= 0 ? (
                 <p className="text-[10px] font-semibold text-destructive">
