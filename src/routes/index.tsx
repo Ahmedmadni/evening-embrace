@@ -1,13 +1,15 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   Gamepad2,
-  Globe2,
+  Images,
   LockKeyhole,
   LogIn,
   Moon,
+  Music2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trash2,
   UsersRound,
   WifiOff,
@@ -16,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { AhButton, Panel, Screen } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { GoogleMark } from "@/components/afterhours/googleMark";
+import { OPEN_NIGHT_MUSIC_EVENT } from "@/components/afterhours/nightMusicPlayer";
 import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
@@ -23,15 +26,10 @@ import { useStore } from "@/lib/game/store";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AFTER HOURS — ليلتكم، لعبتكم، قوانينكم" },
+      { title: "AFTER HOURS — ليلتكم ببساطة" },
       {
         name: "description",
-        content: "تجربة ألعاب خاصة للبالغين، محليًا أو أونلاين بحسابات شخصية.",
-      },
-      { property: "og:title", content: "AFTER HOURS — ليلتكم، لعبتكم، قوانينكم" },
-      {
-        property: "og:description",
-        content: "ألعاب ليلية خاصة للثنائي: على نفس الجهاز أو أونلاين بحسابات شخصية.",
+        content: "تجربة زوجية خاصة للبالغين، محليًا أو أونلاين بحساب شخصي.",
       },
     ],
   }),
@@ -47,14 +45,14 @@ function Index() {
     return (
       <Screen className="flex items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          {lang === "ar" ? "جاري تجهيز AFTER HOURS…" : "Preparing AFTER HOURS…"}
+          {lang === "ar" ? "جاري تجهيز التطبيق…" : "Preparing the app…"}
         </p>
       </Screen>
     );
   }
 
   if (persistenceMode === "undecided") return <EntryLanding />;
-  if (persistenceMode === "ephemeral") return <LocalPlayHome />;
+  if (persistenceMode === "ephemeral") return <HomeDashboard ephemeral />;
 
   if (loading) {
     return (
@@ -68,49 +66,36 @@ function Index() {
 
   if (!remoteAvailable || !user) return <AccountLogin cloudUnavailable={!remoteAvailable} />;
   if (!state.settings.age_confirmed) return <SignedInPolicyGate />;
-  return <PlayModeChooser />;
+  return <HomeDashboard ephemeral={false} />;
 }
 
-function Emblem() {
+function Emblem({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className="relative mx-auto flex size-24 items-center justify-center rounded-2xl bg-primary shadow-elegant"
+      className={`flex items-center justify-center bg-primary text-primary-foreground shadow-elegant ${compact ? "size-12 rounded-2xl" : "mx-auto size-20 rounded-3xl"}`}
       aria-hidden
     >
-      <Moon className="size-11 text-primary-foreground" strokeWidth={1.75} />
+      <Moon className={compact ? "size-6" : "size-9"} strokeWidth={2} />
     </div>
   );
 }
 
-function PolicySummary() {
+function ConsentPoints() {
   const { lang } = useI18n();
-  const rows =
+  const items =
     lang === "ar"
-      ? [
-          ["+18 فقط", "التطبيق مخصص للبالغين."],
-          ["التراضي أولًا", "أي تحدي أو اختيار ممكن يتوقف أو يتخطى في أي وقت بدون عقوبة."],
-          ["خصوصيتكم", "مفيش ملفات عامة أو Feed اجتماعي، والـ ID الداخلي للحساب لا يظهر للآخرين."],
-          ["السلامة", "لو في ألم أو عدم ارتياح أو تردد، التوقف هو الاختيار الصحيح."],
-        ]
-      : [
-          ["18+ only", "The app is for adults."],
-          ["Consent first", "Any activity can be stopped or skipped at any time without penalty."],
-          ["Private by design", "No public feed or public profile, and internal account UUIDs are never shared."],
-          ["Safety", "If something hurts or feels wrong, stop and reassess."],
-        ];
+      ? ["للبالغين +18 فقط", "أي طرف يقدر يوقف أو يتخطى في أي وقت", "لا يوجد ملف عام أو نشر اجتماعي"]
+      : ["Adults 18+ only", "Either person can stop or skip at any time", "No public profile or social feed"];
 
   return (
-    <Panel className="space-y-3">
-      {rows.map(([title, body]) => (
-        <div key={title} className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-          <div>
-            <p className="text-sm font-bold">{title}</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
-          </div>
+    <div className="grid gap-2">
+      {items.map((item) => (
+        <div key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0 text-primary" />
+          <span>{item}</span>
         </div>
       ))}
-    </Panel>
+    </div>
   );
 }
 
@@ -125,83 +110,100 @@ function EntryLanding() {
       <div className="animate-rise space-y-6">
         <Emblem />
         <div className="space-y-2 text-center">
-          <h1 className="text-display text-foreground">
-            AFTER HOURS
-            <span className="sr-only"> — ألعاب ليلية خاصة للثنائي</span>
-          </h1>
-          <p className="text-label tracking-[0.18em] text-accent">Just You Two</p>
-          <p className="pt-2 text-h3 leading-relaxed">
-            {lang === "ar" ? "اختاروا طريقة الدخول المناسبة لليلتكم." : "Choose how you want to enter tonight."}
+          <p className="text-label tracking-[0.18em] text-primary">AFTER HOURS</p>
+          <h1 className="text-h1">{lang === "ar" ? "ليلتكم تبدأ من هنا" : "Your night starts here"}</h1>
+          <p className="text-body text-muted-foreground">
+            {lang === "ar"
+              ? "اختاروا الحفظ بالحساب أو اللعب محليًا بدون أي حفظ."
+              : "Choose account sync or private local play with no saved data."}
           </p>
         </div>
 
-        <PolicySummary />
-
-        <Panel className="flex items-start gap-3">
-          <Checkbox
-            id="entry-consent"
-            checked={checked}
-            onCheckedChange={(value) => setChecked(value === true)}
-            className="mt-0.5 size-6 rounded-md"
-          />
-          <label htmlFor="entry-consent" className="text-sm leading-relaxed">
-            {lang === "ar"
-              ? "أؤكد إن المستخدمين بالغون +18، وإن اللعب قائم على التراضي ويمكن لأي طرف التوقف في أي وقت."
-              : "I confirm both players are 18+, participation is mutual, and either person can stop at any time."}
-          </label>
+        <Panel className="space-y-4">
+          <ConsentPoints />
+          <div className="flex items-start gap-3 border-t border-border pt-4">
+            <Checkbox
+              id="entry-consent"
+              checked={checked}
+              onCheckedChange={(value) => setChecked(value === true)}
+              className="mt-0.5 size-6 rounded-md"
+            />
+            <label htmlFor="entry-consent" className="text-sm leading-relaxed">
+              {lang === "ar"
+                ? "أؤكد أن المستخدمين بالغان وأن المشاركة قائمة على التراضي."
+                : "I confirm both users are adults and participation is consensual."}
+            </label>
+          </div>
         </Panel>
 
         <div className="grid gap-3">
-          <button
-            type="button"
+          <EntryChoice
+            icon={<LogIn className="size-6" />}
+            title={lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save"}
+            body={
+              lang === "ar"
+                ? "للمزامنة والأصدقاء واللعب الأونلاين."
+                : "For sync, friends, and online play."
+            }
             disabled={!checked}
             onClick={() => {
               startPersistentLocalPlay();
               confirmAge();
             }}
-            className="surface-card press flex w-full items-start gap-4 rounded-2xl p-5 text-start disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <LogIn className="size-6" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-h3">
-                {lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save data"}
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                {lang === "ar"
-                  ? "يحفظ تقدمكم ويفتح الأصدقاء واللعب الأونلاين والمزامنة."
-                  : "Save progress and unlock friends, online play, and sync."}
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
+          />
+          <EntryChoice
+            accent
+            icon={<Smartphone className="size-6" />}
+            title={lang === "ar" ? "اللعب محليًا بدون حفظ" : "Play locally without saving"}
+            body={
+              lang === "ar"
+                ? "على هذا الجهاز فقط، وتُحذف بيانات الليلة عند الإغلاق أو التحديث."
+                : "On this device only; night data is erased on close or refresh."
+            }
             disabled={!checked}
             onClick={() => {
               startEphemeralLocalPlay();
               navigate({ to: "/setup" });
             }}
-            className="surface-card press flex w-full items-start gap-4 rounded-2xl border border-accent/35 p-5 text-start disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <Smartphone className="size-6" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-h3">
-                {lang === "ar" ? "اللعب محليًا بدون حفظ" : "Play locally without saving"}
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                {lang === "ar"
-                  ? "على نفس الجهاز، بدون حساب أو Cloud. بيانات الليلة تُحذف عند تحديث الصفحة أو إغلاق التطبيق."
-                  : "Same device, no account or Cloud. The night is erased on refresh or close."}
-              </span>
-            </span>
-          </button>
+          />
         </div>
       </div>
     </Screen>
+  );
+}
+
+function EntryChoice({
+  icon,
+  title,
+  body,
+  accent = false,
+  disabled,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+  accent?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="surface-card press flex w-full items-center gap-4 rounded-3xl p-4 text-start disabled:cursor-not-allowed disabled:opacity-45"
+    >
+      <span
+        className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${accent ? "bg-accent" : "bg-primary"}`}
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-bold">{title}</span>
+        <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{body}</span>
+      </span>
+    </button>
   );
 }
 
@@ -222,7 +224,7 @@ function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
           <p className="text-body text-muted-foreground">
             {lang === "ar"
               ? "الحساب مطلوب فقط للحفظ والمزامنة واللعب الأونلاين."
-              : "An account is required only for saving, sync, and online play."}
+              : "An account is needed only for saving, sync, and online play."}
           </p>
         </div>
 
@@ -231,8 +233,8 @@ function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
             <WifiOff className="mt-0.5 size-5 shrink-0 text-destructive" />
             <p className="text-sm leading-relaxed text-muted-foreground">
               {lang === "ar"
-                ? "خدمة الحسابات غير متاحة حاليًا، لكن اللعب المحلي ما زال متاحًا بالكامل."
-                : "Accounts are unavailable right now, but local play is still fully available."}
+                ? "تعذر الاتصال بخدمة الحسابات. اللعب المحلي متاح الآن بدون انتظار."
+                : "The account service could not be reached. Local play remains available now."}
             </p>
           </Panel>
         ) : null}
@@ -267,12 +269,12 @@ function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
           }}
         >
           <Smartphone className="size-5" />
-          {lang === "ar" ? "اللعب محليًا بدلًا من ذلك" : "Play locally instead"}
+          {lang === "ar" ? "الدخول للعب المحلي" : "Enter local play"}
         </AhButton>
 
         {cloudUnavailable ? (
           <button type="button" className="text-sm font-semibold text-primary" onClick={() => window.location.reload()}>
-            {lang === "ar" ? "إعادة محاولة الاتصال" : "Retry connection"}
+            {lang === "ar" ? "إعادة فحص الاتصال" : "Check connection again"}
           </button>
         ) : null}
 
@@ -290,56 +292,6 @@ function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
   );
 }
 
-function LocalPlayHome() {
-  const { state, leaveLocalPlay } = useStore();
-  const { lang } = useI18n();
-  const navigate = useNavigate();
-  const hasPlayers = Boolean(state.players);
-  const hasSession = Boolean(state.players && state.session);
-
-  return (
-    <Screen className="flex min-h-screen flex-col justify-center pb-10">
-      <div className="animate-rise space-y-6">
-        <Emblem />
-        <div className="space-y-2 text-center">
-          <p className="text-label tracking-[0.18em] text-accent">LOCAL MODE</p>
-          <h1 className="text-h1">{lang === "ar" ? "اللعب المحلي المؤقت" : "Temporary local play"}</h1>
-          <p className="text-body text-muted-foreground">
-            {lang === "ar"
-              ? "لا حساب، لا Cloud، ولا حفظ دائم لبيانات اللعب."
-              : "No account, no Cloud, and no permanent game-data storage."}
-          </p>
-        </div>
-
-        {hasSession ? (
-          <AhButton block onClick={() => navigate({ to: "/night" })}>
-            <Gamepad2 className="size-5" />
-            {lang === "ar" ? "كمّل الليلة الحالية" : "Continue this night"}
-          </AhButton>
-        ) : null}
-
-        <AhButton block onClick={() => navigate({ to: hasPlayers ? "/night/setup" : "/setup" })}>
-          <Smartphone className="size-5" />
-          {lang === "ar" ? "ابدأ ليلة محلية" : "Start a local night"}
-        </AhButton>
-
-        <Panel className="flex items-start gap-3">
-          <Trash2 className="mt-0.5 size-5 shrink-0 text-primary" />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {lang === "ar"
-              ? "تحديث الصفحة أو إغلاق التطبيق ينهي الوضع المؤقت ويمسح بيانات هذه الليلة."
-              : "Refreshing or closing the app ends temporary mode and erases this night's data."}
-          </p>
-        </Panel>
-
-        <AhButton block variant="outline" onClick={leaveLocalPlay}>
-          {lang === "ar" ? "العودة لخيارات الدخول" : "Back to entry choices"}
-        </AhButton>
-      </div>
-    </Screen>
-  );
-}
-
 function SignedInPolicyGate() {
   const { lang } = useI18n();
   const { confirmAge } = useStore();
@@ -352,134 +304,204 @@ function SignedInPolicyGate() {
         <div className="space-y-2 text-center">
           <h1 className="text-h1">{lang === "ar" ? "قبل أول ليلة" : "Before your first night"}</h1>
           <p className="text-body text-muted-foreground">
-            {lang === "ar" ? "راجع القواعد مرة واحدة قبل ما تدخل التطبيق." : "Review the rules once before entering the app."}
+            {lang === "ar" ? "موافقة واضحة مرة واحدة قبل دخول التطبيق." : "One clear consent step before entering."}
           </p>
         </div>
-        <PolicySummary />
-        <Panel className="flex items-start gap-3">
-          <Checkbox
-            id="signed-policy"
-            checked={checked}
-            onCheckedChange={(value) => setChecked(value === true)}
-            className="mt-0.5 size-6 rounded-md"
-          />
-          <label htmlFor="signed-policy" className="text-sm leading-relaxed">
-            {lang === "ar"
-              ? "أنا بالغ +18 وموافق على قواعد التراضي والخصوصية."
-              : "I am 18+ and agree to the consent and privacy rules."}
-          </label>
+        <Panel className="space-y-4">
+          <ConsentPoints />
+          <div className="flex items-start gap-3 border-t border-border pt-4">
+            <Checkbox
+              id="signed-policy"
+              checked={checked}
+              onCheckedChange={(value) => setChecked(value === true)}
+              className="mt-0.5 size-6 rounded-md"
+            />
+            <label htmlFor="signed-policy" className="text-sm leading-relaxed">
+              {lang === "ar"
+                ? "أنا بالغ +18 وموافق على قواعد التراضي والخصوصية."
+                : "I am 18+ and agree to the consent and privacy rules."}
+            </label>
+          </div>
         </Panel>
         <AhButton block disabled={!checked} onClick={confirmAge}>
-          {lang === "ar" ? "فهمت، ادخل التطبيق" : "I understand, enter the app"}
+          {lang === "ar" ? "دخول التطبيق" : "Enter the app"}
         </AhButton>
       </div>
     </Screen>
   );
 }
 
-function PlayModeChooser() {
-  const { state } = useStore();
+function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
+  const { state, leaveLocalPlay } = useStore();
   const { profile } = useAuth();
   const { lang } = useI18n();
   const navigate = useNavigate();
-  const hasLocalPlayers = Boolean(state.players);
-  const hasLocalSession = Boolean(state.session && state.players);
+  const hasPlayers = Boolean(state.players);
+  const hasSession = Boolean(state.players && state.session);
+
+  const goToPositions = () =>
+    navigate({ to: "/night/positions", search: { returnTo: "/" } });
 
   return (
     <>
       <Screen>
         <div className="space-y-6">
           <header className="flex items-center gap-3">
-            {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="" className="size-12 rounded-full object-cover" />
+            {profile?.avatar_url && !ephemeral ? (
+              <img src={profile.avatar_url} alt="" className="size-12 rounded-2xl object-cover" />
             ) : (
-              <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <Moon className="size-5" />
-              </span>
+              <Emblem compact />
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted-foreground">{lang === "ar" ? "مساءك" : "Good evening"}</p>
-              <h1 className="truncate text-h2">{profile?.display_name || "AFTER HOURS"}</h1>
-              {profile?.public_id ? (
-                <p className="font-mono text-xs text-muted-foreground" dir="ltr">
-                  {profile.public_id}
-                </p>
-              ) : null}
+              <p className="text-xs text-muted-foreground">
+                {ephemeral
+                  ? lang === "ar"
+                    ? "اللعب المحلي"
+                    : "Local play"
+                  : lang === "ar"
+                    ? "مساء جميل"
+                    : "Good evening"}
+              </p>
+              <h1 className="truncate text-h2">
+                {!ephemeral && profile?.display_name ? profile.display_name : "AFTER HOURS"}
+              </h1>
             </div>
-            <Link
-              to="/profile"
-              className="flex size-11 items-center justify-center rounded-xl border border-border bg-surface text-muted-foreground"
-              aria-label={lang === "ar" ? "الملف الشخصي" : "Profile"}
-            >
-              <LockKeyhole className="size-5" />
-            </Link>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+              {ephemeral ? <LockKeyhole className="size-5" /> : <Sparkles className="size-5" />}
+            </span>
           </header>
 
-          <div className="space-y-2 text-center">
-            <p className="text-caption">AFTER HOURS</p>
-            <h2 className="text-h1">{lang === "ar" ? "هتلعب إزاي الليلة؟" : "How are you playing tonight?"}</h2>
-            <p className="text-body text-muted-foreground">
-              {lang === "ar"
-                ? "اختيار اللعب بيظهر كل مرة. المحلي على نفس الجهاز، والأونلاين من قائمة أصدقائك."
-                : "Choose every time: same-device local play or online with a friend."}
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
+            className="press flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-start text-primary-foreground shadow-elegant active:press-active"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/16">
+              <Moon className="size-7" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-h2">
+                {hasSession
+                  ? lang === "ar"
+                    ? "كمّلوا الليلة"
+                    : "Continue the night"
+                  : lang === "ar"
+                    ? "ابدأوا ليلة"
+                    : "Start a night"}
+              </span>
+              <span className="mt-1 block text-xs text-primary-foreground/80">
+                {lang === "ar" ? "خطوات قصيرة واختيارات واضحة" : "Short steps and clear choices"}
+              </span>
+            </span>
+          </button>
 
-          {hasLocalSession ? (
-            <AhButton block onClick={() => navigate({ to: "/night" })}>
-              <Gamepad2 className="size-5" />
-              {lang === "ar" ? "كمّل الليلة المحلية الحالية" : "Continue current local night"}
-            </AhButton>
-          ) : null}
+          <section>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-h3">{lang === "ar" ? "اختاروا مباشرة" : "Choose directly"}</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {lang === "ar" ? "كل شيء في مكان واحد" : "Everything in one place"}
+                </p>
+              </div>
+            </div>
 
-          <div className="grid gap-4">
-            <button
-              type="button"
-              onClick={() => navigate({ to: hasLocalPlayers ? "/night/setup" : "/setup" })}
-              className="surface-card press flex w-full items-start gap-4 rounded-2xl p-5 text-start"
-            >
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Smartphone className="size-6" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-h3">{lang === "ar" ? "على نفس الجهاز" : "Same device"}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                  {lang === "ar"
-                    ? "أنت بحسابك، والطرف التاني ضيف على نفس الموبايل."
-                    : "You use your account and the other person joins as a guest on this device."}
-                </span>
-              </span>
-            </button>
-
-            <Link
-              to="/friends"
-              className="surface-card press flex w-full items-start gap-4 rounded-2xl p-5 text-start"
-            >
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                <Globe2 className="size-6" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-h3">{lang === "ar" ? "أونلاين" : "Online"}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                  {lang === "ar"
-                    ? "ضيف أصدقاء بالـ ID واختار الشخص اللي عايز تبدأ معاه ليلة."
-                    : "Add friends by ID and choose who you want to start a night with."}
-                </span>
-              </span>
-            </Link>
-          </div>
+            <div className="grid grid-cols-2 gap-3">
+              <DashboardTile
+                icon={<Images className="size-7" />}
+                title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
+                body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
+                tone="pink"
+                onClick={goToPositions}
+              />
+              <DashboardTile
+                icon={<Gamepad2 className="size-7" />}
+                title={lang === "ar" ? "كل الألعاب" : "All games"}
+                body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
+                tone="blue"
+                onClick={() => navigate({ to: "/deck" })}
+              />
+              <DashboardTile
+                icon={<Music2 className="size-7" />}
+                title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
+                body={lang === "ar" ? "من جهازكم فقط" : "From your device only"}
+                tone="blue"
+                onClick={() => window.dispatchEvent(new Event(OPEN_NIGHT_MUSIC_EVENT))}
+              />
+              {!ephemeral ? (
+                <DashboardTile
+                  icon={<UsersRound className="size-7" />}
+                  title={lang === "ar" ? "الأصدقاء" : "Friends"}
+                  body={lang === "ar" ? "للعب الأونلاين" : "For online play"}
+                  tone="pink"
+                  onClick={() => navigate({ to: "/friends" })}
+                />
+              ) : (
+                <DashboardTile
+                  icon={<Trash2 className="size-7" />}
+                  title={lang === "ar" ? "بدون حفظ" : "No saving"}
+                  body={lang === "ar" ? "يمسح عند الإغلاق" : "Erased on close"}
+                  tone="pink"
+                  onClick={leaveLocalPlay}
+                />
+              )}
+            </div>
+          </section>
 
           <Panel className="flex items-start gap-3 p-4">
-            <UsersRound className="mt-0.5 size-5 shrink-0 text-primary" />
+            {ephemeral ? (
+              <Trash2 className="mt-0.5 size-5 shrink-0 text-primary" />
+            ) : (
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
+            )}
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {lang === "ar"
-                ? "قائمة الأصدقاء خاصة بحسابك. مفيش بحث عام بالأسماء أو الإيميلات؛ الإضافة بالـ ID الدقيق فقط."
-                : "Your friend list is private. There is no public name or email search; adding requires the exact ID."}
+              {ephemeral
+                ? lang === "ar"
+                  ? "الوضع المحلي لا يرسل بيانات اللعب إلى Cloud، وتُمسح بيانات الليلة عند التحديث أو الإغلاق."
+                  : "Local mode sends no gameplay data to Cloud and erases the night on refresh or close."
+                : lang === "ar"
+                  ? "الحساب يحفظ ما يلزم للمزامنة فقط. اختيارات التراضي الخاصة لا تظهر في ملف عام."
+                  : "Your account saves only what sync needs. Private consent choices never appear publicly."}
             </p>
           </Panel>
+
+          {ephemeral ? (
+            <AhButton block variant="ghost" size="md" onClick={leaveLocalPlay}>
+              {lang === "ar" ? "تغيير طريقة الدخول" : "Change entry mode"}
+            </AhButton>
+          ) : null}
         </div>
       </Screen>
-      <BottomNavigation />
+      {!ephemeral ? <BottomNavigation /> : null}
     </>
+  );
+}
+
+function DashboardTile({
+  icon,
+  title,
+  body,
+  tone,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+  tone: "blue" | "pink";
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="surface-card press min-h-40 rounded-3xl p-4 text-start active:press-active"
+    >
+      <span
+        className={`mb-5 flex size-12 items-center justify-center rounded-2xl text-white ${tone === "blue" ? "bg-primary" : "bg-accent"}`}
+      >
+        {icon}
+      </span>
+      <span className="block text-base font-bold">{title}</span>
+      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{body}</span>
+    </button>
   );
 }
