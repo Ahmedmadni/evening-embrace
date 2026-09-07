@@ -317,7 +317,7 @@ function PrivateApprovalReview({
   onDecision: (cardId: string, slot: PlayerSlot, status: ApprovalStatus) => void;
   onDone: () => void;
 }) {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const reviewerName = reviewer === "player1" ? p1Name : p2Name;
   const pendingCards = useMemo(() => {
     if (!reviewer) return [];
@@ -377,7 +377,7 @@ function PrivateApprovalReview({
                 <p className="text-sm leading-relaxed text-muted-foreground">{card.short_description}</p>
               ) : null}
               <div className="flex justify-center gap-2">
-                <Pill><AppIcon name=<AppIcon name={CATEGORY_EMOJI[card.category]} className="size-5" /> className="me-1 inline size-4" /> {t(`cat_${card.category}`)}</Pill>
+                <Pill><AppIcon name={CATEGORY_EMOJI[card.category]} className="me-1 inline size-4" /> {t(`cat_${card.category}`)}</Pill>
                 <Pill>{card.intensity}</Pill>
               </div>
             </Panel>
