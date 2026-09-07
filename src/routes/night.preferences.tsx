@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { Heart } from "lucide-react";
 import { AhButton, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { PassPhoneScreen, PreferenceCard } from "@/components/afterhours/game";
 import { LEVEL_ORDER, PREFERENCE_ITEMS } from "@/lib/game/constants";
@@ -86,7 +87,7 @@ function PreferencesFlow() {
       <Screen>
         <div className="space-y-5">
           <ScreenHeader
-            eyebrow={`🔒 ${players[slot].name}`}
+            eyebrow={players[slot].name}
             title={t("prefs_title")}
             subtitle={t("prefs_sub")}
           />
@@ -117,7 +118,7 @@ function PreferencesFlow() {
       <div className="animate-rise space-y-6 text-center">
         <div className="relative mx-auto flex size-32 items-center justify-center">
           <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
-          <span className="relative text-5xl">❤️</span>
+          <Heart className="relative size-12 fill-primary text-primary" aria-hidden />
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">{t("mutual_result_title")}</h1>
