@@ -55,8 +55,13 @@ import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/night/positions")({
   validateSearch: (search: Record<string, unknown>) => ({
-    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
-      "/night" | "/night/play",
+    returnTo: (
+      search["returnTo"] === "/night/play"
+        ? "/night/play"
+        : search["returnTo"] === "/"
+          ? "/"
+          : "/night"
+    ) as "/" | "/night" | "/night/play",
   }),
   head: () => ({
     meta: [
@@ -77,7 +82,7 @@ function PositionCardsRoute() {
   );
 }
 
-function PositionNightCards({ returnTo }: { returnTo: "/night" }) {
+function PositionNightCards({ returnTo }: { returnTo: "/" | "/night" }) {
   const navigate = useNavigate();
   const { state } = useStore();
   const [deck, setDeck] = useState<PositionDeckState | null>(null);
