@@ -75,7 +75,7 @@ export function OnlineGameRuntimeV2Panel({ session, lang }: { session: RemoteNig
           </div>
           <p className="rounded-xl bg-muted px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
             {lang === "ar"
-              ? "أي تطابق هنا مجرد اقتراح مشترك، مش موافقة مسبقة على التنفيذ. Accept / Change / Skip يفضلوا متاحين عند أي تنفيذ لاحق."
+              ? "أي تطابق هنا مجرد اقتراح مشترك، مش موافقة مسبقة على التنفيذ. القبول والتغيير والتخطي يفضلوا متاحين عند أي تنفيذ لاحق."
               : "A match here is only a shared suggestion, never advance consent to execute it. Accept / Change / Skip remain available later."}
           </p>
           <AhButton
@@ -560,7 +560,7 @@ function CompletedSequence({ selectedItems, lang }: { selectedItems: SecretSeque
       )}
 
       <Panel className="text-center text-[11px] leading-relaxed text-muted-foreground">
-        {lang === "ar" ? "لو استخدمتوا أي عنصر بعد اللعبة، يفضل Accept / Change / Skip متاحين دائمًا." : "If you use any item after the game, Accept / Change / Skip should always remain available."}
+        {lang === "ar" ? "لو استخدمتوا أي عنصر بعد اللعبة، يفضل القبول والتغيير والتخطي متاحين دائمًا." : "If you use any item after the game, Accept / Change / Skip should always remain available."}
       </Panel>
     </div>
   );
