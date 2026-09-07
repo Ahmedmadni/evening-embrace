@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Brain, CheckCircle2, DoorOpen, Flame, Play, RefreshCw, SkipForward } from "lucide-react";
+import { Brain, CheckCircle2, DoorOpen, Flame, Play, RefreshCw, SkipForward, Zap } from "lucide-react";
 import { AhButton, Panel, SectionTitle } from "@/components/afterhours/base";
 import { OnlineGameRuntimeV2Panel as R8ARuntimePanel } from "@/components/afterhours/onlineGameRuntimeV2";
 import { dareText } from "@/lib/game/dares";
@@ -262,13 +262,13 @@ function RemoteKnowMe({
           <p className="mt-1"><span className="text-muted-foreground">{lang === "ar" ? "التخمين:" : "Guess:"}</span> {stringOrNull(round["guess"]) ?? "—"}</p>
         </div>
         <p className={`font-bold ${correct ? "text-primary" : "text-muted-foreground"}`}>
-          {correct ? (lang === "ar" ? "إجابة صحيحة ✓" : "Correct ✓") : (lang === "ar" ? "مش مطابقة المرة دي" : "Not a match this time")}
+          {correct ? (lang === "ar" ? "إجابة صحيحة" : "Correct") : (lang === "ar" ? "مش مطابقة المرة دي" : "Not a match this time")}
         </p>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <ResultPoints label={lang === "ar" ? "نقاط المُجيب" : "Answerer points"} value={numberValue(result, "answererPoints", 0)} />
           <ResultPoints label={lang === "ar" ? "نقاط المُخمّن" : "Guesser points"} value={numberValue(result, "guesserPoints", 0)} />
         </div>
-        {result?.["speedBonus"] === true ? <p className="text-xs font-semibold text-primary">⚡ {lang === "ar" ? "بونص سرعة +10" : "Speed bonus +10"}</p> : null}
+        {result?.["speedBonus"] === true ? <p className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><Zap className="size-4" aria-hidden /> {lang === "ar" ? "بونص سرعة +10" : "Speed bonus +10"}</p> : null}
         {roundId ? (
           <AhButton block disabled={busy} onClick={() => void run(() => advanceKnowMeV2(runtime, roundId, false))}>
             {lang === "ar" ? "الجولة التالية" : "Next round"}
