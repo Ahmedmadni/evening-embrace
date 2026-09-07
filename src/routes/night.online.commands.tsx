@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import type { CommandIntensity } from "@/lib/game/commandDeck";
-import { useRemoteNightInvitations } from "@/lib/remote/nightInvitations";
+import { useRemoteNightInvitations, useRemotePartnerPresence } from "@/lib/remote/nightInvitations";
 import {
   usePersonalCommands,
   type CustomNightCommand,
@@ -40,6 +40,7 @@ const INTENSITIES: Array<{ value: CommandIntensity; ar: string; en: string }> = 
 function OnlineCommandsPage() {
   const { lang } = useI18n();
   const { session, loading: sessionLoading } = useRemoteNightInvitations();
+  useRemotePartnerPresence(session?.sessionId ?? null, session?.mySlot ?? null);
   const {
     library,
     prep,
