@@ -168,7 +168,7 @@ export function RemotePositionsPanel({
         <GameHeader title={title(lang)} exitLabel={backLabel(lang)} onExit={onBack} />
         <div className="pt-10">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "اختيارات السهرة الأول" : "Set tonight's preferences first"}
             body={
               lang === "ar"
@@ -192,7 +192,7 @@ export function RemotePositionsPanel({
         <GameHeader title={title(lang)} exitLabel={backLabel(lang)} onExit={onBack} />
         <div className="pt-10">
           <EmptyState
-            emoji="🫶"
+            emoji="HeartHandshake"
             title={lang === "ar" ? "كروت الوضعيات مش ضمن المشترك الليلة" : "Position Cards are not mutual tonight"}
             body={
               lang === "ar"
