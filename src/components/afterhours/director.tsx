@@ -1,18 +1,19 @@
-import { Flame, Sparkles, Trophy } from "lucide-react";
+import { Crown, Flame, Heart, Layers3, Sparkles, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel } from "./base";
 import { PlayerBadge } from "./game";
+import { AppIcon } from "./appIcon";
 import type { DirectorGameType, GameDirectorState, NightWinner } from "@/lib/game/gameDirector";
 import type { Player, PlayerSlot, Wallet } from "@/lib/game/types";
 
 export const DIRECTOR_GAME_META: Record<DirectorGameType, { emoji: string; titleKey: string }> = {
-  couple_board: { emoji: "🎲", titleKey: "mode_couple_board" },
-  know_me: { emoji: "🧠", titleKey: "mode_know_me" },
-  dare: { emoji: "🔥", titleKey: "mode_dare_battle" },
-  lucky: { emoji: "🎰", titleKey: "mode_lucky_night" },
-  position_cards: { emoji: "🃏", titleKey: "mode_position_cards" },
-  scratch: { emoji: "🎴", titleKey: "mode_scratch_night" },
+  couple_board: { emoji: "Dices", titleKey: "mode_couple_board" },
+  know_me: { emoji: "Brain", titleKey: "mode_know_me" },
+  dare: { emoji: "Flame", titleKey: "mode_dare_battle" },
+  lucky: { emoji: "CircleDashed", titleKey: "mode_lucky_night" },
+  position_cards: { emoji: "Images", titleKey: "mode_position_cards" },
+  scratch: { emoji: "Layers3", titleKey: "mode_scratch_night" },
 };
 
 /* ------------------------------------------------------------- DirectorHeader */
@@ -146,7 +147,7 @@ export function NextGameReveal({
         </p>
         <div className="relative flex h-24 w-24 items-center justify-center" aria-hidden>
           <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
-          <span className="relative text-5xl">{meta.emoji}</span>
+          <AppIcon name={meta.emoji} className="relative size-12" />
         </div>
         <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
         {player ? (
@@ -168,7 +169,7 @@ export function NextGameReveal({
       ) : null}
 
       <AhButton block disabled={disabled} onClick={onStart}>
-        {showBoost && boost.armed ? `🔥 ${t("director_start_round")}` : t("director_start_round")}
+        {showBoost && boost.armed ? t("director_start_round") : t("director_start_round")}
       </AhButton>
     </div>
   );
@@ -203,9 +204,7 @@ export function RoundSummary({
       <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
         {t("director_round_completed")}
       </p>
-      <div className="text-3xl" aria-hidden>
-        {meta.emoji}
-      </div>
+      <AppIcon name={meta.emoji} className="mx-auto size-8" />
       <div className="grid grid-cols-2 gap-3">
         {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
           <div
@@ -215,7 +214,7 @@ export function RoundSummary({
             <PlayerBadge player={players[slot]} size="sm" />
             <span className="text-xs font-semibold">{players[slot].name}</span>
             <span className="text-sm font-bold text-gold tabular-nums">
-              ❤️ {wallets[slot].love_points}
+              <Heart className="size-4" aria-hidden /> {wallets[slot].love_points}
             </span>
           </div>
         ))}
@@ -293,9 +292,7 @@ export function UnfinishedRound({
   const meta = DIRECTOR_GAME_META[gameType];
   return (
     <Panel className="animate-rise space-y-4 text-center">
-      <div className="text-3xl" aria-hidden>
-        {meta.emoji}
-      </div>
+      <AppIcon name={meta.emoji} className="mx-auto size-8" />
       <p className="text-base font-bold">{t("director_round_incomplete")}</p>
       <div className="grid gap-2">
         <AhButton block onClick={onResume}>
@@ -362,7 +359,7 @@ export function FinalNightResult({
             <div key={slot} className="rounded-2xl border border-border p-3 text-center text-xs">
               <p className="mb-1 font-semibold">{players[slot].name}</p>
               <p className="tabular-nums">
-                🎴 {wallets[slot].scratch_tokens} · 👑 {wallets[slot].command_tokens} · 🔥{" "}
+                <Layers3 className="inline size-4" aria-hidden /> {wallets[slot].scratch_tokens} · 👑 {wallets[slot].command_tokens} · 🔥{" "}
                 {wallets[slot].fire_tokens}
               </p>
             </div>
@@ -382,7 +379,7 @@ export function FinalNightResult({
                 block
                 onClick={() => onPickPrize(p.key)}
               >
-                {p.emoji} {t(p.labelKey)}
+                <AppIcon name={p.emoji} className="size-4" /> {t(p.labelKey)}
               </AhButton>
             ))}
           </div>
