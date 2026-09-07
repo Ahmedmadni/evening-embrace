@@ -3,6 +3,7 @@ import * as Icons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { Panel, Pill, SelectableCard, AhButton } from "./base";
+import { AppIcon } from "./appIcon";
 import {
   CATEGORY_EMOJI,
   CURRENCIES,
@@ -47,7 +48,7 @@ export function PlayerBadge({
       )}
       aria-hidden
     >
-      {player.emoji}
+      <AppIcon name={player.emoji} className={size === "sm" ? "size-4" : size === "md" ? "size-5" : "size-7"} />
     </span>
   );
 }
@@ -70,7 +71,7 @@ export function CoupleHeader({
         <span className="text-sm font-semibold">{player1.name}</span>
       </div>
       <div className="flex flex-col items-center gap-1 pb-6">
-        <span className="animate-pulse-soft text-xl">❤️</span>
+        <Heart className="size-5 animate-pulse-soft text-accent" fill="currentColor" aria-hidden />
         {caption}
       </div>
       <div className="flex flex-col items-center gap-2">
@@ -236,7 +237,7 @@ export function PreferenceCard({
           className="flex size-10 items-center justify-center rounded-xl bg-muted text-lg"
           aria-hidden
         >
-          {CATEGORY_EMOJI[category]}
+          <AppIcon name={CATEGORY_EMOJI[category]} className="size-5" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-bold leading-snug">{t(`pref_${id}`)}</p>
@@ -278,7 +279,7 @@ export function PassPhoneScreen({ player, onReady }: { player: Player; onReady: 
       </div>
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
-          🔒 {t("choices_hidden")}
+          <Icons.Lock className="me-1 inline size-4" aria-hidden /> {t("choices_hidden")}
         </p>
         <h1 className="text-2xl font-bold">
           {t("pass_phone_to")} {player.name}
@@ -371,7 +372,11 @@ export function RewardBadge({
       )}
     >
       <span className="text-xl" aria-hidden>
-        {unlocked ? emoji : <Icons.Lock className="size-4 text-muted-foreground" strokeWidth={2} />}
+        {unlocked ? (
+          <AppIcon name={emoji} className="size-5" />
+        ) : (
+          <Icons.Lock className="size-4 text-muted-foreground" strokeWidth={2} />
+        )}
       </span>
       <span className="text-[11px] font-semibold leading-tight text-muted-foreground">{label}</span>
     </div>
