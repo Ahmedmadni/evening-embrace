@@ -79,7 +79,7 @@ export function RemoteDarePanel({
         />
         <div className="pt-12">
           <EmptyState
-            emoji="🔥"
+            emoji="Flame"
             title={lang === "ar" ? "اربطوا حسابين الأول" : "Link both accounts first"}
             body={
               lang === "ar"
@@ -110,7 +110,7 @@ export function RemoteDarePanel({
         />
         <div className="pt-10">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "اختيارات السهرة الأول" : "Set tonight's preferences first"}
             body={
               lang === "ar"
@@ -141,7 +141,7 @@ export function RemoteDarePanel({
         />
         <div className="pt-10">
           <EmptyState
-            emoji="🫶"
+            emoji="HeartHandshake"
             title={lang === "ar" ? "التحديات مش ضمن المشترك الليلة" : "Dares are not mutual tonight"}
             body={
               lang === "ar"
