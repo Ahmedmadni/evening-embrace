@@ -26,6 +26,15 @@ export const Route = createFileRoute("/setup")({
   component: SetupPage,
 });
 
+const ICON_LABEL_AR: Record<string, string> = {
+  Moon: "قمر", Sparkles: "لمعان", Heart: "قلب", Flame: "شعلة", Star: "نجمة",
+  Gem: "جوهرة", Crown: "تاج", Wine: "كأس", Music: "موسيقى", Sun: "شمس",
+};
+
+const COLOR_LABEL_AR: Record<string, string> = {
+  rose: "وردي", wine: "عنابي", champagne: "ذهبي فاتح", plum: "بنفسجي", ember: "أزرق داكن",
+};
+
 interface PersonaDraft {
   icon: string;
   color: PlayerColor;
@@ -162,10 +171,10 @@ function SetupPage() {
               { name: accountName, emoji: iconEmoji(me.icon), color: me.color },
               { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: guest.color },
             );
-            navigate({ to: "/night/setup" });
+            navigate({ to: "/" });
           }}
         >
-          {lang === "ar" ? "كمّل تجهيز الليلة" : "Continue night setup"}
+          {lang === "ar" ? "الذهاب للصفحة الرئيسية" : "Open home"}
         </AhButton>
       </div>
     </Screen>
@@ -276,7 +285,7 @@ function PersonaControls({
               icon={iconFor(name)}
               selected={value.icon === name}
               onClick={() => onChange({ ...value, icon: name })}
-              aria-label={name}
+              aria-label={lang === "ar" ? ICON_LABEL_AR[name] ?? "أيقونة" : name}
               className="p-2.5"
             />
           ))}
@@ -290,7 +299,7 @@ function PersonaControls({
             <button
               key={color.key}
               type="button"
-              aria-label={color.key}
+              aria-label={lang === "ar" ? COLOR_LABEL_AR[color.key] ?? "لون" : color.key}
               aria-pressed={value.color === color.key}
               onClick={() => onChange({ ...value, color: color.key })}
               className={cn(
