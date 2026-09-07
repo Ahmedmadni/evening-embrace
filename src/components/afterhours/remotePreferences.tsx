@@ -69,7 +69,7 @@ export function RemotePreferencesPanel({ onBack }: { onBack: () => void }) {
         />
         <div className="pt-12">
           <EmptyState
-            emoji="🔒"
+            emoji="LockKeyhole"
             title={lang === "ar" ? "اربطوا حسابين الأول" : "Link both accounts first"}
             body={
               lang === "ar"
