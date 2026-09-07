@@ -1,6 +1,7 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { AhButton, ConfirmDialog, EmptyState, Screen } from "@/components/afterhours/base";
 import {
   DirectorHeader,
@@ -276,7 +277,7 @@ function GameNightDirectorRoute() {
         <div className="pt-16">
           <h1 className="sr-only">مخرج الليلة — AFTER HOURS</h1>
           <EmptyState
-            emoji="✨"
+            emoji="Sparkles"
             title={lang === "ar" ? "مفيش ليلة شغالة" : t("no_session")}
             body={lang === "ar" ? "ابدأوا ليلة جديدة الأول." : t("no_session_sub")}
             action={
@@ -404,5 +405,5 @@ function GameNightDirectorRoute() {
 }
 
 function SparklesIntro() {
-  return <div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-2xl">✦</div>;
+  return <div className="grid size-14 place-items-center rounded-2xl bg-primary/10"><Sparkles className="size-7 text-primary" aria-hidden /></div>;
 }
