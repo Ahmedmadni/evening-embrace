@@ -11,7 +11,6 @@ import {
 } from "@/components/afterhours/base";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
-import { MixedCardNight } from "@/components/afterhours/mixedCardNight";
 import { LocalSharedGameNight } from "@/components/afterhours/localSharedGameNight";
 import { WinnerRewardPicker } from "@/components/afterhours/winnerRewardPicker";
 import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/night/")({
 });
 
 type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare";
-type CardNightMode = "position" | "command" | "mixed";
 
 const HELP_BY_ROUTE: Record<CoreRoute, GameHelpId> = {
   "/night/board": "board",
@@ -60,7 +58,6 @@ function NightHub() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [cardNightMode, setCardNightMode] = useState<CardNightMode | null>(null);
   const [sharedGameMode, setSharedGameMode] = useState<LocalSharedGameId | null>(null);
   const { session, players, wallets } = state;
   const winnerSlot = session?.winner_player_id
@@ -99,18 +96,6 @@ function NightHub() {
               }
             />
           </div>
-        </Screen>
-        <BottomNavigation />
-      </>
-    );
-  }
-
-  if (cardNightMode === "mixed") {
-    return (
-      <>
-        <Screen>
-          <GameHeader helpGameId="mixed" title={lang === "ar" ? "ليلة الكروت · مكس" : "Card Night · Mixed"} exitLabel={lang === "ar" ? "رجوع" : "Back"} onExit={() => setCardNightMode(null)} />
-          <MixedCardNight appState={state} onExit={() => setCardNightMode(null)} />
         </Screen>
         <BottomNavigation />
       </>
@@ -250,15 +235,6 @@ function NightHub() {
     },
   ];
 
-  const chooseCardMode = (mode: CardNightMode) => {
-    setCardNightMode(mode);
-    if (mode === "position") {
-      navigate({ to: "/night/positions", search: { returnTo: "/night" } });
-    } else if (mode === "command") {
-      navigate({ to: "/night/commands" });
-    }
-  };
-
   return (
     <>
       <Screen>
@@ -333,55 +309,28 @@ function NightHub() {
                 </Panel>
               ))}
 
-              <Panel className="animate-rise space-y-4 p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-coral/12 text-coral-strong">
-                    <Layers3 className="size-6" strokeWidth={2} aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-h3">{lang === "ar" ? "ليلة الكروت" : "Card Night"}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      {lang === "ar"
-                        ? "اختاروا الليلة تبقى وضعيات، أحكام، أو مكس بينهم. كل اختيار له نفس قواعد عدم التكرار والتاريخ."
-                        : "Choose positions, commands, or a mixed queue."}
-                    </p>
-                  </div>
+              <Panel className="animate-rise flex items-start gap-3 p-4">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary/12 text-secondary-foreground">
+                  <Images className="size-6" strokeWidth={2} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-h3">
+                    {lang === "ar" ? "كوتشينة الوضعيات الجريئة" : "Bold position cards"}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    {lang === "ar"
+                      ? "لعبة مستقلة: اسحبوا كروت وضعيات بدون خلطها بالأحكام. كل كارت اقتراح يحتاج موافقة جديدة."
+                      : "A standalone position-card game, separate from command rewards. Every card is only a suggestion."}
+                  </p>
+                  <AhButton
+                    className="mt-3"
+                    size="sm"
+                    onClick={() => navigate({ to: "/night/positions", search: { returnTo: "/night" } })}
+                  >
+                    {lang === "ar" ? "ابدأ اللعبة" : "Start game"}
+                  </AhButton>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => chooseCardMode("position")}
-                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 pt-7 text-xs font-bold"
-                    >
-                      <Images className="size-5 text-coral-strong" />
-                      {lang === "ar" ? "وضعيات" : "Positions"}
-                    </button>
-                    <GameHelpHoldIcon gameId="positions" lang={lang} compact className="absolute end-1.5 top-1.5" />
-                  </div>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => chooseCardMode("command")}
-                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 pt-7 text-xs font-bold"
-                    >
-                      <Crown className="size-5 text-plum" />
-                      {lang === "ar" ? "أحكام" : "Commands"}
-                    </button>
-                    <GameHelpHoldIcon gameId="commands" lang={lang} compact className="absolute end-1.5 top-1.5" />
-                  </div>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => chooseCardMode("mixed")}
-                      className="press flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border border-coral/40 bg-coral/8 px-2 pt-7 text-xs font-bold text-coral-strong"
-                    >
-                      <Layers3 className="size-5" />
-                      {lang === "ar" ? "مكس" : "Mixed"}
-                    </button>
-                    <GameHelpHoldIcon gameId="mixed" lang={lang} compact className="absolute end-1.5 top-1.5" />
-                  </div>
-                </div>
+                <GameHelpHoldIcon gameId="positions" lang={lang} compact />
               </Panel>
             </div>
           </section>
