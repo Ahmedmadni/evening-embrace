@@ -15,7 +15,8 @@ const store = read("src/lib/game/store.tsx");
 const storage = read("src/lib/game/localPlayStorage.ts");
 
 expect(index, "تسجيل الدخول وحفظ البيانات", "entry screen must offer account saving");
-expect(index, "اللعب محليًا بدون حفظ", "entry screen must offer ephemeral local play");
+expect(index, "اللعب محليًا", "entry screen must offer local play");
+expect(index, "بيانات الليلة نفسها مؤقتة", "entry screen must disclose that night data stays ephemeral");
 expect(index, 'persistenceMode === "undecided"', "entry choice must precede account availability");
 expect(index, "startEphemeralLocalPlay", "local CTA must explicitly enter ephemeral mode");
 expect(index, "اللعب المحلي متاح الآن بدون انتظار", "Cloud failure needs a non-blocking local fallback");
