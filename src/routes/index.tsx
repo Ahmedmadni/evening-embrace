@@ -79,7 +79,7 @@ function Emblem({ compact = false }: { compact?: boolean }) {
       className={`flex items-center justify-center bg-primary text-primary-foreground shadow-elegant ${compact ? "size-12 rounded-2xl" : "mx-auto size-20 rounded-3xl"}`}
       aria-hidden
     >
-      <Moon className={compact ? "size-6" : "size-9"} strokeWidth={2} />
+      <img src="/assets/brand/after-hours-mark.svg" alt="" className={compact ? "size-10" : "size-16"} />
     </div>
   );
 }
@@ -503,7 +503,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
             <div className="grid grid-cols-2 gap-3">
               <DashboardTile
-                icon={<StickerIcon src="/assets/stickers/lips.svg" />}
+                icon={<StickerIcon src="/assets/stickers/positions.svg" />}
                 title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
                 body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
                 tone="pink"
@@ -514,12 +514,12 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
                 title={lang === "ar" ? "كل الألعاب" : "All games"}
                 body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
                 tone="blue"
-                onClick={() => navigate({ to: "/deck" })}
+                onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
               />
               <DashboardTile
-                icon={<StickerIcon src="/assets/stickers/music.svg" />}
+                icon={<StickerIcon src="/assets/stickers/music-night.svg" />}
                 title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
-                body={lang === "ar" ? "من جهازكم فقط" : "From your device only"}
+                body={lang === "ar" ? "ملف محلي أو YouTube وSpotify" : "Local, YouTube or Spotify"}
                 tone="blue"
                 onClick={() => window.dispatchEvent(new Event(OPEN_NIGHT_MUSIC_EVENT))}
               />
@@ -567,7 +567,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
           ) : null}
         </div>
       </Screen>
-      {!ephemeral ? <BottomNavigation /> : null}
+      <BottomNavigation />
     </>
   );
 }
@@ -589,10 +589,10 @@ function DashboardTile({
     <button
       type="button"
       onClick={onClick}
-      className="surface-card press min-h-40 rounded-3xl p-4 text-start active:press-active"
+      className="surface-card press relative mt-7 min-h-40 overflow-visible rounded-3xl px-4 pb-4 pt-14 text-center active:press-active"
     >
       <span
-        className={`mb-5 flex size-12 items-center justify-center rounded-2xl text-white ${tone === "blue" ? "bg-primary" : "bg-accent"}`}
+        className={`absolute start-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-3xl border-4 border-background text-white shadow-elegant rtl:translate-x-1/2 ${tone === "blue" ? "bg-primary" : "bg-accent"}`}
       >
         {icon}
       </span>
@@ -603,5 +603,5 @@ function DashboardTile({
 }
 
 function StickerIcon({ src }: { src: string }) {
-  return <img src={src} alt="" className="size-14 object-contain drop-shadow-sm" aria-hidden />;
+  return <img src={src} alt="" className="size-24 object-contain drop-shadow-md" aria-hidden />;
 }

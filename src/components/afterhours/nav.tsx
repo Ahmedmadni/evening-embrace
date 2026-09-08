@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Moon, Layers, User } from "lucide-react";
+import { Gamepad2, Home, Images, Layers, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
@@ -7,7 +7,8 @@ import type { GameHelpId } from "@/lib/game/gameHelp";
 
 const ITEMS = [
   { to: "/", labelKey: "nav_home", Icon: Home },
-  { to: "/night", labelKey: "nav_night", Icon: Moon },
+  { to: "/positions", labelKey: "nav_night", Icon: Images },
+  { to: "/night", labelKey: "nav_night", Icon: Gamepad2 },
   { to: "/deck", labelKey: "nav_deck", Icon: Layers },
   { to: "/profile", labelKey: "nav_profile", Icon: User },
 ] as const;
@@ -28,7 +29,7 @@ function gameHelpForPath(pathname: string): GameHelpId | undefined {
 }
 
 export function BottomNavigation() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
@@ -39,17 +40,24 @@ export function BottomNavigation() {
       <ul className="mx-auto flex max-w-md items-stretch justify-between px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
         {ITEMS.map(({ to, labelKey, Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+          const isGames = to === "/night";
+          const label = to === "/positions"
+            ? lang === "ar" ? "المعرض" : "Gallery"
+            : isGames
+              ? lang === "ar" ? "الألعاب" : "Games"
+              : t(labelKey);
           return (
-            <li key={to} className="flex-1">
+            <li key={to} className={cn("flex-1", isGames && "relative z-10")}>
               <Link
                 to={to}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl press",
-                  active ? "text-primary" : "text-muted-foreground",
+                  isGames && "-mt-7 min-h-[4.75rem] rounded-[1.75rem] border-4 border-background bg-primary px-2 text-primary-foreground shadow-elegant",
+                  !isGames && (active ? "text-primary" : "text-muted-foreground"),
                 )}
               >
-                <Icon className={cn("size-5", active && "drop-shadow-[0_0_10px_currentColor]")} />
-                <span className="text-[11px] font-semibold">{t(labelKey)}</span>
+                <Icon className={cn(isGames ? "size-7" : "size-5", active && "drop-shadow-[0_0_10px_currentColor]")} />
+                <span className={cn("text-[11px] font-semibold", isGames && "font-black")}>{label}</span>
               </Link>
             </li>
           );

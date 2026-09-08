@@ -1,8 +1,49 @@
-import { Music2, Pause, Play, Square, Upload, X } from "lucide-react";
+import { ExternalLink, Headphones, Link2, Pause, Play, Square, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 
 export const OPEN_NIGHT_MUSIC_EVENT = "after-hours:open-music";
+
+type ExternalTrack = { kind: "embed" | "audio"; src: string; provider: string };
+
+function parseExternalTrack(value: string): ExternalTrack | null {
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be" || host.endsWith("youtube.com")) {
+      const id = host === "youtu.be"
+        ? url.pathname.split("/").filter(Boolean)[0]
+        : url.searchParams.get("v") || url.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)?.[1];
+      return id
+        ? { kind: "embed", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`, provider: "YouTube" }
+        : null;
+    }
+
+    if (host.endsWith("spotify.com")) {
+      const match = url.pathname.match(/\/(track|playlist|album|episode)\/([^/?]+)/);
+      return match
+        ? { kind: "embed", src: `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator`, provider: "Spotify" }
+        : null;
+    }
+
+    if (host.endsWith("soundcloud.com")) {
+      return {
+        kind: "embed",
+        src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.toString())}&auto_play=true`,
+        provider: "SoundCloud",
+      };
+    }
+
+    if (/\.(mp3|m4a|aac|wav|ogg)(?:$|\?)/i.test(url.pathname + url.search)) {
+      return { kind: "audio", src: url.toString(), provider: "رابط صوتي" };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export function NightMusicPlayer() {
   const { lang } = useI18n();
@@ -12,6 +53,9 @@ export function NightMusicPlayer() {
   const [trackName, setTrackName] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.75);
+  const [externalUrl, setExternalUrl] = useState("");
+  const [externalTrack, setExternalTrack] = useState<ExternalTrack | null>(null);
+  const [externalError, setExternalError] = useState<string | null>(null);
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -26,8 +70,14 @@ export function NightMusicPlayer() {
     [],
   );
 
+  const clearExternal = () => {
+    setExternalTrack(null);
+    setExternalError(null);
+  };
+
   const chooseTrack = (file: File | undefined) => {
     if (!file) return;
+    clearExternal();
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     const nextUrl = URL.createObjectURL(file);
     objectUrlRef.current = nextUrl;
@@ -39,9 +89,32 @@ export function NightMusicPlayer() {
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   };
 
+  const playExternal = () => {
+    const parsed = parseExternalTrack(externalUrl);
+    if (!parsed) {
+      setExternalError(
+        lang === "ar"
+          ? "الصق رابط أغنية أو Playlist صالحًا من YouTube أو Spotify أو SoundCloud."
+          : "Paste a valid YouTube, Spotify, SoundCloud, or direct-audio link.",
+      );
+      return;
+    }
+    const audio = audioRef.current;
+    audio?.pause();
+    setPlaying(false);
+    setTrackName(null);
+    setExternalError(null);
+    setExternalTrack(parsed);
+    if (parsed.kind === "audio" && audio) {
+      audio.src = parsed.src;
+      audio.volume = volume;
+      void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    }
+  };
+
   const togglePlayback = () => {
     const audio = audioRef.current;
-    if (!audio || !trackName) return;
+    if (!audio || (!trackName && externalTrack?.kind !== "audio")) return;
     if (audio.paused) {
       void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     } else {
@@ -60,22 +133,26 @@ export function NightMusicPlayer() {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     objectUrlRef.current = null;
     setTrackName(null);
+    setExternalTrack(null);
+    setExternalUrl("");
     setPlaying(false);
     setOpen(false);
   };
+
+  const active = Boolean(trackName || externalTrack);
 
   return (
     <>
       <audio ref={audioRef} onEnded={() => setPlaying(false)} preload="metadata" />
 
-      {trackName && !open ? (
+      {active && !open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-24 end-4 z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elegant press active:press-active"
+          className="fixed bottom-28 end-4 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elegant press active:press-active"
           aria-label={lang === "ar" ? "فتح موسيقى الليلة" : "Open night music"}
         >
-          <Music2 className="size-5" />
+          <Headphones className="size-7" />
         </button>
       ) : null}
 
@@ -85,11 +162,11 @@ export function NightMusicPlayer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="night-music-title"
-            className="surface-card w-full max-w-md animate-rise space-y-5 rounded-3xl p-5"
+            className="surface-card max-h-[92vh] w-full max-w-md animate-rise space-y-5 overflow-y-auto rounded-3xl p-5"
           >
             <header className="flex items-start gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                <Music2 className="size-6" />
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <Headphones className="size-8" />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 id="night-music-title" className="text-h2">
@@ -97,8 +174,8 @@ export function NightMusicPlayer() {
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {lang === "ar"
-                    ? "اختاروا ملفًا صوتيًا من الجهاز. لا يتم رفعه أو حفظ اسمه أو سجل الاستماع."
-                    : "Choose audio from this device. It is not uploaded, and its name or listening history is not saved."}
+                    ? "شغّلوا موسيقى هادئة وحميمية من YouTube أو Spotify أو SoundCloud، أو اختاروا ملفًا من الجهاز."
+                    : "Play a calm, intimate selection from YouTube, Spotify or SoundCloud, or choose a local file."}
                 </p>
               </div>
               <button
@@ -111,40 +188,92 @@ export function NightMusicPlayer() {
               </button>
             </header>
 
+            <div className="space-y-3 rounded-2xl border border-border bg-surface-strong p-4">
+              <label htmlFor="external-music-url" className="flex items-center gap-2 text-sm font-bold">
+                <Link2 className="size-4 text-primary" />
+                {lang === "ar" ? "رابط الأغنية أو القائمة" : "Song or playlist link"}
+              </label>
+              <Input
+                id="external-music-url"
+                dir="ltr"
+                inputMode="url"
+                placeholder="YouTube / Spotify / SoundCloud"
+                value={externalUrl}
+                onChange={(event) => setExternalUrl(event.target.value)}
+              />
+              <button
+                type="button"
+                onClick={playExternal}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground press"
+              >
+                <Play className="size-5" />
+                {lang === "ar" ? "تشغيل الرابط" : "Play link"}
+              </button>
+              {externalError ? <p className="text-xs text-destructive">{externalError}</p> : null}
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="https://www.youtube.com/results?search_query=sensual+romantic+intimate+playlist"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl border border-border text-xs font-bold text-primary"
+                >
+                  <ExternalLink className="size-4" />
+                  {lang === "ar" ? "اقتراحات YouTube" : "YouTube ideas"}
+                </a>
+                <a
+                  href="https://open.spotify.com/search/sensual%20romantic%20intimate"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl border border-border text-xs font-bold text-primary"
+                >
+                  <ExternalLink className="size-4" />
+                  {lang === "ar" ? "اقتراحات Spotify" : "Spotify ideas"}
+                </a>
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {lang === "ar"
+                  ? "اختاروا قائمة مناسبة ثم انسخوا رابطها هنا. بعض المحتوى قد يطلب تسجيل الدخول لدى المنصة."
+                  : "Choose a suitable playlist and paste its link here. Some content may require signing in with the provider."}
+              </p>
+            </div>
+
+            {externalTrack?.kind === "embed" ? (
+              <div className="overflow-hidden rounded-2xl border border-border bg-black">
+                <iframe
+                  key={externalTrack.src}
+                  src={externalTrack.src}
+                  title={`${externalTrack.provider} player`}
+                  className="h-56 w-full"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="eager"
+                />
+              </div>
+            ) : null}
+
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">{lang === "ar" ? "أو من الجهاز" : "or from device"}</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
             <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-secondary px-5 font-semibold text-secondary-foreground press active:press-active">
               <Upload className="size-5" />
               {trackName
-                ? lang === "ar"
-                  ? "اختيار ملف آخر"
-                  : "Choose another file"
-                : lang === "ar"
-                  ? "اختيار أغنية من الجهاز"
-                  : "Choose audio from device"}
-              <input
-                type="file"
-                accept="audio/*"
-                className="sr-only"
-                onChange={(event) => chooseTrack(event.target.files?.[0])}
-              />
+                ? lang === "ar" ? "اختيار ملف آخر" : "Choose another file"
+                : lang === "ar" ? "اختيار ملف صوتي" : "Choose audio file"}
+              <input type="file" accept="audio/*" className="sr-only" onChange={(event) => chooseTrack(event.target.files?.[0])} />
             </label>
 
-            {trackName ? (
+            {trackName || externalTrack?.kind === "audio" ? (
               <>
                 <div className="rounded-2xl border border-border bg-surface-strong p-4 text-center">
                   <p className="truncate text-sm font-bold" dir="auto">
-                    {trackName}
+                    {trackName || externalTrack?.provider}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {playing
-                      ? lang === "ar"
-                        ? "تعمل الآن على هذا الجهاز"
-                        : "Playing on this device"
-                      : lang === "ar"
-                        ? "متوقفة مؤقتًا"
-                        : "Paused"}
+                    {playing ? (lang === "ar" ? "تعمل الآن" : "Playing now") : (lang === "ar" ? "متوقفة مؤقتًا" : "Paused")}
                   </p>
                 </div>
-
                 <div className="flex items-center justify-center gap-3">
                   <button
                     type="button"
@@ -158,12 +287,11 @@ export function NightMusicPlayer() {
                     type="button"
                     onClick={stop}
                     className="flex size-12 items-center justify-center rounded-full border border-border bg-surface text-destructive"
-                    aria-label={lang === "ar" ? "إيقاف وحذف الملف من المشغّل" : "Stop and remove track"}
+                    aria-label={lang === "ar" ? "إيقاف وإزالة المقطع" : "Stop and remove track"}
                   >
                     <Square className="size-5" />
                   </button>
                 </div>
-
                 <label className="block space-y-2 text-sm font-semibold">
                   <span>{lang === "ar" ? "مستوى الصوت" : "Volume"}</span>
                   <input
@@ -181,6 +309,12 @@ export function NightMusicPlayer() {
                   />
                 </label>
               </>
+            ) : null}
+
+            {active ? (
+              <button type="button" onClick={stop} className="w-full text-xs font-semibold text-destructive">
+                {lang === "ar" ? "إيقاف الموسيقى وإزالة المصدر" : "Stop music and remove source"}
+              </button>
             ) : null}
           </section>
         </div>
