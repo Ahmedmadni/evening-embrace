@@ -1,8 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  BadgeCheck,
+  Copy,
   Gamepad2,
   Images,
+  HeartHandshake,
   LockKeyhole,
   LogIn,
   Moon,
@@ -20,6 +23,7 @@ import { BottomNavigation } from "@/components/afterhours/nav";
 import { GoogleMark } from "@/components/afterhours/googleMark";
 import { OPEN_NIGHT_MUSIC_EVENT } from "@/components/afterhours/nightMusicPlayer";
 import { useAuth } from "@/lib/auth/auth";
+import { useCouple } from "@/lib/auth/couple";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
 
@@ -333,13 +337,16 @@ function SignedInPolicyGate() {
 function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
   const { state, leaveLocalPlay } = useStore();
   const { profile } = useAuth();
+  const { couple, partner, loading: coupleLoading, createCouple, createInvitation } = useCouple();
+  const [coupleBusy, setCoupleBusy] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
   const { lang } = useI18n();
   const navigate = useNavigate();
   const hasPlayers = Boolean(state.players);
   const hasSession = Boolean(state.players && state.session);
 
   const goToPositions = () =>
-    navigate({ to: "/night/positions", search: { returnTo: "/" } });
+    navigate({ to: "/positions" });
 
   return (
     <>
@@ -369,6 +376,96 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               {ephemeral ? <LockKeyhole className="size-5" /> : <Sparkles className="size-5" />}
             </span>
           </header>
+
+          {!ephemeral ? (
+            <Panel className="space-y-4 border-secondary/35 bg-secondary/5">
+              {coupleLoading ? (
+                <p className="text-sm text-muted-foreground">
+                  {lang === "ar" ? "جاري التحقق من ربط الزوجين…" : "Checking couple connection…"}
+                </p>
+              ) : couple?.partnerId ? (
+                <>
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
+                      <BadgeCheck className="size-6" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="inline-flex items-center gap-1 text-xs font-bold text-secondary-foreground">
+                        <HeartHandshake className="size-4" aria-hidden />
+                        {lang === "ar" ? "متزوجان · مرتبطان بحسابَي Google" : "Married · linked Google accounts"}
+                      </p>
+                      <p className="mt-1 truncate text-h3">
+                        {profile?.display_name || (lang === "ar" ? "أنت" : "You")} و{" "}
+                        {partner?.displayName || (lang === "ar" ? "شريكك" : "your partner")}
+                      </p>
+                    </div>
+                  </div>
+                  <AhButton block onClick={() => navigate({ to: "/night/remote" })}>
+                    {lang === "ar" ? "ابدأ لعبًا مشتركًا" : "Start shared play"}
+                  </AhButton>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start gap-3">
+                    <StickerIcon src="/assets/stickers/lips.svg" />
+                    <div>
+                      <p className="text-h3">{lang === "ar" ? "اربط حسابَي الزوجين" : "Link both partners"}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        {lang === "ar"
+                          ? "كل طرف يسجّل بحساب Google الخاص به، والرابط يقبل شريكًا واحدًا فقط."
+                          : "Each partner signs in with their own Google account; one partner only can be linked."}
+                      </p>
+                    </div>
+                  </div>
+                  {!couple ? (
+                    <AhButton
+                      block
+                      disabled={coupleBusy}
+                      onClick={async () => {
+                        setCoupleBusy(true);
+                        await createCouple();
+                        setCoupleBusy(false);
+                      }}
+                    >
+                      {lang === "ar" ? "إنشاء رابط الزوجين" : "Create couple link"}
+                    </AhButton>
+                  ) : couple.pendingInviteCode ? (
+                    <div className="space-y-2">
+                      <div className="rounded-xl bg-muted p-3 text-center font-mono text-lg font-black tracking-widest" dir="ltr">
+                        {couple.pendingInviteCode}
+                      </div>
+                      <AhButton
+                        block
+                        variant="outline"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(`${window.location.origin}/join/${couple.pendingInviteCode}`);
+                          setInviteCopied(true);
+                          window.setTimeout(() => setInviteCopied(false), 1600);
+                        }}
+                      >
+                        <Copy className="size-4" aria-hidden />
+                        {inviteCopied
+                          ? lang === "ar" ? "تم نسخ رابط الدعوة" : "Invite link copied"
+                          : lang === "ar" ? "نسخ رابط دعوة الزوجة/الزوج" : "Copy partner invite link"}
+                      </AhButton>
+                    </div>
+                  ) : (
+                    <AhButton
+                      block
+                      disabled={coupleBusy}
+                      onClick={async () => {
+                        setCoupleBusy(true);
+                        await createInvitation();
+                        setCoupleBusy(false);
+                      }}
+                    >
+                      {lang === "ar" ? "إنشاء دعوة للشريك" : "Create partner invitation"}
+                    </AhButton>
+                  )}
+                </>
+              )}
+            </Panel>
+          ) : null}
 
           <button
             type="button"
@@ -406,21 +503,21 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
             <div className="grid grid-cols-2 gap-3">
               <DashboardTile
-                icon={<Images className="size-7" />}
+                icon={<StickerIcon src="/assets/stickers/lips.svg" />}
                 title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
                 body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
                 tone="pink"
                 onClick={goToPositions}
               />
               <DashboardTile
-                icon={<Gamepad2 className="size-7" />}
+                icon={<StickerIcon src="/assets/stickers/cards.svg" />}
                 title={lang === "ar" ? "كل الألعاب" : "All games"}
                 body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
                 tone="blue"
                 onClick={() => navigate({ to: "/deck" })}
               />
               <DashboardTile
-                icon={<Music2 className="size-7" />}
+                icon={<StickerIcon src="/assets/stickers/music.svg" />}
                 title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
                 body={lang === "ar" ? "من جهازكم فقط" : "From your device only"}
                 tone="blue"
@@ -428,7 +525,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               />
               {!ephemeral ? (
                 <DashboardTile
-                  icon={<UsersRound className="size-7" />}
+                  icon={<StickerIcon src="/assets/stickers/mask.svg" />}
                   title={lang === "ar" ? "الأصدقاء" : "Friends"}
                   body={lang === "ar" ? "للعب الأونلاين" : "For online play"}
                   tone="pink"
@@ -436,7 +533,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
                 />
               ) : (
                 <DashboardTile
-                  icon={<Trash2 className="size-7" />}
+                  icon={<StickerIcon src="/assets/stickers/mask.svg" />}
                   title={lang === "ar" ? "بدون حفظ" : "No saving"}
                   body={lang === "ar" ? "يمسح عند الإغلاق" : "Erased on close"}
                   tone="pink"
@@ -503,4 +600,8 @@ function DashboardTile({
       <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{body}</span>
     </button>
   );
+}
+
+function StickerIcon({ src }: { src: string }) {
+  return <img src={src} alt="" className="size-14 object-contain drop-shadow-sm" aria-hidden />;
 }
