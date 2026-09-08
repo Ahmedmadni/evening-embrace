@@ -34,7 +34,7 @@ const ICON_LABEL_AR: Record<string, string> = {
 };
 
 const COLOR_LABEL_AR: Record<string, string> = {
-  rose: "وردي", wine: "عنابي", champagne: "ذهبي فاتح", plum: "بنفسجي", ember: "أزرق داكن",
+  rose: "وردي", wine: "وردي غامق", champagne: "أزرق فاتح", plum: "أزرق", ember: "وردي فاقع",
 };
 
 interface PersonaDraft {
@@ -57,15 +57,17 @@ function SetupPage() {
   const navigate = useNavigate();
   const [rememberNames, setRememberNames] = useState(true);
 
+  // Saved players come back with their previous name, icon and colour so a
+  // returning couple does not have to set themselves up again.
   const [me, setMe] = useState<GuestDraft>({
     name: state.players?.player1.name ?? "",
-    icon: AVATAR_ICONS[0],
-    color: state.players?.player1.color ?? "rose",
+    icon: state.players?.player1.emoji ?? AVATAR_ICONS[0],
+    color: state.players?.player1.color ?? "plum",
   });
   const [guest, setGuest] = useState<GuestDraft>({
     name: state.players?.player2.name ?? "",
-    icon: AVATAR_ICONS[2],
-    color: state.players?.player2.color ?? "wine",
+    icon: state.players?.player2.emoji ?? AVATAR_ICONS[2],
+    color: state.players?.player2.color ?? "rose",
   });
 
   const ephemeral = persistenceMode === "ephemeral";
