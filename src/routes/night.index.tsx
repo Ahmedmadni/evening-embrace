@@ -54,7 +54,7 @@ function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
 }
 
 function NightHub() {
-  const { state, hydrated, pauseSession, activateSession, completeSession } = useStore();
+  const { state, hydrated, pauseSession, activateSession, completeSession, setWinner } = useStore();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -110,6 +110,7 @@ function NightHub() {
             gameId={sharedGameMode}
             appState={state}
             lang={lang}
+            onWinner={setWinner}
             onExit={() => setSharedGameMode(null)}
           />
         </Screen>

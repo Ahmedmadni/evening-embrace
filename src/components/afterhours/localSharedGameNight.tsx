@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clock3, EyeOff, Hand, ShieldCheck, Sparkles, Unlink } from "lucide-react";
 import { AhButton, EmptyState, Panel, Pill, SelectableCard } from "./base";
 import { GameHeader } from "./nav";
@@ -16,6 +16,7 @@ import type { AppState, PlayerSlot } from "@/lib/game/types";
 
 type Lang = "ar" | "en";
 type ConsentOutcome = "accept" | "change" | "soft_pass";
+type WinnerReporter = (winner: PlayerSlot) => void;
 
 const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: number }> = {
   secret_sequence: { ar: "التسلسل السري", en: "Secret Sequence", minimum: 3 },
@@ -37,6 +38,16 @@ function itemText(item: LocalSharedItem, lang: Lang) {
 
 function playerName(state: AppState, slot: PlayerSlot) {
   return state.players?.[slot].name ?? (slot === "player1" ? "Player 1" : "Player 2");
+}
+
+function useWinnerReporter(winner: PlayerSlot | null, onWinner?: WinnerReporter) {
+  const reportedWinner = useRef<PlayerSlot | null>(null);
+
+  useEffect(() => {
+    if (!winner || reportedWinner.current === winner) return;
+    reportedWinner.current = winner;
+    onWinner?.(winner);
+  }, [onWinner, winner]);
 }
 
 function ConsentNotice({ lang }: { lang: Lang }) {
@@ -103,11 +114,12 @@ function Handoff({ lang, name, onReady }: { lang: Lang; name: string; onReady: (
   );
 }
 
-export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
+export function LocalSharedGameNight({ gameId, appState, lang, onExit, onWinner }: {
   gameId: LocalSharedGameId;
   appState: AppState;
   lang: Lang;
   onExit: () => void;
+  onWinner?: WinnerReporter;
 }) {
   const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
   const meta = GAME_META[gameId];
@@ -136,13 +148,13 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit }: {
       ) : gameId === "secret_auction" ? (
         <LocalSecretAuction pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "the_deal" ? (
-        <LocalTheDeal pool={playablePool} state={appState} lang={lang} />
+        <LocalTheDeal pool={playablePool} state={appState} lang={lang} onWinner={onWinner} />
       ) : gameId === "chain_reaction" ? (
         <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "midnight_memory" ? (
-        <LocalMidnightMemory pool={playablePool} state={appState} lang={lang} />
+        <LocalMidnightMemory pool={playablePool} state={appState} lang={lang} onWinner={onWinner} />
       ) : gameId === "double_or_nothing" ? (
-        <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} />
+        <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} onWinner={onWinner} />
       ) : gameId === "crossroads" ? (
         <LocalCrossroads state={appState} lang={lang} />
       ) : gameId === "the_vault" ? (
@@ -391,7 +403,13 @@ function LocalBidControl({ balance, lang, onLock }: { balance: number; lang: Lan
 
 type LocalDealPhase = "p1_offer" | "handoff_offer" | "p2_offer" | "values" | "p1_decision" | "handoff_decision" | "p2_decision" | "result" | "done";
 
-function LocalTheDeal({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+function dealScore(hand: LocalSharedItem[]) {
+  const base = hand.reduce((sum, item) => sum + item.value, 0);
+  const diversityBonus = new Set(hand.map((item) => item.kind)).size >= 3 ? 15 : 0;
+  return { base, diversityBonus, total: base + diversityBonus };
+}
+
+function LocalTheDeal({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [dealt] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind !== "private_card")).slice(0, 10));
   const [hand1, setHand1] = useState(() => dealt.slice(0, 5));
   const [hand2, setHand2] = useState(() => dealt.slice(5, 10));
@@ -406,16 +424,16 @@ function LocalTheDeal({ pool, state, lang }: { pool: LocalSharedItem[]; state: A
   const p2 = playerName(state, "player2");
   const changed = !changeUsed && (decision1 === "change" || decision2 === "change");
   const swapped = decision1 === "accept" && decision2 === "accept";
+  const score1 = dealScore(hand1);
+  const score2 = dealScore(hand2);
+  const finalWinner: PlayerSlot | null = phase !== "done" || score1.total === score2.total
+    ? null
+    : score1.total > score2.total ? "player1" : "player2";
+  useWinnerReporter(finalWinner, onWinner);
 
   if (phase === "handoff_offer") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_offer")} />;
   if (phase === "handoff_decision") return <Handoff lang={lang} name={p2} onReady={() => setPhase("p2_decision")} />;
   if (phase === "done") {
-    const score = (hand: LocalSharedItem[]) => {
-      const base = hand.reduce((sum, item) => sum + item.value, 0);
-      const diversityBonus = new Set(hand.map((item) => item.kind)).size >= 3 ? 15 : 0;
-      return { base, diversityBonus, total: base + diversityBonus };
-    };
-    const score1 = score(hand1); const score2 = score(hand2);
     return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary" /><h2 className="text-h2">{lang === "ar" ? "الكشف المتزامن للمجموعتين" : "Both collections revealed together"}</h2><p className="font-bold text-primary">{score1.total === score2.total ? (lang === "ar" ? "تعادل" : "Tie") : score1.total > score2.total ? `${p1} ${lang === "ar" ? "كسب" : "wins"}` : `${p2} ${lang === "ar" ? "كسب" : "wins"}`}</p><p className="text-xs text-muted-foreground">{lang === "ar" ? "مكافأة تنوع 15 نقطة عند جمع 3 أنواع أو أكثر." : "A collection with three or more types earns a 15-point diversity bonus."}</p></Panel><DealCollection title={p1} hand={hand1} total={score1.total} bonus={score1.diversityBonus} lang={lang} /><DealCollection title={p2} hand={hand2} total={score2.total} bonus={score2.diversityBonus} lang={lang} /></div>;
   }
   if (phase === "p1_offer" || phase === "p2_offer") {
@@ -540,7 +558,7 @@ type LocalMemoryKind = "position" | "command" | "fire" | "love" | "swap";
 type LocalMemoryCard = { slot: number; pairKey: string; kind: LocalMemoryKind; points: number; position?: LocalSharedItem };
 type LocalMemoryResult = { matched: boolean; kind?: LocalMemoryKind; points: number; turnKept: boolean };
 
-function LocalMidnightMemory({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+function LocalMidnightMemory({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [board] = useState<LocalMemoryCard[]>(() => {
     const positions = shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 4);
     const pairs: Omit<LocalMemoryCard, "slot">[] = [
@@ -563,6 +581,10 @@ function LocalMidnightMemory({ pool, state, lang }: { pool: LocalSharedItem[]; s
   const [rewardIndex, setRewardIndex] = useState(0);
   const [rewardChoice, setRewardChoice] = useState<"suggestion" | "soft_pass" | null>(null);
   const other = turn === "player1" ? "player2" : "player1";
+  const finalWinner: PlayerSlot | null = phase !== "done" || scores.player1 === scores.player2
+    ? null
+    : scores.player1 > scores.player2 ? "player1" : "player2";
+  useWinnerReporter(finalWinner, onWinner);
 
   const flip = (slot: number) => {
     if (phase !== "play" || revealed.length >= 2 || revealed.includes(slot) || matchedSlots.includes(slot)) return;
@@ -597,9 +619,8 @@ function LocalMidnightMemory({ pool, state, lang }: { pool: LocalSharedItem[]; s
   };
 
   if (phase === "done") {
-    const winner = scores.player1 === scores.player2 ? null : scores.player1 > scores.player2 ? "player1" : "player2";
     const activeReward = finalPool[rewardIndex];
-    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary" /><h2 className="text-h2">{winner ? `${playerName(state, winner)} ${lang === "ar" ? "فاز بأعلى نتيجة" : "wins with the highest Score"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: {scores.player1}</Pill><Pill tone="gold">{playerName(state, "player2")}: {scores.player2}</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "بطاقات الوضعيات المتطابقة انتقلت إلى مجموعة المكافآت النهائية فقط ولم تُنفذ تلقائيًا." : "Matched Position cards moved only into the Final Reward Pool and were never auto-executed."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang} /><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "تمرير هادئ بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "محفوظة كاقتراح؛ التنفيذ يحتاج موافقة جديدة." : "Saved as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div></div> : null}</div>;
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary" /><h2 className="text-h2">{finalWinner ? `${playerName(state, finalWinner)} ${lang === "ar" ? "فاز بأعلى نتيجة" : "wins with the highest Score"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: {scores.player1}</Pill><Pill tone="gold">{playerName(state, "player2")}: {scores.player2}</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "بطاقات الوضعيات المتطابقة انتقلت إلى مجموعة المكافآت النهائية فقط ولم تُنفذ تلقائيًا." : "Matched Position cards moved only into the Final Reward Pool and were never auto-executed."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang} /><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "تمرير هادئ بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "محفوظة كاقتراح؛ التنفيذ يحتاج موافقة جديدة." : "Saved as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div></div> : null}</div>;
   }
 
   if (phase === "power") return <div className="space-y-4"><Panel className="space-y-3 text-center"><AppIcon name="RefreshCw" className="mx-auto size-10 text-primary" /><h2 className="text-h2">{lang === "ar" ? "قوة التبديل" : "Swap power"}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? `${playerName(state, turn)} يختار: تبديل رصيدَي النقاط أو الاحتفاظ بالنتيجة الحالية.` : `${playerName(state, turn)} chooses whether to swap both scores or keep them.`}</p></Panel><div className="grid grid-cols-2 gap-2"><AhButton onClick={() => chooseSwap(true)}>{lang === "ar" ? "استخدم التبديل" : "Use Swap"}</AhButton><AhButton variant="outline" onClick={() => chooseSwap(false)}>{lang === "ar" ? "احتفظ بالنقاط" : "Keep scores"}</AhButton></div></div>;
@@ -624,7 +645,7 @@ type LocalDoubleResult = {
   position: LocalSharedItem | undefined;
 };
 
-function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+function LocalDoubleOrNothing({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [rewardPositions] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 5));
   const [phase, setPhase] = useState<LocalDoublePhase>("modifier_p1");
   const [matchNumber, setMatchNumber] = useState(1);
@@ -638,6 +659,12 @@ function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; 
   const [finalPool, setFinalPool] = useState<LocalSharedItem[]>([]);
   const [rewardIndex, setRewardIndex] = useState(0);
   const [rewardChoice, setRewardChoice] = useState<"suggestion" | "soft_pass" | null>(null);
+  const finalWinner: PlayerSlot | null = phase !== "done"
+    ? null
+    : health.player1 === health.player2
+      ? points.player1 === points.player2 ? null : points.player1 > points.player2 ? "player1" : "player2"
+      : health.player1 > health.player2 ? "player1" : "player2";
+  useWinnerReporter(finalWinner, onWinner);
 
   const rollDie = () => shuffleLocalSharedItems([1, 2, 3, 4, 5, 6])[0] ?? 1;
   const chooseModifier = (slot: PlayerSlot, modifier: LocalDoubleModifier) => {
@@ -701,11 +728,8 @@ function LocalDoubleOrNothing({ pool, state, lang }: { pool: LocalSharedItem[]; 
   if (phase === "handoff_reroll") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("reroll_p2")} />;
 
   if (phase === "done") {
-    const winner = health.player1 === health.player2
-      ? points.player1 === points.player2 ? null : points.player1 > points.player2 ? "player1" : "player2"
-      : health.player1 > health.player2 ? "player1" : "player2";
     const activeReward = finalPool[rewardIndex];
-    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{winner ? `${playerName(state, winner)} ${lang === "ar" ? "فاز" : "wins"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: {health.player1} · {points.player1} pts</Pill><Pill tone="gold">{playerName(state, "player2")}: {health.player2} · {points.player2} pts</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "الحسم بالصحة ثم النقاط. مجموعة المكافآت النهائية مجرد اقتراحات." : "Health, then points, decides the winner. The Final Reward Pool contains suggestions only."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang}/><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "التمرير الهادئ بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "مقبولة كاقتراح فقط؛ التنفيذ يحتاج موافقة جديدة." : "Accepted only as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div></div> : null}</div>;
+    return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{finalWinner ? `${playerName(state, finalWinner)} ${lang === "ar" ? "فاز" : "wins"}` : (lang === "ar" ? "تعادل" : "Tie")}</h2><div className="grid grid-cols-2 gap-2"><Pill tone="gold">{playerName(state, "player1")}: {health.player1} · {points.player1} pts</Pill><Pill tone="gold">{playerName(state, "player2")}: {health.player2} · {points.player2} pts</Pill></div><p className="text-xs text-muted-foreground">{lang === "ar" ? "الحسم بالصحة ثم النقاط. مجموعة المكافآت النهائية مجرد اقتراحات." : "Health, then points, decides the winner. The Final Reward Pool contains suggestions only."}</p></Panel>{activeReward ? <div className="space-y-3"><ItemCard item={activeReward} lang={lang}/><p className="text-center text-xs text-muted-foreground">{rewardChoice === "soft_pass" ? (lang === "ar" ? "التمرير الهادئ بلا عقوبة." : "Soft Pass with no penalty.") : rewardChoice === "suggestion" ? (lang === "ar" ? "مقبولة كاقتراح فقط؛ التنفيذ يحتاج موافقة جديدة." : "Accepted only as a suggestion; execution needs fresh consent.") : `${rewardIndex + 1}/${finalPool.length}`}</p><div className="grid grid-cols-3 gap-2"><AhButton size="sm" onClick={() => setRewardChoice("suggestion")}>{lang === "ar" ? "قبول كاقتراح" : "Accept suggestion"}</AhButton><AhButton size="sm" variant="outline" onClick={() => { setRewardIndex((value) => (value + 1) % finalPool.length); setRewardChoice(null); }}>{lang === "ar" ? "تغيير" : "Change"}</AhButton><AhButton size="sm" variant="ghost" onClick={() => setRewardChoice("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div></div> : null}</div>;
   }
 
   if ((phase === "modifier_p1" || phase === "modifier_p2")) {
@@ -975,4 +999,3 @@ function LocalMidnightHeist({ state, lang }: { state: AppState; lang: Lang }) {
   if(phase==="result")return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-8 text-primary"/><h2 className="text-h3">{lang==="ar"?"تم حل المرحلة":"Stage solved"}</h2><p className="text-xs text-muted-foreground">{lang==="ar"?"النتيجة جماعية، والإجابة لم تُحفظ.":"The result is cooperative and the answer was not saved."}</p><AhButton block onClick={()=>advance("solved")}>{stage>=4?(lang==="ar"?"إنهاء المهمة":"Finish mission"):(lang==="ar"?"المرحلة التالية":"Next stage")}</AhButton></Panel></div>;
   return <div className="space-y-4"><Panel className="space-y-4 text-center"><AppIcon name="Target" className="mx-auto size-10 text-primary" /><Pill tone="gold">{stageNames[stage-1]} · {lang==="ar"?`محاولة ${attempt}`:`Attempt ${attempt}`}</Pill><h2 className="text-h3">{playerName(state,operative)} · {lang==="ar"?"المنفّذ":"Operative"}</h2><p className="text-xs text-muted-foreground">{lang==="ar"?"استمع للمرشد واختر. الإجابة الصحيحة لا تظهر هنا، والخطأ بلا خسارة.":"Listen to the guide and choose. The answer is not shown here, and misses carry no loss."}</p>{puzzle.inputKind==="code"?<><input value={code} onChange={(event)=>setCode(event.target.value.replace(/[^1-4]/g,"").slice(0,4))} inputMode="numeric" aria-label="Laser sequence" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-center text-xl font-black tracking-[0.5em]"/><AhButton block disabled={code.length!==4} onClick={()=>submit(code)}>{lang==="ar"?"ثبّت التسلسل":"Lock sequence"}</AhButton></>:<div className="grid grid-cols-3 gap-2">{puzzle.options.map((option)=><AhButton key={option} size="sm" variant="outline" onClick={()=>submit(option)}>{LOCAL_HEIST_CHOICES[option]?.[lang]??option}</AhButton>)}</div>}</Panel>{controls}</div>;
 }
-
