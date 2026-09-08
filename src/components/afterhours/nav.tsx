@@ -7,7 +7,7 @@ import type { GameHelpId } from "@/lib/game/gameHelp";
 
 const ITEMS = [
   { to: "/", labelKey: "nav_home", Icon: Home },
-  { to: "/positions", labelKey: "nav_gallery", Icon: Images },
+  { to: "/positions", labelKey: "nav_night", Icon: Images },
   { to: "/night", labelKey: "nav_night", Icon: Gamepad2 },
   { to: "/deck", labelKey: "nav_deck", Icon: Layers },
   { to: "/profile", labelKey: "nav_profile", Icon: User },
