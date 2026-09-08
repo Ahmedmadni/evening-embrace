@@ -567,7 +567,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
           ) : null}
         </div>
       </Screen>
-      {!ephemeral ? <BottomNavigation /> : null}
+      <BottomNavigation />
     </>
   );
 }
