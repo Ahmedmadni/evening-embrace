@@ -2,11 +2,13 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import * as Icons from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { IconTile } from "@/components/ui/icon-tile";
 import { AhButton, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
+import { clearLocalCoupleProfile, saveLocalCoupleProfile } from "@/lib/game/localCoupleProfile";
 import { AVATAR_ICONS, PLAYER_COLORS, PLAYER_COLOR_CLASS } from "@/lib/game/constants";
 import type { PlayerColor } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
@@ -53,6 +55,7 @@ function SetupPage() {
   const { user, profile, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
+  const [rememberNames, setRememberNames] = useState(true);
 
   // Saved players come back with their previous name, icon and colour so a
   // returning couple does not have to set themselves up again.
@@ -126,7 +129,7 @@ function SetupPage() {
           <p className="text-body text-muted-foreground">
             {ephemeral
               ? lang === "ar"
-                ? "اكتبوا الاسمين. البيانات هتفضل داخل الجلسة الحالية فقط ومش هتتحفظ."
+                ? "اكتبوا الاسمين مرة واحدة. يمكن حفظ الاسمين والأيقونتين محليًا فقط، أما اختيارات الليلة فتظل مؤقتة."
                 : "Enter both names. Data stays only for this temporary session and is not saved."
               : lang === "ar"
                 ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
@@ -138,8 +141,8 @@ function SetupPage() {
           <GuestPlayerForm
             value={me}
             onChange={setMe}
-            roleLabel={lang === "ar" ? "اللاعب الأول" : "Player one"}
-            nameLabel={lang === "ar" ? "اسم اللاعب الأول" : "Player one name"}
+            roleLabel={lang === "ar" ? "الزوج · الأزرق" : "Husband · blue"}
+            nameLabel={lang === "ar" ? "اسم الزوج" : "Husband name"}
           />
         ) : (
           <AccountPlayerCard
@@ -153,9 +156,29 @@ function SetupPage() {
         <GuestPlayerForm
           value={guest}
           onChange={setGuest}
-          roleLabel={ephemeral ? (lang === "ar" ? "اللاعب الثاني" : "Player two") : undefined}
-          nameLabel={ephemeral ? (lang === "ar" ? "اسم اللاعب الثاني" : "Player two name") : undefined}
+          roleLabel={ephemeral ? (lang === "ar" ? "الزوجة · البينك" : "Wife · pink") : undefined}
+          nameLabel={ephemeral ? (lang === "ar" ? "اسم الزوجة" : "Wife name") : undefined}
         />
+
+        {ephemeral ? (
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface p-4">
+            <Checkbox
+              checked={rememberNames}
+              onCheckedChange={(checked) => setRememberNames(checked === true)}
+              aria-label={lang === "ar" ? "تذكر اسمي الزوجين على هذا الجهاز" : "Remember couple names on this device"}
+            />
+            <span>
+              <span className="block text-sm font-bold">
+                {lang === "ar" ? "تذكّر الأسماء على هذا الجهاز" : "Remember names on this device"}
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                {lang === "ar"
+                  ? "يُحفظ الاسمان والأيقونتان واللونان فقط. لا تُحفظ اختيارات التراضي أو تاريخ اللعب."
+                  : "Only names, icons and colors are saved. Consent choices and play history stay temporary."}
+              </span>
+            </span>
+          </label>
+        ) : null}
 
         {valid ? (
           <div className="animate-rise flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-h3 text-foreground">
@@ -169,10 +192,13 @@ function SetupPage() {
           block
           disabled={!valid}
           onClick={() => {
-            saveCouple(
-              { name: accountName, emoji: iconEmoji(me.icon), color: me.color },
-              { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: guest.color },
-            );
+            const player1 = { name: accountName, emoji: iconEmoji(me.icon), color: me.color };
+            const player2 = { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: guest.color };
+            saveCouple(player1, player2);
+            if (ephemeral) {
+              if (rememberNames) saveLocalCoupleProfile(player1, player2);
+              else clearLocalCoupleProfile();
+            }
             navigate({ to: "/" });
           }}
         >
