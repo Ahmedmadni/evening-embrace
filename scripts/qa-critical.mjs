@@ -21,6 +21,10 @@ const mixedNight = read("src/lib/game/mixedCardNight.ts");
 const remoteRoute = read("src/routes/night.remote.tsx");
 const remoteKnowMeRoute = read("src/routes/night.remote.know-me.tsx");
 const lucky = read("src/lib/game/luckyWheel.ts");
+const nightSetup = read("src/routes/night.setup.tsx");
+const nightPreferences = read("src/routes/night.preferences.tsx");
+const coupleSetup = read("src/routes/setup.tsx");
+const gameStore = read("src/lib/game/store.tsx");
 const auth = read("src/lib/auth/auth.ts");
 const supabaseBridge = read("src/lib/supabase/client.ts");
 const remotePreferences = read("src/lib/remote/remotePreferences.ts");
@@ -39,6 +43,19 @@ const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\]
 
 assert(!activeCurrencyBlock.includes("command_tokens"), "Command Tokens are retired from the active wallet UI");
 assert(!luckyOutcomesBlock.includes('type: "command_token"'), "New Lucky spins do not award Command Tokens");
+assert(
+  gameStore.includes('game_level: "after_hours"') &&
+    gameStore.includes("mutual_preference_ids: PREFERENCE_ITEMS.map"),
+  "A new local night enables every built-in category by default",
+);
+assert(
+  nightSetup.includes("AutomaticNightSetup") && nightPreferences.includes("RetiredPreferencesRedirect"),
+  "Legacy setup and preference URLs redirect into the ready game hub",
+);
+assert(
+  !coupleSetup.includes("PLAYER_COLOR_CLASS") && coupleSetup.includes("احفظ وابدأ اللعب"),
+  "Entry setup asks only for names and avatars before play",
+);
 assert(boardRoute.includes('import { Dice3D }'), "Board uses the dedicated 3D dice component");
 assert(boardRoute.includes("DICE_ROLL_MS = 1050"), "Board waits for the 3D roll before resolving movement");
 assert(dice3d.includes("[transform-style:preserve-3d]"), "3D dice preserves cube depth");
