@@ -165,7 +165,7 @@ function SetupPage() {
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                 {lang === "ar"
-                  ? "يُحفظ الاسمان والصورتان الرمزيتان فقط. بيانات اللعب تفضل مؤقتة."
+                  ? "يُحفظ الاسمان والصورتان الرمزيتان فقط. لا تُحفظ اختيارات التراضي أو تاريخ اللعب."
                   : "Only names, icons and colors are saved. Consent choices and play history stay temporary."}
               </span>
             </span>
