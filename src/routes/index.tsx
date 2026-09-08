@@ -534,8 +534,8 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               ) : (
                 <DashboardTile
                   icon={<StickerIcon src="/assets/stickers/mask.svg" />}
-                  title={lang === "ar" ? "بدون حفظ" : "No saving"}
-                  body={lang === "ar" ? "يمسح عند الإغلاق" : "Erased on close"}
+                  title={lang === "ar" ? "خصوصية محلية" : "Local privacy"}
+                  body={lang === "ar" ? "الأسماء فقط يمكن تذكّرها" : "Only names can be remembered"}
                   tone="pink"
                   onClick={leaveLocalPlay}
                 />
@@ -552,8 +552,8 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
             <p className="text-xs leading-relaxed text-muted-foreground">
               {ephemeral
                 ? lang === "ar"
-                  ? "الوضع المحلي لا يرسل بيانات اللعب إلى Cloud، وتُمسح بيانات الليلة عند التحديث أو الإغلاق."
-                  : "Local mode sends no gameplay data to Cloud and erases the night on refresh or close."
+                  ? "الوضع المحلي لا يرسل شيئًا إلى Cloud. يمكن تذكّر الاسمين والأيقونات والألوان على الجهاز فقط، وتُمسح اختيارات الليلة عند التحديث أو الإغلاق."
+                  : "Local mode sends nothing to Cloud. Only names, icons and colors may be remembered; night choices are erased on refresh or close."
                 : lang === "ar"
                   ? "الحساب يحفظ ما يلزم للمزامنة فقط. اختيارات التراضي الخاصة لا تظهر في ملف عام."
                   : "Your account saves only what sync needs. Private consent choices never appear publicly."}
