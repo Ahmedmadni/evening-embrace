@@ -46,7 +46,7 @@ function iconFor(name: string): Icons.LucideIcon {
 }
 
 function SetupPage() {
-  const { state, saveCouple, hydrated, persistenceMode } = useStore();
+  const { state, saveCouple, startSession, hydrated, persistenceMode } = useStore();
   const { user, profile, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -191,7 +191,8 @@ function SetupPage() {
               if (rememberNames) saveLocalCoupleProfile(player1, player2);
               else clearLocalCoupleProfile();
             }
-            navigate({ to: "/" });
+            startSession();
+            navigate({ to: "/night" });
           }}
         >
           {lang === "ar" ? "احفظ وابدأ اللعب" : "Save and start playing"}
