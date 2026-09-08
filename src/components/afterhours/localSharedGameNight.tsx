@@ -409,7 +409,7 @@ function dealScore(hand: LocalSharedItem[]) {
   return { base, diversityBonus, total: base + diversityBonus };
 }
 
-function LocalTheDeal({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner?: WinnerReporter }) {
+function LocalTheDeal({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [dealt] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind !== "private_card")).slice(0, 10));
   const [hand1, setHand1] = useState(() => dealt.slice(0, 5));
   const [hand2, setHand2] = useState(() => dealt.slice(5, 10));
@@ -558,7 +558,7 @@ type LocalMemoryKind = "position" | "command" | "fire" | "love" | "swap";
 type LocalMemoryCard = { slot: number; pairKey: string; kind: LocalMemoryKind; points: number; position?: LocalSharedItem };
 type LocalMemoryResult = { matched: boolean; kind?: LocalMemoryKind; points: number; turnKept: boolean };
 
-function LocalMidnightMemory({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner?: WinnerReporter }) {
+function LocalMidnightMemory({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [board] = useState<LocalMemoryCard[]>(() => {
     const positions = shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 4);
     const pairs: Omit<LocalMemoryCard, "slot">[] = [
@@ -645,7 +645,7 @@ type LocalDoubleResult = {
   position: LocalSharedItem | undefined;
 };
 
-function LocalDoubleOrNothing({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner?: WinnerReporter }) {
+function LocalDoubleOrNothing({ pool, state, lang, onWinner }: { pool: LocalSharedItem[]; state: AppState; lang: Lang; onWinner: WinnerReporter | undefined }) {
   const [rewardPositions] = useState(() => shuffleLocalSharedItems(pool.filter((item) => item.kind === "position")).slice(0, 5));
   const [phase, setPhase] = useState<LocalDoublePhase>("modifier_p1");
   const [matchNumber, setMatchNumber] = useState(1);
