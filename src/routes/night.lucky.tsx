@@ -1,392 +1,210 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Check, Crown, ShieldCheck, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CircleDashed, Dices } from "lucide-react";
-import {
-  AhButton,
-  ConfirmDialog,
-  EmptyState,
-  Screen,
-  ScreenHeader,
-} from "@/components/afterhours/base";
+import { AhButton, ConfirmDialog, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { GameHeader } from "@/components/afterhours/nav";
-import { WalletBar } from "@/components/afterhours/game";
+import { PositionHandGrid } from "@/components/afterhours/positions";
 import {
+  LuckyActionPanel,
   LuckyPlayerSelector,
-  LuckyResultPanel,
+  LuckyScoreboard,
   LuckyWheel,
-  computeFinalRotation,
+  computeActionRotation,
 } from "@/components/afterhours/lucky";
-import { loadDareSessionState } from "@/lib/game/dareRound";
-import { loadKnowMeState } from "@/lib/game/knowMe";
-import {
-  createIntroRound,
-  beginSpin,
-  choosePlayer,
-  commitReward,
-  finishSpin,
-  loadLuckyRoundState,
-  markCompleted,
-  markLaunching,
-  saveLuckyRoundState,
-  setMysteryKey,
-  applySpinAgain,
-  type LuckyReturnTarget,
-  type LuckyRoundState,
-  type LuckySource,
-} from "@/lib/game/luckyRound";
-import {
-  LOVE_POINTS_REWARD,
-  eligibleOutcomes,
-  getMysteryReward,
-  getOutcomeById,
-  pickMysteryReward,
-  pickWeightedOutcome,
-  type LuckyOutcome,
-} from "@/lib/game/luckyWheel";
-import { useStore } from "@/lib/game/store";
-import { useI18n } from "@/lib/i18n";
-import type { PlayerSlot } from "@/lib/game/types";
 import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
+import {
+  beginLuckySpin,
+  chooseLuckyStarter,
+  completeLuckyDuel,
+  createLuckyDuel,
+  finishLuckyTurn,
+  loadLuckyDuel,
+  luckyWinner,
+  saveLuckyDuel,
+  settleLuckySpin,
+  stopLuckySpin,
+  type LuckyDuelState,
+} from "@/lib/game/luckyDuel";
+import { eligibleLuckyActions, getLuckyAction, pickLuckyAction } from "@/lib/game/luckyWheel";
+import { loadPositionDeckState, savePositionDeckState, type PositionDeckState } from "@/lib/game/positionDeck";
+import {
+  createPositionNight,
+  dealPositionNightCandidates,
+  loadPositionNightState,
+  savePositionNightState,
+  selectPositionNightCard,
+  type PositionNightState,
+} from "@/lib/game/positionNight";
+import { useStore } from "@/lib/game/store";
+import type { PlayerSlot } from "@/lib/game/types";
 
 export const Route = createFileRoute("/night/lucky")({
   validateSearch: (search: Record<string, unknown>) => ({
-    source: (search["source"] === "director" ? "director" : "standalone") as LuckySource,
-    returnTo: (search["returnTo"] === "/night/play"
-      ? "/night/play"
-      : "/night") as LuckyReturnTarget,
-    player: (search["player"] === "player1" || search["player"] === "player2"
-      ? search["player"]
-      : null) as PlayerSlot | null,
+    source: (search["source"] === "director" || search["source"] === "board" ? search["source"] : "standalone") as LuckyDuelState["source"],
+    returnTo: (search["returnTo"] === "/night/play" || search["returnTo"] === "/night/board" ? search["returnTo"] : "/night") as LuckyDuelState["returnTo"],
+    player: (search["player"] === "player1" || search["player"] === "player2" ? search["player"] : null) as PlayerSlot | null,
   }),
-  head: () => ({
-    meta: [
-      { title: "Lucky Wheel — AFTER HOURS" },
-      { name: "description", content: "دورة واحدة، مفاجأة تقرر مصير الجولة." },
-      { property: "og:title", content: "Lucky Wheel — AFTER HOURS" },
-      { property: "og:description", content: "دعا الحظ يقرر." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "مبارزة عجلة الحظ — AFTER HOURS" },
+    { name: "description", content: "ست لفات جريئة، ثم يختار الفائز ثلاث وضعيات." },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: LuckyRoute,
 });
 
-const MINI_GAME_ROUTE: Partial<
-  Record<
-    LuckyOutcome["type"],
-    "/night/know-me" | "/night/dare" | "/night/positions" | "/night/scratch"
-  >
-> = {
-  know_me: "/night/know-me",
-  dare: "/night/dare",
-  position_card: "/night/positions",
-  scratch_night: "/night/scratch",
-};
-
 function LuckyRoute() {
   const { source, returnTo, player: presetPlayer } = Route.useSearch();
-  const { t } = useI18n();
   const navigate = useNavigate();
-  const { state, hydrated: storeHydrated, addPoints, grantCurrency } = useStore();
-  const { session, players, wallets, settings } = state;
-
-  const [round, setRound] = useState<LuckyRoundState | null>(null);
+  const { state, hydrated: storeHydrated } = useStore();
+  const { session, players, settings } = state;
+  const [duel, setDuel] = useState<LuckyDuelState | null>(null);
   const [rotation, setRotation] = useState(0);
+  const [deck, setDeck] = useState<PositionDeckState | null>(null);
+  const [rewardNight, setRewardNight] = useState<PositionNightState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
-  const actionLockRef = useRef(false);
-  const spinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    actionLockRef.current = false;
-  }, [round]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lockRef = useRef(false);
 
-  const reduceMotion =
-    !settings.animations ||
-    (typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const actions = useMemo(() => session
+    ? eligibleLuckyActions(session.game_level ?? "romantic", session.mutual_preference_ids)
+    : [], [session]);
+  const reduceMotion = !settings.animations || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     if (!storeHydrated || !session) return;
-    const saved = loadLuckyRoundState();
-    // A "completed" round is a finished, dead record left behind by a prior
-    // Lucky round in the same Director session (the wheel's own storage key
-    // isn't scoped per-round) — resuming it here would render nothing, since
-    // no branch below handles status "completed", permanently stalling the
-    // Director on the next Lucky round. Only resume an in-progress round.
-    if (saved && saved.source === source && saved.status !== "completed") {
-      // A refreshed mid-spin animation can't resume visually — the
-      // outcome was already chosen, so jump straight to the result.
-      const settled = saved.status === "spinning" ? finishSpin(saved) : saved;
-      setRound(settled);
-      setRotation(
-        settled.outcomeId
-          ? computeFinalRotation(settled.outcomeId, 0, settled.extraSpinUsed ? 7 : 6)
-          : 0,
-      );
-    } else {
-      const fresh = createIntroRound(source, returnTo);
-      if (presetPlayer) fresh.playerId = presetPlayer;
-      if (presetPlayer) fresh.status = "ready";
-      setRound(fresh);
-    }
+    const saved = loadLuckyDuel();
+    let next = saved && saved.source === source && saved.status !== "completed"
+      ? saved
+      : createLuckyDuel(source, returnTo);
+    if (next.status === "spinning") next = { ...next, status: "ready", actionId: null };
+    if (next.status === "stopping") next = settleLuckySpin(next);
+    if (next.status === "intro" && presetPlayer) next = chooseLuckyStarter(next, presetPlayer);
+    setDuel(next);
+    setDeck(loadPositionDeckState());
+    if (next.status === "choosing_cards") setRewardNight(loadPositionNightState());
     setHydrated(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storeHydrated, session?.id]);
+  }, [storeHydrated, session?.id, source, returnTo, presetPlayer]);
+
+  useEffect(() => { if (hydrated) saveLuckyDuel(duel); }, [hydrated, duel]);
+  useEffect(() => { if (hydrated && deck) savePositionDeckState(deck); }, [hydrated, deck]);
+  useEffect(() => { if (hydrated && rewardNight) savePositionNightState(rewardNight); }, [hydrated, rewardNight]);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    saveLuckyRoundState(round);
-  }, [hydrated, round]);
+    if (!duel || duel.status !== "choosing_cards" || !deck || rewardNight) return;
+    const chooser = luckyWinner(duel) ?? duel.startingPlayer ?? "player1";
+    const dealt = dealPositionNightCandidates(deck, createPositionNight(3, chooser, "fan"));
+    setDeck(dealt.deck);
+    setRewardNight(dealt.night);
+  }, [duel, deck, rewardNight]);
 
-  const dareUsedIds = useMemo(
-    () => (session ? loadDareSessionState(session.id).usedDareIds : []),
-    [session],
-  );
-  const knowMeUsedIds = useMemo(
-    () => (session ? loadKnowMeState(session.id).usedQuestionIds : []),
-    [session],
-  );
+  const startSpin = useCallback(() => {
+    if (!duel || duel.status !== "ready" || lockRef.current) return;
+    lockRef.current = true;
+    setDuel(beginLuckySpin(duel));
+    window.setTimeout(() => { lockRef.current = false; }, 120);
+  }, [duel]);
 
-  const eligibilityCtx = useMemo(() => {
-    if (!session || !round?.playerId) return null;
-    return {
-      level: session.game_level ?? "romantic",
-      mutualPreferenceIds: session.mutual_preference_ids,
-      scratchTokens: wallets[round.playerId].scratch_tokens,
-      usedDareIds: dareUsedIds,
-      usedQuestionIds: knowMeUsedIds,
-      excludeSpinAgain: round.extraSpinUsed,
-    };
-  }, [session, round?.playerId, round?.extraSpinUsed, wallets, dareUsedIds, knowMeUsedIds]);
+  const stopSpin = useCallback(() => {
+    if (!duel || duel.status !== "spinning" || lockRef.current) return;
+    const action = pickLuckyAction(actions);
+    if (!action) return;
+    lockRef.current = true;
+    setRotation((current) => computeActionRotation(action.id, actions, current));
+    setDuel(stopLuckySpin(duel, action.id));
+    const duration = reduceMotion ? 550 : 2300;
+    timerRef.current = setTimeout(() => {
+      setDuel((current) => current ? settleLuckySpin(current) : current);
+      lockRef.current = false;
+    }, duration);
+  }, [duel, actions, reduceMotion]);
 
-  const selectPlayer = useCallback((slot: PlayerSlot) => {
-    setRound((r) => (r ? choosePlayer(r, slot) : r));
-  }, []);
+  const resolveTurn = useCallback((skipped: boolean) => {
+    if (!duel || duel.status !== "result" || !duel.actionId) return;
+    const action = getLuckyAction(duel.actionId);
+    if (!action) return;
+    setDuel(finishLuckyTurn(duel, action.points, skipped));
+  }, [duel]);
 
-  const spin = useCallback(() => {
-    if (actionLockRef.current) return;
-    if (!round || round.status !== "ready" || !eligibilityCtx) return;
-    const pool = eligibleOutcomes(eligibilityCtx);
-    const outcome = pickWeightedOutcome(pool);
-    if (!outcome) return;
-    actionLockRef.current = true;
-    const next = beginSpin(round, outcome.id);
-    if (next === round) {
-      actionLockRef.current = false;
-      return;
+  const pickPosition = useCallback((index: number) => {
+    if (!deck || !rewardNight || rewardNight.status !== "choosing" || lockRef.current) return;
+    const id = rewardNight.currentCandidateIds[index];
+    if (id === undefined) return;
+    lockRef.current = true;
+    const picked = selectPositionNightCard(deck, rewardNight, id);
+    const chooser = duel ? luckyWinner(duel) ?? duel.startingPlayer ?? "player1" : "player1";
+    const keptTurn = { ...picked.night, turn: chooser };
+    setDeck(picked.deck);
+    setRewardNight(keptTurn);
+    if (keptTurn.status === "choosing") {
+      window.setTimeout(() => {
+        const dealt = dealPositionNightCandidates(picked.deck, keptTurn);
+        setDeck(dealt.deck);
+        setRewardNight({ ...dealt.night, turn: chooser });
+        lockRef.current = false;
+      }, 280);
+    } else lockRef.current = false;
+  }, [deck, rewardNight, duel]);
+
+  const launchPositions = useCallback(() => {
+    if (!duel || !rewardNight || rewardNight.status !== "ready") return;
+    savePositionNightState(rewardNight);
+    setDuel(completeLuckyDuel(duel));
+    if (source === "director" && session) {
+      const winner = luckyWinner(duel);
+      reportDirectorRoundResult(session.id, { gameType: "lucky", completed: true, ...(winner ? { playerIds: [winner] } : {}) });
     }
-    setRotation((prev) => computeFinalRotation(outcome.id, prev, round.extraSpinUsed ? 7 : 6));
-    setRound(next);
-    const spinMs = reduceMotion ? 450 : 3200;
-    if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
-    spinTimerRef.current = setTimeout(() => {
-      setRound((prev) => (prev && prev.status === "spinning" ? finishSpin(prev) : prev));
-    }, spinMs + 100);
-  }, [round, eligibilityCtx, reduceMotion]);
+    navigate({ to: "/night/positions", search: { returnTo: "/night" } as never });
+  }, [duel, rewardNight, source, session, navigate, returnTo]);
 
-  useEffect(
-    () => () => {
-      if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
-    },
-    [],
-  );
+  if (!storeHydrated || !hydrated || !duel) return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">جاري التحميل…</p></Screen>;
+  if (!session || !players) return <Screen><EmptyState emoji="CircleDashed" title="ابدأ ليلة الأول" body="عجلة الحظ محتاجة جلسة مشتركة وإعدادات متفق عليها." /></Screen>;
 
-  const outcome = round?.outcomeId ? getOutcomeById(round.outcomeId) : null;
-  const mysteryReward = round?.mysteryKey ? getMysteryReward(round.mysteryKey) : null;
-
-  const applyDirectReward = useCallback(
-    (r: LuckyRoundState, o: LuckyOutcome) => {
-      if (r.outcomeCommitted || !r.playerId) return;
-      switch (o.type) {
-        case "love_points":
-          addPoints(r.playerId, LOVE_POINTS_REWARD);
-          break;
-        case "scratch_token":
-          grantCurrency(r.playerId, { scratch_tokens: 1 });
-          break;
-        case "fire_token":
-          grantCurrency(r.playerId, { fire_tokens: 1 });
-          break;
-        case "command_token":
-          grantCurrency(r.playerId, { command_tokens: 1 });
-          break;
-        case "mystery": {
-          const reward = pickMysteryReward();
-          setRound((prev) => (prev ? setMysteryKey(prev, reward.key) : prev));
-          grantCurrency(r.playerId, {
-            scratch_tokens: reward.scratch_tokens ?? 0,
-            command_tokens: reward.command_tokens ?? 0,
-            fire_tokens: reward.fire_tokens ?? 0,
-          });
-          if (reward.love_points) addPoints(r.playerId, reward.love_points);
-          break;
-        }
-        default:
-          return;
-      }
-      setRound((prev) => (prev ? commitReward(prev) : prev));
-    },
-    [addPoints, grantCurrency],
-  );
-
-  // Commit direct-reward outcomes exactly once when the result screen appears.
-  useEffect(() => {
-    if (!round || round.status !== "result" || !outcome) return;
-    if (round.outcomeCommitted) return;
-    if (
-      outcome.type === "love_points" ||
-      outcome.type === "scratch_token" ||
-      outcome.type === "fire_token" ||
-      outcome.type === "command_token" ||
-      outcome.type === "mystery"
-    ) {
-      applyDirectReward(round, outcome);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round?.status, round?.outcomeCommitted, outcome?.id]);
-
-  const spinAgain = useCallback(() => {
-    if (actionLockRef.current) return;
-    setRound((prev) => (prev ? applySpinAgain(prev) : prev));
-  }, []);
-
-  const launchMiniGame = useCallback(() => {
-    if (actionLockRef.current || !round || !outcome) return;
-    const routeTo = MINI_GAME_ROUTE[outcome.type];
-    if (!routeTo) return;
-    actionLockRef.current = true;
-    const next = markCompleted(markLaunching(round));
-    setRound(next);
-    navigate({ to: routeTo, search: { source: "standalone", returnTo } as never });
-  }, [round, outcome, navigate, returnTo]);
-
-  const finish = useCallback(() => {
-    setRound((prev) => (prev ? markCompleted(prev) : prev));
-    if (returnTo === "/night/play" && session) {
-      reportDirectorRoundResult(session.id, {
-        gameType: "lucky",
-        completed: true,
-        ...(round?.playerId ? { playerIds: [round.playerId] } : {}),
-      });
-    }
-    navigate({ to: returnTo });
-  }, [navigate, returnTo, session, round]);
-
-  if (!storeHydrated || !hydrated || !round) {
-    return (
-      <Screen className="flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
-      </Screen>
-    );
-  }
-
-  if (!session || !players) {
-    return (
-      <Screen>
-        <div className="pt-16">
-          <EmptyState
-            emoji="CircleDashed"
-            title={t("no_session")}
-            body={t("no_session_sub")}
-            action={
-              <AhButton className="mt-2" onClick={() => navigate({ to: "/night/setup" })}>
-                {t("start_new_night")}
-              </AhButton>
-            }
-          />
-        </div>
-      </Screen>
-    );
-  }
-
-  const canSpin =
-    round.status === "ready" && !!eligibilityCtx && eligibleOutcomes(eligibilityCtx).length > 0;
+  const currentAction = duel.actionId ? getLuckyAction(duel.actionId) : null;
+  const winner = luckyWinner(duel);
+  const chooserName = winner ? players[winner].name : "أنتما الاثنين";
+  const wheelPhase = duel.status === "ready" ? "ready" : duel.status === "spinning" ? "spinning" : duel.status === "stopping" ? "stopping" : "locked";
 
   return (
     <>
       <Screen>
-        <GameHeader
-          title={t("lucky_title")}
-          exitLabel={t("know_me_exit")}
-          onExit={() => setConfirmExit(true)}
-        />
-
+        <GameHeader title="مبارزة عجلة الحظ" exitLabel="خروج" onExit={() => setConfirmExit(true)} />
         <div className="space-y-5">
-          {round.status === "intro" ? (
-            <div className="animate-rise space-y-4">
-              <ScreenHeader title={t("lucky_who_spins")} />
-              <LuckyPlayerSelector
-                players={players}
-                selected={round.playerId}
-                onSelect={selectPlayer}
-              />
+          {actions.length < 2 ? (
+            <EmptyState emoji="ShieldCheck" title="فعّلوا اختيارات مشتركة الأول" body="العجلة لا تعرض إلا مقدمات وافق عليها الطرفان وتناسب مستوى الليلة." action={<AhButton onClick={() => navigate({ to: "/night/setup" })}>راجعوا الاختيارات</AhButton>} />
+          ) : duel.status === "intro" ? (
+            <div className="animate-rise space-y-5 py-6">
+              <ScreenHeader eyebrow="6 لفّات · 3 لكل طرف" title="مين يبدأ المبارزة؟" subtitle="كل لفة تمنح نقاط حظ. بعد النهاية، صاحب أعلى مجموع يختار 3 كروت وضعيات مقلوبة." />
+              <LuckyPlayerSelector players={players} selected={duel.startingPlayer} onSelect={(slot) => setDuel(chooseLuckyStarter(duel, slot))} />
+              <Panel className="flex gap-3 text-sm leading-6 text-muted-foreground"><ShieldCheck className="mt-1 size-5 shrink-0 text-success" /><p>كل نتيجة اقتراح متفق عليه. التوقف أو التخطي متاحان في أي لحظة ومن غير أي عقوبة.</p></Panel>
             </div>
-          ) : null}
-
-          {round.status === "ready" || round.status === "spinning" ? (
-            <div className="animate-rise space-y-6">
-              {round.playerId ? (
-                <p className="text-center text-sm font-semibold text-muted-foreground">
-                  <CircleDashed className="size-5" aria-hidden /> {players[round.playerId].name}
-                </p>
-              ) : null}
-              <LuckyWheel
-                rotation={rotation}
-                spinning={round.status === "spinning"}
-                reduceMotion={!!reduceMotion}
-                onSpin={spin}
-                spinDisabled={round.status !== "ready" || !canSpin}
-                spinLabel={t("lucky_spin")}
-              />
-              {!canSpin && round.status === "ready" ? (
-                <p className="text-center text-xs text-muted-foreground">
-                  {t("lucky_no_eligible")}
-                </p>
-              ) : null}
-              {round.playerId ? <WalletBar wallet={wallets[round.playerId]} compact /> : null}
-              {/* Accessible textual fallback — the animation is never the only way to learn the result (#58). */}
-              <p className="sr-only" role="status" aria-live="polite">
-                {round.status === "spinning" ? t("lucky_spinning") : ""}
-              </p>
+          ) : duel.status === "choosing_cards" ? (
+            <div className="animate-rise space-y-5 py-4 text-center">
+              <Crown className="mx-auto size-12 text-accent" />
+              <ScreenHeader title={winner ? `${chooserName} كسب المبارزة` : "تعادل — الاختيار ليكما"} subtitle={`اختاروا 3 كروت مقلوبة للتنفيذ · تم اختيار ${rewardNight?.selectedIds.length ?? 0} من 3`} />
+              {rewardNight?.status === "choosing" && rewardNight.currentCandidateIds.length ? (
+                <PositionHandGrid key={rewardNight.currentCandidateIds.join("-")} count={rewardNight.currentCandidateIds.length} onSelect={pickPosition} layout="fan" />
+              ) : rewardNight?.status === "ready" ? (
+                <Panel className="space-y-4 border-accent/40 py-7"><Check className="mx-auto size-10 text-success" /><p className="text-xl font-black">الكروت الثلاثة جاهزة</p><p className="text-sm text-muted-foreground">ستظهر واحدة واحدة داخل شاشة التنفيذ.</p><AhButton block onClick={launchPositions}>ابدأ تنفيذ الوضعيات</AhButton></Panel>
+              ) : <p className="text-sm text-muted-foreground">بنجهّز الكروت…</p>}
             </div>
-          ) : null}
-
-          {(round.status === "result" || round.status === "launching") && outcome ? (
-            <LuckyResultPanel
-              outcome={outcome}
-              detail={
-                outcome.type === "mystery" && mysteryReward ? t(mysteryReward.labelKey) : undefined
-              }
-            >
-              {outcome.type === "spin_again" ? (
-                <AhButton block disabled={round.extraSpinUsed} onClick={spinAgain}>
-                  <Dices className="size-4" aria-hidden /> {t("lucky_spin_again_cta")}
-                </AhButton>
-              ) : MINI_GAME_ROUTE[outcome.type] ? (
-                <div className="grid gap-2">
-                  <p className="text-sm text-muted-foreground">{t("lucky_wheel_picked")}</p>
-                  <AhButton block onClick={launchMiniGame}>
-                    {t("lucky_start_cta")}
-                  </AhButton>
-                </div>
+          ) : (
+            <div className="space-y-4">
+              <LuckyScoreboard players={players} scores={duel.scores} turn={duel.turn} />
+              <div className="flex items-center justify-between text-xs font-bold text-muted-foreground"><span>اللفة {Math.min(duel.spinIndex + 1, duel.totalSpins)} من {duel.totalSpins}</span><span>دور {duel.turn ? players[duel.turn].name : "—"}</span></div>
+              {duel.status === "result" && currentAction && duel.turn ? (
+                <LuckyActionPanel action={currentAction} playerName={players[duel.turn].name}>
+                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> تم — اللفة التالية</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> تخطي من غير عقوبة</AhButton></div>
+                </LuckyActionPanel>
               ) : (
-                <AhButton block onClick={finish}>
-                  {t("lucky_continue")}
-                </AhButton>
+                <><LuckyWheel actions={actions} rotation={rotation} phase={wheelPhase} reduceMotion={reduceMotion} onSpin={startSpin} onStop={stopSpin} />{duel.status === "ready" ? <p className="text-center text-sm font-bold">اضغط على منتصف العجلة لتبدأ</p> : duel.status === "stopping" ? <p className="animate-pulse text-center text-sm font-bold">السهم بيحدد النتيجة…</p> : null}</>
               )}
-            </LuckyResultPanel>
-          ) : null}
+            </div>
+          )}
         </div>
       </Screen>
-
-      <ConfirmDialog
-        open={confirmExit}
-        onOpenChange={setConfirmExit}
-        title={t("lucky_exit_confirm")}
-        body={t("lucky_exit_body")}
-        confirmLabel={t("know_me_exit")}
-        destructive
-        onConfirm={() => navigate({ to: returnTo })}
-      />
+      <ConfirmDialog open={confirmExit} onOpenChange={setConfirmExit} title="تخرج من المبارزة؟" body="تقدمك محفوظ وتقدر ترجع تكمل." confirmLabel="خروج" destructive onConfirm={() => navigate({ to: returnTo })} />
     </>
   );
 }
