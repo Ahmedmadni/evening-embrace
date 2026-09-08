@@ -63,6 +63,7 @@ jobs:
           node scripts/qa-game-help-hold.mjs
           node scripts/qa-local-entry-mode.mjs
           node scripts/qa-arabic-vector-icons.mjs
+          node scripts/qa-couple-home-gallery-rewards.mjs
 
       - name: Build
         run: npm run build
