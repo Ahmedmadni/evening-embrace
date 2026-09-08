@@ -322,18 +322,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const session: GameSession = {
       id: uid(),
       couple_id: "local",
-      status: "setup",
-      game_level: null,
-      duration_mode: null,
-      started_at: null,
+      status: "active",
+      game_level: "after_hours",
+      duration_mode: "unlimited",
+      started_at: new Date().toISOString(),
       completed_at: null,
       current_round: 0,
-      total_rounds: 0,
+      total_rounds: DURATIONS.find((duration) => duration.key === "unlimited")?.rounds ?? 12,
       winner_player_id: null,
       created_at: new Date().toISOString(),
       scores: { player1: 0, player2: 0 },
       preferences: {},
-      mutual_preference_ids: [],
+      // Setup is intentionally frictionless: every built-in category starts
+      // available. Each revealed action still requires an in-the-moment yes.
+      mutual_preference_ids: PREFERENCE_ITEMS.map((item) => item.id),
     };
     patch((s) => ({
       ...s,
