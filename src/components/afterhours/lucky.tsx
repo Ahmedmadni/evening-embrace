@@ -1,243 +1,205 @@
 import type { ReactNode } from "react";
+import { Square, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/lib/i18n";
-import { Panel } from "./base";
-import { PlayerBadge } from "./game";
-import { AppIcon } from "./appIcon";
-import { LUCKY_OUTCOMES, wheelSectorAngles, type LuckyOutcome } from "@/lib/game/luckyWheel";
+import type { LuckyAction } from "@/lib/game/luckyWheel";
+import { wheelSectorAngles } from "@/lib/game/luckyWheel";
 import type { Player, PlayerSlot } from "@/lib/game/types";
+import { AhButton, Panel } from "./base";
+import { AppIcon } from "./appIcon";
+import { PlayerBadge } from "./game";
 
-/* ------------------------------------------------------------- PlayerSelector */
-
-export function LuckyPlayerSelector({
-  players,
-  selected,
-  onSelect,
-}: {
+export function LuckyPlayerSelector({ players, selected, onSelect }: {
   players: Record<PlayerSlot, Player>;
   selected: PlayerSlot | null;
   onSelect: (slot: PlayerSlot) => void;
 }) {
-  const slots: PlayerSlot[] = ["player1", "player2"];
   return (
     <div className="grid grid-cols-2 gap-3">
-      {slots.map((slot) => {
-        const player = players[slot];
-        return (
-          <button
-            key={slot}
-            type="button"
-            onClick={() => onSelect(slot)}
-            aria-pressed={selected === slot}
-            className={cn(
-              "surface-card flex flex-col items-center gap-2 rounded-3xl p-4 press active:press-active",
-              selected === slot ? "border-primary/60 shadow-gold ring-1 ring-primary/40" : "",
-            )}
-          >
-            <PlayerBadge player={player} size="lg" />
-            <p className="text-sm font-bold">{player.name}</p>
-          </button>
-        );
-      })}
+      {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
+        <button
+          key={slot}
+          type="button"
+          onClick={() => onSelect(slot)}
+          aria-pressed={selected === slot}
+          className={cn(
+            "surface-card flex min-h-36 flex-col items-center justify-center gap-3 rounded-3xl p-4 press active:press-active",
+            selected === slot && "border-accent/70 shadow-accent ring-2 ring-accent/30",
+          )}
+        >
+          <PlayerBadge player={players[slot]} size="lg" />
+          <span className="font-black">{players[slot].name}</span>
+        </button>
+      ))}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------- Wheel */
-
-const WHEEL_COLORS = ["var(--color-plum)", "var(--color-berry)"]; // brand alternation, theme-aware
-const SIZE = 280;
+const SIZE = 400;
 const CENTER = SIZE / 2;
-const RADIUS = SIZE / 2 - 6;
+const RADIUS = 184;
+const COLORS = ["#101d45", "#8f2f70", "#14295b", "#ba496f", "#162e68", "#6f286d", "#0f224f", "#d16075"];
 
-function polarToCartesian(angleDeg: number, radius: number) {
-  // 0deg = top (12 o'clock), clockwise.
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
+function polar(angle: number, radius: number) {
+  const rad = ((angle - 90) * Math.PI) / 180;
   return { x: CENTER + radius * Math.cos(rad), y: CENTER + radius * Math.sin(rad) };
 }
 
 function sectorPath(startDeg: number, endDeg: number) {
-  const start = polarToCartesian(startDeg, RADIUS);
-  const end = polarToCartesian(endDeg, RADIUS);
-  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${CENTER} ${CENTER} L ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+  const start = polar(startDeg, RADIUS);
+  const end = polar(endDeg, RADIUS);
+  return `M ${CENTER} ${CENTER} L ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${endDeg - startDeg > 180 ? 1 : 0} 1 ${end.x} ${end.y} Z`;
 }
 
-/**
- * Deterministic next rotation for a given (already-selected) outcome,
- * continuing forward from the wheel's current rotation so repeated spins
- * (e.g. the free "Spin Again" extra spin) keep turning rather than
- * snapping backward. The pointer is fixed at 0deg (top); rotating the
- * wheel clockwise by R moves the point that started at `landingAngle` to
- * (landingAngle + R) — solved here for the smallest positive R (mod 360)
- * plus full extra turns for visual effect.
- */
-export function computeFinalRotation(
-  outcomeId: string,
+export function computeActionRotation(
+  actionId: string,
+  actions: LuckyAction[],
   fromRotation: number,
-  extraTurns = 6,
+  extraTurns = 5,
 ): number {
-  const idx = LUCKY_OUTCOMES.findIndex((o) => o.id === outcomeId);
-  const angles = wheelSectorAngles(LUCKY_OUTCOMES.length);
-  const sector = angles[idx < 0 ? 0 : idx]!;
-  const landingAngle = sector.mid;
-  const currentMod = ((fromRotation % 360) + 360) % 360;
-  const delta = (((360 - landingAngle - currentMod) % 360) + 360) % 360;
-  return fromRotation + delta + 360 * extraTurns;
+  const index = Math.max(0, actions.findIndex((action) => action.id === actionId));
+  const sector = wheelSectorAngles(actions.length)[index]!;
+  const current = ((fromRotation % 360) + 360) % 360;
+  const delta = ((360 - sector.mid - current) % 360 + 360) % 360;
+  return fromRotation + delta + extraTurns * 360;
 }
 
 export function LuckyWheel({
+  actions,
   rotation,
-  spinning,
+  phase,
   reduceMotion,
-  durationMs = 3200,
   onSpin,
-  spinDisabled,
-  spinLabel,
+  onStop,
 }: {
+  actions: LuckyAction[];
   rotation: number;
-  spinning: boolean;
+  phase: "ready" | "spinning" | "stopping" | "locked";
   reduceMotion: boolean;
-  durationMs?: number;
   onSpin?: () => void;
-  spinDisabled?: boolean;
-  spinLabel: string;
+  onStop?: () => void;
 }) {
-  const { t } = useI18n();
-  const angles = wheelSectorAngles(LUCKY_OUTCOMES.length);
+  const angles = wheelSectorAngles(actions.length);
+  const canSpin = phase === "ready" && !!onSpin;
+  const spinning = phase === "spinning";
+  const stopping = phase === "stopping";
 
   return (
-    <div
-      className="relative mx-auto flex flex-col items-center"
-      style={{ width: SIZE, height: SIZE + 24 }}
-    >
-      {/* Fixed pointer/indicator */}
+    <div className="relative mx-auto w-full max-w-[25rem] pb-5 pt-5">
+      <style>{`@keyframes lucky-wheel-cruise{to{transform:rotate(360deg)}}`}</style>
       <div
         aria-hidden
-        className="absolute -top-1 left-1/2 z-10 -translate-x-1/2"
-        style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }}
-      >
-        <svg width="28" height="24" viewBox="0 0 28 24">
-          <polygon points="14,24 0,0 28,0" fill="var(--color-coral)" />
-        </svg>
-      </div>
-
-      <div
-        className="absolute inset-0 rounded-full blur-2xl"
-        style={{
-          background:
-            "radial-gradient(circle, color-mix(in oklab, var(--color-coral) 30%, transparent), transparent 70%)",
-        }}
-        aria-hidden
+        className="absolute inset-x-[10%] bottom-8 h-12 rounded-full bg-black/55 blur-xl"
       />
+      <div className="relative aspect-square [perspective:900px]">
+        <div className="absolute inset-[3%] translate-y-4 rounded-full bg-gradient-to-b from-[#b98133] via-[#4e2e1b] to-black shadow-2xl" />
+        <div className="absolute inset-[1%] rounded-full bg-gradient-to-br from-[#ffe2a1] via-[#ad6e27] to-[#4b2818] p-[5px] shadow-[0_0_28px_rgba(225,102,132,.32)]">
+          <div className="h-full rounded-full bg-[#090f25] p-2 shadow-[inset_0_0_24px_rgba(0,0,0,.9)]">
+            <svg
+              className="h-full w-full rounded-full"
+              viewBox={`0 0 ${SIZE} ${SIZE}`}
+              role="img"
+              aria-label="عجلة الحظ الدوارة"
+              style={{
+                transform: `rotate(${rotation}deg)`,
+                animation: spinning && !reduceMotion ? "lucky-wheel-cruise 700ms linear infinite" : undefined,
+                transition: stopping ? `transform ${reduceMotion ? 500 : 2200}ms cubic-bezier(.12,.72,.12,1)` : undefined,
+                filter: "drop-shadow(0 8px 8px rgba(0,0,0,.45))",
+              }}
+            >
+              <defs>
+                <radialGradient id="luckyShine" cx="35%" cy="24%" r="75%">
+                  <stop offset="0" stopColor="#ffffff" stopOpacity=".25" />
+                  <stop offset=".38" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="1" stopColor="#000000" stopOpacity=".32" />
+                </radialGradient>
+              </defs>
+              {actions.map((action, index) => {
+                const angle = angles[index]!;
+                const pos = polar(angle.mid, 128);
+                const lines = action.label.split("\n");
+                return (
+                  <g key={action.id}>
+                    <path d={sectorPath(angle.start, angle.end)} fill={COLORS[index % COLORS.length]} stroke="#d8a353" strokeWidth="1.6" />
+                    <g transform={`rotate(${angle.mid}, ${pos.x}, ${pos.y})`}>
+                      <text x={pos.x} y={pos.y - 5} textAnchor="middle" fill="#fff7ea" fontSize="13" fontWeight="900" fontFamily="inherit">
+                        {lines.map((line, lineIndex) => (
+                          <tspan key={line} x={pos.x} dy={lineIndex === 0 ? 0 : 16}>{line}</tspan>
+                        ))}
+                      </text>
+                      <text x={pos.x} y={pos.y + 30} textAnchor="middle" fill="#ffd57e" fontSize="11" fontWeight="800">+{action.points}</text>
+                    </g>
+                  </g>
+                );
+              })}
+              <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="url(#luckyShine)" pointerEvents="none" />
+              <circle cx={CENTER} cy={CENTER} r="48" fill="#0a1128" stroke="#e4ae59" strokeWidth="6" />
+              <circle cx={CENTER} cy={CENTER} r="36" fill="url(#luckyShine)" stroke="#fff0ba" strokeWidth="1" />
+            </svg>
+          </div>
+        </div>
 
-      <svg
-        width={SIZE}
-        height={SIZE}
-        viewBox={`0 0 ${SIZE} ${SIZE}`}
-        role="img"
-        aria-label={t("lucky_wheel_aria")}
-        style={{
-          transform: `rotate(${rotation}deg)`,
-          transition: reduceMotion
-            ? spinning
-              ? "transform 400ms ease-out"
-              : "none"
-            : spinning
-              ? `transform ${durationMs}ms cubic-bezier(0.17, 0.85, 0.28, 1)`
-              : "none",
-        }}
-      >
-        <circle
-          cx={CENTER}
-          cy={CENTER}
-          r={RADIUS + 4}
-          fill="var(--color-plum-strong)"
-          stroke="var(--color-coral)"
-          strokeWidth={2}
-        />
-        {LUCKY_OUTCOMES.map((o, i) => {
-          const { start, end, mid } = angles[i]!;
-          const labelPos = polarToCartesian(mid, RADIUS * 0.68);
-          return (
-            <g key={o.id}>
-              <path
-                d={sectorPath(start, end)}
-                fill={WHEEL_COLORS[i % 2]}
-                stroke="var(--color-plum-strong)"
-                strokeWidth={1}
-              />
-              <text
-                x={labelPos.x}
-                y={labelPos.y}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fontSize={20}
-                transform={`rotate(${mid}, ${labelPos.x}, ${labelPos.y})`}
-              >
-                <AppIcon name={o.icon} className="size-5" />
-              </text>
-            </g>
-          );
-        })}
-        <circle
-          cx={CENTER}
-          cy={CENTER}
-          r={SIZE * 0.14}
-          fill="var(--color-plum)"
-          stroke="var(--color-coral)"
-          strokeWidth={2}
-        />
-      </svg>
+        <div className="pointer-events-none absolute -top-1 left-1/2 z-20 -translate-x-1/2 drop-shadow-[0_5px_4px_rgba(0,0,0,.65)]" aria-hidden>
+          <div className="h-0 w-0 border-x-[18px] border-t-[38px] border-x-transparent border-t-[#ff6c8f]" />
+        </div>
 
-      {onSpin ? (
         <button
           type="button"
-          onClick={onSpin}
-          disabled={spinDisabled}
-          aria-label={spinLabel}
-          className="press active:press-active absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-gold text-primary-foreground shadow-gold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          style={{ width: SIZE * 0.24, height: SIZE * 0.24 }}
+          onClick={canSpin ? onSpin : undefined}
+          disabled={!canSpin}
+          className="absolute left-1/2 top-1/2 z-10 flex size-[18%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#ffe5a8] bg-gradient-to-br from-[#f3c56f] to-[#9e5b24] text-[clamp(.65rem,3vw,.85rem)] font-black text-[#24130c] shadow-[0_5px_10px_rgba(0,0,0,.55)] transition active:scale-95 disabled:cursor-default"
         >
-          <span className="text-xs font-black uppercase tracking-widest">{spinLabel}</span>
+          {spinning || stopping ? "تلف…" : canSpin ? "اضغط للف" : "الحظ"}
         </button>
+      </div>
+
+      {spinning ? (
+        <AhButton block size="lg" onClick={onStop} className="mt-5 animate-rise bg-[#e64f73] text-white shadow-[0_10px_26px_rgba(230,79,115,.35)]">
+          <Square className="size-4 fill-current" /> إيقاف العجلة
+        </AhButton>
       ) : null}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ Result */
-
-export function LuckyOutcomeLabel({ outcome }: { outcome: LuckyOutcome }) {
-  const { t } = useI18n();
+export function LuckyScoreboard({ players, scores, turn }: {
+  players: Record<PlayerSlot, Player>;
+  scores: Record<PlayerSlot, number>;
+  turn: PlayerSlot | null;
+}) {
   return (
-    <span className="inline-flex items-center gap-2 text-lg font-bold">
-      <AppIcon name={outcome.icon} className="size-5" />
-      {t(outcome.labelKey)}
-    </span>
+    <div className="grid grid-cols-2 gap-3">
+      {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
+        <Panel key={slot} className={cn("flex items-center gap-3 p-3", turn === slot && "border-accent/60 ring-1 ring-accent/30")}>
+          <PlayerBadge player={players[slot]} size="sm" />
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold">{players[slot].name}</p>
+            <p className="text-xl font-black tabular-nums text-accent">{scores[slot]}</p>
+          </div>
+        </Panel>
+      ))}
+    </div>
   );
 }
 
-export function LuckyResultPanel({
-  outcome,
-  detail,
-  children,
-}: {
-  outcome: LuckyOutcome;
-  detail?: string | undefined;
+export function LuckyActionPanel({ action, playerName, children }: {
+  action: LuckyAction;
+  playerName: string;
   children?: ReactNode;
 }) {
-  const { t } = useI18n();
   return (
-    <Panel className="animate-rise space-y-3 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
-        {t("lucky_result_title")}
-      </p>
-      <div className="flex justify-center" aria-hidden>
-        <AppIcon name={outcome.icon} className="size-10" />
+    <Panel className="animate-rise space-y-4 border-accent/40 bg-gradient-to-b from-primary/10 to-surface p-6 text-center shadow-accent">
+      <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+        <AppIcon name={action.icon} className="size-7" />
       </div>
-      <LuckyOutcomeLabel outcome={outcome} />
-      {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}
+      <div>
+        <p className="text-xs font-bold text-muted-foreground">وقفت عند سهم الاختيار · دور {playerName}</p>
+        <h2 className="mt-2 text-2xl font-black">{action.label.replace("\n", " ")}</h2>
+        <p className="mt-2 leading-7 text-muted-foreground">{action.detail}</p>
+      </div>
+      <div className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-4 py-2 text-sm font-black text-accent">
+        <Trophy className="size-4" /> +{action.points} نقطة حظ
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">اقتراح فقط — أي منكما يقدر يوقف أو يعدّي من غير ضغط أو عقوبة.</p>
       {children}
     </Panel>
   );
