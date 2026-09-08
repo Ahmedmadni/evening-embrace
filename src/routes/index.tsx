@@ -154,16 +154,15 @@ function EntryLanding() {
           <EntryChoice
             accent
             icon={<Smartphone className="size-6" />}
-            title={lang === "ar" ? "اللعب محليًا بدون حفظ" : "Play locally without saving"}
+            title={lang === "ar" ? "اللعب محليًا" : "Play locally"}
             body={
               lang === "ar"
-                ? "على هذا الجهاز فقط، وتُحذف بيانات الليلة عند الإغلاق أو التحديث."
-                : "On this device only; night data is erased on close or refresh."
+                ? "بدون Cloud. يمكن تذكّر الاسمين فقط، وتظل بيانات الليلة مؤقتة."
+                : "No Cloud. Names can be remembered, while night data stays temporary."
             }
             disabled={!checked}
             onClick={() => {
               startEphemeralLocalPlay();
-              navigate({ to: "/setup" });
             }}
           />
         </div>
