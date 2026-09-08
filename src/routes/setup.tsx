@@ -9,9 +9,8 @@ import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
 import { clearLocalCoupleProfile, saveLocalCoupleProfile } from "@/lib/game/localCoupleProfile";
-import { AVATAR_ICONS, PLAYER_COLORS, PLAYER_COLOR_CLASS } from "@/lib/game/constants";
+import { AVATAR_ICONS } from "@/lib/game/constants";
 import type { PlayerColor } from "@/lib/game/types";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/setup")({
   head: () => ({
@@ -33,10 +32,6 @@ const ICON_LABEL_AR: Record<string, string> = {
   Gem: "جوهرة", Crown: "تاج", Wine: "كأس", Music: "موسيقى", Sun: "شمس",
 };
 
-const COLOR_LABEL_AR: Record<string, string> = {
-  rose: "وردي", wine: "وردي غامق", champagne: "أزرق فاتح", plum: "أزرق", ember: "وردي فاقع",
-};
-
 interface PersonaDraft {
   icon: string;
   color: PlayerColor;
@@ -51,7 +46,7 @@ function iconFor(name: string): Icons.LucideIcon {
 }
 
 function SetupPage() {
-  const { state, saveCouple, hydrated, persistenceMode } = useStore();
+  const { state, saveCouple, startSession, hydrated, persistenceMode } = useStore();
   const { user, profile, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -119,17 +114,14 @@ function SetupPage() {
       <div className="space-y-6">
         <header className="animate-rise space-y-3">
           <p className="text-label tracking-[0.12em] text-accent">AFTER HOURS</p>
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 flex-1 rounded-full bg-primary" />
-            <span className="h-1.5 flex-1 rounded-full bg-muted" />
-          </div>
+          <div className="h-1.5 w-full rounded-full bg-primary" />
           <h1 className="text-h1 text-foreground">
             {lang === "ar" ? "مين معاك على نفس الجهاز؟" : "Who is with you on this device?"}
           </h1>
           <p className="text-body text-muted-foreground">
             {ephemeral
               ? lang === "ar"
-                ? "اكتبوا الاسمين مرة واحدة. يمكن حفظ الاسمين والأيقونتين محليًا فقط، أما اختيارات الليلة فتظل مؤقتة."
+                ? "اكتبوا الاسمين واختاروا صورتين رمزيتين. بعدها كل الألعاب هتكون جاهزة مباشرة."
                 : "Enter both names. Data stays only for this temporary session and is not saved."
               : lang === "ar"
                 ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
@@ -173,7 +165,7 @@ function SetupPage() {
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                 {lang === "ar"
-                  ? "يُحفظ الاسمان والأيقونتان واللونان فقط. لا تُحفظ اختيارات التراضي أو تاريخ اللعب."
+                  ? "يُحفظ الاسمان والصورتان الرمزيتان فقط. لا تُحفظ اختيارات التراضي أو تاريخ اللعب."
                   : "Only names, icons and colors are saved. Consent choices and play history stay temporary."}
               </span>
             </span>
@@ -199,10 +191,11 @@ function SetupPage() {
               if (rememberNames) saveLocalCoupleProfile(player1, player2);
               else clearLocalCoupleProfile();
             }
-            navigate({ to: "/" });
+            startSession();
+            navigate({ to: "/night" });
           }}
         >
-          {lang === "ar" ? "الذهاب للصفحة الرئيسية" : "Open home"}
+          {lang === "ar" ? "احفظ وابدأ اللعب" : "Save and start playing"}
         </AhButton>
       </div>
     </Screen>
@@ -320,29 +313,7 @@ function PersonaControls({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{lang === "ar" ? "اللون داخل الألعاب" : t("color_label")}</p>
-        <div className="flex gap-3">
-          {PLAYER_COLORS.map((color) => (
-            <button
-              key={color.key}
-              type="button"
-              aria-label={lang === "ar" ? COLOR_LABEL_AR[color.key] ?? "لون" : color.key}
-              aria-pressed={value.color === color.key}
-              onClick={() => onChange({ ...value, color: color.key })}
-              className={cn(
-                "press active:press-active relative flex size-10 items-center justify-center rounded-full border-2",
-                PLAYER_COLOR_CLASS[color.key],
-                value.color === color.key ? "border-foreground" : "border-transparent",
-              )}
-            >
-              {value.color === color.key ? (
-                <Icons.Check className="size-4 text-primary-foreground" strokeWidth={3} />
-              ) : null}
-            </button>
-          ))}
-        </div>
-      </div>
+
     </>
   );
 }

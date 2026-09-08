@@ -54,7 +54,7 @@ function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
 }
 
 function NightHub() {
-  const { state, hydrated, pauseSession, activateSession, completeSession, setWinner } = useStore();
+  const { state, hydrated, startSession, pauseSession, activateSession, completeSession, setWinner } = useStore();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -85,11 +85,17 @@ function NightHub() {
             <EmptyState
               emoji="Moon"
               title={lang === "ar" ? "مفيش ليلة شغالة دلوقتي" : t("no_session")}
-              body={lang === "ar" ? "ابدأوا ليلة جديدة واختاروا مزاجكم الأول." : t("no_session_sub")}
+              body={lang === "ar" ? "ابدأوا ليلة جديدة؛ كل الألعاب هتكون جاهزة مباشرة." : t("no_session_sub")}
               action={
                 <AhButton
                   className="mt-2"
-                  onClick={() => navigate({ to: players ? "/night/setup" : "/setup" })}
+                  onClick={() => {
+                    if (!players) navigate({ to: "/setup" });
+                    else {
+                      startSession();
+                      navigate({ to: "/night" });
+                    }
+                  }}
                 >
                   {lang === "ar" ? "ابدأوا ليلة" : t("start_new_night")}
                 </AhButton>
@@ -256,7 +262,7 @@ function NightHub() {
             <GameProgress current={session.current_round} total={session.total_rounds} />
             <p className="text-xs text-muted-foreground">
               {lang === "ar"
-                ? `${session.mutual_preference_ids.length} اختيار متفق عليه داخل الليلة`
+                ? "كل الألعاب والاقتراحات مفعّلة"
                 : `${session.mutual_preference_ids.length} mutual choices tonight`}
             </p>
           </Panel>

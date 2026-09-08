@@ -335,7 +335,7 @@ function SignedInPolicyGate() {
 }
 
 function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
-  const { state, leaveLocalPlay } = useStore();
+  const { state, leaveLocalPlay, startSession } = useStore();
   const { profile } = useAuth();
   const { couple, partner, loading: coupleLoading, createCouple, createInvitation } = useCouple();
   const [coupleBusy, setCoupleBusy] = useState(false);
@@ -344,6 +344,15 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
   const navigate = useNavigate();
   const hasPlayers = Boolean(state.players);
   const hasSession = Boolean(state.players && state.session);
+
+  const openNight = () => {
+    if (!hasPlayers) {
+      navigate({ to: "/setup" });
+      return;
+    }
+    if (!hasSession) startSession();
+    navigate({ to: "/night" });
+  };
 
   const goToPositions = () =>
     navigate({ to: "/positions" });
@@ -469,7 +478,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
           <button
             type="button"
-            onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
+            onClick={openNight}
             className="press flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-start text-primary-foreground shadow-elegant active:press-active"
           >
             <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/16">
@@ -486,7 +495,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
                     : "Start a night"}
               </span>
               <span className="mt-1 block text-xs text-primary-foreground/80">
-                {lang === "ar" ? "خطوات قصيرة واختيارات واضحة" : "Short steps and clear choices"}
+                {lang === "ar" ? "الاسمان والصورتان فقط — وكل الألعاب جاهزة" : "Names and avatars only — every game is ready"}
               </span>
             </span>
           </button>
