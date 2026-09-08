@@ -13,6 +13,7 @@ import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { MixedCardNight } from "@/components/afterhours/mixedCardNight";
 import { LocalSharedGameNight } from "@/components/afterhours/localSharedGameNight";
+import { WinnerRewardPicker } from "@/components/afterhours/winnerRewardPicker";
 import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
 import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { LocalSharedGameId } from "@/lib/game/localSharedGames";
@@ -62,6 +63,13 @@ function NightHub() {
   const [cardNightMode, setCardNightMode] = useState<CardNightMode | null>(null);
   const [sharedGameMode, setSharedGameMode] = useState<LocalSharedGameId | null>(null);
   const { session, players, wallets } = state;
+  const winnerSlot = session?.winner_player_id
+    ? session.winner_player_id === players?.player1.id || session.winner_player_id === "player1"
+      ? "player1"
+      : session.winner_player_id === players?.player2.id || session.winner_player_id === "player2"
+        ? "player2"
+        : null
+    : null;
 
   if (!hydrated) {
     return (
@@ -275,6 +283,15 @@ function NightHub() {
                 : `${session.mutual_preference_ids.length} mutual choices tonight`}
             </p>
           </Panel>
+
+          {winnerSlot ? (
+            <WinnerRewardPicker
+              sessionId={session.id}
+              winner={winnerSlot}
+              player1Name={players.player1.name}
+              player2Name={players.player2.name}
+            />
+          ) : null}
 
           <div className="relative animate-rise">
             <button
