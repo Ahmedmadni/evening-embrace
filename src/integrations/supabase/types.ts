@@ -174,6 +174,64 @@ export type Database = {
         }
         Relationships: []
       }
+      remote_chain_reaction_pool_v2: {
+        Row: {
+          created_at: string
+          modules: Json
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          modules: Json
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          modules?: Json
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_chain_reaction_pool_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      remote_double_or_nothing_rewards_v2: {
+        Row: {
+          created_at: string
+          position_ids: Json
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          position_ids: Json
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          position_ids?: Json
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_double_or_nothing_rewards_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       remote_game_sessions: {
         Row: {
           completed_at: string | null
@@ -249,6 +307,82 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "remote_intimacy_sync_pools_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      remote_midnight_heist_secrets_v2: {
+        Row: {
+          answer: string
+          clue_ar: string
+          clue_en: string
+          created_at: string
+          first_guide_slot: string
+          options: Json
+          puzzle_id: string
+          session_id: string
+          stage: number
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          clue_ar: string
+          clue_en: string
+          created_at?: string
+          first_guide_slot: string
+          options: Json
+          puzzle_id: string
+          session_id: string
+          stage: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          clue_ar?: string
+          clue_en?: string
+          created_at?: string
+          first_guide_slot?: string
+          options?: Json
+          puzzle_id?: string
+          session_id?: string
+          stage?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_midnight_heist_secrets_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      remote_midnight_memory_board_v2: {
+        Row: {
+          board: Json
+          created_at: string
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          board: Json
+          created_at?: string
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          board?: Json
+          created_at?: string
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_midnight_memory_board_v2_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: true
             referencedRelation: "remote_night_sessions_v2"
@@ -1092,6 +1226,35 @@ export type Database = {
           },
         ]
       }
+      remote_vault_secrets_v2: {
+        Row: {
+          code: Json
+          created_at: string
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          code: Json
+          created_at?: string
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: Json
+          created_at?: string
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_vault_secrets_v2_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "remote_night_sessions_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_command_cards: {
         Row: {
           active: boolean
@@ -1590,6 +1753,18 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_remote_chain_reaction_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_crossroads_choice_status_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_double_or_nothing_modifier_status_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
       get_remote_game_lobby_v2: {
         Args: { p_session_id: string }
         Returns: Json
@@ -1607,6 +1782,14 @@ export type Database = {
         Returns: Json
       }
       get_remote_midnight_draft_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_midnight_heist_private_status_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_midnight_memory_assets_v2: {
         Args: { p_session_id: string }
         Returns: Json
       }
@@ -1628,6 +1811,10 @@ export type Database = {
         Returns: Json
       }
       get_remote_the_deal_assets_v2: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      get_remote_vault_private_status_v2: {
         Args: { p_session_id: string }
         Returns: Json
       }
@@ -1720,6 +1907,28 @@ export type Database = {
         Args: { target_couple_id: string }
         Returns: string
       }
+      remote_chain_reaction_cashout_vote_v2: {
+        Args: {
+          p_choice: string
+          p_expected_runtime_revision: number
+          p_next_module?: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_chain_reaction_module_vote_v2: {
+        Args: {
+          p_decision: string
+          p_expected_runtime_revision: number
+          p_position_id?: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_chain_reaction_pick_module_v2: {
+        Args: { p_completed: Json; p_pool: Json; p_preferred?: string[] }
+        Returns: Json
+      }
       remote_commands_draw_v2: {
         Args: { p_expected_runtime_revision: number; p_session_id: string }
         Returns: Json
@@ -1727,6 +1936,22 @@ export type Database = {
       remote_commands_finish_v2: {
         Args: {
           p_completed: boolean
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_crossroads_change_scene_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_crossroads_next_chapter_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_crossroads_submit_choice_v2: {
+        Args: {
+          p_choice: string
           p_expected_runtime_revision: number
           p_session_id: string
         }
@@ -1763,6 +1988,34 @@ export type Database = {
       }
       remote_dice_duel_roll_v2: {
         Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_double_or_nothing_choose_stance_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_session_id: string
+          p_stance: string
+        }
+        Returns: Json
+      }
+      remote_double_or_nothing_next_match_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_double_or_nothing_reroll_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_reroll: boolean
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_double_or_nothing_submit_modifier_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_modifier: string
+          p_session_id: string
+        }
         Returns: Json
       }
       remote_game_complete_with_outcome_v2: {
@@ -1913,6 +2166,46 @@ export type Database = {
           p_item_key: string
           p_session_id: string
         }
+        Returns: Json
+      }
+      remote_midnight_heist_build_puzzle_v2: {
+        Args: { p_stage: number }
+        Returns: Json
+      }
+      remote_midnight_heist_consent_action_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_outcome: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_midnight_heist_submit_v2: {
+        Args: {
+          p_answer: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_midnight_memory_flip_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_session_id: string
+          p_slot: number
+        }
+        Returns: Json
+      }
+      remote_midnight_memory_power_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_session_id: string
+          p_use_power: boolean
+        }
+        Returns: Json
+      }
+      remote_midnight_memory_resolve_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
         Returns: Json
       }
       remote_mixed_draw_v2: {
@@ -2092,6 +2385,34 @@ export type Database = {
         }
         Returns: string
       }
+      remote_vault_choose_key_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_key: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_vault_consent_action_v2: {
+        Args: {
+          p_expected_runtime_revision: number
+          p_outcome: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      remote_vault_roll_die_v2: {
+        Args: { p_expected_runtime_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      remote_vault_submit_code_v2: {
+        Args: {
+          p_code: string
+          p_expected_runtime_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
       remove_friend: { Args: { p_friendship_id: string }; Returns: boolean }
       respond_remote_night_invitation: {
         Args: { p_accept: boolean; p_invitation_id: string }
@@ -2224,11 +2545,32 @@ export type Database = {
         Args: { p_ready: boolean; p_session_id: string }
         Returns: Json
       }
+      start_locked_remote_chain_reaction_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_question_ids: Json
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      start_locked_remote_crossroads_v2: {
+        Args: { p_expected_session_revision: number; p_session_id: string }
+        Returns: Json
+      }
       start_locked_remote_dice_duel_v2: {
         Args: {
           p_expected_session_revision: number
           p_session_id: string
           p_target_score?: number
+        }
+        Returns: Json
+      }
+      start_locked_remote_double_or_nothing_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
         }
         Returns: Json
       }
@@ -2272,6 +2614,18 @@ export type Database = {
         }
         Returns: Json
       }
+      start_locked_remote_midnight_heist_v2: {
+        Args: { p_expected_session_revision: number; p_session_id: string }
+        Returns: Json
+      }
+      start_locked_remote_midnight_memory_v2: {
+        Args: {
+          p_active_position_ids: Json
+          p_expected_session_revision: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
       start_locked_remote_secret_auction_v2: {
         Args: {
           p_active_position_ids: Json
@@ -2302,6 +2656,10 @@ export type Database = {
           p_session_id: string
           p_target_count?: number
         }
+        Returns: Json
+      }
+      start_locked_remote_vault_v2: {
+        Args: { p_expected_session_revision: number; p_session_id: string }
         Returns: Json
       }
       start_remote_dare_round: {
