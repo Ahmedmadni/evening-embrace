@@ -32,7 +32,7 @@ const ICON_LABEL_AR: Record<string, string> = {
 };
 
 const COLOR_LABEL_AR: Record<string, string> = {
-  rose: "وردي", wine: "عنابي", champagne: "ذهبي فاتح", plum: "بنفسجي", ember: "أزرق داكن",
+  rose: "وردي", wine: "وردي غامق", champagne: "أزرق فاتح", plum: "أزرق", ember: "وردي فاقع",
 };
 
 interface PersonaDraft {
