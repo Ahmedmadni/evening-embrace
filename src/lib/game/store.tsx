@@ -1,4 +1,5 @@
 import { localPlayStorage, setLocalPlayPersistenceMode } from "./localPlayStorage";
+import { clearLocalCoupleProfile, loadLocalCoupleProfile } from "./localCoupleProfile";
 import {
   createContext,
   useCallback,
@@ -199,6 +200,27 @@ function freshInitialState(ageConfirmed = false): AppState {
   };
 }
 
+function freshEphemeralState(): AppState {
+  const base = freshInitialState(true);
+  const saved = loadLocalCoupleProfile();
+  if (!saved) return base;
+  return {
+    ...base,
+    couple: {
+      id: uid(),
+      created_at: saved.savedAt,
+      streak_nights: 0,
+      couple_level: 1,
+      total_games: 0,
+      last_game_label: null,
+    },
+    players: {
+      player1: { id: uid(), slot: "player1", ...saved.player1 },
+      player2: { id: uid(), slot: "player2", ...saved.player2 },
+    },
+  };
+}
+
 function rememberAccountMode(enabled: boolean): void {
   if (typeof window === "undefined") return;
   try {
@@ -256,7 +278,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     rememberAccountMode(false);
     setLocalPlayPersistenceMode("ephemeral");
     setPersistenceMode("ephemeral");
-    setState(freshInitialState(true));
+    setState(freshEphemeralState());
   }, []);
 
   const leaveLocalPlay = useCallback(() => {
@@ -551,6 +573,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const resetAll = useCallback(() => {
+    clearLocalCoupleProfile();
     setState({ ...initialState, settings: { ...DEFAULT_SETTINGS, age_confirmed: true } });
   }, []);
 
