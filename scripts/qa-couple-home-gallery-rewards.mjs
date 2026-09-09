@@ -28,7 +28,7 @@ if (gallery.includes("savePositionDeckState") || gallery.includes("appendPositio
 }
 expect(home, "couple?.partnerId", "home must show the linked Google-couple state");
 expect(home, 'navigate({ to: "/night/remote" })', "linked partners need a shared-play action");
-expect(hub, "كوتشينة الوضعيات الجريئة", "position cards must be a standalone game");
+expect(hub, "كروت القرب", "position cards must be a standalone game with the simplified Egyptian-Arabic title");
 expect(hub, "WinnerRewardPicker", "competitive winners need a unified reward choice");
 if (hub.includes('chooseCardMode("command")')) {
   throw new Error("commands must not appear as a standalone game choice");
