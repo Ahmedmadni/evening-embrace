@@ -154,7 +154,7 @@ export function NextGameReveal({
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
           {t("director_next_game")}
         </p>
-        <div className="relative h-52 w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a3c] via-[#24132d] to-[#611231]" aria-hidden>
+        <div className="relative h-52 overflow-hidden w-full max-w-sm rounded-3xl bg-gradient-to-br from-[#061a3c] via-[#24132d] to-[#611231]" aria-hidden>
           <img
             src={DIRECTOR_GAME_ILLUSTRATION[gameType]}
             alt=""
