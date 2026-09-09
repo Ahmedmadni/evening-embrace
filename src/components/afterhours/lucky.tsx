@@ -191,7 +191,7 @@ export function LuckyScoreboard({ players, scores, turn }: {
 
 export function LuckyActionPanel({ action, categoryLabel, playerName, children }: {
   action: LuckyAction;
-  categoryLabel?: string;
+  categoryLabel?: string | undefined;
   playerName: string;
   children?: ReactNode;
 }) {
