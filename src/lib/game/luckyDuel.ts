@@ -12,6 +12,7 @@ export type LuckyDuelStatus =
 
 export interface LuckySpinResult {
   playerId: PlayerSlot;
+  awardedTo: PlayerSlot;
   actionId: string;
   points: number;
   skipped: boolean;
@@ -35,6 +36,7 @@ export interface LuckyDuelState {
 }
 
 export const LUCKY_DUEL_STORAGE_KEY = "after-hours:lucky-duel:v1";
+export const LUCKY_DECLINE_BONUS = 10;
 const other = (slot: PlayerSlot): PlayerSlot => slot === "player1" ? "player2" : "player1";
 const stamp = () => new Date().toISOString();
 const uid = () => typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -90,8 +92,16 @@ export function finishLuckyTurn(
   skipped: boolean,
 ): LuckyDuelState {
   if (duel.status !== "result" || !duel.turn || !duel.actionId) return duel;
-  const history = [...duel.history, { playerId: duel.turn, actionId: duel.actionId, points, skipped }];
-  const scores = { ...duel.scores, [duel.turn]: duel.scores[duel.turn] + points };
+  const awardedTo = skipped ? other(duel.turn) : duel.turn;
+  const awardedPoints = skipped ? points + LUCKY_DECLINE_BONUS : points;
+  const history = [...duel.history, {
+    playerId: duel.turn,
+    awardedTo,
+    actionId: duel.actionId,
+    points: awardedPoints,
+    skipped,
+  }];
+  const scores = { ...duel.scores, [awardedTo]: duel.scores[awardedTo] + awardedPoints };
   const nextIndex = duel.spinIndex + 1;
   if (nextIndex >= duel.totalSpins) {
     return { ...duel, history, scores, spinIndex: nextIndex, status: "choosing_cards", actionId: null, updatedAt: stamp() };

@@ -19,106 +19,42 @@ export interface LuckyAction {
  * direct so neither partner has to guess what a sector means.
  */
 export const LUCKY_ACTIONS: LuckyAction[] = [
-  {
-    id: "kiss_10",
-    label: "قبلة\n10 ثوانٍ",
-    detail: "تبادلا قبلة بطيئة لمدة 10 ثوانٍ.",
-    icon: "Heart",
-    points: 10,
-    intensity: 1,
-    preferenceIds: ["light_dares", "bold_dares"],
-    weight: 14,
-  },
-  {
-    id: "embrace_30",
-    label: "حضن\n30 ثانية",
-    detail: "احتضنا بعضكما لمدة 30 ثانية من غير كلام.",
-    icon: "HeartHandshake",
-    points: 10,
-    intensity: 1,
-    preferenceIds: ["light_dares", "bold_dares"],
-    weight: 12,
-  },
-  {
-    id: "shoulder_massage",
-    label: "تدليك\nالكتفين",
-    detail: "دلّك كتفي شريكك ببطء لمدة دقيقة.",
-    icon: "HandHeart",
-    points: 15,
-    intensity: 1,
-    preferenceIds: ["light_dares", "bold_dares"],
-    weight: 12,
-  },
-  {
-    id: "neck_kisses",
-    label: "قبلات\nالرقبة",
-    detail: "امنح شريكك قبلات بطيئة على الرقبة لمدة 20 ثانية.",
-    icon: "Flame",
-    points: 20,
-    intensity: 2,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 11,
-  },
-  {
-    id: "thigh_massage",
-    label: "تدليك\nالفخذين",
-    detail: "دلّك فخذي شريكك برفق لمدة دقيقة.",
-    icon: "Sparkles",
-    points: 20,
-    intensity: 2,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 10,
-  },
-  {
-    id: "slow_foreplay",
-    label: "مداعبة\nبطيئة",
-    detail: "اختارا معًا مداعبة بطيئة تستمر لمدة دقيقة.",
-    icon: "Timer",
-    points: 25,
-    intensity: 2,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 10,
-  },
-  {
-    id: "testicle_massage",
-    label: "تدليك\nالخصيتين",
-    detail: "تدلّك الزوجة خصيتي الزوج برفق لمدة 30 ثانية.",
-    icon: "Gem",
-    points: 35,
-    intensity: 3,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 8,
-  },
-  {
-    id: "wife_oral",
-    label: "مداعبة الزوجة\nبالفم",
-    detail: "يداعب الزوج زوجته بالفم لمدة يختارانها معًا.",
-    icon: "Flame",
-    points: 40,
-    intensity: 3,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 7,
-  },
-  {
-    id: "chest_oral",
-    label: "مداعبة الصدر\nبالفم",
-    detail: "يداعب الزوج صدر زوجته بفمه برفق لمدة 30 ثانية.",
-    icon: "Heart",
-    points: 35,
-    intensity: 3,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 8,
-  },
-  {
-    id: "mutual_foreplay",
-    label: "مداعبة\nمتبادلة",
-    detail: "تبادلا المداعبة بالطريقة المتفق عليها لمدة دقيقتين.",
-    icon: "RefreshCw",
-    points: 30,
-    intensity: 3,
-    preferenceIds: ["bold_dares", "private_rewards"],
-    weight: 8,
-  },
+  { id: "kiss_10", label: "قبلة\n10 ثوانٍ", detail: "تبادلا قبلة بطيئة لمدة 10 ثوانٍ.", icon: "Heart", points: 10, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 12 },
+  { id: "kiss_30", label: "قبلة\n30 ثانية", detail: "تبادلا قبلة طويلة لمدة 30 ثانية.", icon: "Heart", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 11 },
+  { id: "embrace_30", label: "حضن\n30 ثانية", detail: "احتضنا بعضكما لمدة 30 ثانية من غير كلام.", icon: "HeartHandshake", points: 10, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 11 },
+  { id: "slow_dance", label: "رقصة\nبطيئة", detail: "ارقصا ببطء وقرب لمدة دقيقة.", icon: "Music", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 10 },
+  { id: "shoulder_massage", label: "تدليك\nالكتفين", detail: "دلّك كتفي شريكك ببطء لمدة دقيقة.", icon: "HandHeart", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 11 },
+  { id: "back_massage", label: "تدليك\nالظهر", detail: "دلّك ظهر شريكك بهدوء لمدة دقيقة.", icon: "Hand", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 10 },
+  { id: "foot_massage", label: "تدليك\nالقدمين", detail: "امنح شريكك تدليكًا مريحًا للقدمين لمدة دقيقة.", icon: "Sparkles", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 9 },
+  { id: "whisper_desire", label: "همسة\nجريئة", detail: "اهمس في أذن شريكك بشيء تتمنى تجربته الليلة.", icon: "MessageCircleHeart", points: 20, intensity: 2, preferenceIds: ["bold_dares"], weight: 10 },
+  { id: "neck_kisses", label: "قبلات\nالرقبة", detail: "امنح شريكك قبلات بطيئة على الرقبة لمدة 20 ثانية.", icon: "Flame", points: 20, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 11 },
+  { id: "ear_kisses", label: "قبلات\nالأذن", detail: "داعب أذن شريكك بالقبلات والهمس لمدة 20 ثانية.", icon: "AudioLines", points: 20, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 9 },
+  { id: "thigh_massage", label: "تدليك\nالفخذين", detail: "دلّك فخذي شريكك برفق لمدة دقيقة.", icon: "Sparkles", points: 20, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 10 },
+  { id: "inner_thigh_kisses", label: "قبلات\nالفخذين", detail: "امنح شريكك قبلات بطيئة على الفخذين لمدة 30 ثانية.", icon: "Heart", points: 25, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 9 },
+  { id: "blindfold_kisses", label: "قبلات\nمعصوب العينين", detail: "يعصب اللاعب عينيه ويتلقى قبلات من شريكه لمدة دقيقة.", icon: "EyeOff", points: 25, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "guided_touch", label: "لمسة\nباختيارك", detail: "وجّه يد شريكك إلى المكان الذي تحب أن يلمسه لمدة 30 ثانية.", icon: "Hand", points: 25, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 9 },
+  { id: "slow_foreplay", label: "مداعبة\nبطيئة", detail: "اختارا معًا مداعبة بطيئة تستمر لمدة دقيقة.", icon: "Timer", points: 25, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 10 },
+  { id: "no_hands_kiss", label: "قبلة\nمن غير إيدين", detail: "تبادلا قبلة لمدة 30 ثانية من غير استخدام الأيدي.", icon: "Heart", points: 25, intensity: 2, preferenceIds: ["bold_dares"], weight: 9 },
+  { id: "oil_massage", label: "مساج\nبالزيت", detail: "اختارا مكانًا مريحًا لمساج بطيء بالزيت لمدة دقيقتين.", icon: "Droplets", points: 30, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "ice_tease", label: "مداعبة\nبقطعة ثلج", detail: "مرّر قطعة ثلج برفق على مناطق يوافق عليها شريكك لمدة 30 ثانية.", icon: "Snowflake", points: 30, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "warm_breath", label: "نَفَس\nدافئ", detail: "استخدم أنفاسك وقبلاتك لمداعبة رقبة وصدر شريكك لمدة 30 ثانية.", icon: "Wind", points: 25, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "lap_dance", label: "رقصة\nخاصة", detail: "قدّم لشريكك رقصة قريبة وجريئة لمدة دقيقة.", icon: "Music2", points: 30, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "remove_one", label: "قطعة ملابس\nواحدة", detail: "اختر قطعة ملابس واحدة تنزعها ببطء أمام شريكك.", icon: "Sparkles", points: 30, intensity: 2, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "testicle_massage", label: "تدليك\nالخصيتين", detail: "تدلّك الزوجة خصيتي الزوج برفق لمدة 30 ثانية.", icon: "Gem", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "wife_manual", label: "مداعبة الزوجة\nباليد", detail: "يداعب الزوج زوجته بيده لمدة دقيقة أو للمدة التي تختارها.", icon: "HandHeart", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "husband_manual", label: "مداعبة الزوج\nباليد", detail: "تداعب الزوجة زوجها بيدها لمدة دقيقة أو للمدة التي يختارها.", icon: "HandHeart", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "wife_oral", label: "مداعبة الزوجة\nبالفم", detail: "يداعب الزوج زوجته بالفم لمدة يختارانها معًا.", icon: "Flame", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "husband_oral", label: "مداعبة الزوج\nبالفم", detail: "تداعب الزوجة زوجها بالفم لمدة يختارانها معًا.", icon: "Flame", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "chest_oral", label: "مداعبة الصدر\nبالفم", detail: "يداعب الزوج صدر زوجته بفمه برفق لمدة 30 ثانية.", icon: "Heart", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "mutual_foreplay", label: "مداعبة\nمتبادلة", detail: "تبادلا المداعبة بالطريقة المتفق عليها لمدة دقيقتين.", icon: "RefreshCw", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "oral_60", label: "مداعبة فموية\n60 ثانية", detail: "يختار الفائز من يتلقى مداعبة فموية لمدة 60 ثانية.", icon: "Timer", points: 45, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 6 },
+  { id: "sixty_nine", label: "مداعبة\nمتبادلة بالفم", detail: "جرّبا المداعبة الفموية المتبادلة بالوضع المريح لكما.", icon: "RefreshCw", points: 45, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 6 },
+  { id: "blindfold_foreplay", label: "مداعبة\nمعصوب العينين", detail: "يعصب اللاعب عينيه ويختار الشريك طريقة المداعبة لمدة دقيقة.", icon: "EyeOff", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "tease_no_finish", label: "إثارة\nثم توقف", detail: "داعب شريكك ببطء لمدة دقيقة ثم توقف عند انتهاء المؤقت.", icon: "Pause", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "chest_kiss_path", label: "طريق قبلات\nحتى الصدر", detail: "ابدأ من الرقبة وانزل بقبلات بطيئة حتى الصدر.", icon: "Route", points: 35, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8 },
+  { id: "favorite_spot", label: "نقطة الإثارة\nالمفضلة", detail: "اختر أكثر مكان يثيرك ودع شريكك يداعبه لمدة دقيقة.", icon: "Target", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "partner_controls", label: "الشريك\nيتحكم", detail: "يختار الشريك مكان المداعبة وسرعتها لمدة دقيقة مع حق التوقف في أي وقت.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "two_minute_foreplay", label: "مداعبة\nدقيقتين", detail: "استمر في المداعبة المتفق عليها بلا استعجال لمدة دقيقتين.", icon: "Timer", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
 ];
 
 const LEVEL_INTENSITY: Record<GameLevel, LuckyActionIntensity> = {
@@ -139,18 +75,41 @@ export function eligibleLuckyActions(
     if (action.intensity === 3) return action.preferenceIds.every((id) => mutual.has(id));
     return action.preferenceIds.some((id) => mutual.has(id));
   });
-  if (maxIntensity < 3 || eligible.length <= 8) return eligible;
-  return eligible
-    .filter((action) => action.id !== "embrace_30" && action.id !== "slow_foreplay")
-    .slice(0, 8);
+  return eligible;
+}
+
+function randomIndex(max: number): number {
+  if (max <= 0) return 0;
+  if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
+    const value = new Uint32Array(1);
+    crypto.getRandomValues(value);
+    return (value[0] ?? 0) % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+/** Selects a readable eight-sector pack from the 36-action library. */
+export function createLuckyWheelPack(
+  actions: LuckyAction[],
+  previousIds: string[] = [],
+  size = 8,
+): LuckyAction[] {
+  const previous = new Set(previousIds);
+  const fresh = actions.filter((action) => !previous.has(action.id));
+  const pool = fresh.length >= size ? fresh : actions.slice();
+  for (let index = pool.length - 1; index > 0; index -= 1) {
+    const target = randomIndex(index + 1);
+    [pool[index], pool[target]] = [pool[target]!, pool[index]!];
+  }
+  return pool.slice(0, Math.min(size, pool.length));
 }
 
 export function pickLuckyAction(actions: LuckyAction[]): LuckyAction | null {
   return pickWeighted(actions);
 }
 
-export function getLuckyAction(id: string): LuckyAction | undefined {
-  return LUCKY_ACTIONS.find((action) => action.id === id);
+export function getLuckyAction(id: string, pack: LuckyAction[] = LUCKY_ACTIONS): LuckyAction | undefined {
+  return pack.find((action) => action.id === id) ?? LUCKY_ACTIONS.find((action) => action.id === id);
 }
 
 /* Legacy types/data are retained so old saved rounds remain readable. */

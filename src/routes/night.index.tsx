@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, Link2, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
+import { CircleDashed, Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, Link2, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -31,12 +31,13 @@ export const Route = createFileRoute("/night/")({
   component: NightHub,
 });
 
-type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare";
+type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare" | "/night/lucky";
 
 const HELP_BY_ROUTE: Record<CoreRoute, GameHelpId> = {
   "/night/board": "board",
   "/night/know-me": "know_me",
   "/night/dare": "dare",
+  "/night/lucky": "lucky",
 };
 
 function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
@@ -48,13 +49,14 @@ function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
       navigate({ to: route, search: { source: "standalone", returnTo: "/night", player: null } });
       break;
     case "/night/dare":
+    case "/night/lucky":
       navigate({ to: route, search: { source: "standalone", returnTo: "/night", player: null } });
       break;
   }
 }
 
 function NightHub() {
-  const { state, hydrated, startSession, pauseSession, activateSession, completeSession, setWinner } = useStore();
+  const { state, hydrated, pauseSession, activateSession, completeSession, setWinner } = useStore();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -85,17 +87,11 @@ function NightHub() {
             <EmptyState
               emoji="Moon"
               title={lang === "ar" ? "مفيش ليلة شغالة دلوقتي" : t("no_session")}
-              body={lang === "ar" ? "ابدأوا ليلة جديدة؛ كل الألعاب هتكون جاهزة مباشرة." : t("no_session_sub")}
+              body={lang === "ar" ? "ابدأوا ليلة جديدة واختاروا مزاجكم الأول." : t("no_session_sub")}
               action={
                 <AhButton
                   className="mt-2"
-                  onClick={() => {
-                    if (!players) navigate({ to: "/setup" });
-                    else {
-                      startSession();
-                      navigate({ to: "/night" });
-                    }
-                  }}
+                  onClick={() => navigate({ to: players ? "/night/setup" : "/setup" })}
                 >
                   {lang === "ar" ? "ابدأوا ليلة" : t("start_new_night")}
                 </AhButton>
@@ -126,6 +122,12 @@ function NightHub() {
   }
 
   const coreGames: { route: CoreRoute; title: string; body: string; Icon: typeof Dice5 }[] = [
+    {
+      route: "/night/lucky",
+      title: lang === "ar" ? "عجلة الحظ" : "Lucky Wheel",
+      body: lang === "ar" ? "6 لفات جريئة، زر إيقاف حقيقي، والفائز يختار 3 كروت وضعيات." : "Six bold spins, a real stop button, and three position cards for the winner.",
+      Icon: CircleDashed,
+    },
     {
       route: "/night/board",
       title: lang === "ar" ? "لعبة السهرة" : "Couple Board",
@@ -262,7 +264,7 @@ function NightHub() {
             <GameProgress current={session.current_round} total={session.total_rounds} />
             <p className="text-xs text-muted-foreground">
               {lang === "ar"
-                ? "كل الألعاب والاقتراحات مفعّلة"
+                ? `${session.mutual_preference_ids.length} اختيار متفق عليه داخل الليلة`
                 : `${session.mutual_preference_ids.length} mutual choices tonight`}
             </p>
           </Panel>

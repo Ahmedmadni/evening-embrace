@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, Crown, ShieldCheck, SkipForward } from "lucide-react";
+import { Check, Crown, RefreshCw, ShieldCheck, SkipForward, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { GameHeader } from "@/components/afterhours/nav";
@@ -20,12 +20,20 @@ import {
   finishLuckyTurn,
   loadLuckyDuel,
   luckyWinner,
+  LUCKY_DECLINE_BONUS,
   saveLuckyDuel,
   settleLuckySpin,
   stopLuckySpin,
   type LuckyDuelState,
 } from "@/lib/game/luckyDuel";
-import { eligibleLuckyActions, getLuckyAction, pickLuckyAction } from "@/lib/game/luckyWheel";
+import { refreshLuckyWheel } from "@/lib/game/luckyAi";
+import {
+  createLuckyWheelPack,
+  eligibleLuckyActions,
+  getLuckyAction,
+  pickLuckyAction,
+  type LuckyAction,
+} from "@/lib/game/luckyWheel";
 import { loadPositionDeckState, savePositionDeckState, type PositionDeckState } from "@/lib/game/positionDeck";
 import {
   createPositionNight,
@@ -63,10 +71,13 @@ function LuckyRoute() {
   const [rewardNight, setRewardNight] = useState<PositionNightState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [wheelActions, setWheelActions] = useState<LuckyAction[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshSource, setRefreshSource] = useState<"ai" | "local" | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lockRef = useRef(false);
 
-  const actions = useMemo(() => session
+  const actionLibrary = useMemo(() => session
     ? eligibleLuckyActions(session.game_level ?? "romantic", session.mutual_preference_ids)
     : [], [session]);
   const reduceMotion = !settings.animations || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -92,6 +103,12 @@ function LuckyRoute() {
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   useEffect(() => {
+    if (wheelActions.length === 0 && actionLibrary.length > 0) {
+      setWheelActions(createLuckyWheelPack(actionLibrary));
+    }
+  }, [actionLibrary, wheelActions.length]);
+
+  useEffect(() => {
     if (!duel || duel.status !== "choosing_cards" || !deck || rewardNight) return;
     const chooser = luckyWinner(duel) ?? duel.startingPlayer ?? "player1";
     const dealt = dealPositionNightCandidates(deck, createPositionNight(3, chooser, "fan"));
@@ -108,24 +125,42 @@ function LuckyRoute() {
 
   const stopSpin = useCallback(() => {
     if (!duel || duel.status !== "spinning" || lockRef.current) return;
-    const action = pickLuckyAction(actions);
+    const action = pickLuckyAction(wheelActions);
     if (!action) return;
     lockRef.current = true;
-    setRotation((current) => computeActionRotation(action.id, actions, current));
+    setRotation((current) => computeActionRotation(action.id, wheelActions, current));
     setDuel(stopLuckySpin(duel, action.id));
     const duration = reduceMotion ? 550 : 2300;
     timerRef.current = setTimeout(() => {
       setDuel((current) => current ? settleLuckySpin(current) : current);
       lockRef.current = false;
     }, duration);
-  }, [duel, actions, reduceMotion]);
+  }, [duel, wheelActions, reduceMotion]);
+
+  const refreshActions = useCallback(async () => {
+    if (refreshing || duel?.status !== "ready") return;
+    setRefreshing(true);
+    try {
+      const result = await refreshLuckyWheel({
+        data: { previousIds: wheelActions.map((action) => action.id) },
+      });
+      const next = result.actionIds
+        .map((id) => getLuckyAction(id))
+        .filter((action): action is LuckyAction => Boolean(action));
+      setWheelActions(next.length === 8 ? next : createLuckyWheelPack(actionLibrary, wheelActions.map((action) => action.id)));
+      setRefreshSource(result.source);
+      setRotation(0);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refreshing, duel?.status, wheelActions, actionLibrary]);
 
   const resolveTurn = useCallback((skipped: boolean) => {
     if (!duel || duel.status !== "result" || !duel.actionId) return;
-    const action = getLuckyAction(duel.actionId);
+    const action = getLuckyAction(duel.actionId, wheelActions);
     if (!action) return;
     setDuel(finishLuckyTurn(duel, action.points, skipped));
-  }, [duel]);
+  }, [duel, wheelActions]);
 
   const pickPosition = useCallback((index: number) => {
     if (!deck || !rewardNight || rewardNight.status !== "choosing" || lockRef.current) return;
@@ -159,9 +194,9 @@ function LuckyRoute() {
   }, [duel, rewardNight, source, session, navigate, returnTo]);
 
   if (!storeHydrated || !hydrated || !duel) return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">جاري التحميل…</p></Screen>;
-  if (!session || !players) return <Screen><EmptyState emoji="CircleDashed" title="ابدأ ليلة الأول" body="عجلة الحظ محتاجة جلسة مشتركة وإعدادات متفق عليها." /></Screen>;
+  if (!session || !players) return <Screen><EmptyState emoji="CircleDashed" title="ابدأ ليلة الأول" body="عجلة الحظ محتاجة جلسة مشتركة علشان تحفظ الأدوار والنقاط." /></Screen>;
 
-  const currentAction = duel.actionId ? getLuckyAction(duel.actionId) : null;
+  const currentAction = duel.actionId ? getLuckyAction(duel.actionId, wheelActions) : null;
   const winner = luckyWinner(duel);
   const chooserName = winner ? players[winner].name : "أنتما الاثنين";
   const wheelPhase = duel.status === "ready" ? "ready" : duel.status === "spinning" ? "spinning" : duel.status === "stopping" ? "stopping" : "locked";
@@ -171,13 +206,13 @@ function LuckyRoute() {
       <Screen>
         <GameHeader title="مبارزة عجلة الحظ" exitLabel="خروج" onExit={() => setConfirmExit(true)} />
         <div className="space-y-5">
-          {actions.length < 2 ? (
-            <EmptyState emoji="ShieldCheck" title="فعّلوا اختيارات مشتركة الأول" body="العجلة لا تعرض إلا مقدمات وافق عليها الطرفان وتناسب مستوى الليلة." action={<AhButton onClick={() => navigate({ to: "/night/setup" })}>راجعوا الاختيارات</AhButton>} />
+          {actionLibrary.length < 2 ? (
+            <EmptyState emoji="ShieldCheck" title="بنجهّز اختيارات العجلة" body="مكتبة الاختيارات غير متاحة مؤقتًا. ارجعوا للألعاب وحاولوا مرة ثانية." action={<AhButton onClick={() => navigate({ to: "/night" })}>الرجوع للألعاب</AhButton>} />
           ) : duel.status === "intro" ? (
             <div className="animate-rise space-y-5 py-6">
               <ScreenHeader eyebrow="6 لفّات · 3 لكل طرف" title="مين يبدأ المبارزة؟" subtitle="كل لفة تمنح نقاط حظ. بعد النهاية، صاحب أعلى مجموع يختار 3 كروت وضعيات مقلوبة." />
               <LuckyPlayerSelector players={players} selected={duel.startingPlayer} onSelect={(slot) => setDuel(chooseLuckyStarter(duel, slot))} />
-              <Panel className="flex gap-3 text-sm leading-6 text-muted-foreground"><ShieldCheck className="mt-1 size-5 shrink-0 text-success" /><p>كل نتيجة اقتراح متفق عليه. التوقف أو التخطي متاحان في أي لحظة ومن غير أي عقوبة.</p></Panel>
+              <Panel className="flex gap-3 text-sm leading-6 text-muted-foreground"><ShieldCheck className="mt-1 size-5 shrink-0 text-success" /><p>كل نتيجة اقتراح فقط، والتنفيذ يحتاج موافقة لحظية. لو الطرف صاحب الدور اختار «غير موافق»، الطرف الآخر يحصل على نقاط إضافية.</p></Panel>
             </div>
           ) : duel.status === "choosing_cards" ? (
             <div className="animate-rise space-y-5 py-4 text-center">
@@ -195,10 +230,26 @@ function LuckyRoute() {
               <div className="flex items-center justify-between text-xs font-bold text-muted-foreground"><span>اللفة {Math.min(duel.spinIndex + 1, duel.totalSpins)} من {duel.totalSpins}</span><span>دور {duel.turn ? players[duel.turn].name : "—"}</span></div>
               {duel.status === "result" && currentAction && duel.turn ? (
                 <LuckyActionPanel action={currentAction} playerName={players[duel.turn].name}>
-                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> تم — اللفة التالية</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> تخطي من غير عقوبة</AhButton></div>
+                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> موافق — اللفة التالية</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> غير موافق — +{currentAction.points + LUCKY_DECLINE_BONUS} للطرف الآخر</AhButton></div>
                 </LuckyActionPanel>
               ) : (
-                <><LuckyWheel actions={actions} rotation={rotation} phase={wheelPhase} reduceMotion={reduceMotion} onSpin={startSpin} onStop={stopSpin} />{duel.status === "ready" ? <p className="text-center text-sm font-bold">اضغط على منتصف العجلة لتبدأ</p> : duel.status === "stopping" ? <p className="animate-pulse text-center text-sm font-bold">السهم بيحدد النتيجة…</p> : null}</>
+                <>
+                  <LuckyWheel actions={wheelActions} rotation={rotation} phase={wheelPhase} reduceMotion={reduceMotion} onSpin={startSpin} onStop={stopSpin} />
+                  {duel.status === "ready" ? (
+                    <div className="space-y-2 text-center">
+                      <p className="text-sm font-bold">اضغط على منتصف العجلة لتبدأ</p>
+                      <AhButton variant="outline" size="md" onClick={refreshActions} disabled={refreshing}>
+                        {refreshing ? <Sparkles className="size-4 animate-pulse" /> : <RefreshCw className="size-4" />}
+                        {refreshing ? "الذكاء بيجهّز اختيارات جديدة…" : "تجديد ذكي للاختيارات"}
+                      </AhButton>
+                      {refreshSource ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          {refreshSource === "ai" ? "تم تنسيق المجموعة بالذكاء الاصطناعي" : "تم التجديد من المكتبة الجاهزة"}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : duel.status === "stopping" ? <p className="animate-pulse text-center text-sm font-bold">السهم بيحدد النتيجة…</p> : null}
+                </>
               )}
             </div>
           )}
