@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { CircleDashed, Crown, Dice5, Gavel, Handshake, HeartHandshake, Images, Layers3, Link2, LockKeyhole, MoonStar, Radio, Sparkles, Target } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -121,30 +120,30 @@ function NightHub() {
     );
   }
 
-  const coreGames: { route: CoreRoute; title: string; body: string; Icon: typeof Dice5 }[] = [
+  const coreGames: { route: CoreRoute; title: string; body: string; illustration: string }[] = [
     {
       route: "/night/lucky",
       title: lang === "ar" ? "عجلة الحظ" : "Lucky Wheel",
       body: lang === "ar" ? "6 لفات جريئة، زر إيقاف حقيقي، والفائز يختار 3 كروت وضعيات." : "Six bold spins, a real stop button, and three position cards for the winner.",
-      Icon: CircleDashed,
+      illustration: "/assets/illustrations/lucky-wheel.webp",
     },
     {
       route: "/night/board",
       title: lang === "ar" ? "لعبة السهرة" : "Couple Board",
-      body: lang === "ar" ? "نرد وقطعتين لكل واحد ومفاجآت على الطريق." : "Race across the board together.",
-      Icon: Dice5,
+      body: lang === "ar" ? "لودو كلاسيكية بأربع قطع لكل واحد ومفاجآت على الطريق." : "Classic four-piece Ludo with surprises along the way.",
+      illustration: "/assets/illustrations/ludo-couple.webp",
     },
     {
       route: "/night/know-me",
       title: lang === "ar" ? "اعرفني" : "Know Me",
       body: lang === "ar" ? "شوفوا مين فعلًا عارف اختيارات الطرف التاني." : "Guess your partner’s answer.",
-      Icon: HeartHandshake,
+      illustration: "/assets/illustrations/know-me.webp",
     },
     {
       route: "/night/dare",
       title: lang === "ar" ? "تحديات" : "Dares",
       body: lang === "ar" ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة." : "Consent-first challenges.",
-      Icon: Target,
+      illustration: "/assets/illustrations/dare.webp",
     },
   ];
 
@@ -152,7 +151,7 @@ function NightHub() {
     gameId: LocalSharedGameId;
     title: string;
     body: string;
-    Icon: typeof Dice5;
+    illustration: string;
   }[] = [
     {
       gameId: "secret_sequence",
@@ -160,7 +159,7 @@ function NightHub() {
       body: lang === "ar"
         ? "كل واحد يبني خطة من 3 مراحل سرًا؛ لا يدخل التسلسل المشترك إلا الاختيار المتطابق."
         : "Build private three-stage plans; only matched votes join the shared sequence.",
-      Icon: LockKeyhole,
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "midnight_draft",
@@ -168,7 +167,7 @@ function NightHub() {
       body: lang === "ar"
         ? "3 جولات: اختار بطاقة في السر ومرّر الباقي لشريكك، والتخطي من غير عقوبة."
         : "Three private-pick rounds; pass the remaining pack with penalty-free skips.",
-      Icon: MoonStar,
+      illustration: "/assets/illustrations/card-deck.webp",
     },
     {
       gameId: "intimacy_sync",
@@ -176,7 +175,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
         : "Five timed private-choice rounds; matches raise the for-fun sync score.",
-      Icon: Radio,
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "secret_auction",
@@ -184,7 +183,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
         : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
-      Icon: Gavel,
+      illustration: "/assets/illustrations/card-deck.webp",
     },
     {
       gameId: "the_deal",
@@ -192,7 +191,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
         : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
-      Icon: Handshake,
+      illustration: "/assets/illustrations/card-deck.webp",
     },
     {
       gameId: "chain_reaction",
@@ -200,7 +199,7 @@ function NightHub() {
       body: lang === "ar"
         ? "ابنوا سلسلة مشتركة وارفعوا المعامل، ثم اختاروا سرًا Cash Out أو Continue."
         : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
-      Icon: Link2,
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "midnight_memory",
@@ -208,7 +207,7 @@ function NightHub() {
       body: lang === "ar"
         ? "شبكة 4×4: طابقوا البطاقات واجمعوا النقاط والقوى وبطاقات الوضعيات النهائية."
         : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
-      Icon: Images,
+      illustration: "/assets/illustrations/card-deck.webp",
     },
     {
       gameId: "double_or_nothing",
@@ -216,7 +215,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 مواجهات بنرد وModifier سري وRisk أو Safe وFire Tokens لإعادة الرمية."
         : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
-      Icon: Dice5,
+      illustration: "/assets/illustrations/ludo-couple.webp",
     },
     {
       gameId: "crossroads",
@@ -224,7 +223,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 مفترقات باختيارات سرية؛ التطابق يصنع الطريق والاختلاف يعبر جسرًا آمنًا بلا خسارة."
         : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
-      Icon: Link2,
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "the_vault",
@@ -232,7 +231,7 @@ function NightHub() {
       body: lang === "ar"
         ? "افتحوا ثلاثة أقفال تعاونية: شفرة مشتركة، نرد، ثم مفتاح سري متطابق."
         : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
-      Icon: LockKeyhole,
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "midnight_heist",
@@ -240,7 +239,7 @@ function NightHub() {
       body: lang === "ar"
         ? "أربع مراحل ألغاز غير متماثلة؛ مرشد يرى الدليل ومنفّذ يتصرف، ثم تتبدل الأدوار."
         : "Four asymmetric puzzle stages where a Guide sees the clue, an Operative acts, and roles alternate.",
-      Icon: Target,
+      illustration: "/assets/illustrations/dare.webp",
     },
   ];
 
@@ -284,9 +283,12 @@ function NightHub() {
               onClick={() => navigate({ to: "/night/play" })}
               className="press active:press-active flex w-full items-center gap-4 rounded-2xl bg-primary p-5 pe-16 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
-                <Sparkles className="size-7" strokeWidth={2} aria-hidden />
-              </span>
+              <img
+                src="/assets/illustrations/night-hub.webp"
+                alt=""
+                className="h-24 w-28 shrink-0 object-contain drop-shadow-xl"
+                aria-hidden
+              />
               <span className="min-w-0 flex-1">
                 <span className="block text-h3 text-primary-foreground">
                   {lang === "ar" ? "سيبوا ليلتنا تختار" : "Let the night choose"}
@@ -302,27 +304,27 @@ function NightHub() {
           <section>
             <SectionTitle>{lang === "ar" ? "اختاروا لعبة" : t("game_modes")}</SectionTitle>
             <div className="grid gap-3">
-              {coreGames.map(({ route, title, body, Icon }) => (
-                <Panel key={route} className="animate-rise flex items-start gap-3 p-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="size-6" strokeWidth={2} aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
+              {coreGames.map(({ route, title, body, illustration }) => (
+                <Panel key={route} className="animate-rise relative overflow-hidden p-0">
+                  <div className="h-44 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
+                    <img src={illustration} alt="" className="size-full object-contain" aria-hidden />
+                  </div>
+                  <div className="p-4 pe-14">
                     <p className="text-h3">{title}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
                     <AhButton className="mt-3" size="sm" onClick={() => openGame(navigate, route)}>
                       {lang === "ar" ? "العب" : t("board_play")}
                     </AhButton>
                   </div>
-                  <GameHelpHoldIcon gameId={HELP_BY_ROUTE[route]} lang={lang} compact />
+                  <GameHelpHoldIcon gameId={HELP_BY_ROUTE[route]} lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
                 </Panel>
               ))}
 
-              <Panel className="animate-rise flex items-start gap-3 p-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary/12 text-secondary-foreground">
-                  <Images className="size-6" strokeWidth={2} aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
+              <Panel className="animate-rise relative overflow-hidden p-0">
+                <div className="h-44 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
+                  <img src="/assets/illustrations/card-deck.webp" alt="" className="size-full object-contain" aria-hidden />
+                </div>
+                <div className="p-4 pe-14">
                   <p className="text-h3">
                     {lang === "ar" ? "كوتشينة الوضعيات الجريئة" : "Bold position cards"}
                   </p>
@@ -339,7 +341,7 @@ function NightHub() {
                     {lang === "ar" ? "ابدأ اللعبة" : "Start game"}
                   </AhButton>
                 </div>
-                <GameHelpHoldIcon gameId="positions" lang={lang} compact />
+                <GameHelpHoldIcon gameId="positions" lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
               </Panel>
             </div>
           </section>
@@ -347,19 +349,19 @@ function NightHub() {
           <section>
             <SectionTitle>{lang === "ar" ? "ألعاب مشتركة على نفس الهاتف" : "Pass-the-phone games"}</SectionTitle>
             <div className="grid gap-3">
-              {sharedGames.map(({ gameId, title, body, Icon }) => (
-                <Panel key={gameId} className="animate-rise flex items-start gap-3 p-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-plum/10 text-plum">
-                    <Icon className="size-6" strokeWidth={2} aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
+              {sharedGames.map(({ gameId, title, body, illustration }) => (
+                <Panel key={gameId} className="animate-rise relative overflow-hidden p-0">
+                  <div className="h-40 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
+                    <img src={illustration} alt="" className="size-full object-contain" aria-hidden />
+                  </div>
+                  <div className="p-4 pe-14">
                     <p className="text-h3">{title}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
                     <AhButton className="mt-3" size="sm" onClick={() => setSharedGameMode(gameId)}>
                       {lang === "ar" ? "العب محليًا" : "Play locally"}
                     </AhButton>
                   </div>
-                  <GameHelpHoldIcon gameId={gameId} lang={lang} compact />
+                  <GameHelpHoldIcon gameId={gameId} lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
                 </Panel>
               ))}
             </div>

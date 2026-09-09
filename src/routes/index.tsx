@@ -8,7 +8,6 @@ import {
   HeartHandshake,
   LockKeyhole,
   LogIn,
-  Moon,
   Music2,
   ShieldCheck,
   Smartphone,
@@ -485,9 +484,12 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
             onClick={openNight}
             className="press flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-start text-primary-foreground shadow-elegant active:press-active"
           >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/16">
-              <Moon className="size-7" />
-            </span>
+            <img
+              src="/assets/illustrations/night-hub.webp"
+              alt=""
+              className="h-24 w-28 shrink-0 object-contain drop-shadow-xl"
+              aria-hidden
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-h2">
                 {hasSession
@@ -602,10 +604,10 @@ function DashboardTile({
     <button
       type="button"
       onClick={onClick}
-      className="surface-card press relative mt-7 min-h-40 overflow-visible rounded-3xl px-4 pb-4 pt-14 text-center active:press-active"
+      className="surface-card press relative min-h-56 overflow-hidden rounded-3xl px-4 pb-4 pt-36 text-center active:press-active"
     >
       <span
-        className={`absolute start-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-3xl border-4 border-background text-white shadow-elegant rtl:translate-x-1/2 ${tone === "blue" ? "bg-primary" : "bg-accent"}`}
+        className={`absolute inset-x-0 top-0 flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br ${tone === "blue" ? "from-[#061a3c] via-[#0b316a] to-[#24132d]" : "from-[#2c0b1d] via-[#611231] to-[#101b3d]"}`}
       >
         {icon}
       </span>
@@ -615,6 +617,22 @@ function DashboardTile({
   );
 }
 
+const FULL_ILLUSTRATION_BY_STICKER: Record<string, string> = {
+  "/assets/stickers/positions.svg": "/assets/illustrations/card-deck.webp",
+  "/assets/stickers/cards.svg": "/assets/illustrations/night-hub.webp",
+  "/assets/stickers/music-night.svg": "/assets/illustrations/music.webp",
+  "/assets/stickers/mask.svg": "/assets/illustrations/privacy.webp",
+};
+
 function StickerIcon({ src }: { src: string }) {
-  return <img src={src} alt="" className="size-24 object-contain drop-shadow-md" aria-hidden />;
+  return (
+    <img
+      src={FULL_ILLUSTRATION_BY_STICKER[src] ?? src}
+      alt=""
+      className="size-full object-contain"
+      loading="lazy"
+      decoding="async"
+      aria-hidden
+    />
+  );
 }
