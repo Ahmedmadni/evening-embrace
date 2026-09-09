@@ -45,6 +45,10 @@ function Index() {
   const { loading, user, remoteAvailable } = useAuth();
   const { lang } = useI18n();
 
+  useEffect(() => {
+    if (hydrated && persistenceMode === "undecided") startEphemeralLocalPlay();
+  }, [hydrated, persistenceMode, startEphemeralLocalPlay]);
+
   if (!hydrated) {
     return (
       <Screen className="flex items-center justify-center">
