@@ -36,7 +36,7 @@ export const refreshLuckyWheel = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const fallback = createLuckyWheelPack(LUCKY_ACTIONS, data.previousIds).map((action) => action.id);
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env["OPENAI_API_KEY"];
     if (!apiKey) return { actionIds: fallback, source: "local" as const };
 
     try {
@@ -53,7 +53,7 @@ export const refreshLuckyWheel = createServerFn({ method: "POST" })
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: process.env.OPENAI_LUCKY_MODEL ?? "gpt-6-astra",
+          model: process.env["OPENAI_LUCKY_MODEL"] ?? "gpt-6-astra",
           instructions: "Select a varied, playful wheel pack for a consenting married adult couple. Select IDs only from the supplied reviewed library. Avoid the previous IDs when possible. Return JSON matching the schema.",
           input: JSON.stringify({ candidates, previousIds: data.previousIds }),
           text: {
