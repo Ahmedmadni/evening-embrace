@@ -189,8 +189,9 @@ export function LuckyScoreboard({ players, scores, turn }: {
   );
 }
 
-export function LuckyActionPanel({ action, playerName, children }: {
+export function LuckyActionPanel({ action, categoryLabel, playerName, children }: {
   action: LuckyAction;
+  categoryLabel?: string | undefined;
   playerName: string;
   children?: ReactNode;
 }) {
@@ -200,7 +201,7 @@ export function LuckyActionPanel({ action, playerName, children }: {
         <AppIcon name={action.icon} className="size-7" />
       </div>
       <div>
-        <p className="text-xs font-bold text-muted-foreground">وقفت عند سهم الاختيار · دور {playerName}</p>
+        <p className="text-xs font-bold text-muted-foreground">وقفت عند سهم الاختيار{categoryLabel ? `: ${categoryLabel}` : ""} · دور {playerName}</p>
         <h2 className="mt-2 text-2xl font-black">{action.label.replace("\n", " ")}</h2>
         <p className="mt-2 leading-7 text-muted-foreground">{action.detail}</p>
       </div>

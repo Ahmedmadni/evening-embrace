@@ -14,6 +14,7 @@ import {
 import { reportDirectorRoundResult } from "@/lib/game/directorReturn";
 import {
   beginLuckySpin,
+  changeLuckyResult,
   chooseLuckyStarter,
   completeLuckyDuel,
   createLuckyDuel,
@@ -28,11 +29,14 @@ import {
 } from "@/lib/game/luckyDuel";
 import { refreshLuckyWheel } from "@/lib/game/luckyAi";
 import {
-  createLuckyWheelPack,
+  detailedActionsForCategory,
   eligibleLuckyActions,
   getLuckyAction,
+  LUCKY_CATEGORIES,
+  pickDetailedLuckyAction,
   pickLuckyAction,
   type LuckyAction,
+  type LuckyCategory,
 } from "@/lib/game/luckyWheel";
 import { loadPositionDeckState, savePositionDeckState, type PositionDeckState } from "@/lib/game/positionDeck";
 import {
@@ -71,7 +75,7 @@ function LuckyRoute() {
   const [rewardNight, setRewardNight] = useState<PositionNightState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
-  const [wheelActions, setWheelActions] = useState<LuckyAction[]>([]);
+  const [detailPool, setDetailPool] = useState<LuckyAction[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshSource, setRefreshSource] = useState<"ai" | "local" | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -88,7 +92,7 @@ function LuckyRoute() {
     let next = saved && saved.source === source && saved.status !== "completed"
       ? saved
       : createLuckyDuel(source, returnTo);
-    if (next.status === "spinning") next = { ...next, status: "ready", actionId: null };
+    if (next.status === "spinning") next = { ...next, status: "ready", actionId: null, categoryId: null };
     if (next.status === "stopping") next = settleLuckySpin(next);
     if (next.status === "intro" && presetPlayer) next = chooseLuckyStarter(next, presetPlayer);
     setDuel(next);
@@ -102,11 +106,7 @@ function LuckyRoute() {
   useEffect(() => { if (hydrated && rewardNight) savePositionNightState(rewardNight); }, [hydrated, rewardNight]);
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  useEffect(() => {
-    if (wheelActions.length === 0 && actionLibrary.length > 0) {
-      setWheelActions(createLuckyWheelPack(actionLibrary));
-    }
-  }, [actionLibrary, wheelActions.length]);
+  useEffect(() => { if (detailPool.length === 0 && actionLibrary.length > 0) setDetailPool(actionLibrary); }, [actionLibrary, detailPool.length]);
 
   useEffect(() => {
     if (!duel || duel.status !== "choosing_cards" || !deck || rewardNight) return;
@@ -125,42 +125,54 @@ function LuckyRoute() {
 
   const stopSpin = useCallback(() => {
     if (!duel || duel.status !== "spinning" || lockRef.current) return;
-    const action = pickLuckyAction(wheelActions);
+    const category = pickLuckyAction(LUCKY_CATEGORIES) as LuckyCategory | null;
+    if (!category) return;
+    const preferred = detailPool.length ? detailPool : actionLibrary;
+    const action = pickDetailedLuckyAction(category.id, preferred)
+      ?? pickDetailedLuckyAction(category.id, actionLibrary);
     if (!action) return;
     lockRef.current = true;
-    setRotation((current) => computeActionRotation(action.id, wheelActions, current));
-    setDuel(stopLuckySpin(duel, action.id));
+    setRotation((current) => computeActionRotation(category.id, LUCKY_CATEGORIES, current));
+    setDuel(stopLuckySpin(duel, action.id, category.id));
     const duration = reduceMotion ? 550 : 2300;
     timerRef.current = setTimeout(() => {
       setDuel((current) => current ? settleLuckySpin(current) : current);
       lockRef.current = false;
     }, duration);
-  }, [duel, wheelActions, reduceMotion]);
+  }, [duel, detailPool, actionLibrary, reduceMotion]);
 
   const refreshActions = useCallback(async () => {
     if (refreshing || duel?.status !== "ready") return;
     setRefreshing(true);
     try {
       const result = await refreshLuckyWheel({
-        data: { previousIds: wheelActions.map((action) => action.id) },
+        data: { previousIds: detailPool.map((action) => action.id) },
       });
       const next = result.actionIds
         .map((id) => getLuckyAction(id))
         .filter((action): action is LuckyAction => Boolean(action));
-      setWheelActions(next.length === 8 ? next : createLuckyWheelPack(actionLibrary, wheelActions.map((action) => action.id)));
+      setDetailPool(next.length ? next : actionLibrary);
       setRefreshSource(result.source);
       setRotation(0);
     } finally {
       setRefreshing(false);
     }
-  }, [refreshing, duel?.status, wheelActions, actionLibrary]);
+  }, [refreshing, duel?.status, detailPool, actionLibrary]);
 
   const resolveTurn = useCallback((skipped: boolean) => {
     if (!duel || duel.status !== "result" || !duel.actionId) return;
-    const action = getLuckyAction(duel.actionId, wheelActions);
+    const action = getLuckyAction(duel.actionId);
     if (!action) return;
     setDuel(finishLuckyTurn(duel, action.points, skipped));
-  }, [duel, wheelActions]);
+  }, [duel]);
+
+  const changeResult = useCallback(() => {
+    if (!duel || duel.status !== "result" || !duel.categoryId || !duel.actionId) return;
+    const alternatives = detailedActionsForCategory(duel.categoryId, actionLibrary)
+      .filter((action) => action.id !== duel.actionId);
+    const next = pickLuckyAction(alternatives);
+    if (next) setDuel(changeLuckyResult(duel, next.id));
+  }, [duel, actionLibrary]);
 
   const pickPosition = useCallback((index: number) => {
     if (!deck || !rewardNight || rewardNight.status !== "choosing" || lockRef.current) return;
@@ -196,7 +208,8 @@ function LuckyRoute() {
   if (!storeHydrated || !hydrated || !duel) return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">جاري التحميل…</p></Screen>;
   if (!session || !players) return <Screen><EmptyState emoji="CircleDashed" title="ابدأ ليلة الأول" body="عجلة الحظ محتاجة جلسة مشتركة علشان تحفظ الأدوار والنقاط." /></Screen>;
 
-  const currentAction = duel.actionId ? getLuckyAction(duel.actionId, wheelActions) : null;
+  const currentAction = duel.actionId ? getLuckyAction(duel.actionId) : null;
+  const currentCategory = LUCKY_CATEGORIES.find((category) => category.id === duel.categoryId);
   const winner = luckyWinner(duel);
   const chooserName = winner ? players[winner].name : "أنتما الاثنين";
   const wheelPhase = duel.status === "ready" ? "ready" : duel.status === "spinning" ? "spinning" : duel.status === "stopping" ? "stopping" : "locked";
@@ -229,18 +242,18 @@ function LuckyRoute() {
               <LuckyScoreboard players={players} scores={duel.scores} turn={duel.turn} />
               <div className="flex items-center justify-between text-xs font-bold text-muted-foreground"><span>اللفة {Math.min(duel.spinIndex + 1, duel.totalSpins)} من {duel.totalSpins}</span><span>دور {duel.turn ? players[duel.turn].name : "—"}</span></div>
               {duel.status === "result" && currentAction && duel.turn ? (
-                <LuckyActionPanel action={currentAction} playerName={players[duel.turn].name}>
-                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> موافق — اللفة التالية</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> غير موافق — +{currentAction.points + LUCKY_DECLINE_BONUS} للطرف الآخر</AhButton></div>
+                <LuckyActionPanel action={currentAction} categoryLabel={currentCategory?.label.replace("\n", " ")} playerName={players[duel.turn].name}>
+                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> موافق — اللفة التالية</AhButton><AhButton variant="outline" block onClick={changeResult}><RefreshCw className="size-4" /> غيّر الحكم</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> غير موافق — +{currentAction.points + LUCKY_DECLINE_BONUS} للطرف الآخر</AhButton></div>
                 </LuckyActionPanel>
               ) : (
                 <>
-                  <LuckyWheel actions={wheelActions} rotation={rotation} phase={wheelPhase} reduceMotion={reduceMotion} onSpin={startSpin} onStop={stopSpin} />
+                  <LuckyWheel actions={LUCKY_CATEGORIES} rotation={rotation} phase={wheelPhase} reduceMotion={reduceMotion} onSpin={startSpin} onStop={stopSpin} />
                   {duel.status === "ready" ? (
                     <div className="space-y-2 text-center">
                       <p className="text-sm font-bold">اضغط على منتصف العجلة لتبدأ</p>
                       <AhButton variant="outline" size="md" onClick={refreshActions} disabled={refreshing}>
                         {refreshing ? <Sparkles className="size-4 animate-pulse" /> : <RefreshCw className="size-4" />}
-                        {refreshing ? "الذكاء بيجهّز اختيارات جديدة…" : "تجديد ذكي للاختيارات"}
+                        {refreshing ? "الذكاء بيجهّز نتائج جديدة…" : "تجديد النتائج التفصيلية بالذكاء الاصطناعي"}
                       </AhButton>
                       {refreshSource ? (
                         <p className="text-[11px] text-muted-foreground">
