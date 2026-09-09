@@ -65,6 +65,7 @@ jobs:
           node scripts/qa-arabic-vector-icons.mjs
           node scripts/qa-couple-home-gallery-rewards.mjs
           node scripts/qa-game-hub-brand-music-nav.mjs
+          node scripts/qa-final-release.mjs
 
       - name: Build
         run: npm run build
