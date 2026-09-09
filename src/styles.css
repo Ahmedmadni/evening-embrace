@@ -7,7 +7,7 @@
 /*
  * AFTER HOURS — calm, mobile-first design system.
  * Arabic-first, icon-led, and intentionally simple.
- * Identity uses clean white surfaces, confident blue, equal-strength pink,
+ * Identity uses clean white surfaces, royal cobalt blue and deep burgundy,
  * clear spacing and bold vector icons — no orange and no gradients.
  * All colors are oklch semantic tokens. Never hardcode colors in components.
  */
@@ -69,7 +69,7 @@
 :root {
   --radius: 1rem;
 
-  /* ---- Clean Light Theme (default): blue + pink + white ---- */
+  /* ---- Clean Light Theme (default): royal blue + burgundy + white ---- */
   --background: oklch(0.985 0.006 255);
   --foreground: oklch(0.22 0.04 258);
 
@@ -88,16 +88,16 @@
   --primary-foreground: oklch(1 0 0);
   --primary-glow: oklch(0.66 0.16 250);
 
-  /* Legacy coral token names remain for compatibility; visually they are pink. */
-  --coral: oklch(0.68 0.19 350);
-  --coral-strong: oklch(0.57 0.21 350);
+  /* Legacy coral token names remain for compatibility; visually they are burgundy. */
+  --coral: oklch(0.46 0.19 18);
+  --coral-strong: oklch(0.39 0.17 18);
   --accent: var(--coral);
   --accent-foreground: oklch(1 0 0);
 
-  --berry: oklch(0.68 0.19 350);
-  --berry-strong: oklch(0.56 0.2 350);
-  --secondary: oklch(0.95 0.035 350);
-  --secondary-foreground: oklch(0.34 0.12 350);
+  --berry: oklch(0.46 0.19 18);
+  --berry-strong: oklch(0.37 0.16 18);
+  --secondary: oklch(0.95 0.025 18);
+  --secondary-foreground: oklch(0.34 0.12 18);
 
   --ivory: oklch(1 0 0);
   --cream: oklch(0.965 0.014 255);
@@ -126,7 +126,7 @@
   --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- Dark theme: deep navy with the same blue/pink identity ---- */
+/* ---- Dark theme: deep navy with the same blue/burgundy identity ---- */
 :root[data-theme="dark"],
 .dark {
   color-scheme: dark;
@@ -148,13 +148,13 @@
   --primary-foreground: oklch(0.15 0.04 258);
   --primary-glow: oklch(0.78 0.13 245);
 
-  --coral: oklch(0.74 0.17 350);
-  --coral-strong: oklch(0.66 0.19 350);
+  --coral: oklch(0.62 0.18 18);
+  --coral-strong: oklch(0.56 0.19 18);
   --accent: var(--coral);
   --accent-foreground: oklch(0.17 0.04 258);
 
-  --berry: oklch(0.74 0.17 350);
-  --berry-strong: oklch(0.64 0.18 350);
+  --berry: oklch(0.62 0.18 18);
+  --berry-strong: oklch(0.54 0.17 18);
   --secondary: oklch(0.3 0.075 350);
   --secondary-foreground: oklch(0.98 0.008 255);
 

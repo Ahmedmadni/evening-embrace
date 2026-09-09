@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgeCheck,
   Copy,
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { state, hydrated, persistenceMode } = useStore();
+  const { state, hydrated, persistenceMode, startEphemeralLocalPlay } = useStore();
   const { loading, user, remoteAvailable } = useAuth();
   const { lang } = useI18n();
 
@@ -55,7 +55,7 @@ function Index() {
     );
   }
 
-  if (persistenceMode === "undecided") return <EntryLanding />;
+  if (persistenceMode === "undecided") return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">{lang === "ar" ? "جاري فتح اللعب المحلي…" : "Opening local play…"}</p></Screen>;
   if (persistenceMode === "ephemeral") return <HomeDashboard ephemeral />;
 
   if (loading) {
@@ -79,7 +79,7 @@ function Emblem({ compact = false }: { compact?: boolean }) {
       className={`flex items-center justify-center bg-primary text-primary-foreground shadow-elegant ${compact ? "size-12 rounded-2xl" : "mx-auto size-20 rounded-3xl"}`}
       aria-hidden
     >
-      <img src="/assets/brand/after-hours-mark.svg" alt="" className={compact ? "size-10" : "size-16"} />
+      <img src="/assets/brand/after-hours-couple-sticker-v2.webp" alt="" className={`${compact ? "size-12" : "size-20"} object-contain`} />
     </div>
   );
 }

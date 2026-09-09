@@ -4,7 +4,6 @@ import { Check, Copy, LogOut, Moon, Pencil, Sun, UsersRound } from "lucide-react
 import {
   AhButton,
   ConfirmDialog,
-  EmptyState,
   Panel,
   Screen,
   ScreenHeader,
@@ -38,9 +37,10 @@ function ProfilePage() {
   const { t, lang } = useI18n();
   const { state, updateSettings, resetAll } = useStore();
   const navigate = useNavigate();
-  const { loading, user, profile, signOut } = useAuth();
+  const { loading, user, profile, signOut, signInWithGoogle } = useAuth();
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   const { players, settings } = state;
 
@@ -62,25 +62,43 @@ function ProfilePage() {
 
   if (!user) {
     return (
-      <Screen>
-        <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الملف الشخصي" : "Profile"} />
-        <div className="pt-12">
-          <EmptyState
-            emoji="LockKeyhole"
-            title={lang === "ar" ? "سجّل دخولك الأول" : "Sign in first"}
-            body={
-              lang === "ar"
-                ? "الحساب والـ ID والأصدقاء مرتبطين بتسجيل الدخول."
-                : "Your account, personal ID and friends require sign-in."
-            }
-            action={
-              <Link to="/" className="text-sm font-semibold text-primary">
-                {lang === "ar" ? "العودة لتسجيل الدخول" : "Back to sign in"}
-              </Link>
-            }
-          />
-        </div>
-      </Screen>
+      <>
+        <Screen>
+          <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الملف والإعدادات" : "Profile & settings"} />
+          <div className="space-y-4 pt-8">
+            <Panel className="space-y-4">\n              <p className="text-h3">{lang === "ar" ? "اللعب المحلي شغّال" : "Local play is active"}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {lang === "ar"
+                  ? "إعداد الزوجين والأحكام المحلية متاح من غير حساب. تسجيل الدخول اختياري للمزامنة والأصدقاء فقط."
+                  : "Couple setup and local rules work without an account. Sign-in is optional for sync and friends."}
+              </p>
+              {players ? (
+                <div className="flex items-center justify-between rounded-2xl bg-muted p-3">
+                  <PlayerBadge player={players.player1} size="sm" />
+                  <PlayerBadge player={players.player2} size="sm" />
+                </div>
+              ) : null}
+              <AhButton block onClick={() => navigate({ to: "/setup" })}>
+                <Pencil className="size-4" />
+                {lang === "ar" ? "إعداد الزوجين" : "Couple setup"}
+              </AhButton>
+            </Panel>
+            <Panel className="space-y-3">
+              <p className="font-bold">{lang === "ar" ? "الحساب والمزامنة" : "Account & sync"}</p>
+              <AhButton block variant="outline" disabled={signingIn} onClick={async () => {
+                setSigningIn(true);
+                await signInWithGoogle();
+                setSigningIn(false);
+              }}>
+                {signingIn
+                  ? lang === "ar" ? "جاري فتح تسجيل الدخول…" : "Opening sign-in…"
+                  : lang === "ar" ? "تسجيل الدخول اختياريًا" : "Optional sign-in"}
+              </AhButton>
+            </Panel>
+          </div>
+        </Screen>
+        <BottomNavigation />
+      </>
     );
   }
 
