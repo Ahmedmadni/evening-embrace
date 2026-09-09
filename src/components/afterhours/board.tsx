@@ -208,7 +208,7 @@ function LudoYard({
   slot: PlayerSlot;
   active: boolean;
   selectable: PieceId[];
-  onPick?: (id: PieceId) => void;
+  onPick: ((id: PieceId) => void) | undefined;
 }) {
   const husband = slot === "player1";
   const tone = husband ? "bg-[#1769d2]" : "bg-[#a80d37]";
