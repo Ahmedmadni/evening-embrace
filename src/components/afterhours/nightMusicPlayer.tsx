@@ -1,4 +1,4 @@
-import { ExternalLink, Headphones, Link2, Pause, Play, Square, Upload, X } from "lucide-react";
+import { ExternalLink, Headphones, Link2, Music2, Pause, Play, Square, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
@@ -6,6 +6,33 @@ import { useI18n } from "@/lib/i18n";
 export const OPEN_NIGHT_MUSIC_EVENT = "after-hours:open-music";
 
 type ExternalTrack = { kind: "embed" | "audio"; src: string; provider: string };
+
+const NIGHT_MUSIC_PRESETS = [
+  {
+    id: "soft-jazz",
+    titleAr: "جاز هادئ",
+    titleEn: "Soft jazz",
+    detailAr: "إيقاع دافئ لبداية هادئة",
+    detailEn: "A warm, gentle opening",
+    url: "https://www.youtube.com/watch?v=aU7D7WsPF7U",
+  },
+  {
+    id: "bossa-lofi",
+    titleAr: "بوسا ولوفاي",
+    titleEn: "Bossa & lofi",
+    detailAr: "مزاج ناعم وخفيف",
+    detailEn: "A light, smooth mood",
+    url: "https://www.youtube.com/watch?v=56llPN9tS88",
+  },
+  {
+    id: "late-night",
+    titleAr: "جاز آخر الليل",
+    titleEn: "Late-night jazz",
+    detailAr: "أجواء أعمق وأكثر هدوءًا",
+    detailEn: "A deeper late-night atmosphere",
+    url: "https://www.youtube.com/watch?v=neV3EPgvZ3g",
+  },
+] as const;
 
 function parseExternalTrack(value: string): ExternalTrack | null {
   try {
@@ -89,13 +116,13 @@ export function NightMusicPlayer() {
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   };
 
-  const playExternal = () => {
-    const parsed = parseExternalTrack(externalUrl);
+  const activateExternalTrack = (value: string) => {
+    const parsed = parseExternalTrack(value);
     if (!parsed) {
       setExternalError(
         lang === "ar"
-          ? "الصق رابط أغنية أو Playlist صالحًا من YouTube أو Spotify أو SoundCloud."
-          : "Paste a valid YouTube, Spotify, SoundCloud, or direct-audio link.",
+          ? "تعذر تشغيل هذا المصدر. جرّب رابطًا آخر من YouTube أو Spotify أو SoundCloud."
+          : "This source could not be played. Try another YouTube, Spotify, SoundCloud, or direct-audio link.",
       );
       return;
     }
@@ -104,6 +131,7 @@ export function NightMusicPlayer() {
     setPlaying(false);
     setTrackName(null);
     setExternalError(null);
+    setExternalUrl(value);
     setExternalTrack(parsed);
     if (parsed.kind === "audio" && audio) {
       audio.src = parsed.src;
@@ -111,6 +139,9 @@ export function NightMusicPlayer() {
       void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     }
   };
+
+  const playExternal = () => activateExternalTrack(externalUrl);
+  const playPreset = (url: string) => activateExternalTrack(url);
 
   const togglePlayback = () => {
     const audio = audioRef.current;
@@ -187,6 +218,34 @@ export function NightMusicPlayer() {
                 <X className="size-5" />
               </button>
             </header>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Music2 className="size-4 text-primary" />
+                <h3 className="text-sm font-bold">{lang === "ar" ? "قوائم مختارة داخل التطبيق" : "Curated in-app playlists"}</h3>
+              </div>
+              <div className="grid gap-2">
+                {NIGHT_MUSIC_PRESETS.map((preset) => {
+                  const selected = externalUrl === preset.url && Boolean(externalTrack);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => playPreset(preset.url)}
+                      className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-start transition-colors press ${selected ? "border-primary bg-primary/10" : "border-border bg-surface-strong"}`}
+                    >
+                      <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
+                        <Play className="size-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold">{lang === "ar" ? preset.titleAr : preset.titleEn}</span>
+                        <span className="block text-xs text-muted-foreground">{lang === "ar" ? preset.detailAr : preset.detailEn}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="space-y-3 rounded-2xl border border-border bg-surface-strong p-4">
               <label htmlFor="external-music-url" className="flex items-center gap-2 text-sm font-bold">

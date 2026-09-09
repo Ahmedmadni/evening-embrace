@@ -27,6 +27,9 @@ expect(music, "youtube-nocookie.com/embed", "music player must support official 
 expect(music, "open.spotify.com/embed", "music player must support Spotify embeds");
 expect(music, "w.soundcloud.com/player", "music player must support SoundCloud embeds");
 expect(music, "URL.createObjectURL(file)", "local audio must remain supported without upload");
+expect(music, "NIGHT_MUSIC_PRESETS", "music player must offer curated in-app presets");
+expect(music, "playPreset", "curated presets must start inside the player");
+expect(music, "قوائم مختارة داخل التطبيق", "curated preset section must be labelled in Arabic");
 if (music.includes("localStorage") || music.includes("sessionStorage")) {
   throw new Error("music source or listening history must not be persisted");
 }
