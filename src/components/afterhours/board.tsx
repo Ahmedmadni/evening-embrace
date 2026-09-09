@@ -156,7 +156,7 @@ function PlayerYard({
 
       <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
         <span>{waiting > 0 ? `${waiting} في البيت` : "الكل على الطريق"}</span>
-        <span>{finished}/2 وصلوا</span>
+        <span>{finished}/4 وصلوا</span>
       </div>
     </div>
   );
@@ -183,7 +183,7 @@ function LudoPawn({
   return (
     <span
       className={cn(
-        "relative grid size-[clamp(1.35rem,7vw,2rem)] place-items-center rounded-full border-[3px] border-white/90 text-[9px] font-black text-white",
+        "relative grid size-[clamp(1.35rem,7vw,2rem)] place-items-center rounded-full border-[3px] border-white/90 text-[9px] font-black text-white transition-all duration-500 ease-out",
         "shadow-[0_5px_8px_rgba(24,28,48,.3),inset_0_2px_2px_rgba(255,255,255,.48)]",
         "after:absolute after:-top-1 after:size-2 after:rounded-full after:bg-white/75",
         tone,
@@ -200,11 +200,15 @@ function LudoYard({
   pieces,
   slot,
   active,
+  selectable,
+  onPick,
 }: {
   player: Player;
   pieces: Piece[];
   slot: PlayerSlot;
   active: boolean;
+  selectable: PieceId[];
+  onPick: ((id: PieceId) => void) | undefined;
 }) {
   const husband = slot === "player1";
   const tone = husband ? "bg-[#1769d2]" : "bg-[#a80d37]";
@@ -226,7 +230,19 @@ function LudoYard({
             className="grid aspect-square w-full max-w-12 place-items-center rounded-full border-2 border-dashed border-current/20 bg-white/80"
           >
             {piece.position === HOME ? (
-              <LudoPawn label={piece.id.toUpperCase()} tone={tone} active={active} />
+              <button
+                type="button"
+                disabled={!selectable.includes(piece.id) || !onPick}
+                onClick={() => onPick?.(piece.id)}
+                aria-label={`اختيار قطعة ${piece.id.toUpperCase()} من بيت ${player.name}`}
+                className="grid place-items-center disabled:cursor-default"
+              >
+                <LudoPawn
+                  label={piece.id.toUpperCase()}
+                  tone={tone}
+                  active={active && selectable.includes(piece.id)}
+                />
+              </button>
             ) : (
               <span className="size-2 rounded-full bg-current opacity-15" />
             )}
@@ -283,10 +299,10 @@ export function BoardGrid({
           aria-label="رقعة لودو لشخصين"
         >
           <div className="col-start-2 col-span-4 row-start-2 row-span-4">
-            <LudoYard player={players.player1} pieces={pieces.player1} slot="player1" active={turn === "player1"} />
+            <LudoYard player={players.player1} pieces={pieces.player1} slot="player1" active={turn === "player1"} selectable={selectable} onPick={onPick} />
           </div>
           <div className="col-start-6 col-span-4 row-start-6 row-span-4">
-            <LudoYard player={players.player2} pieces={pieces.player2} slot="player2" active={turn === "player2"} />
+            <LudoYard player={players.player2} pieces={pieces.player2} slot="player2" active={turn === "player2"} selectable={selectable} onPick={onPick} />
           </div>
 
           <div className="col-start-5 col-span-2 row-start-5 row-span-2 z-[1] grid place-items-center rotate-45 rounded-2xl border-[3px] border-white bg-gradient-to-br from-[#1769d2] via-[#f5bd37] to-[#a80d37] shadow-lg">
@@ -362,7 +378,7 @@ export function BoardGrid({
                 )}
               >
                 <span>{players[slot].name}</span>
-                <span>{finished}/2 في النهاية</span>
+                <span>{finished}/4 في النهاية</span>
               </div>
             );
           })}

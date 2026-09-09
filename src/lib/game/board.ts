@@ -1,7 +1,7 @@
 import type { PlayerSlot } from "./types";
 
 /**
- * COUPLE BOARD — pure engine (v2: two pieces per player).
+ * COUPLE BOARD — pure engine (v3: classic four-piece rules for two players).
  * No React, no storage: deterministic helpers only.
  */
 
@@ -100,7 +100,7 @@ export function rollDie(): number {
   return randomInt(6) + 1;
 }
 
-export type PieceId = "a" | "b";
+export type PieceId = "a" | "b" | "c" | "d";
 
 export interface Piece {
   id: PieceId;
@@ -127,7 +127,7 @@ export interface MiniGameResult {
 }
 
 export interface BoardState {
-  version: 2;
+  version: 3;
   session_id: string;
   pieces: Record<PlayerSlot, Piece[]>;
   turn: PlayerSlot;
@@ -147,16 +147,18 @@ export interface BoardState {
 }
 
 export const MAX_EXTRA_ROLLS = 2;
-export const BOARD_STORAGE_KEY = "after-hours:board:v1";
+export const BOARD_STORAGE_KEY = "after-hours:board:v2";
 
 const newPieces = (): Piece[] => [
   { id: "a", position: HOME },
   { id: "b", position: HOME },
+  { id: "c", position: HOME },
+  { id: "d", position: HOME },
 ];
 
 export function createBoardState(session_id: string, directorMode = false): BoardState {
   return {
-    version: 2,
+    version: 3,
     session_id,
     pieces: { player1: newPieces(), player2: newPieces() },
     turn: "player1",
@@ -181,7 +183,7 @@ export function normalizeBoardState(raw: unknown, session_id: string): BoardStat
   const s = raw as Partial<BoardState> & { positions?: Record<string, number> };
   if (s.session_id !== session_id) return null;
 
-  if (s.version === 2 && s.pieces?.player1?.length === 2 && s.pieces?.player2?.length === 2) {
+  if (s.version === 3 && s.pieces?.player1?.length === 4 && s.pieces?.player2?.length === 4) {
     return {
       ...createBoardState(session_id),
       ...(s as BoardState),
@@ -232,8 +234,14 @@ export function hasWon(state: BoardState, slot: PlayerSlot) {
   return state.pieces[slot].every(isFinished);
 }
 
-export function movablePieces(state: BoardState, slot: PlayerSlot): PieceId[] {
-  return state.pieces[slot].filter((p) => !isFinished(p)).map((p) => p.id);
+export function movablePieces(state: BoardState, slot: PlayerSlot, die: number): PieceId[] {
+  return state.pieces[slot]
+    .filter((piece) => {
+      if (isFinished(piece)) return false;
+      if (piece.position === HOME) return die === 6;
+      return piece.position + die <= BOARD_SIZE;
+    })
+    .map((piece) => piece.id);
 }
 
 export interface BoardReward {
@@ -331,7 +339,12 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   let extraRoll = die === 6;
   let requiresMiniGame: MiniGameType | null = null;
 
-  if (!piece || isFinished(piece)) {
+  if (
+    !piece ||
+    isFinished(piece) ||
+    (piece.position === HOME && die !== 6) ||
+    (piece.position !== HOME && piece.position + die > BOARD_SIZE)
+  ) {
     return {
       state: next,
       reward,
@@ -349,7 +362,7 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     piece.position = 0;
     messageKeys.push("tile_enter_msg");
   } else {
-    piece.position = Math.min(BOARD_SIZE, piece.position + die);
+    piece.position += die;
   }
 
   const tile = tileAt(piece.position);
@@ -419,7 +432,7 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   if (!isFinished(piece) && piece.position > HOME && !SAFE_TILES.includes(piece.position)) {
     for (const p of next.pieces[opp]) {
       if (p.position === piece.position && p.position > HOME && !isFinished(p)) {
-        p.position = Math.max(0, p.position - 3);
+        p.position = HOME;
         collided = true;
       }
     }
