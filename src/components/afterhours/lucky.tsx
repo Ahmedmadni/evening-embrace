@@ -63,6 +63,14 @@ export function computeActionRotation(
   return fromRotation + delta + extraTurns * 360;
 }
 
+export function actionAtPointer(actions: LuckyAction[], rotation: number): LuckyAction | null {
+  if (!actions.length) return null;
+  const normalized = ((-rotation % 360) + 360) % 360;
+  const angles = wheelSectorAngles(actions.length);
+  const index = angles.findIndex(({ start, end }) => normalized >= start && normalized < end);
+  return actions[index < 0 ? 0 : index] ?? null;
+}
+
 export function LuckyWheel({
   actions,
   rotation,
