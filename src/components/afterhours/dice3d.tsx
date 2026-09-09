@@ -75,12 +75,15 @@ export function Dice3D({
   disabled,
   onRoll,
   label,
+  minimal = false,
 }: {
   value: number | null;
   rolling: boolean;
   disabled?: boolean;
   onRoll: () => void;
   label: string;
+  /** Compact board mode: the die itself is the only visible control. */
+  minimal?: boolean;
 }) {
   const turnsRef = useRef({ x: 0, y: 0 });
   const [transform, setTransform] = useState("rotateX(-20deg) rotateY(32deg)");
@@ -113,16 +116,19 @@ export function Dice3D({
       aria-label={label}
       aria-busy={rolling}
       className={cn(
-        "group relative grid size-36 shrink-0 place-items-center overflow-hidden rounded-[2.25rem] border border-white/60 bg-[radial-gradient(circle_at_50%_22%,rgba(255,255,255,.96),rgba(244,233,224,.88)_48%,rgba(190,166,176,.38))] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_12px_0_rgba(68,22,43,.12),0_20px_34px_rgba(38,12,27,.24)] press disabled:opacity-50",
+        "group relative grid shrink-0 place-items-center overflow-hidden border border-white/60 bg-[radial-gradient(circle_at_50%_22%,rgba(255,255,255,.96),rgba(244,233,224,.88)_48%,rgba(190,166,176,.38))] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_12px_0_rgba(68,22,43,.12),0_20px_34px_rgba(38,12,27,.24)] press disabled:opacity-50",
+        minimal ? "size-24 rounded-[1.65rem]" : "size-36 rounded-[2.25rem]",
         !disabled && !rolling && "ring-2 ring-coral/45 ring-offset-2 ring-offset-background",
         rolling && "shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_0_rgba(68,22,43,.12),0_13px_24px_rgba(38,12,27,.2)]",
       )}
       style={{ perspective: "900px" }}
     >
       <span className="absolute inset-x-5 top-2 h-10 rounded-full bg-white/50 blur-xl" />
-      <span className="absolute -top-2 z-20 rounded-full border border-white/70 bg-[#6f173d] px-3 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(75,18,46,.28)]">
-        {rolling ? "بيتدحرج…" : "ارمي النرد"}
-      </span>
+      {!minimal ? (
+        <span className="absolute -top-2 z-20 rounded-full border border-white/70 bg-[#6f173d] px-3 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(75,18,46,.28)]">
+          {rolling ? "بيتدحرج…" : "ارمي النرد"}
+        </span>
+      ) : null}
 
       <span
         aria-hidden

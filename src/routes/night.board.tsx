@@ -1,23 +1,16 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Brain, Flame, Trophy } from "lucide-react";
+import { Brain, Flame, Trophy, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
-import {
-  TurnHud,
-} from "@/components/afterhours/board";
 import { BoardGrid } from "@/components/afterhours/ludoBoard";
 import { Dice3D } from "@/components/afterhours/dice3d";
-import { WalletBar } from "@/components/afterhours/game";
-import { AppIcon } from "@/components/afterhours/appIcon";
-import { GameHeader } from "@/components/afterhours/nav";
 import {
   RewardExperienceChoice,
   WinnerRewardExperience,
   type RewardExperienceType,
 } from "@/components/afterhours/rewardCards";
 import {
-  BOARD_SIZE,
   BOARD_STORAGE_KEY,
   createBoardState,
   movablePieces,
@@ -42,9 +35,9 @@ export const Route = createFileRoute("/night/board")({
   }),
   head: () => ({
     meta: [
-      { title: "لعبة السهرة — AFTER HOURS" },
+      { title: "لودو الحب — AFTER HOURS" },
       { name: "description", content: "لودو زوجية حقيقية: نرد، أربع قطع لكل لاعب، أسر ومكافآت سريعة." },
-      { property: "og:title", content: "لعبة السهرة — AFTER HOURS" },
+      { property: "og:title", content: "لودو الحب — AFTER HOURS" },
       { property: "og:description", content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق." },
       { name: "robots", content: "noindex" },
     ],
@@ -194,7 +187,7 @@ function CoupleBoardRoute() {
     useStore();
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { session, players, wallets, settings } = state;
+  const { session, players, settings } = state;
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
@@ -442,7 +435,7 @@ function CoupleBoardRoute() {
     return (
       <Screen>
         <div className="pt-16">
-          <h1 className="sr-only">لوحة الثنائي — AFTER HOURS</h1>
+          <h1 className="sr-only">لودو الحب — AFTER HOURS</h1>
           <EmptyState
             emoji="Dices"
             title={t("no_session")}
@@ -489,7 +482,6 @@ function CoupleBoardRoute() {
     );
   }
 
-  const turnPlayer = players[board.turn];
   const winnerPlayer = board.winner ? players[board.winner] : null;
   const selectable =
     board.awaiting_pick && pendingDie !== null
@@ -499,14 +491,43 @@ function CoupleBoardRoute() {
   return (
     <>
       <Screen>
-        <GameHeader
-          title={t("mode_couple_board")}
-          exitLabel={t("board_exit")}
-          onExit={() => setConfirmExit(true)}
-        />
+        <button
+          type="button"
+          aria-label={t("board_exit")}
+          onClick={() => setConfirmExit(true)}
+          className="fixed start-4 top-[max(1rem,env(safe-area-inset-top))] z-50 grid size-10 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur"
+        >
+          <X className="size-5" />
+        </button>
 
-        <div className="space-y-4">
-          <TurnHud players={players} pieces={board.pieces} turn={board.turn} />
+        <div className="flex min-h-[calc(100svh-2rem)] flex-col items-center justify-center gap-2 py-2">
+          {board.turn === "player2" && !board.pendingMiniGame && !board.winner ? (
+            <div className="flex min-h-24 w-full rotate-180 items-center justify-center gap-2">
+              <Dice3D
+                value={rollingDie ?? board.last_die}
+                rolling={rolling}
+                disabled={board.awaiting_pick || moving}
+                onRoll={roll}
+                label={t("board_roll")}
+                minimal
+              />
+              {event ? (
+                <div role="status" aria-live="polite">
+                  <button
+                    type="button"
+                    aria-label="إغلاق النتيجة"
+                    onClick={() => setEvent(null)}
+                    className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
+                  >
+                    <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
+                    {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="min-h-24" aria-hidden />
+          )}
 
           <BoardGrid
             players={players}
@@ -515,6 +536,34 @@ function CoupleBoardRoute() {
             selectable={selectable}
             onPick={pick}
           />
+
+          {board.turn === "player1" && !board.pendingMiniGame && !board.winner ? (
+            <div className="flex min-h-24 w-full items-center justify-center gap-2">
+              <Dice3D
+                value={rollingDie ?? board.last_die}
+                rolling={rolling}
+                disabled={board.awaiting_pick || moving}
+                onRoll={roll}
+                label={t("board_roll")}
+                minimal
+              />
+              {event ? (
+                <div role="status" aria-live="polite">
+                  <button
+                    type="button"
+                    aria-label="إغلاق النتيجة"
+                    onClick={() => setEvent(null)}
+                    className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
+                  >
+                    <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
+                    {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="min-h-24" aria-hidden />
+          )}
 
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
@@ -550,49 +599,7 @@ function CoupleBoardRoute() {
                 {t("dare_board_cta_button")}
               </AhButton>
             </Panel>
-          ) : (
-            <Panel className="flex items-center gap-4 p-4">
-              <Dice3D
-                value={rollingDie ?? board.last_die}
-                rolling={rolling}
-                disabled={!!board.winner || board.awaiting_pick || moving}
-                onRoll={roll}
-                label={t("board_roll")}
-              />
-              <div className="min-w-0 flex-1 space-y-1">
-                {board.winner ? (
-                  <p className="flex items-center gap-2 text-sm font-bold text-coral-strong">
-                    <Trophy className="size-4" /> كسبت الجولة — {winnerPlayer?.name}
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-sm font-bold">
-                      {t("board_turn_of")} <AppIcon name={turnPlayer.emoji} className="inline size-4" /> {turnPlayer.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {board.awaiting_pick ? t("board_pick_piece") : t("board_roll_hint")}
-                    </p>
-                  </>
-                )}
-                <p className="text-[11px] text-muted-foreground tabular-nums">
-                  {t("board_rolls")}: {board.rolls} · {t("board_goal")}: {BOARD_SIZE}
-                </p>
-                {event ? (
-                  <div role="status" className="mt-2 rounded-xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
-                    <div className="flex items-start gap-2">
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
-                        {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
-                      </span>
-                      <button type="button" className="text-[10px] font-black text-[#a80d37] underline" onClick={() => setEvent(null)}>
-                        تم
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </Panel>
-          )}
+          ) : null}
 
           {board.winner ? (
             <Panel className="animate-rise space-y-5 text-center">
@@ -668,9 +675,6 @@ function CoupleBoardRoute() {
             </Panel>
           ) : null}
 
-          <div>
-            <WalletBar wallet={wallets[board.turn]} compact />
-          </div>
         </div>
       </Screen>
 

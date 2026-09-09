@@ -62,7 +62,7 @@ function randomInt(max: number) {
 
 /* ------------------------------------------------------------------ library */
 
-export const DARES: DareCard[] = [
+const BASE_DARES: DareCard[] = [
   /* ------------------------------------------------------- Romantic (1) */
   {
     id: "dare_r1",
@@ -506,6 +506,70 @@ export const DARES: DareCard[] = [
     enabled: true,
   },
 ];
+
+const DARE_ACTIONS = [
+  { ar: "قول لشريكك حاجة بتحبها فيه", en: "Tell your partner something you love about them", category: "romance", intensity: 1 },
+  { ar: "اختار أغنية وارقصوا سوا", en: "Pick a song and dance together", category: "fun", intensity: 1 },
+  { ar: "خدوا حضن هادي من غير كلام", en: "Share a quiet hug without talking", category: "connection", intensity: 1 },
+  { ar: "اعمل لشريكك مشروبه المفضل", en: "Make your partner their favorite drink", category: "surprise", intensity: 1 },
+  { ar: "احكوا موقف مضحك حصل بينكم", en: "Retell a funny moment you shared", category: "fun", intensity: 1 },
+  { ar: "اكتبوا لبعض رسالة قصيرة", en: "Write each other a short note", category: "romance", intensity: 1 },
+  { ar: "دلّك كتف شريكك بهدوء", en: "Gently massage your partner's shoulders", category: "connection", intensity: 1 },
+  { ar: "اختاروا صورة قديمة واحكوا قصتها", en: "Pick an old photo and tell its story", category: "connection", intensity: 1 },
+  { ar: "همس لشريكك بكلمة حلوة", en: "Whisper something sweet to your partner", category: "romance", intensity: 2 },
+  { ar: "خلي شريكك يختار مفاجأة صغيرة", en: "Let your partner choose a small surprise", category: "surprise", intensity: 2 },
+  { ar: "اتبادلوا قبلة بطيئة", en: "Share a slow kiss", category: "private", intensity: 2 },
+  { ar: "غمّض عينك وخمّن لمسة شريكك", en: "Close your eyes and guess your partner's touch", category: "private", intensity: 2 },
+  { ar: "قول أمنية نفسك تحققوها سوا", en: "Share a wish you want to achieve together", category: "connection", intensity: 2 },
+  { ar: "خلي شريكك يختار مكان قعدتك", en: "Let your partner choose where you sit", category: "command", intensity: 2 },
+  { ar: "اعملوا تحدي ضحك من غير صوت", en: "Try to make each other laugh silently", category: "fun", intensity: 2 },
+  { ar: "قول لشريكك إيه أكتر حاجة بتجذبك فيه", en: "Tell your partner what attracts you most", category: "private", intensity: 3 },
+  { ar: "خلي الفائز يختار حكمًا مرحًا", en: "Let the winner choose a playful dare", category: "command", intensity: 3 },
+  { ar: "اختاروا لحظة قرب مريحة للطرفين", en: "Choose a close moment comfortable for both", category: "private", intensity: 3 },
+  { ar: "اهمس بحاجة نفسك تجربوها بموافقة بعض", en: "Whisper something you both may want to try", category: "private", intensity: 3 },
+  { ar: "خلي شريكك يقود اللحظة مع حق التوقف", en: "Let your partner lead with an always-open stop option", category: "command", intensity: 3 },
+] as const satisfies readonly {
+  ar: string;
+  en: string;
+  category: DareCategory;
+  intensity: DareIntensity;
+}[];
+
+const DARE_MOMENTS = [
+  { ar: "لمدة 10 ثواني", en: "for 10 seconds" },
+  { ar: "لمدة 20 ثانية", en: "for 20 seconds" },
+  { ar: "لمدة 30 ثانية", en: "for 30 seconds" },
+  { ar: "قبل اللفة الجاية", en: "before the next turn" },
+  { ar: "وإنتوا باصين لبعض", en: "while looking at each other" },
+  { ar: "من غير استخدام الموبايل", en: "without using the phone" },
+  { ar: "مع اختيار أغنية مناسبة", en: "with a fitting song" },
+  { ar: "بطريقة مفاجئة ولطيفة", en: "in a sweet, surprising way" },
+  { ar: "وخلي الطرف التاني يكملها", en: "and let the other person finish it" },
+  { ar: "مرة لكل واحد", en: "once for each partner" },
+  { ar: "مع إمكانية التغيير من غير عقوبة", en: "with a penalty-free change option" },
+  { ar: "بعد موافقة واضحة من الطرفين", en: "after clear agreement from both partners" },
+  { ar: "واختاروا بعدها الحكم اللي بعده", en: "then choose the next dare together" },
+] as const;
+
+const GENERATED_DARES: DareCard[] = Array.from(
+  { length: Math.max(0, 300 - BASE_DARES.length) },
+  (_, index) => {
+    const action = DARE_ACTIONS[index % DARE_ACTIONS.length]!;
+    const moment = DARE_MOMENTS[Math.floor(index / DARE_ACTIONS.length) % DARE_MOMENTS.length]!;
+    return {
+      id: `expanded_dare_${String(index + 1).padStart(3, "0")}`,
+      category: action.category,
+      intensity: action.intensity,
+      textAr: `${action.ar} ${moment.ar}.`,
+      textEn: `${action.en} ${moment.en}.`,
+      rewardPoints: DARE_REWARD_BY_INTENSITY[action.intensity],
+      enabled: true,
+    };
+  },
+);
+
+/** Exactly 300 unique playable challenges, with the hand-authored set first. */
+export const DARES: DareCard[] = [...BASE_DARES, ...GENERATED_DARES].slice(0, 300);
 
 /* ------------------------------------------------------------ selection */
 
