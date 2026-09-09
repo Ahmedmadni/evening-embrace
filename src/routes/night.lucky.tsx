@@ -29,6 +29,7 @@ import {
 } from "@/lib/game/luckyDuel";
 import { refreshLuckyWheel } from "@/lib/game/luckyAi";
 import {
+  customRulesToLuckyActions,
   detailedActionsForCategory,
   eligibleLuckyActions,
   getLuckyAction,
@@ -82,8 +83,11 @@ function LuckyRoute() {
   const lockRef = useRef(false);
 
   const actionLibrary = useMemo(() => session
-    ? eligibleLuckyActions(session.game_level ?? "romantic", session.mutual_preference_ids)
-    : [], [session]);
+    ? [
+        ...eligibleLuckyActions(session.game_level ?? "romantic", session.mutual_preference_ids),
+        ...customRulesToLuckyActions(state.deck),
+      ]
+    : [], [session, state.deck]);
   const reduceMotion = !settings.animations || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
