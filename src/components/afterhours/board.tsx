@@ -22,10 +22,8 @@ import { Panel, Pill, AhButton } from "./base";
 import { PlayerBadge } from "./game";
 import {
   BOARD,
-  BOARD_COLS,
   BOARD_SIZE,
   HOME,
-  tileToCell,
   WINNER_REWARDS,
   type BoardReward,
   type Piece,
@@ -166,6 +164,82 @@ function PlayerYard({
 
 /* ------------------------------------------------------------------ Board */
 
+const LUDO_TRACK = [
+  ...Array.from({ length: 10 }, (_, col) => ({ row: 0, col })),
+  ...Array.from({ length: 9 }, (_, index) => ({ row: index + 1, col: 9 })),
+  ...Array.from({ length: 9 }, (_, index) => ({ row: 9, col: 8 - index })),
+  ...Array.from({ length: 8 }, (_, index) => ({ row: 8 - index, col: 0 })),
+] as const;
+
+function LudoPawn({
+  label,
+  tone,
+  active = false,
+}: {
+  label: string;
+  tone: string;
+  active?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "relative grid size-[clamp(1.35rem,7vw,2rem)] place-items-center rounded-full border-[3px] border-white/90 text-[9px] font-black text-white",
+        "shadow-[0_5px_8px_rgba(24,28,48,.3),inset_0_2px_2px_rgba(255,255,255,.48)]",
+        "after:absolute after:-top-1 after:size-2 after:rounded-full after:bg-white/75",
+        tone,
+        active && "animate-hop ring-2 ring-gold ring-offset-1 ring-offset-white",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+function LudoYard({
+  player,
+  pieces,
+  slot,
+  active,
+}: {
+  player: Player;
+  pieces: Piece[];
+  slot: PlayerSlot;
+  active: boolean;
+}) {
+  const husband = slot === "player1";
+  const tone = husband ? "bg-[#1769d2]" : "bg-[#a80d37]";
+  return (
+    <div
+      className={cn(
+        "relative col-span-4 row-span-4 overflow-hidden rounded-[1.4rem] border-[3px] p-2",
+        husband
+          ? "border-[#1769d2]/70 bg-[#e8f2ff]"
+          : "border-[#a80d37]/65 bg-[#fff0f4]",
+        active && "ring-2 ring-gold ring-offset-2 ring-offset-[#fffaf3]",
+      )}
+    >
+      <div className="absolute inset-2 rounded-[1rem] border-2 border-white/90 bg-white/65 shadow-inner" />
+      <div className="relative grid h-full grid-cols-2 place-items-center gap-2">
+        {pieces.map((piece) => (
+          <div
+            key={piece.id}
+            className="grid aspect-square w-full max-w-12 place-items-center rounded-full border-2 border-dashed border-current/20 bg-white/80"
+          >
+            {piece.position === HOME ? (
+              <LudoPawn label={piece.id.toUpperCase()} tone={tone} active={active} />
+            ) : (
+              <span className="size-2 rounded-full bg-current opacity-15" />
+            )}
+          </div>
+        ))}
+      </div>
+      <span className={cn("absolute inset-x-0 bottom-1 text-center text-[9px] font-black", husband ? "text-[#1769d2]" : "text-[#a80d37]")}>
+        بيت {player.name}
+      </span>
+    </div>
+  );
+}
+
 export function BoardGrid({
   pieces,
   players,
@@ -179,48 +253,60 @@ export function BoardGrid({
   selectable?: PieceId[];
   onPick?: (id: PieceId) => void;
 }) {
+  const trackByCell = new Map(LUDO_TRACK.map((cell, index) => [`${cell.row}-${cell.col}`, index]));
+  const playerTone: Record<PlayerSlot, string> = {
+    player1: "bg-[#1769d2]",
+    player2: "bg-[#a80d37]",
+  };
+
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        {SLOTS.map((slot) => (
-          <PlayerYard
-            key={slot}
-            slot={slot}
-            player={players[slot]}
-            pieces={pieces[slot]}
-            active={turn === slot}
-          />
-        ))}
-      </div>
-
-      <div className="relative overflow-hidden rounded-[2rem] border-2 border-plum/20 bg-cream p-2.5 shadow-elegant">
-        <div className="mb-2 flex items-center justify-between rounded-2xl border border-plum/10 bg-surface px-3 py-2">
-          <div className="flex items-center gap-2 text-xs font-black text-plum">
+      <div className="relative overflow-hidden rounded-[2rem] border border-slate-300/80 bg-[#fffaf3] p-3 shadow-[0_18px_45px_rgba(30,45,80,.16)]">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[11px] font-black text-[#1769d2]">
             <HomeIcon className="size-4" />
-            البداية
+            {players.player1.name}
           </div>
-          <div className="flex items-center gap-2 text-xs font-black text-coral-strong">
-            النهاية
-            <Trophy className="size-4" />
+          <div className="rounded-full border border-gold/35 bg-gold/10 px-3 py-1 text-[10px] font-black text-plum">
+            لودو لشخصين
+          </div>
+          <div className="flex items-center gap-2 text-[11px] font-black text-[#a80d37]">
+            {players.player2.name}
+            <HomeIcon className="size-4" />
           </div>
         </div>
 
         <div
           dir="ltr"
-          className="grid gap-1"
-          style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
+          className="relative mx-auto grid aspect-square w-full max-w-[29rem] grid-cols-10 grid-rows-10 gap-[3px] rounded-[1.75rem] bg-[#dce6f3] p-[5px] shadow-[inset_0_2px_9px_rgba(24,45,75,.18)]"
           role="grid"
-          aria-label="لعبة السهرة"
+          aria-label="رقعة لودو لشخصين"
         >
-          {BOARD.map((tile) => {
-            const { row, col } = tileToCell(tile.index);
+          <div className="col-start-2 col-span-4 row-start-2 row-span-4">
+            <LudoYard player={players.player1} pieces={pieces.player1} slot="player1" active={turn === "player1"} />
+          </div>
+          <div className="col-start-6 col-span-4 row-start-6 row-span-4">
+            <LudoYard player={players.player2} pieces={pieces.player2} slot="player2" active={turn === "player2"} />
+          </div>
+
+          <div className="col-start-5 col-span-2 row-start-5 row-span-2 z-[1] grid place-items-center rotate-45 rounded-2xl border-[3px] border-white bg-gradient-to-br from-[#1769d2] via-[#f5bd37] to-[#a80d37] shadow-lg">
+            <Heart className="-rotate-45 size-7 fill-white text-white drop-shadow" />
+          </div>
+
+          {Array.from({ length: 100 }, (_, cellIndex) => {
+            const row = Math.floor(cellIndex / 10);
+            const col = cellIndex % 10;
+            const trackIndex = trackByCell.get(`${row}-${col}`);
+            if (trackIndex === undefined) return null;
+            const tile = BOARD[trackIndex]!;
             const Icon = KIND_ICON[tile.kind];
             const here: OnBoardPiece[] = SLOTS.flatMap((slot) =>
               pieces[slot]
                 .filter((piece) => piece.position === tile.index)
                 .map((piece) => ({ slot, piece })),
             );
-            const rowDirection = row % 2 === 0 ? "→" : "←";
+            const isStart = tile.index === 0;
+            const isFinish = tile.index === BOARD_SIZE;
 
             return (
               <div
@@ -228,46 +314,18 @@ export function BoardGrid({
                 role="gridcell"
                 style={{ gridRow: row + 1, gridColumn: col + 1 }}
                 className={cn(
-                  "relative aspect-square rounded-xl border-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]",
-                  "flex items-center justify-center transition-transform",
-                  KIND_TONE[tile.kind],
-                  tile.kind !== "normal" && "z-[1]",
+                  "relative grid place-items-center rounded-[8px] border bg-white shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_1px_3px_rgba(30,45,80,.1)]",
+                  isStart && "border-[#1769d2] bg-[#1769d2] text-white",
+                  isFinish && "border-[#a80d37] bg-[#a80d37] text-white",
+                  !isStart && !isFinish && KIND_TONE[tile.kind],
                 )}
               >
-                <Icon
-                  className={cn(
-                    "size-[40%]",
-                    tile.kind === "normal" && "size-1.5 fill-current opacity-45",
-                  )}
-                />
-
-                <span className="absolute start-1 top-0.5 text-[7px] font-black opacity-45 tabular-nums">
-                  {tile.index}
-                </span>
-
-                {tile.kind === "normal" && tile.index % 3 === 0 ? (
-                  <span className="absolute bottom-0.5 end-1 text-[7px] font-black text-plum/20">
-                    {rowDirection}
-                  </span>
-                ) : null}
-
-                {tile.index === 0 ? (
-                  <span className="absolute inset-x-1 bottom-0.5 text-center text-[6px] font-black uppercase tracking-wide text-primary-foreground/85">
-                    ابدأ
-                  </span>
-                ) : null}
-
-                {tile.index === BOARD_SIZE ? (
-                  <span className="absolute inset-x-1 bottom-0.5 text-center text-[6px] font-black uppercase tracking-wide text-primary-foreground/85">
-                    وصل
-                  </span>
-                ) : null}
-
+                <Icon className={cn("size-[42%]", tile.kind === "normal" && "size-1.5 fill-current opacity-25")} />
+                <span className="absolute left-1 top-0.5 text-[6px] font-black opacity-40">{tile.index + 1}</span>
                 {here.length > 0 ? (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center gap-0.5">
+                  <div className="absolute inset-0 z-10 flex items-center justify-center -space-x-1">
                     {here.map(({ slot, piece }) => {
-                      const pickable =
-                        slot === turn && selectable.includes(piece.id) && Boolean(onPick);
+                      const pickable = slot === turn && selectable.includes(piece.id) && Boolean(onPick);
                       return (
                         <button
                           key={`${slot}-${piece.id}`}
@@ -275,15 +333,9 @@ export function BoardGrid({
                           disabled={!pickable}
                           onClick={pickable ? () => onPick?.(piece.id) : undefined}
                           aria-label={`${players[slot].name} — ${piece.id.toUpperCase()}`}
-                          className={cn(
-                            "relative grid size-8 place-items-center rounded-full border-[3px] border-background text-[10px] font-black shadow-[0_4px_10px_rgba(57,15,39,0.28)] transition-all duration-300",
-                            PLAYER_COLOR_CLASS[players[slot].color],
-                            turn === slot && "ring-2 ring-coral ring-offset-1 ring-offset-background",
-                            pickable && "animate-hop cursor-pointer ring-2 ring-coral",
-                          )}
+                          className={cn(pickable && "cursor-pointer")}
                         >
-                          <span className="absolute -top-1 size-2 rounded-full bg-background/70" />
-                          {piece.id.toUpperCase()}
+                          <LudoPawn label={piece.id.toUpperCase()} tone={playerTone[slot]} active={pickable} />
                         </button>
                       );
                     })}
@@ -292,14 +344,36 @@ export function BoardGrid({
               </div>
             );
           })}
+
+          <div className="pointer-events-none col-start-5 col-span-2 row-start-2 row-span-3 rounded-xl bg-gradient-to-b from-[#1769d2]/18 to-transparent" />
+          <div className="pointer-events-none col-start-5 col-span-2 row-start-7 row-span-3 rounded-xl bg-gradient-to-t from-[#a80d37]/18 to-transparent" />
         </div>
 
-        <div className="mt-2 flex items-center justify-center gap-3 rounded-2xl border border-plum/10 bg-surface px-3 py-2 text-[10px] font-bold text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><Shield className="size-3.5" /> آمنة</span>
-          <span className="inline-flex items-center gap-1"><Heart className="size-3.5" /> حب</span>
-          <span className="inline-flex items-center gap-1"><Sparkles className="size-3.5" /> مفاجأة</span>
-          <span className="inline-flex items-center gap-1"><Target className="size-3.5" /> تحدي</span>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {SLOTS.map((slot) => {
+            const finished = pieces[slot].filter((piece) => piece.position >= BOARD_SIZE).length;
+            const husband = slot === "player1";
+            return (
+              <div
+                key={slot}
+                className={cn(
+                  "flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-bold",
+                  husband ? "border-[#1769d2]/25 bg-[#1769d2]/8 text-[#1769d2]" : "border-[#a80d37]/25 bg-[#a80d37]/8 text-[#a80d37]",
+                )}
+              >
+                <span>{players[slot].name}</span>
+                <span>{finished}/2 في النهاية</span>
+              </div>
+            );
+          })}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border bg-surface px-3 py-2 text-[10px] font-bold text-muted-foreground">
+        <span className="inline-flex items-center gap-1"><Shield className="size-3.5" /> آمنة</span>
+        <span className="inline-flex items-center gap-1"><Heart className="size-3.5" /> حب</span>
+        <span className="inline-flex items-center gap-1"><Sparkles className="size-3.5" /> مفاجأة</span>
+        <span className="inline-flex items-center gap-1"><Target className="size-3.5" /> تحدي</span>
       </div>
     </div>
   );
