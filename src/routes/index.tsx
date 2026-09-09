@@ -7,8 +7,6 @@ import {
   Images,
   HeartHandshake,
   LockKeyhole,
-  LogIn,
-  Moon,
   Music2,
   ShieldCheck,
   Smartphone,
@@ -146,7 +144,7 @@ function EntryLanding() {
 
         <div className="grid gap-3">
           <EntryChoice
-            icon={<LogIn className="size-6" />}
+            illustration="/assets/illustrations/privacy.webp"
             title={lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save"}
             body={
               lang === "ar"
@@ -161,7 +159,7 @@ function EntryLanding() {
           />
           <EntryChoice
             accent
-            icon={<Smartphone className="size-6" />}
+            illustration="/assets/illustrations/night-hub.webp"
             title={lang === "ar" ? "اللعب محليًا" : "Play locally"}
             body={
               lang === "ar"
@@ -180,14 +178,14 @@ function EntryLanding() {
 }
 
 function EntryChoice({
-  icon,
+  illustration,
   title,
   body,
   accent = false,
   disabled,
   onClick,
 }: {
-  icon: React.ReactNode;
+  illustration: string;
   title: string;
   body: string;
   accent?: boolean;
@@ -204,7 +202,14 @@ function EntryChoice({
       <span
         className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${accent ? "bg-accent" : "bg-primary"}`}
       >
-        {icon}
+        <img
+          src={illustration}
+          alt=""
+          className="size-full object-contain"
+          loading="lazy"
+          decoding="async"
+          aria-hidden
+        />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold">{title}</span>
@@ -420,7 +425,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               ) : (
                 <>
                   <div className="flex items-start gap-3">
-                    <StickerIcon src="/assets/stickers/lips.svg" />
+                    <img src="/assets/illustrations/privacy.webp" alt="" className="size-16 shrink-0 rounded-2xl object-contain" aria-hidden />
                     <div>
                       <p className="text-h3">{lang === "ar" ? "اربط حسابَي الزوجين" : "Link both partners"}</p>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -485,9 +490,12 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
             onClick={openNight}
             className="press flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-start text-primary-foreground shadow-elegant active:press-active"
           >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/16">
-              <Moon className="size-7" />
-            </span>
+            <img
+              src="/assets/illustrations/night-hub.webp"
+              alt=""
+              className="h-24 w-28 shrink-0 object-contain drop-shadow-xl"
+              aria-hidden
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-h2">
                 {hasSession
@@ -516,21 +524,21 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
             <div className="grid grid-cols-2 gap-3">
               <DashboardTile
-                icon={<StickerIcon src="/assets/stickers/positions.svg" />}
+                illustration="/assets/illustrations/card-deck.webp"
                 title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
                 body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
                 tone="pink"
                 onClick={goToPositions}
               />
               <DashboardTile
-                icon={<StickerIcon src="/assets/stickers/cards.svg" />}
+                illustration="/assets/illustrations/night-hub.webp"
                 title={lang === "ar" ? "كل الألعاب" : "All games"}
                 body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
                 tone="blue"
                 onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
               />
               <DashboardTile
-                icon={<StickerIcon src="/assets/stickers/music-night.svg" />}
+                illustration="/assets/illustrations/music.webp"
                 title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
                 body={lang === "ar" ? "ملف محلي أو YouTube وSpotify" : "Local, YouTube or Spotify"}
                 tone="blue"
@@ -538,7 +546,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               />
               {!ephemeral ? (
                 <DashboardTile
-                  icon={<StickerIcon src="/assets/stickers/mask.svg" />}
+                  illustration="/assets/illustrations/privacy.webp"
                   title={lang === "ar" ? "الأصدقاء" : "Friends"}
                   body={lang === "ar" ? "للعب الأونلاين" : "For online play"}
                   tone="pink"
@@ -546,7 +554,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
                 />
               ) : (
                 <DashboardTile
-                  icon={<StickerIcon src="/assets/stickers/mask.svg" />}
+                  illustration="/assets/illustrations/privacy.webp"
                   title={lang === "ar" ? "خصوصية محلية" : "Local privacy"}
                   body={lang === "ar" ? "الأسماء فقط يمكن تذكّرها" : "Only names can be remembered"}
                   tone="pink"
@@ -586,13 +594,13 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 }
 
 function DashboardTile({
-  icon,
+  illustration,
   title,
   body,
   tone,
   onClick,
 }: {
-  icon: React.ReactNode;
+  illustration: string;
   title: string;
   body: string;
   tone: "blue" | "pink";
@@ -602,19 +610,22 @@ function DashboardTile({
     <button
       type="button"
       onClick={onClick}
-      className="surface-card press relative mt-7 min-h-40 overflow-visible rounded-3xl px-4 pb-4 pt-14 text-center active:press-active"
+      className="surface-card press relative min-h-56 overflow-hidden rounded-3xl px-4 pb-4 pt-36 text-center active:press-active"
     >
       <span
-        className={`absolute start-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-3xl border-4 border-background text-white shadow-elegant rtl:translate-x-1/2 ${tone === "blue" ? "bg-primary" : "bg-accent"}`}
+        className={`absolute inset-x-0 top-0 flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br ${tone === "blue" ? "from-[#061a3c] via-[#0b316a] to-[#24132d]" : "from-[#2c0b1d] via-[#611231] to-[#101b3d]"}`}
       >
-        {icon}
+        <img
+          src={illustration}
+          alt=""
+          className="size-full object-contain"
+          loading="lazy"
+          decoding="async"
+          aria-hidden
+        />
       </span>
       <span className="block text-base font-bold">{title}</span>
       <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{body}</span>
     </button>
   );
-}
-
-function StickerIcon({ src }: { src: string }) {
-  return <img src={src} alt="" className="size-24 object-contain drop-shadow-md" aria-hidden />;
 }

@@ -196,9 +196,12 @@ export function NightMusicPlayer() {
             className="surface-card max-h-[92vh] w-full max-w-md animate-rise space-y-5 overflow-y-auto rounded-3xl p-5"
           >
             <header className="flex items-start gap-3">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                <Headphones className="size-8" />
-              </span>
+              <img
+                src="/assets/illustrations/music.webp"
+                alt=""
+                className="h-24 w-28 shrink-0 rounded-2xl object-contain"
+                aria-hidden
+              />
               <div className="min-w-0 flex-1">
                 <h2 id="night-music-title" className="text-h2">
                   {lang === "ar" ? "موسيقى الليلة" : "Night music"}

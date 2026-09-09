@@ -16,6 +16,15 @@ export const DIRECTOR_GAME_META: Record<DirectorGameType, { emoji: string; title
   scratch: { emoji: "Layers3", titleKey: "mode_scratch_night" },
 };
 
+const DIRECTOR_GAME_ILLUSTRATION: Record<DirectorGameType, string> = {
+  couple_board: "/assets/illustrations/ludo-couple.webp",
+  know_me: "/assets/illustrations/know-me.webp",
+  dare: "/assets/illustrations/dare.webp",
+  lucky: "/assets/illustrations/lucky-wheel.webp",
+  position_cards: "/assets/illustrations/card-deck.webp",
+  scratch: "/assets/illustrations/card-deck.webp",
+};
+
 /* ------------------------------------------------------------- DirectorHeader */
 
 export function DirectorHeader({ onExit }: { onExit: () => void }) {
@@ -145,9 +154,12 @@ export function NextGameReveal({
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
           {t("director_next_game")}
         </p>
-        <div className="relative flex h-24 w-24 items-center justify-center" aria-hidden>
-          <div className="absolute inset-0 animate-pulse-soft rounded-full bg-primary/20 blur-2xl" />
-          <AppIcon name={meta.emoji} className="relative size-12" />
+        <div className="relative h-52 overflow-hidden w-full max-w-sm rounded-3xl bg-gradient-to-br from-[#061a3c] via-[#24132d] to-[#611231]" aria-hidden>
+          <img
+            src={DIRECTOR_GAME_ILLUSTRATION[gameType]}
+            alt=""
+            className="size-full object-contain"
+          />
         </div>
         <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
         {player ? (

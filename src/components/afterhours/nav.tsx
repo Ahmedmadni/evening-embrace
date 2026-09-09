@@ -52,7 +52,8 @@ export function BottomNavigation() {
                 to={to}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl press",
-                  isGames && "-mt-7 min-h-[4.75rem] rounded-[1.75rem] border-4 border-background bg-primary px-2 text-primary-foreground shadow-elegant",
+                  isGames && "-mt-7",
+                  isGames && "min-h-[4.75rem] rounded-[1.75rem] border-4 border-background bg-primary px-2 text-primary-foreground shadow-elegant",
                   !isGames && (active ? "text-primary" : "text-muted-foreground"),
                 )}
               >
