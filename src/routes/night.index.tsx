@@ -167,7 +167,7 @@ function NightHub() {
       body: lang === "ar"
         ? "3 جولات: اختار بطاقة في السر ومرّر الباقي لشريكك، والتخطي من غير عقوبة."
         : "Three private-pick rounds; pass the remaining pack with penalty-free skips.",
-      illustration: "/assets/illustrations/card-deck.webp",
+      illustration: "/assets/illustrations/midnight-draft.svg",
     },
     {
       gameId: "intimacy_sync",
@@ -175,7 +175,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
         : "Five timed private-choice rounds; matches raise the for-fun sync score.",
-      illustration: "/assets/illustrations/secret-games.webp",
+      illustration: "/assets/illustrations/intimacy-sync.svg",
     },
     {
       gameId: "secret_auction",
@@ -183,7 +183,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
         : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
-      illustration: "/assets/illustrations/card-deck.webp",
+      illustration: "/assets/illustrations/secret-auction.svg",
     },
     {
       gameId: "the_deal",
@@ -191,7 +191,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
         : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
-      illustration: "/assets/illustrations/card-deck.webp",
+      illustration: "/assets/illustrations/the-deal.svg",
     },
     {
       gameId: "chain_reaction",
@@ -199,7 +199,7 @@ function NightHub() {
       body: lang === "ar"
         ? "ابنوا سلسلة مشتركة وارفعوا المعامل، ثم اختاروا سرًا Cash Out أو Continue."
         : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
-      illustration: "/assets/illustrations/secret-games.webp",
+      illustration: "/assets/illustrations/chain-reaction.svg",
     },
     {
       gameId: "midnight_memory",
@@ -207,7 +207,7 @@ function NightHub() {
       body: lang === "ar"
         ? "شبكة 4×4: طابقوا البطاقات واجمعوا النقاط والقوى وبطاقات الوضعيات النهائية."
         : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
-      illustration: "/assets/illustrations/card-deck.webp",
+      illustration: "/assets/illustrations/midnight-memory.svg",
     },
     {
       gameId: "double_or_nothing",
@@ -215,7 +215,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 مواجهات بنرد وModifier سري وRisk أو Safe وFire Tokens لإعادة الرمية."
         : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
-      illustration: "/assets/illustrations/ludo-couple.webp",
+      illustration: "/assets/illustrations/double-or-nothing.svg",
     },
     {
       gameId: "crossroads",
@@ -223,7 +223,7 @@ function NightHub() {
       body: lang === "ar"
         ? "5 مفترقات باختيارات سرية؛ التطابق يصنع الطريق والاختلاف يعبر جسرًا آمنًا بلا خسارة."
         : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
-      illustration: "/assets/illustrations/secret-games.webp",
+      illustration: "/assets/illustrations/crossroads.svg",
     },
     {
       gameId: "the_vault",
@@ -231,7 +231,7 @@ function NightHub() {
       body: lang === "ar"
         ? "افتحوا ثلاثة أقفال تعاونية: شفرة مشتركة، نرد، ثم مفتاح سري متطابق."
         : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
-      illustration: "/assets/illustrations/secret-games.webp",
+      illustration: "/assets/illustrations/the-vault.svg",
     },
     {
       gameId: "midnight_heist",
@@ -239,7 +239,7 @@ function NightHub() {
       body: lang === "ar"
         ? "أربع مراحل ألغاز غير متماثلة؛ مرشد يرى الدليل ومنفّذ يتصرف، ثم تتبدل الأدوار."
         : "Four asymmetric puzzle stages where a Guide sees the clue, an Operative acts, and roles alternate.",
-      illustration: "/assets/illustrations/dare.webp",
+      illustration: "/assets/illustrations/midnight-heist.svg",
     },
   ];
 

@@ -81,36 +81,16 @@ function LudoPawn({ slot, active }: { slot: PlayerSlot; active: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "relative block h-[clamp(2.2rem,9vw,3.15rem)] w-[clamp(1.65rem,7vw,2.35rem)]",
-        active && "animate-hop",
+        "grid size-[clamp(1.5rem,7vw,2.25rem)] place-items-center rounded-full border-[3px] border-white/90",
+        active && "animate-hop ring-2 ring-[#f4c95d] ring-offset-1",
       )}
-      style={{ filter: `drop-shadow(0 5px 4px ${tone.glow})` }}
-    >
-      <span
-        className="absolute left-1/2 top-0 z-20 size-[45%] -translate-x-1/2 rounded-full border border-white/75"
-        style={{
-          background: `radial-gradient(circle at 35% 28%, white 0 8%, ${tone.solid} 28%, ${tone.dark} 100%)`,
-          boxShadow: `inset -3px -4px 5px ${tone.dark}, inset 2px 2px 3px rgba(255,255,255,.65)`,
-        }}
-      />
-      <span
-        className="absolute bottom-[16%] left-1/2 z-10 h-[55%] w-[68%] -translate-x-1/2 rounded-[55%_55%_28%_28%] border border-white/55"
-        style={{
-          background: `linear-gradient(100deg, ${tone.dark}, ${tone.solid} 42%, #ffffffaa 49%, ${tone.solid} 58%, ${tone.dark})`,
-          clipPath: "polygon(31% 0,69% 0,90% 100%,10% 100%)",
-        }}
-      />
-      <span
-        className="absolute bottom-0 left-1/2 z-20 h-[26%] w-full -translate-x-1/2 rounded-[50%] border-2 border-white/70"
-        style={{
-          background: `linear-gradient(180deg, ${tone.solid}, ${tone.dark})`,
-          boxShadow: `inset 0 3px 3px rgba(255,255,255,.45), 0 4px 5px rgba(38,20,27,.35)`,
-        }}
-      />
-    </span>
+      style={{
+        background: `radial-gradient(circle at 32% 28%, #fff 0 9%, ${tone.solid} 25%, ${tone.dark} 100%)`,
+        boxShadow: `inset -3px -4px 5px ${tone.dark}, inset 2px 2px 3px rgba(255,255,255,.72), 0 4px 6px ${tone.glow}`,
+      }}
+    />
   );
 }
-
 export function BoardGrid({
   pieces,
   players,
