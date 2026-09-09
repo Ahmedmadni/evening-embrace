@@ -79,7 +79,7 @@ function Emblem({ compact = false }: { compact?: boolean }) {
       className={`flex items-center justify-center bg-primary text-primary-foreground shadow-elegant ${compact ? "size-12 rounded-2xl" : "mx-auto size-20 rounded-3xl"}`}
       aria-hidden
     >
-      <img src="/assets/brand/after-hours-couple-sticker-v2.png" alt="" className={`${compact ? "size-12" : "size-20"} object-contain`} />
+      <img src="/assets/brand/after-hours-couple-sticker-v2.webp" alt="" className={`${compact ? "size-12" : "size-20"} object-contain`} />
     </div>
   );
 }
