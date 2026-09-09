@@ -517,10 +517,6 @@ function CoupleBoardRoute() {
             onPick={pick}
           />
 
-          {board.awaiting_pick && !board.winner && !board.pendingMiniGame ? (
-            <PiecePicker pieces={board.pieces[board.turn]} selectable={selectable} onPick={pick} />
-          ) : null}
-
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
               <Brain className="mx-auto size-8 text-primary" aria-hidden />
