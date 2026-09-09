@@ -13,8 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeckRouteImport } from './routes/deck'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as NightRouteImport } from './routes/night'
-import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PositionsRouteImport } from './routes/positions'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as NightIndexRouteImport } from './routes/night.index'
@@ -53,14 +53,14 @@ const NightRoute = NightRouteImport.update({
   path: '/night',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PositionsRoute = PositionsRouteImport.update({
   id: '/positions',
   path: '/positions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -154,8 +154,8 @@ export interface FileRoutesByFullPath {
   '/deck': typeof DeckRoute
   '/friends': typeof FriendsRoute
   '/night': typeof NightRouteWithChildren
-  '/profile': typeof ProfileRoute
   '/positions': typeof PositionsRoute
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
@@ -178,8 +178,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/friends': typeof FriendsRoute
-  '/profile': typeof ProfileRoute
   '/positions': typeof PositionsRoute
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
@@ -204,8 +204,8 @@ export interface FileRoutesById {
   '/deck': typeof DeckRoute
   '/friends': typeof FriendsRoute
   '/night': typeof NightRouteWithChildren
-  '/profile': typeof ProfileRoute
   '/positions': typeof PositionsRoute
+  '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
@@ -231,8 +231,8 @@ export interface FileRouteTypes {
     | '/deck'
     | '/friends'
     | '/night'
-    | '/profile'
     | '/positions'
+    | '/profile'
     | '/setup'
     | '/join/$code'
     | '/night/board'
@@ -255,8 +255,8 @@ export interface FileRouteTypes {
     | '/'
     | '/deck'
     | '/friends'
-    | '/profile'
     | '/positions'
+    | '/profile'
     | '/setup'
     | '/join/$code'
     | '/night/board'
@@ -280,8 +280,8 @@ export interface FileRouteTypes {
     | '/deck'
     | '/friends'
     | '/night'
-    | '/profile'
     | '/positions'
+    | '/profile'
     | '/setup'
     | '/join/$code'
     | '/night/board'
@@ -306,8 +306,8 @@ export interface RootRouteChildren {
   DeckRoute: typeof DeckRoute
   FriendsRoute: typeof FriendsRoute
   NightRoute: typeof NightRouteWithChildren
-  ProfileRoute: typeof ProfileRoute
   PositionsRoute: typeof PositionsRoute
+  ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
   JoinCodeRoute: typeof JoinCodeRoute
 }
@@ -342,18 +342,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/positions': {
       id: '/positions'
       path: '/positions'
       fullPath: '/positions'
       preLoaderRoute: typeof PositionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -531,8 +531,8 @@ const rootRouteChildren: RootRouteChildren = {
   DeckRoute: DeckRoute,
   FriendsRoute: FriendsRoute,
   NightRoute: NightRouteWithChildren,
-  ProfileRoute: ProfileRoute,
   PositionsRoute: PositionsRoute,
+  ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
   JoinCodeRoute: JoinCodeRoute,
 }
