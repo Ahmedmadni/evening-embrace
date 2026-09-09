@@ -14,11 +14,37 @@ export interface LuckyAction {
   weight: number;
 }
 
+export type LuckyCategoryId =
+  | "kissing" | "touch" | "massage" | "oral" | "tease"
+  | "husband_choice" | "wife_choice" | "winner_command" | "surprise";
+
+export interface LuckyCategory extends LuckyAction {
+  id: LuckyCategoryId;
+}
+
+/** Nine stable, readable wheel sectors. The popup reveals a detailed action. */
+export const LUCKY_CATEGORIES: LuckyCategory[] = [
+  { id: "kissing", label: "التقبيل", detail: "نتيجة تقبيل تفصيلية", icon: "Heart", points: 15, intensity: 1, preferenceIds: [], weight: 12 },
+  { id: "touch", label: "المداعبة", detail: "نتيجة مداعبة تفصيلية", icon: "HandHeart", points: 25, intensity: 2, preferenceIds: [], weight: 12 },
+  { id: "massage", label: "المساج", detail: "نتيجة مساج تفصيلية", icon: "Sparkles", points: 20, intensity: 1, preferenceIds: [], weight: 10 },
+  { id: "oral", label: "إثارة\nبالفم", detail: "نتيجة فموية تفصيلية", icon: "Flame", points: 40, intensity: 3, preferenceIds: [], weight: 8 },
+  { id: "tease", label: "تحدي\nحميمي", detail: "تحدٍ حميمي تفصيلي", icon: "Timer", points: 30, intensity: 2, preferenceIds: [], weight: 9 },
+  { id: "husband_choice", label: "اختيار\nالزوج", detail: "الزوج يحدد الاختيار", icon: "Crown", points: 35, intensity: 3, preferenceIds: [], weight: 7 },
+  { id: "wife_choice", label: "اختيار\nالزوجة", detail: "الزوجة تحدد الاختيار", icon: "Crown", points: 35, intensity: 3, preferenceIds: [], weight: 7 },
+  { id: "winner_command", label: "أمر\nالفائز", detail: "الفائز يقترح أمرًا الآن", icon: "Zap", points: 45, intensity: 3, preferenceIds: [], weight: 6 },
+  { id: "surprise", label: "مفاجأة\nالليلة", detail: "مفاجأة من المكتبة", icon: "Gift", points: 30, intensity: 2, preferenceIds: [], weight: 9 },
+];
+
 /**
  * Clear, action-first wheel sectors. Visuals stay abstract; the wording is
  * direct so neither partner has to guess what a sector means.
  */
 export const LUCKY_ACTIONS: LuckyAction[] = [
+  { id: "husband_positions", label: "الزوج يختار\nوضعيات الليلة", detail: "الزوج يختار الوضعيات الثلاث التي ستظهر بعد المبارزة، مع موافقة الزوجة على كل اختيار.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "husband_command", label: "اختيار حر\nللزوج", detail: "الزوج يقترح ما يريد الآن، والزوجة تختار موافق أو تغيير أو غير موافق.", icon: "Zap", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "wife_positions", label: "الزوجة تختار\nوضعيات الليلة", detail: "الزوجة تختار الوضعيات الثلاث التي ستظهر بعد المبارزة، مع موافقة الزوج على كل اختيار.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "wife_command", label: "اختيار حر\nللزوجة", detail: "الزوجة تقترح ما تريد الآن، والزوج يختار موافق أو تغيير أو غير موافق.", icon: "Zap", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
+  { id: "winner_says_now", label: "الفائز يختار\nالحكم الآن", detail: "الفائز يقترح حكمًا مباشرًا الآن. لا يبدأ التنفيذ إلا بعد موافقة الطرف الآخر.", icon: "Zap", points: 45, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 6 },
   { id: "kiss_10", label: "قبلة\n10 ثوانٍ", detail: "تبادلا قبلة بطيئة لمدة 10 ثوانٍ.", icon: "Heart", points: 10, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 12 },
   { id: "kiss_30", label: "قبلة\n30 ثانية", detail: "تبادلا قبلة طويلة لمدة 30 ثانية.", icon: "Heart", points: 15, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 11 },
   { id: "embrace_30", label: "حضن\n30 ثانية", detail: "احتضنا بعضكما لمدة 30 ثانية من غير كلام.", icon: "HeartHandshake", points: 10, intensity: 1, preferenceIds: ["light_dares", "bold_dares"], weight: 11 },
@@ -56,6 +82,28 @@ export const LUCKY_ACTIONS: LuckyAction[] = [
   { id: "partner_controls", label: "الشريك\nيتحكم", detail: "يختار الشريك مكان المداعبة وسرعتها لمدة دقيقة مع حق التوقف في أي وقت.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
   { id: "two_minute_foreplay", label: "مداعبة\nدقيقتين", detail: "استمر في المداعبة المتفق عليها بلا استعجال لمدة دقيقتين.", icon: "Timer", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
 ];
+
+const CATEGORY_IDS: Partial<Record<LuckyCategoryId, string[]>> = {
+  kissing: ["kiss_10", "kiss_30", "neck_kisses", "ear_kisses", "inner_thigh_kisses", "blindfold_kisses", "no_hands_kiss", "chest_kiss_path"],
+  touch: ["guided_touch", "slow_foreplay", "wife_manual", "husband_manual", "mutual_foreplay", "favorite_spot", "two_minute_foreplay", "testicle_massage"],
+  massage: ["shoulder_massage", "back_massage", "foot_massage", "thigh_massage", "oil_massage"],
+  oral: ["wife_oral", "husband_oral", "chest_oral", "oral_60", "sixty_nine"],
+  tease: ["whisper_desire", "ice_tease", "warm_breath", "lap_dance", "remove_one", "blindfold_foreplay", "tease_no_finish"],
+  husband_choice: ["husband_positions", "husband_command"],
+  wife_choice: ["wife_positions", "wife_command"],
+  winner_command: ["winner_says_now", "partner_controls"],
+};
+
+export function detailedActionsForCategory(categoryId: LuckyCategoryId, actions: LuckyAction[]): LuckyAction[] {
+  if (categoryId === "surprise") return actions.filter((action) =>
+    !["husband_positions", "husband_command", "wife_positions", "wife_command", "winner_says_now"].includes(action.id));
+  const ids = new Set(CATEGORY_IDS[categoryId] ?? []);
+  return actions.filter((action) => ids.has(action.id));
+}
+
+export function pickDetailedLuckyAction(categoryId: LuckyCategoryId, actions: LuckyAction[]): LuckyAction | null {
+  return pickWeighted(detailedActionsForCategory(categoryId, actions));
+}
 
 const LEVEL_INTENSITY: Record<GameLevel, LuckyActionIntensity> = {
   romantic: 1,
