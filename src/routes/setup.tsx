@@ -57,12 +57,12 @@ function SetupPage() {
   const [me, setMe] = useState<GuestDraft>({
     name: state.players?.player1.name ?? "",
     icon: state.players?.player1.emoji ?? AVATAR_ICONS[0],
-    color: state.players?.player1.color ?? "plum",
+    color: "plum",
   });
   const [guest, setGuest] = useState<GuestDraft>({
     name: state.players?.player2.name ?? "",
     icon: state.players?.player2.emoji ?? AVATAR_ICONS[2],
-    color: state.players?.player2.color ?? "rose",
+    color: "wine",
   });
 
   const ephemeral = persistenceMode === "ephemeral";
@@ -133,7 +133,7 @@ function SetupPage() {
           <GuestPlayerForm
             value={me}
             onChange={setMe}
-            roleLabel={lang === "ar" ? "الزوج · الأزرق" : "Husband · blue"}
+            roleLabel={lang === "ar" ? "الزوج · الأزرق الملكي" : "Husband · royal blue"}
             nameLabel={lang === "ar" ? "اسم الزوج" : "Husband name"}
           />
         ) : (
@@ -184,8 +184,8 @@ function SetupPage() {
           block
           disabled={!valid}
           onClick={() => {
-            const player1 = { name: accountName, emoji: iconEmoji(me.icon), color: me.color };
-            const player2 = { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: guest.color };
+            const player1 = { name: accountName, emoji: iconEmoji(me.icon), color: "plum" as const };
+            const player2 = { name: guest.name.trim(), emoji: iconEmoji(guest.icon), color: "wine" as const };
             saveCouple(player1, player2);
             if (ephemeral) {
               if (rememberNames) saveLocalCoupleProfile(player1, player2);
