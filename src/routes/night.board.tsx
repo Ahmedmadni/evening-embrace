@@ -4,7 +4,6 @@ import { Brain, Flame, Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import {
-  BoardEvent,
   TurnHud,
 } from "@/components/afterhours/board";
 import { BoardGrid } from "@/components/afterhours/ludoBoard";
@@ -578,6 +577,19 @@ function CoupleBoardRoute() {
                 <p className="text-[11px] text-muted-foreground tabular-nums">
                   {t("board_rolls")}: {board.rolls} · {t("board_goal")}: {BOARD_SIZE}
                 </p>
+                {event ? (
+                  <div role="status" className="mt-2 rounded-xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
+                    <div className="flex items-start gap-2">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
+                        {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
+                      </span>
+                      <button type="button" className="text-[10px] font-black text-[#a80d37] underline" onClick={() => setEvent(null)}>
+                        تم
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </Panel>
           )}
@@ -661,15 +673,6 @@ function CoupleBoardRoute() {
           </div>
         </div>
       </Screen>
-
-      <BoardEvent
-        open={!!event}
-        title={event?.title ?? ""}
-        body={event?.body}
-        reward={event?.reward}
-        closeLabel={t("continue_game")}
-        onClose={() => setEvent(null)}
-      />
 
       <ConfirmDialog
         open={confirmExit}
