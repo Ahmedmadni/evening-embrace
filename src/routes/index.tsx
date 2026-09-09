@@ -145,7 +145,7 @@ function EntryLanding() {
 
         <div className="grid gap-3">
           <EntryChoice
-            icon={<LogIn className="size-6" />}
+            illustration="/assets/illustrations/privacy.webp"
             title={lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save"}
             body={
               lang === "ar"
@@ -160,7 +160,7 @@ function EntryLanding() {
           />
           <EntryChoice
             accent
-            icon={<Smartphone className="size-6" />}
+            illustration="/assets/illustrations/night-hub.webp"
             title={lang === "ar" ? "اللعب محليًا" : "Play locally"}
             body={
               lang === "ar"
@@ -179,7 +179,7 @@ function EntryLanding() {
 }
 
 function EntryChoice({
-  icon,
+  illustration,
   title,
   body,
   accent = false,
