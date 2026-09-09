@@ -1,5 +1,5 @@
 import { pickUniform, pickWeighted } from "./weightedChoice";
-import type { GameLevel } from "./types";
+import type { GameLevel, PrivateDeckCard } from "./types";
 
 export type LuckyActionIntensity = 1 | 2 | 3;
 
@@ -103,6 +103,22 @@ export function detailedActionsForCategory(categoryId: LuckyCategoryId, actions:
 
 export function pickDetailedLuckyAction(categoryId: LuckyCategoryId, actions: LuckyAction[]): LuckyAction | null {
   return pickWeighted(detailedActionsForCategory(categoryId, actions));
+}
+
+/** Converts mutually-approved, active profile rules into playable outcomes. */
+export function customRulesToLuckyActions(cards: PrivateDeckCard[]): LuckyAction[] {
+  return cards
+    .filter((card) => card.active && card.category === "private_rewards" && card.player1_status === "approved" && card.player2_status === "approved")
+    .map((card) => ({
+      id: `custom:${card.id}`,
+      label: card.title,
+      detail: card.short_description || card.title,
+      icon: "Sparkles",
+      points: 30,
+      intensity: card.intensity === "romantic" ? 1 : card.intensity === "hot" ? 2 : 3,
+      preferenceIds: [],
+      weight: 8,
+    }));
 }
 
 const LEVEL_INTENSITY: Record<GameLevel, LuckyActionIntensity> = {
