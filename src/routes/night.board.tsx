@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import {
   BoardEvent,
-  BoardGrid,
   TurnHud,
 } from "@/components/afterhours/board";
+import { BoardGrid } from "@/components/afterhours/ludoBoard";
 import { Dice3D } from "@/components/afterhours/dice3d";
 import { WalletBar } from "@/components/afterhours/game";
 import { AppIcon } from "@/components/afterhours/appIcon";
@@ -24,6 +24,7 @@ import {
   movablePieces,
   movePiece,
   normalizeBoardState,
+  passRoll,
   rollDie,
   type BoardReward,
   type BoardState,
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/night/board")({
   head: () => ({
     meta: [
       { title: "لعبة السهرة — AFTER HOURS" },
-      { name: "description", content: "لودو زوجية كاملة: نرد، أربع قطع لكل لاعب، وخانات مفاجآت." },
+      { name: "description", content: "لودو زوجية حقيقية: نرد، أربع قطع لكل لاعب، أسر ومكافآت سريعة." },
       { property: "og:title", content: "لعبة السهرة — AFTER HOURS" },
       { property: "og:description", content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق." },
       { name: "robots", content: "noindex" },
@@ -64,32 +65,76 @@ interface StoredRewardExperience {
 }
 
 const DICE_ROLL_MS = 1050;
+const MOVE_STEP_MS = 145;
+const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
 
-function playLudoSound(kind: "roll" | "step" | "capture") {
-  if (typeof window === "undefined") return;
-  try {
-    const AudioContextClass = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    const now = context.currentTime;
+let gameAudioContext: AudioContext | null = null;
+
+function audioContext() {
+  if (typeof window === "undefined") return null;
+  gameAudioContext ??= new window.AudioContext();
+  void gameAudioContext.resume();
+  return gameAudioContext;
+}
+
+function playDiceSound(enabled: boolean) {
+  if (!enabled) return;
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime;
+  [210, 145, 260, 170, 235, 125, 190, 110].forEach((frequency, index) => {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.type = kind === "roll" ? "square" : "sine";
-    oscillator.frequency.setValueAtTime(kind === "capture" ? 180 : kind === "roll" ? 115 : 520, now);
-    if (kind === "roll") oscillator.frequency.exponentialRampToValueAtTime(70, now + 0.18);
-    if (kind === "capture") oscillator.frequency.exponentialRampToValueAtTime(90, now + 0.22);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(kind === "roll" ? 0.09 : 0.055, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "step" ? 0.1 : 0.24));
+    const at = start + index * 0.075;
+    oscillator.type = index % 2 ? "triangle" : "square";
+    oscillator.frequency.setValueAtTime(frequency, at);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(70, frequency * 0.55), at + 0.045);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.075, at + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.055);
     oscillator.connect(gain).connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + (kind === "step" ? 0.11 : 0.25));
-    oscillator.addEventListener("ended", () => void context.close());
-  } catch {
-    /* Sound is an enhancement; gameplay must continue if audio is blocked. */
-  }
+    oscillator.start(at);
+    oscillator.stop(at + 0.06);
+  });
 }
-const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
+
+function playPawnStepSound(enabled: boolean, step: number) {
+  if (!enabled) return;
+  const context = audioContext();
+  if (!context) return;
+  const at = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(420 + (step % 3) * 45, at);
+  oscillator.frequency.exponentialRampToValueAtTime(260, at + 0.055);
+  gain.gain.setValueAtTime(0.045, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.07);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(at);
+  oscillator.stop(at + 0.075);
+}
+
+function playCaptureSound(enabled: boolean) {
+  if (!enabled) return;
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime;
+  [330, 247, 165].forEach((frequency, index) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const at = start + index * 0.055;
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(frequency, at);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.62, at + 0.11);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.065, at + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(at);
+    oscillator.stop(at + 0.13);
+  });
+}
 
 function legacyRewardType(type: RewardExperienceType): WinnerRewardType {
   if (type === "position_cards") return "scratch";
@@ -154,6 +199,7 @@ function CoupleBoardRoute() {
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [rollingDie, setRollingDie] = useState<number | null>(null);
   const [pendingDie, setPendingDie] = useState<number | null>(null);
   const [event, setEvent] = useState<EventInfo | null>(null);
@@ -194,6 +240,12 @@ function CoupleBoardRoute() {
     }
   }, [board]);
 
+  useEffect(() => {
+    if (board?.awaiting_pick && board.last_die !== null && pendingDie === null) {
+      setPendingDie(board.last_die);
+    }
+  }, [board?.awaiting_pick, board?.last_die, pendingDie]);
+
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const buzz = useCallback(
@@ -216,41 +268,99 @@ function CoupleBoardRoute() {
     (current: BoardState, pieceId: PieceId, die: number) => {
       const slot = current.turn;
       const outcome = movePiece(current, pieceId, die);
-      playLudoSound(outcome.collided ? "capture" : "step");
-      setBoard(outcome.state);
-      setPendingDie(null);
-      payout(slot, outcome.reward);
+      if (outcome.state === current) return;
 
-      if (outcome.won) {
-        buzz(60);
-        if (isDirector) {
-          setBoard({ ...outcome.state, round_committed: true });
-        } else {
-          setWinner(slot);
-          if (session && !outcome.state.round_committed) {
-            bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+      const finishMove = () => {
+        setMoving(false);
+        setPendingDie(null);
+        setBoard(outcome.state);
+        payout(slot, outcome.reward);
+
+        if (outcome.collided) {
+          buzz(45);
+          playCaptureSound(settings.sound);
+        }
+
+        if (outcome.won) {
+          buzz(60);
+          if (isDirector) {
             setBoard({ ...outcome.state, round_committed: true });
+          } else {
+            setWinner(slot);
+            if (session && !outcome.state.round_committed) {
+              bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+              setBoard({ ...outcome.state, round_committed: true });
+            }
           }
         }
+
+        const hasReward = Object.values(outcome.reward).some((n) => n > 0);
+        const body = [
+          ...outcome.messageKeys.map((key) => t(key)),
+          outcome.quickReward,
+        ].filter(Boolean).join(" · ");
+        if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
+          setEvent({
+            title: outcome.won
+              ? "كسبت الجولة"
+              : outcome.quickReward
+                ? "مكافأة سريعة"
+                : t("board_event_title"),
+            body: body || undefined,
+            reward: hasReward ? outcome.reward : undefined,
+          });
+        }
+      };
+
+      const before = current.pieces[slot].find((piece) => piece.id === pieceId);
+      const after = outcome.state.pieces[slot].find((piece) => piece.id === pieceId);
+      if (!before || !after || !settings.animations) {
+        playPawnStepSound(settings.sound, 0);
+        finishMove();
+        return;
       }
 
-      const hasReward = Object.values(outcome.reward).some((n) => n > 0);
-      const body = outcome.messageKeys.map((k) => t(k)).join(" · ");
-      if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
-        setEvent({
-          title: outcome.won ? "كسبت الجولة" : t("board_event_title"),
-          body: body || undefined,
-          reward: hasReward ? outcome.reward : undefined,
-        });
+      const positions = before.position === -1
+        ? [0]
+        : Array.from(
+            { length: Math.max(0, after.position - before.position) },
+            (_, index) => before.position + index + 1,
+          );
+      if (positions.length === 0) {
+        finishMove();
+        return;
       }
+
+      setMoving(true);
+      positions.forEach((position, index) => {
+        const timer = setTimeout(() => {
+          playPawnStepSound(settings.sound, index);
+          if (index === positions.length - 1) {
+            finishMove();
+            return;
+          }
+          const preview: BoardState = {
+            ...current,
+            last_die: die,
+            awaiting_pick: false,
+            pieces: {
+              player1: current.pieces.player1.map((piece) => ({ ...piece })),
+              player2: current.pieces.player2.map((piece) => ({ ...piece })),
+            },
+          };
+          const previewPiece = preview.pieces[slot].find((piece) => piece.id === pieceId);
+          if (previewPiece) previewPiece.position = position;
+          setBoard(preview);
+        }, (index + 1) * MOVE_STEP_MS);
+        timers.current.push(timer);
+      });
     },
-    [payout, setWinner, buzz, session, bumpRound, t, isDirector],
+    [payout, setWinner, buzz, session, bumpRound, t, isDirector, settings.animations, settings.sound],
   );
 
   const roll = useCallback(() => {
-    if (!board || board.winner || rolling || board.awaiting_pick) return;
+    if (!board || board.winner || rolling || moving || board.awaiting_pick) return;
     const die = rollDie();
-    playLudoSound("roll");
     setRollingDie(die);
     setRolling(true);
     buzz(15);
@@ -262,12 +372,8 @@ function CoupleBoardRoute() {
 
       const movable = movablePieces(board, board.turn, die);
       if (movable.length === 0) {
-        setBoard({
-          ...board,
-          last_die: die,
-          rolls: board.rolls + 1,
-          turn: board.turn === "player1" ? "player2" : "player1",
-        });
+        setPendingDie(null);
+        setBoard(passRoll(board, die));
         return;
       }
       if (movable.length === 1) {
@@ -278,7 +384,7 @@ function CoupleBoardRoute() {
       setBoard({ ...board, last_die: die, awaiting_pick: true });
     }, DICE_ROLL_MS);
     timers.current.push(t1);
-  }, [board, rolling, buzz, applyMove]);
+  }, [board, rolling, moving, buzz, applyMove]);
 
   const pick = useCallback(
     (id: PieceId) => {
@@ -315,6 +421,7 @@ function CoupleBoardRoute() {
     if (!session) return;
     setBoard(createBoardState(session.id));
     setRolling(false);
+    setMoving(false);
     setRollingDie(null);
     setPendingDie(null);
     setEvent(null);
@@ -385,7 +492,10 @@ function CoupleBoardRoute() {
 
   const turnPlayer = players[board.turn];
   const winnerPlayer = board.winner ? players[board.winner] : null;
-  const selectable = board.awaiting_pick && pendingDie !== null ? movablePieces(board, board.turn, pendingDie) : [];
+  const selectable =
+    board.awaiting_pick && pendingDie !== null
+      ? movablePieces(board, board.turn, pendingDie)
+      : [];
 
   return (
     <>
@@ -406,7 +516,6 @@ function CoupleBoardRoute() {
             selectable={selectable}
             onPick={pick}
           />
-
 
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
@@ -447,7 +556,7 @@ function CoupleBoardRoute() {
               <Dice3D
                 value={rollingDie ?? board.last_die}
                 rolling={rolling}
-                disabled={!!board.winner || board.awaiting_pick}
+                disabled={!!board.winner || board.awaiting_pick || moving}
                 onRoll={roll}
                 label={t("board_roll")}
               />

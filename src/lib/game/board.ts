@@ -1,7 +1,7 @@
 import type { PlayerSlot } from "./types";
 
 /**
- * COUPLE BOARD — pure engine (v3: classic four-piece rules for two players).
+ * LUDO — pure engine (v3: four pieces, 52-square shared track).
  * No React, no storage: deterministic helpers only.
  */
 
@@ -27,8 +27,10 @@ export interface Tile {
   emoji: string;
 }
 
-export const BOARD_SIZE = 35;
-export const BOARD_COLS = 6;
+export const BOARD_SIZE = 56;
+export const PIECE_IDS = ["a", "b", "c", "d"] as const;
+export const TRACK_LENGTH = 52;
+export const BOARD_COLS = 15;
 export const HOME = -1;
 
 const TILE_EMOJI: Record<TileKind, string> = {
@@ -48,23 +50,8 @@ const TILE_EMOJI: Record<TileKind, string> = {
   finish: "FlagTriangleRight",
 };
 
-const SPECIALS: Record<number, TileKind> = {
-  2: "heart",
-  4: "question",
-  6: "safe",
-  8: "dare",
-  10: "lucky",
-  13: "scratch",
-  16: "safe",
-  18: "swap",
-  20: "crown",
-  23: "fire",
-  26: "lucky",
-  28: "back",
-  30: "safe",
-  33: "forward",
-  34: "heart",
-};
+// Board rewards are separate from the physical Ludo movement rules.
+const SPECIALS: Record<number, TileKind> = {};
 
 export const BOARD: Tile[] = Array.from({ length: BOARD_SIZE + 1 }, (_, index) => {
   const kind: TileKind =
@@ -76,15 +63,33 @@ export function tileAt(index: number): Tile {
   return BOARD[Math.max(0, Math.min(BOARD_SIZE, index))]!;
 }
 
-export const SAFE_TILES = BOARD.filter(
-  (t) => t.kind === "safe" || t.kind === "start" || t.kind === "finish",
-).map((t) => t.index);
-
-export function tileToCell(index: number): { row: number; col: number } {
-  const row = Math.floor(index / BOARD_COLS);
-  const inRow = index % BOARD_COLS;
-  const col = row % 2 === 0 ? inRow : BOARD_COLS - 1 - inRow;
-  return { row, col };
+// Classic 15x15 Ludo track. Blue starts at the right arm and burgundy
+// starts at the opposite square. Progress is stored relative to each player.
+export const LUDO_TRACK: { row: number; col: number }[] = [
+  ...Array.from({ length: 5 }, (_, i) => ({ row: 6, col: 13 - i })),
+  ...Array.from({ length: 6 }, (_, i) => ({ row: 5 - i, col: 8 })),
+  { row: 0, col: 7 },
+  ...Array.from({ length: 6 }, (_, i) => ({ row: i, col: 6 })),
+  ...Array.from({ length: 6 }, (_, i) => ({ row: 6, col: 5 - i })),
+  { row: 7, col: 0 },
+  ...Array.from({ length: 6 }, (_, i) => ({ row: 8, col: i })),
+  ...Array.from({ length: 6 }, (_, i) => ({ row: i + 9, col: 6 })),
+  { row: 14, col: 7 },
+  ...Array.from({ length: 6 }, (_, i) => ({ row: 14 - i, col: 8 })),
+  ...Array.from({ length: 6 }, (_, i) => ({ row: 8, col: i + 9 })),
+  { row: 7, col: 14 },
+  { row: 6, col: 14 },
+];
+export const SAFE_TILES = [0, 8, 13, 21, 26, 34, 39, 47];
+export function trackIndex(slot: PlayerSlot, position: number): number | null {
+  return position >= 0 && position <= 50
+    ? (position + (slot === "player1" ? 0 : 26)) % TRACK_LENGTH : null;
+}
+export function tileToCell(position: number, slot: PlayerSlot = "player1") {
+  const index = trackIndex(slot, position);
+  if (index !== null) return LUDO_TRACK[index]!;
+  if (position >= BOARD_SIZE) return { row: 7, col: slot === "player1" ? 8 : 6 };
+  return { row: 7, col: slot === "player1" ? 64 - position : position - 50 };
 }
 
 function randomInt(max: number) {
@@ -100,7 +105,7 @@ export function rollDie(): number {
   return randomInt(6) + 1;
 }
 
-export type PieceId = "a" | "b" | "c" | "d";
+export type PieceId = (typeof PIECE_IDS)[number];
 
 export interface Piece {
   id: PieceId;
@@ -147,14 +152,9 @@ export interface BoardState {
 }
 
 export const MAX_EXTRA_ROLLS = 2;
-export const BOARD_STORAGE_KEY = "after-hours:board:v2";
+export const BOARD_STORAGE_KEY = "after-hours:board:v3";
 
-const newPieces = (): Piece[] => [
-  { id: "a", position: HOME },
-  { id: "b", position: HOME },
-  { id: "c", position: HOME },
-  { id: "d", position: HOME },
-];
+const newPieces = (): Piece[] => PIECE_IDS.map((id) => ({ id, position: HOME }));
 
 export function createBoardState(session_id: string, directorMode = false): BoardState {
   return {
@@ -180,46 +180,25 @@ export function createBoardState(session_id: string, directorMode = false): Boar
 
 export function normalizeBoardState(raw: unknown, session_id: string): BoardState | null {
   if (!raw || typeof raw !== "object") return null;
-  const s = raw as Partial<BoardState> & { positions?: Record<string, number> };
+  const s = raw as Partial<BoardState>;
   if (s.session_id !== session_id) return null;
-
-  if (s.version === 3 && s.pieces?.player1?.length === 4 && s.pieces?.player2?.length === 4) {
-    return {
-      ...createBoardState(session_id),
-      ...(s as BoardState),
-      directorMode: s.directorMode === true,
-      pieces: {
-        player1: s.pieces.player1.map((p) => ({ ...p })),
-        player2: s.pieces.player2.map((p) => ({ ...p })),
-      },
-    };
-  }
-
-  if (s.positions && typeof s.positions["player1"] === "number") {
-    const fresh = createBoardState(session_id);
-    return {
-      ...fresh,
-      pieces: {
-        player1: [
-          { id: "a", position: clampTrack(s.positions["player1"]) },
-          { id: "b", position: HOME },
-        ],
-        player2: [
-          { id: "a", position: clampTrack(s.positions["player2"] ?? HOME) },
-          { id: "b", position: HOME },
-        ],
-      },
-      turn: s.turn === "player2" ? "player2" : "player1",
-      rolls: typeof s.rolls === "number" ? s.rolls : 0,
-    };
-  }
-
-  return null;
-}
-
-function clampTrack(n: number) {
-  if (!Number.isFinite(n)) return HOME;
-  return Math.max(HOME, Math.min(BOARD_SIZE, Math.trunc(n)));
+  // Old 36-cell progress cannot be interpreted as Ludo coordinates.
+  if (Number(s.version) !== 3) return createBoardState(session_id, s.directorMode === true);
+  const valid = (pieces: Piece[] | undefined) => Array.isArray(pieces) &&
+    pieces.length === 4 && PIECE_IDS.every((id) => pieces.filter((p) => p.id === id).length === 1) &&
+    pieces.every((p) => Number.isInteger(p.position) && p.position >= HOME && p.position <= BOARD_SIZE);
+  if (!valid(s.pieces?.player1) || !valid(s.pieces?.player2)) return null;
+  if (s.turn !== "player1" && s.turn !== "player2") return null;
+  const state: BoardState = {
+    ...createBoardState(session_id), ...s,
+    pieces: { player1: s.pieces!.player1.map((p) => ({ ...p })), player2: s.pieces!.player2.map((p) => ({ ...p })) },
+    directorMode: s.directorMode === true,
+    pendingMiniGame: null,
+  };
+  state.winner = hasWon(state, "player1") ? "player1" : hasWon(state, "player2") ? "player2" : null;
+  state.awaiting_pick = !state.winner && s.awaiting_pick === true &&
+    Number.isInteger(s.last_die) && Number(s.last_die) >= 1 && Number(s.last_die) <= 6;
+  return state;
 }
 
 export function other(slot: PlayerSlot): PlayerSlot {
@@ -234,14 +213,19 @@ export function hasWon(state: BoardState, slot: PlayerSlot) {
   return state.pieces[slot].every(isFinished);
 }
 
-export function movablePieces(state: BoardState, slot: PlayerSlot, die: number): PieceId[] {
-  return state.pieces[slot]
-    .filter((piece) => {
-      if (isFinished(piece)) return false;
-      if (piece.position === HOME) return die === 6;
-      return piece.position + die <= BOARD_SIZE;
-    })
-    .map((piece) => piece.id);
+export function movablePieces(state: BoardState, slot: PlayerSlot, die: number | null): PieceId[] {
+  if (state.winner || state.pendingMiniGame || die === null || !Number.isInteger(die) || die < 1 || die > 6) return [];
+  if (die === 6 && state.consecutive_extra_rolls >= MAX_EXTRA_ROLLS) return [];
+  return state.pieces[slot].filter((p) => p.position === HOME ? die === 6 :
+    !isFinished(p) && p.position + die <= BOARD_SIZE).map((p) => p.id);
+}
+
+/** Resolve a roll without a legal move (including the third consecutive six). */
+export function passRoll(state: BoardState, die: number): BoardState {
+  const extra = die === 6 && state.consecutive_extra_rolls < MAX_EXTRA_ROLLS;
+  return { ...state, last_die: die, rolls: state.rolls + 1, awaiting_pick: false,
+    turn: extra ? state.turn : other(state.turn), extra_roll_pending: extra,
+    consecutive_extra_rolls: extra ? state.consecutive_extra_rolls + 1 : 0 };
 }
 
 export interface BoardReward {
@@ -313,7 +297,19 @@ export interface MoveOutcome {
   won: boolean;
   extraRoll: boolean;
   requiresMiniGame: MiniGameType | null;
+  quickReward: string | null;
 }
+
+const QUICK_REWARDS: Record<number, string> = {
+  5: "قبلة لطيفة لمدة 5 ثوانٍ",
+  12: "حضن دافئ لمدة 15 ثانية",
+  18: "تدليك للكتفين لمدة 30 ثانية",
+  25: "قول حاجة بتحبها في شريكك",
+  32: "قبلة على الجبهة",
+  39: "تدليك لليدين لمدة 30 ثانية",
+  46: "اختار أغنية وارقصوا سوا دقيقة",
+  53: "حضن وقبلة قبل اللفة التالية",
+};
 
 function clone(state: BoardState): BoardState {
   return {
@@ -327,166 +323,55 @@ function clone(state: BoardState): BoardState {
 }
 
 export function movePiece(state: BoardState, pieceId: PieceId, die: number): MoveOutcome {
+  const unchanged: MoveOutcome = { state, reward: { ...NO_REWARD }, messageKeys: [],
+    collided: false, swapped: false, firstFinish: false, won: false, extraRoll: false,
+    requiresMiniGame: null, quickReward: null };
+  if (!movablePieces(state, state.turn, die).includes(pieceId)) return unchanged;
   const next = clone(state);
-  const slot = next.turn;
+  const slot = state.turn;
   const opp = other(slot);
-  const piece = next.pieces[slot].find((p) => p.id === pieceId);
-  const messageKeys: string[] = [];
-  let reward = { ...NO_REWARD };
+  const piece = next.pieces[slot].find((p) => p.id === pieceId)!;
+  const leftYard = piece.position === HOME;
+  piece.position = piece.position === HOME ? 0 : piece.position + die;
+  if (leftYard) unchanged.messageKeys.push("tile_enter_msg");
+  const landing = trackIndex(slot, piece.position);
   let collided = false;
-  let swapped = false;
-  let firstFinish = false;
-  let extraRoll = die === 6;
-  let requiresMiniGame: MiniGameType | null = null;
-
-  if (
-    !piece ||
-    isFinished(piece) ||
-    (piece.position === HOME && die !== 6) ||
-    (piece.position !== HOME && piece.position + die > BOARD_SIZE)
-  ) {
-    return {
-      state: next,
-      reward,
-      messageKeys,
-      collided,
-      swapped,
-      firstFinish,
-      won: false,
-      extraRoll: false,
-      requiresMiniGame: null,
-    };
-  }
-
-  if (piece.position === HOME) {
-    piece.position = 0;
-    messageKeys.push("tile_enter_msg");
-  } else {
-    piece.position += die;
-  }
-
-  const tile = tileAt(piece.position);
-  switch (tile.kind) {
-    case "heart":
-      reward = addReward(reward, { love_points: 5 });
-      break;
-    case "question":
-      requiresMiniGame = "know_me";
-      break;
-    case "dare":
-      requiresMiniGame = "dare";
-      break;
-    case "fire":
-      reward = addReward(reward, { fire_tokens: 1 });
-      break;
-    case "scratch":
-      reward = addReward(reward, { scratch_tokens: 1 });
-      break;
-    case "crown":
-      reward = addReward(reward, { love_points: 12 });
-      break;
-    case "forward":
-      piece.position = Math.min(BOARD_SIZE, piece.position + 2);
-      break;
-    case "back":
-      piece.position = Math.max(0, piece.position - 3);
-      break;
-    case "lucky": {
-      const outcome = LUCKY_OUTCOMES[randomInt(LUCKY_OUTCOMES.length)]!;
-      reward = addReward(reward, outcome.reward);
-      if (outcome.move !== 0) {
-        piece.position = Math.max(0, Math.min(BOARD_SIZE, piece.position + outcome.move));
-      }
-      if (outcome.extraRoll) extraRoll = true;
-      messageKeys.push(outcome.key);
-      break;
-    }
-    case "swap": {
-      const targets = next.pieces[opp].filter(
-        (p) => p.position > HOME && !isFinished(p) && !SAFE_TILES.includes(p.position),
-      );
-      if (targets.length > 0) {
-        const target = targets.reduce((best, p) =>
-          Math.abs(p.position - piece.position) < Math.abs(best.position - piece.position)
-            ? p
-            : best,
-        );
-        const mine = piece.position;
-        piece.position = target.position;
-        target.position = mine;
-        swapped = true;
-        messageKeys.push("tile_swap_done");
-      } else {
-        reward = addReward(reward, { love_points: SWAP_FALLBACK_BONUS });
-        messageKeys.push("tile_swap_none");
-      }
-      break;
-    }
-    default:
-      break;
-  }
-  if (tile.kind !== "lucky" && tile.kind !== "swap") {
-    messageKeys.push(`tile_${tile.kind}_msg`);
-  }
-
-  if (!isFinished(piece) && piece.position > HOME && !SAFE_TILES.includes(piece.position)) {
-    for (const p of next.pieces[opp]) {
-      if (p.position === piece.position && p.position > HOME && !isFinished(p)) {
-        p.position = HOME;
+  if (landing !== null && !SAFE_TILES.includes(landing)) {
+    for (const target of next.pieces[opp]) {
+      if (trackIndex(opp, target.position) === landing) {
+        target.position = HOME;
         collided = true;
       }
     }
-    if (collided) {
-      reward = addReward(reward, { love_points: COLLISION_BONUS });
-      messageKeys.push("board_collision_msg");
-    }
   }
-
-  const finishedCount = next.pieces[slot].filter(isFinished).length;
-  if (finishedCount >= 1 && !next.first_finish_bonus[slot]) {
+  if (collided) {
+    unchanged.reward = addReward(unchanged.reward, { love_points: COLLISION_BONUS });
+    unchanged.messageKeys.push("board_collision_msg");
+  }
+  const firstFinish = isFinished(piece) && !next.first_finish_bonus[slot];
+  if (firstFinish) {
     next.first_finish_bonus[slot] = true;
-    firstFinish = true;
-    reward = addReward(reward, { love_points: FIRST_FINISH_BONUS });
-    messageKeys.push("board_first_piece_home");
+    unchanged.reward = addReward(unchanged.reward, { love_points: FIRST_FINISH_BONUS });
+    unchanged.messageKeys.push("board_first_piece_home");
   }
   const won = hasWon(next, slot);
-  if (won) next.winner = slot;
-
-  if (requiresMiniGame) {
-    next.pendingMiniGame = {
-      type: requiresMiniGame,
-      triggeredByPieceId: pieceId,
-      triggeredByPlayerId: slot,
-      returnPhase: { extraRoll, won },
-    };
-    extraRoll = false;
-  } else if (won) {
-    extraRoll = false;
-  } else if (extraRoll && next.consecutive_extra_rolls < MAX_EXTRA_ROLLS) {
-    next.consecutive_extra_rolls += 1;
-    messageKeys.push("board_extra_turn");
-  } else {
-    if (extraRoll) messageKeys.push("board_extra_limit");
-    extraRoll = false;
-    next.consecutive_extra_rolls = 0;
-    next.turn = opp;
-  }
-
+  const extraRoll = !won && (die === 6 || collided || isFinished(piece));
+  next.winner = won ? slot : null;
   next.last_die = die;
   next.rolls += 1;
   next.awaiting_pick = false;
   next.extra_roll_pending = extraRoll;
-
+  next.consecutive_extra_rolls = die === 6 ? state.consecutive_extra_rolls + 1 : 0;
+  next.turn = extraRoll || won ? slot : opp;
+  if (extraRoll && !won) unchanged.messageKeys.push("board_extra_turn");
   return {
+    ...unchanged,
     state: next,
-    reward,
-    messageKeys,
     collided,
-    swapped,
     firstFinish,
     won,
     extraRoll,
-    requiresMiniGame,
+    quickReward: QUICK_REWARDS[piece.position] ?? null,
   };
 }
 
