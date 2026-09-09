@@ -1,5 +1,6 @@
 import { localPlayStorage } from "./localPlayStorage";
 import type { PlayerSlot } from "./types";
+import type { LuckyCategoryId } from "./luckyWheel";
 
 export type LuckyDuelStatus =
   | "intro"
@@ -27,6 +28,7 @@ export interface LuckyDuelState {
   spinIndex: number;
   totalSpins: number;
   actionId: string | null;
+  categoryId: LuckyCategoryId | null;
   scores: Record<PlayerSlot, number>;
   history: LuckySpinResult[];
   source: "standalone" | "director" | "board";
@@ -57,6 +59,7 @@ export function createLuckyDuel(
     spinIndex: 0,
     totalSpins: 6,
     actionId: null,
+    categoryId: null,
     scores: { player1: 0, player2: 0 },
     history: [],
     source,
@@ -73,12 +76,17 @@ export function chooseLuckyStarter(duel: LuckyDuelState, playerId: PlayerSlot): 
 
 export function beginLuckySpin(duel: LuckyDuelState): LuckyDuelState {
   if (duel.status !== "ready" || !duel.turn) return duel;
-  return { ...duel, actionId: null, status: "spinning", updatedAt: stamp() };
+  return { ...duel, actionId: null, categoryId: null, status: "spinning", updatedAt: stamp() };
 }
 
-export function stopLuckySpin(duel: LuckyDuelState, actionId: string): LuckyDuelState {
+export function stopLuckySpin(duel: LuckyDuelState, actionId: string, categoryId: LuckyCategoryId): LuckyDuelState {
   if (duel.status !== "spinning" || !duel.turn) return duel;
-  return { ...duel, actionId, status: "stopping", updatedAt: stamp() };
+  return { ...duel, actionId, categoryId, status: "stopping", updatedAt: stamp() };
+}
+
+export function changeLuckyResult(duel: LuckyDuelState, actionId: string): LuckyDuelState {
+  if (duel.status !== "result" || !duel.turn || !duel.categoryId) return duel;
+  return { ...duel, actionId, updatedAt: stamp() };
 }
 
 export function settleLuckySpin(duel: LuckyDuelState): LuckyDuelState {
@@ -104,7 +112,7 @@ export function finishLuckyTurn(
   const scores = { ...duel.scores, [awardedTo]: duel.scores[awardedTo] + awardedPoints };
   const nextIndex = duel.spinIndex + 1;
   if (nextIndex >= duel.totalSpins) {
-    return { ...duel, history, scores, spinIndex: nextIndex, status: "choosing_cards", actionId: null, updatedAt: stamp() };
+    return { ...duel, history, scores, spinIndex: nextIndex, status: "choosing_cards", actionId: null, categoryId: null, updatedAt: stamp() };
   }
   return {
     ...duel,
@@ -114,6 +122,7 @@ export function finishLuckyTurn(
     turn: other(duel.turn),
     status: "ready",
     actionId: null,
+    categoryId: null,
     updatedAt: stamp(),
   };
 }
@@ -134,7 +143,7 @@ export function loadLuckyDuel(): LuckyDuelState | null {
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<LuckyDuelState>;
     if (value.version !== 1 || typeof value.id !== "string" || !value.scores) return null;
-    return value as LuckyDuelState;
+    return { ...value, categoryId: value.categoryId ?? null } as LuckyDuelState;
   } catch { return null; }
 }
 
