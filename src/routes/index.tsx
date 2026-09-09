@@ -185,7 +185,7 @@ function EntryChoice({
   disabled,
   onClick,
 }: {
-  icon: React.ReactNode;
+  illustration: string;
   title: string;
   body: string;
   accent?: boolean;
@@ -202,7 +202,14 @@ function EntryChoice({
       <span
         className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${accent ? "bg-accent" : "bg-primary"}`}
       >
-        {icon}
+        <img
+          src={illustration}
+          alt=""
+          className="size-full object-contain"
+          loading="lazy"
+          decoding="async"
+          aria-hidden
+        />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold">{title}</span>
