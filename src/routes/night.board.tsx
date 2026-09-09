@@ -6,7 +6,6 @@ import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components
 import {
   BoardEvent,
   BoardGrid,
-  PiecePicker,
   TurnHud,
 } from "@/components/afterhours/board";
 import { Dice3D } from "@/components/afterhours/dice3d";
@@ -44,7 +43,7 @@ export const Route = createFileRoute("/night/board")({
   head: () => ({
     meta: [
       { title: "لعبة السهرة — AFTER HOURS" },
-      { name: "description", content: "لعبة اللوحة الزوجية: نرد، قطعتان لكل لاعب، وخانات مفاجآت." },
+      { name: "description", content: "لودو زوجية كاملة: نرد، أربع قطع لكل لاعب، وخانات مفاجآت." },
       { property: "og:title", content: "لعبة السهرة — AFTER HOURS" },
       { property: "og:description", content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق." },
       { name: "robots", content: "noindex" },
@@ -65,6 +64,31 @@ interface StoredRewardExperience {
 }
 
 const DICE_ROLL_MS = 1050;
+
+function playLudoSound(kind: "roll" | "step" | "capture") {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioContextClass = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = kind === "roll" ? "square" : "sine";
+    oscillator.frequency.setValueAtTime(kind === "capture" ? 180 : kind === "roll" ? 115 : 520, now);
+    if (kind === "roll") oscillator.frequency.exponentialRampToValueAtTime(70, now + 0.18);
+    if (kind === "capture") oscillator.frequency.exponentialRampToValueAtTime(90, now + 0.22);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(kind === "roll" ? 0.09 : 0.055, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "step" ? 0.1 : 0.24));
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + (kind === "step" ? 0.11 : 0.25));
+    oscillator.addEventListener("ended", () => void context.close());
+  } catch {
+    /* Sound is an enhancement; gameplay must continue if audio is blocked. */
+  }
+}
 const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
 
 function legacyRewardType(type: RewardExperienceType): WinnerRewardType {
@@ -192,6 +216,7 @@ function CoupleBoardRoute() {
     (current: BoardState, pieceId: PieceId, die: number) => {
       const slot = current.turn;
       const outcome = movePiece(current, pieceId, die);
+      playLudoSound(outcome.collided ? "capture" : "step");
       setBoard(outcome.state);
       setPendingDie(null);
       payout(slot, outcome.reward);
@@ -225,6 +250,7 @@ function CoupleBoardRoute() {
   const roll = useCallback(() => {
     if (!board || board.winner || rolling || board.awaiting_pick) return;
     const die = rollDie();
+    playLudoSound("roll");
     setRollingDie(die);
     setRolling(true);
     buzz(15);
@@ -234,7 +260,7 @@ function CoupleBoardRoute() {
       setRollingDie(null);
       if (die === 6) buzz(35);
 
-      const movable = movablePieces(board, board.turn);
+      const movable = movablePieces(board, board.turn, die);
       if (movable.length === 0) {
         setBoard({
           ...board,
@@ -359,7 +385,7 @@ function CoupleBoardRoute() {
 
   const turnPlayer = players[board.turn];
   const winnerPlayer = board.winner ? players[board.winner] : null;
-  const selectable = board.awaiting_pick ? movablePieces(board, board.turn) : [];
+  const selectable = board.awaiting_pick && pendingDie !== null ? movablePieces(board, board.turn, pendingDie) : [];
 
   return (
     <>
@@ -381,9 +407,6 @@ function CoupleBoardRoute() {
             onPick={pick}
           />
 
-          {board.awaiting_pick && !board.winner && !board.pendingMiniGame ? (
-            <PiecePicker pieces={board.pieces[board.turn]} selectable={selectable} onPick={pick} />
-          ) : null}
 
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
