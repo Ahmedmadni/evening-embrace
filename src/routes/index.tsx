@@ -7,7 +7,6 @@ import {
   Images,
   HeartHandshake,
   LockKeyhole,
-  LogIn,
   Music2,
   ShieldCheck,
   Smartphone,
