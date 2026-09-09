@@ -67,7 +67,7 @@ function ProfilePage() {
         <Screen>
           <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الملف والإعدادات" : "Profile & settings"} />
           <div className="space-y-4 pt-8">
-            <Panel class              <p className="text-h3">{lang === "ar" ? "اللعب المحلي شغّال" : "Local play is active"}</p>
+            <Panel className="space-y-4">\n              <p className="text-h3">{lang === "ar" ? "اللعب المحلي شغّال" : "Local play is active"}</p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {lang === "ar"
                   ? "إعداد الزوجين والأحكام المحلية متاح من غير حساب. تسجيل الدخول اختياري للمزامنة والأصدقاء فقط."
