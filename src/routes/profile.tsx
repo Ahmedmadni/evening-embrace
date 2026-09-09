@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Copy, LogOut, Moon, Pencil, Sun, UsersRound } from "lucide-react";
+import { Check, Copy, LogOut, Moon, Pencil, Plus, Sun, Trash2, UsersRound } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -13,7 +13,7 @@ import {
 import { PlayerBadge } from "@/components/afterhours/game";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { Switch } from "@/components/ui/switch";
-import { useStore } from "@/lib/game/store";
+import { isCardApproved, useStore } from "@/lib/game/store";
 import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import type { AppSettings } from "@/lib/game/types";
@@ -66,7 +66,8 @@ function ProfilePage() {
         <Screen>
           <ScreenHeader eyebrow="AFTER HOURS" title={lang === "ar" ? "الملف والإعدادات" : "Profile & settings"} />
           <div className="space-y-4 pt-8">
-            <Panel className="space-y-4">\n              <p className="text-h3">{lang === "ar" ? "اللعب المحلي شغّال" : "Local play is active"}</p>
+            <Panel className="space-y-4">
+              <p className="text-h3">{lang === "ar" ? "اللعب المحلي شغّال" : "Local play is active"}</p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {lang === "ar"
                   ? "إعداد الزوجين والأحكام المحلية متاح من غير حساب. تسجيل الدخول اختياري للمزامنة والأصدقاء فقط."
@@ -83,6 +84,7 @@ function ProfilePage() {
                 {lang === "ar" ? "إعداد الزوجين" : "Couple setup"}
               </AhButton>
             </Panel>
+            <LocalRulesPanel />
             <Panel className="space-y-3">
               <p className="font-bold">{lang === "ar" ? "الحساب والمزامنة" : "Account & sync"}</p>
               <AhButton block variant="outline" disabled={signingIn} onClick={async () => {
@@ -210,6 +212,8 @@ function ProfilePage() {
           </div>
         </section>
 
+        <LocalRulesPanel />
+
         <section className="mt-6">
           <SectionTitle>{lang === "ar" ? "تفضيلات التطبيق" : "App preferences"}</SectionTitle>
           <Panel className="divide-y divide-border/60 p-0">
@@ -259,5 +263,88 @@ function ProfilePage() {
 
       <BottomNavigation />
     </>
+  );
+}
+
+
+function LocalRulesPanel() {
+  const { lang } = useI18n();
+  const { state, upsertCard, deleteCard, toggleCardActive } = useStore();
+  const [title, setTitle] = useState("");
+  const [detail, setDetail] = useState("");
+  const customRules = state.deck.filter((card) => card.category === "private_rewards");
+
+  const addRule = () => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return;
+    upsertCard({
+      title: cleanTitle,
+      short_description: detail.trim() || cleanTitle,
+      category: "private_rewards",
+      intensity: "after_hours",
+      created_by: "player1",
+      player1_status: "approved",
+      player2_status: "approved",
+      active: true,
+    });
+    setTitle("");
+    setDetail("");
+  };
+
+  return (
+    <section className="mt-6">
+      <SectionTitle>{lang === "ar" ? "أحكامنا المخصصة" : "Our custom rules"}</SectionTitle>
+      <Panel className="space-y-4">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {lang === "ar"
+            ? "أضيفا أحكامكما الخاصة هنا. الحكم المفعّل يدخل تلقائيًا ضمن نتائج العجلة ومكافآت لعبة لودو، ولا يُنفّذ إلا بموافقتكما."
+            : "Add your own rules here. Active rules automatically join wheel outcomes and Ludo rewards, and always require mutual consent."}
+        </p>
+        <div className="space-y-2">
+          <input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            maxLength={60}
+            placeholder={lang === "ar" ? "اسم الحكم" : "Rule name"}
+            className="min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
+          />
+          <textarea
+            value={detail}
+            onChange={(event) => setDetail(event.target.value)}
+            maxLength={180}
+            rows={3}
+            placeholder={lang === "ar" ? "تفاصيل الحكم (اختياري)" : "Rule details (optional)"}
+            className="w-full resize-none rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary"
+          />
+          <AhButton block disabled={!title.trim()} onClick={addRule}>
+            <Plus className="size-4" />
+            {lang === "ar" ? "إضافة الحكم" : "Add rule"}
+          </AhButton>
+        </div>
+        {customRules.length ? (
+          <div className="space-y-2">
+            {customRules.map((card) => (
+              <div key={card.id} className="flex items-start gap-3 rounded-xl border border-border/70 p-3">
+                <Switch
+                  checked={card.active && isCardApproved(card)}
+                  onCheckedChange={() => toggleCardActive(card.id)}
+                  aria-label={lang === "ar" ? "تفعيل الحكم" : "Enable rule"}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{card.title}</p>
+                  {card.short_description ? <p className="mt-1 text-xs text-muted-foreground">{card.short_description}</p> : null}
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {card.active ? (lang === "ar" ? "متاح في الألعاب" : "Available in games") : (lang === "ar" ? "مخفي مؤقتًا" : "Temporarily hidden")}
+                  </p>
+                </div>
+                <button type="button" onClick={() => deleteCard(card.id)} className="press rounded-lg p-2 text-destructive" aria-label={lang === "ar" ? "حذف الحكم" : "Delete rule"}>
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </Panel>
+    </section>
   );
 }
