@@ -12,6 +12,7 @@ export interface LuckyAction {
   intensity: LuckyActionIntensity;
   preferenceIds: string[];
   weight: number;
+  categoryId?: LuckyCategoryId;
 }
 
 export type LuckyCategoryId =
@@ -39,7 +40,7 @@ export const LUCKY_CATEGORIES: LuckyCategory[] = [
  * Clear, action-first wheel sectors. Visuals stay abstract; the wording is
  * direct so neither partner has to guess what a sector means.
  */
-export const LUCKY_ACTIONS: LuckyAction[] = [
+const BASE_LUCKY_ACTIONS: LuckyAction[] = [
   { id: "husband_positions", label: "الزوج يختار\nوضعيات الليلة", detail: "الزوج يختار الوضعيات الثلاث التي ستظهر بعد المبارزة، مع موافقة الزوجة على كل اختيار.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
   { id: "husband_command", label: "اختيار حر\nللزوج", detail: "الزوج يقترح ما يريد الآن، والزوجة تختار موافق أو تغيير أو غير موافق.", icon: "Zap", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
   { id: "wife_positions", label: "الزوجة تختار\nوضعيات الليلة", detail: "الزوجة تختار الوضعيات الثلاث التي ستظهر بعد المبارزة، مع موافقة الزوج على كل اختيار.", icon: "Crown", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
@@ -83,6 +84,58 @@ export const LUCKY_ACTIONS: LuckyAction[] = [
   { id: "two_minute_foreplay", label: "مداعبة\nدقيقتين", detail: "استمر في المداعبة المتفق عليها بلا استعجال لمدة دقيقتين.", icon: "Timer", points: 40, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 7 },
 ];
 
+const LUCKY_VARIATIONS = [
+  "10 ثواني", "20 ثانية", "30 ثانية", "دقيقة", "قبل اللفة الجاية",
+  "وإنتوا باصين لبعض", "مع أغنية هادية", "من غير كلام", "مرة لكل واحد",
+  "باختيار الطرف التاني", "بهدوء", "بشكل مفاجئ ولطيف", "في مكان مريح",
+  "بعد عد تنازلي من 5", "مع همسة حلوة", "مع حق التغيير", "بعد موافقة واضحة",
+  "من غير استخدام الموبايل", "وبعدها حضن", "وبعدها مجاملة", "بطريقتكم المفضلة",
+  "والفائز يختار المدة", "والطرف التاني يختار المكان", "في ضوء هادي",
+  "مع ضحكة في الآخر", "من غير استعجال", "وبالتبادل", "بعيون مغمضة لو مناسب",
+  "مع كلمة سر للتوقف", "وبعدها اللفة فورًا",
+] as const;
+
+const LUCKY_GENERATORS: {
+  categoryId: LuckyCategoryId;
+  label: string;
+  action: string;
+  icon: string;
+  intensity: LuckyActionIntensity;
+  preferenceIds: string[];
+}[] = [
+  { categoryId: "kissing", label: "بوسة حلوة", action: "اتبادلوا بوسة حلوة", icon: "Heart", intensity: 1, preferenceIds: ["light_dares", "bold_dares"] },
+  { categoryId: "massage", label: "مساج سريع", action: "اعمل لشريكك مساج مريح", icon: "HandHeart", intensity: 1, preferenceIds: ["light_dares", "bold_dares"] },
+  { categoryId: "touch", label: "لمسة قريبة", action: "اختاروا لمسة قريبة ومريحة للطرفين", icon: "Hand", intensity: 2, preferenceIds: ["bold_dares"] },
+  { categoryId: "tease", label: "همسة جريئة", action: "اهمس لشريكك بحاجة جريئة لكن مريحة", icon: "MessageCircleHeart", intensity: 2, preferenceIds: ["bold_dares"] },
+  { categoryId: "surprise", label: "مفاجأة صغيرة", action: "فاجئ شريكك بحاجة صغيرة بيحبها", icon: "Gift", intensity: 1, preferenceIds: ["light_dares", "bold_dares"] },
+  { categoryId: "husband_choice", label: "الزوج يختار", action: "الزوج يقترح مكافأة سريعة والطرف التاني يوافق أو يغيّر", icon: "Crown", intensity: 2, preferenceIds: ["bold_dares"] },
+  { categoryId: "wife_choice", label: "الزوجة تختار", action: "الزوجة تقترح مكافأة سريعة والطرف التاني يوافق أو يغيّر", icon: "Crown", intensity: 2, preferenceIds: ["bold_dares"] },
+  { categoryId: "winner_command", label: "حكم الفائز", action: "الفائز يختار حكمًا لطيفًا لا يبدأ إلا بموافقة الطرفين", icon: "Zap", intensity: 2, preferenceIds: ["bold_dares"] },
+  { categoryId: "oral", label: "اختيار خاص", action: "اختاروا مكافأة خاصة متفق عليها بينكم", icon: "Flame", intensity: 3, preferenceIds: ["bold_dares", "private_rewards"] },
+];
+
+const GENERATED_LUCKY_ACTIONS: LuckyAction[] = Array.from(
+  { length: Math.max(0, 300 - BASE_LUCKY_ACTIONS.length) },
+  (_, index) => {
+    const generator = LUCKY_GENERATORS[index % LUCKY_GENERATORS.length]!;
+    const variation = LUCKY_VARIATIONS[Math.floor(index / LUCKY_GENERATORS.length) % LUCKY_VARIATIONS.length]!;
+    return {
+      id: `expanded_lucky_${String(index + 1).padStart(3, "0")}`,
+      label: `${generator.label}\n${variation}`,
+      detail: `${generator.action} ${variation}.`,
+      icon: generator.icon,
+      points: generator.intensity * 15,
+      intensity: generator.intensity,
+      preferenceIds: generator.preferenceIds,
+      weight: 8,
+      categoryId: generator.categoryId,
+    };
+  },
+);
+
+/** Exactly 300 reviewed outcomes; the original hand-authored actions stay first. */
+export const LUCKY_ACTIONS: LuckyAction[] = [...BASE_LUCKY_ACTIONS, ...GENERATED_LUCKY_ACTIONS].slice(0, 300);
+
 const CATEGORY_IDS: Partial<Record<LuckyCategoryId, string[]>> = {
   kissing: ["kiss_10", "kiss_30", "neck_kisses", "ear_kisses", "inner_thigh_kisses", "blindfold_kisses", "no_hands_kiss", "chest_kiss_path"],
   touch: ["guided_touch", "slow_foreplay", "wife_manual", "husband_manual", "mutual_foreplay", "favorite_spot", "two_minute_foreplay", "testicle_massage"],
@@ -96,9 +149,9 @@ const CATEGORY_IDS: Partial<Record<LuckyCategoryId, string[]>> = {
 
 export function detailedActionsForCategory(categoryId: LuckyCategoryId, actions: LuckyAction[]): LuckyAction[] {
   if (categoryId === "surprise") return actions.filter((action) =>
-    !["husband_positions", "husband_command", "wife_positions", "wife_command", "winner_says_now"].includes(action.id));
+    action.categoryId === "surprise" || (!action.categoryId && !["husband_positions", "husband_command", "wife_positions", "wife_command", "winner_says_now"].includes(action.id)));
   const ids = new Set(CATEGORY_IDS[categoryId] ?? []);
-  return actions.filter((action) => ids.has(action.id));
+  return actions.filter((action) => ids.has(action.id) || action.categoryId === categoryId);
 }
 
 export function pickDetailedLuckyAction(categoryId: LuckyCategoryId, actions: LuckyAction[]): LuckyAction | null {
@@ -152,7 +205,7 @@ function randomIndex(max: number): number {
   return Math.floor(Math.random() * max);
 }
 
-/** Selects a readable eight-sector pack from the 36-action library. */
+/** Selects a readable eight-sector pack from the 300-action library. */
 export function createLuckyWheelPack(
   actions: LuckyAction[],
   previousIds: string[] = [],

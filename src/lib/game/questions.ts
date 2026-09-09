@@ -65,7 +65,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 /* ------------------------------------------------------------------ library */
 
-export const QUESTIONS: Question[] = [
+const BASE_QUESTIONS: Question[] = [
   /* ------------------------------------------------------- Romantic (1) */
   {
     id: "rom_free_dream_date",
@@ -661,6 +661,81 @@ export const QUESTIONS: Question[] = [
     enabled: true,
   },
 ];
+
+const QUESTION_TOPICS: {
+  ar: string;
+  en: string;
+  category: QuestionCategory;
+  intensity: QuestionIntensity;
+}[] = [
+  { ar: "خروجة مثالية", en: "an ideal date", category: "romance", intensity: 1 },
+  { ar: "ذكرى بتضحّكك", en: "a memory that makes you laugh", category: "memories", intensity: 1 },
+  { ar: "طريقة الاعتذار", en: "the best way to apologize", category: "personality", intensity: 1 },
+  { ar: "هدية بسيطة", en: "a small gift", category: "preferences", intensity: 1 },
+  { ar: "أكلة مفضلة", en: "a favorite meal", category: "preferences", intensity: 1 },
+  { ar: "رحلة نفسنا نعملها", en: "a trip we want to take", category: "couple", intensity: 1 },
+  { ar: "وقت هادي سوا", en: "quiet time together", category: "couple", intensity: 1 },
+  { ar: "مفاجأة حلوة", en: "a sweet surprise", category: "surprise", intensity: 1 },
+  { ar: "حاجة بتطمنك", en: "something that reassures you", category: "personality", intensity: 1 },
+  { ar: "كلمة بتحب تسمعها", en: "words you love hearing", category: "romance", intensity: 1 },
+  { ar: "عادة نفسنا نبدأها", en: "a habit we should start", category: "couple", intensity: 2 },
+  { ar: "حاجة نفسك أفتكرها", en: "something you want me to remember", category: "memories", intensity: 2 },
+  { ar: "أكتر وقت بتحس فيه بقربي", en: "when you feel closest to me", category: "romance", intensity: 2 },
+  { ar: "طريقة نحل بيها خلاف", en: "how we should resolve a disagreement", category: "couple", intensity: 2 },
+  { ar: "صفة بتحبها فيا", en: "a quality you love in me", category: "personality", intensity: 2 },
+  { ar: "حلم مشترك", en: "a shared dream", category: "couple", intensity: 2 },
+  { ar: "لحظة حسيت فيها بالفخر بيا", en: "a moment you felt proud of me", category: "memories", intensity: 2 },
+  { ar: "نوع الدلع المفضل", en: "your favorite kind of affection", category: "private", intensity: 2 },
+  { ar: "أجواء رومانسية مفضلة", en: "your favorite romantic mood", category: "private", intensity: 2 },
+  { ar: "حدود مهمة بالنسبالك", en: "a boundary that matters to you", category: "private", intensity: 3 },
+  { ar: "مفاجأة جريئة لكن مريحة", en: "a bold but comfortable surprise", category: "private", intensity: 3 },
+  { ar: "اختيار تحب يكون بإيدك", en: "a choice you prefer to control", category: "private", intensity: 3 },
+];
+
+const QUESTION_FRAMES = [
+  { ar: (topic: string) => `لو هنختار ${topic} دلوقتي، تتوقع اختياري يكون إيه؟`, en: (topic: string) => `If we chose ${topic} now, what do you think I would pick?` },
+  { ar: (topic: string) => `إيه أول حاجة بتيجي في بالك لما أقول ${topic}؟`, en: (topic: string) => `What first comes to mind when I say ${topic}?` },
+  { ar: (topic: string) => `تفتكر أنا بفضّل إيه بخصوص ${topic}؟`, en: (topic: string) => `What do you think I prefer about ${topic}?` },
+  { ar: (topic: string) => `مين فينا فاهم التاني أكتر في موضوع ${topic}؟`, en: (topic: string) => `Who understands the other better about ${topic}?` },
+  { ar: (topic: string) => `لو عندنا اختيارين في ${topic}، أميل للهادي ولا المفاجئ؟`, en: (topic: string) => `For ${topic}, would I lean calm or surprising?` },
+  { ar: (topic: string) => `إيه التفاصيل الصغيرة اللي تفرق معايا في ${topic}؟`, en: (topic: string) => `Which small detail matters most to me in ${topic}?` },
+  { ar: (topic: string) => `تقيّمني من 1 لـ10: قد إيه أنا واضح في ${topic}؟`, en: (topic: string) => `From 1 to 10, how clear am I about ${topic}?` },
+  { ar: (topic: string) => `لو هتفاجئني بحاجة تخص ${topic}، تختار إيه؟`, en: (topic: string) => `If you surprised me with ${topic}, what would you choose?` },
+  { ar: (topic: string) => `إيه الاختيار اللي مستحيل أرفضه في ${topic}؟`, en: (topic: string) => `What choice would I never refuse about ${topic}?` },
+  { ar: (topic: string) => `هل ذوقنا قريب ولا مختلف في ${topic}؟`, en: (topic: string) => `Are our tastes similar or different about ${topic}?` },
+  { ar: (topic: string) => `إيه إجابة شريكك المتوقعة عن ${topic}؟`, en: (topic: string) => `What answer do you expect from your partner about ${topic}?` },
+  { ar: (topic: string) => `لو هنغيّر حاجة واحدة تخص ${topic}، تكون إيه؟`, en: (topic: string) => `If we changed one thing about ${topic}, what would it be?` },
+];
+
+const GENERATED_QUESTIONS: Question[] = Array.from(
+  { length: Math.max(0, 300 - BASE_QUESTIONS.length) },
+  (_, index) => {
+    const topic = QUESTION_TOPICS[index % QUESTION_TOPICS.length]!;
+    const frame = QUESTION_FRAMES[Math.floor(index / QUESTION_TOPICS.length) % QUESTION_FRAMES.length]!;
+    const type: QuestionType = index % 3 === 0 ? "this_or_that" : index % 3 === 1 ? "preference_choice" : "free_answer";
+    return {
+      id: `expanded_question_${String(index + 1).padStart(3, "0")}`,
+      type,
+      category: topic.category,
+      intensity: topic.intensity,
+      promptAr: frame.ar(topic.ar),
+      promptEn: frame.en(topic.en),
+      ...(type === "free_answer"
+        ? {
+            distractorPoolAr: ["اختيار هادي", "مفاجأة بسيطة", "وقت سوا", "حاجة جديدة", "نفس اختيارك", "لسه بفكر"],
+            distractorPoolEn: ["A calm choice", "A small surprise", "Time together", "Something new", "Your choice", "Still thinking"],
+          }
+        : {
+            optionsAr: type === "this_or_that" ? ["الهادي", "المفاجئ"] : ["دلوقتي", "بعد شوية", "نخطط لها", "سيبها مفاجأة"],
+            optionsEn: type === "this_or_that" ? ["Calm", "Surprising"] : ["Now", "Later", "Plan it", "Keep it a surprise"],
+          }),
+      enabled: true,
+    };
+  },
+);
+
+/** Exactly 300 unique playable questions, with the hand-authored set first. */
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...GENERATED_QUESTIONS].slice(0, 300);
 
 export function getQuestionById(id: string): Question | undefined {
   return QUESTIONS.find((q) => q.id === id);

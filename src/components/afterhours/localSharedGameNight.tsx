@@ -19,17 +19,17 @@ type ConsentOutcome = "accept" | "change" | "soft_pass";
 type WinnerReporter = (winner: PlayerSlot) => void;
 
 const GAME_META: Record<LocalSharedGameId, { ar: string; en: string; minimum: number }> = {
-  secret_sequence: { ar: "التسلسل السري", en: "Secret Sequence", minimum: 3 },
-  midnight_draft: { ar: "اختيارات منتصف الليل", en: "Midnight Draft", minimum: 6 },
-  intimacy_sync: { ar: "تناغم القرب", en: "Intimacy Sync", minimum: 2 },
-  secret_auction: { ar: "المزاد السري", en: "Secret Auction", minimum: 1 },
-  the_deal: { ar: "الصفقة", en: "The Deal", minimum: 10 },
-  chain_reaction: { ar: "سلسلة التفاعل", en: "Chain Reaction", minimum: 1 },
-  midnight_memory: { ar: "ذاكرة منتصف الليل", en: "Midnight Memory", minimum: 4 },
-  double_or_nothing: { ar: "ضاعف أو لا شيء", en: "Double or Nothing", minimum: 0 },
-  crossroads: { ar: "مفترق الطرق", en: "Crossroads", minimum: 0 },
-  the_vault: { ar: "الخزنة", en: "The Vault", minimum: 0 },
-  midnight_heist: { ar: "سرقة منتصف الليل", en: "Midnight Heist", minimum: 0 },
+  secret_sequence: { ar: "خطتنا السرية", en: "Our Secret Plan", minimum: 3 },
+  midnight_draft: { ar: "اختار وخبّي", en: "Pick & Hide", minimum: 6 },
+  intimacy_sync: { ar: "إحنا شبه بعض؟", en: "Are We in Sync?", minimum: 2 },
+  secret_auction: { ar: "مين هيدفع أكتر؟", en: "Who Bids More?", minimum: 1 },
+  the_deal: { ar: "نتفق ولا نبدّل؟", en: "Deal or Swap?", minimum: 10 },
+  chain_reaction: { ar: "كمّل ولا أوقف؟", en: "Keep Going?", minimum: 1 },
+  midnight_memory: { ar: "فاكر ولا لأ؟", en: "Do You Remember?", minimum: 4 },
+  double_or_nothing: { ar: "يا تكسب يا تخسر", en: "Win It or Lose It", minimum: 0 },
+  crossroads: { ar: "هتختار إيه؟", en: "Which One?", minimum: 0 },
+  the_vault: { ar: "افتح الخزنة", en: "Crack the Vault", minimum: 0 },
+  midnight_heist: { ar: "المهمة السرية", en: "The Secret Mission", minimum: 0 },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -121,7 +121,7 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit, onWinner 
   onExit: () => void;
   onWinner?: WinnerReporter;
 }) {
-  const pool = useMemo(() => buildLocalSharedGamePool(appState), [appState]);
+  const pool = useMemo(() => buildLocalSharedGamePool(appState, gameId), [appState, gameId]);
   const meta = GAME_META[gameId];
   const playablePool = gameId === "the_deal" || gameId === "chain_reaction" || gameId === "midnight_memory" || gameId === "double_or_nothing" ? pool.filter((item) => item.kind !== "private_card") : pool;
   const chainHasQuestions = appState.session?.mutual_preference_ids.some((id) => id === "guess_partner" || id === "deep_questions") === true;
@@ -156,11 +156,11 @@ export function LocalSharedGameNight({ gameId, appState, lang, onExit, onWinner 
       ) : gameId === "double_or_nothing" ? (
         <LocalDoubleOrNothing pool={playablePool} state={appState} lang={lang} onWinner={onWinner} />
       ) : gameId === "crossroads" ? (
-        <LocalCrossroads state={appState} lang={lang} />
+        <LocalCrossroads pool={playablePool} state={appState} lang={lang} />
       ) : gameId === "the_vault" ? (
-        <LocalVault state={appState} lang={lang} />
+        <LocalVault pool={playablePool} state={appState} lang={lang} />
       ) : (
-        <LocalMidnightHeist state={appState} lang={lang} />
+        <LocalMidnightHeist pool={playablePool} state={appState} lang={lang} />
       )}
     </div>
   );
@@ -768,7 +768,7 @@ const CROSSROADS_LOCAL_SCENES = [
   { ar: ["نختم بلحظة هادئة", "نختم بوعد لطيف"], en: ["Close with a quiet moment", "Close with a kind promise"] },
 ] as const;
 
-function LocalCrossroads({ state, lang }: { state: AppState; lang: Lang }) {
+function LocalCrossroads({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
   const [phase, setPhase] = useState<CrossroadsLocalPhase>("choice_p1");
   const [chapter, setChapter] = useState(1);
   const [choice1, setChoice1] = useState<CrossroadsLocalChoice | null>(null);
@@ -776,8 +776,13 @@ function LocalCrossroads({ state, lang }: { state: AppState; lang: Lang }) {
   const [harmony, setHarmony] = useState(0);
   const [journey, setJourney] = useState<CrossroadsLocalResult[]>([]);
   const [lastResult, setLastResult] = useState<CrossroadsLocalResult | null>(null);
-  const scene = CROSSROADS_LOCAL_SCENES[chapter - 1] ?? CROSSROADS_LOCAL_SCENES[0];
-  const labels = lang === "ar" ? scene.ar : scene.en;
+  const [scenes] = useState(() => shuffleLocalSharedItems(pool).slice(0, 10));
+  const generatedA = scenes[(chapter - 1) * 2];
+  const generatedB = scenes[(chapter - 1) * 2 + 1];
+  const fallback = CROSSROADS_LOCAL_SCENES[chapter - 1] ?? CROSSROADS_LOCAL_SCENES[0];
+  const labels = generatedA && generatedB
+    ? [itemText(generatedA, lang), itemText(generatedB, lang)]
+    : lang === "ar" ? fallback.ar : fallback.en;
 
   const choose = (slot: PlayerSlot, value: CrossroadsLocalChoice) => {
     if (slot === "player1") {
@@ -831,7 +836,7 @@ function localVaultCode() {
   return Array.from({ length: 4 }, () => String((shuffleLocalSharedItems([1, 2, 3, 4])[0] ?? 1))).join("");
 }
 
-function LocalVault({ state, lang }: { state: AppState; lang: Lang }) {
+function LocalVault({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
   const [phase, setPhase] = useState<LocalVaultPhase>("sequence_p1");
   const [code, setCode] = useState(localVaultCode);
   const [input, setInput] = useState("");
@@ -841,7 +846,10 @@ function LocalVault({ state, lang }: { state: AppState; lang: Lang }) {
   const [attempt, setAttempt] = useState(1);
   const [opened, setOpened] = useState(0);
   const [journey, setJourney] = useState<LocalVaultJourney[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(() => {
+    const opening = shuffleLocalSharedItems(pool)[0];
+    return opening ? itemText(opening, lang) : null;
+  });
   const currentLock: LocalVaultJourney["lock"] = phase.startsWith("sequence") ? "sequence" : phase.startsWith("dice") ? "dice" : "key";
 
   const submitCode = (slot: PlayerSlot) => {
@@ -966,12 +974,22 @@ function localHeistPuzzle(stage: number): LocalHeistPuzzle {
   ][pick] as LocalHeistPuzzle;
 }
 
-function LocalMidnightHeist({ state, lang }: { state: AppState; lang: Lang }) {
+function LocalMidnightHeist({ pool, state, lang }: { pool: LocalSharedItem[]; state: AppState; lang: Lang }) {
+  const [themes] = useState(() => shuffleLocalSharedItems(pool).slice(0, 4));
+  const themedPuzzle = (stage: number) => {
+    const base = localHeistPuzzle(stage);
+    const theme = themes[stage - 1];
+    return theme ? {
+      ...base,
+      clueAr: `${theme.textAr} — ${base.clueAr}`,
+      clueEn: `${theme.textEn} — ${base.clueEn}`,
+    } : base;
+  };
   const [phase,setPhase]=useState<LocalHeistPhase>("guide");
   const [stage,setStage]=useState(1);
   const [attempt,setAttempt]=useState(1);
   const [score,setScore]=useState(0);
-  const [puzzle,setPuzzle]=useState(()=>localHeistPuzzle(1));
+  const [puzzle,setPuzzle]=useState(()=>themedPuzzle(1));
   const [code,setCode]=useState("");
   const [lastResult,setLastResult]=useState<"solved"|"retry"|"changed"|"soft_pass"|null>(null);
   const [journey,setJourney]=useState<LocalHeistJourney[]>([]);
@@ -983,13 +1001,13 @@ function LocalMidnightHeist({ state, lang }: { state: AppState; lang: Lang }) {
     setJourney((items)=>[...items,{stage,result}]);
     if(result==="solved")setScore((value)=>value+100);
     if(stage>=4){setPhase("done");return;}
-    const nextStage=stage+1;setStage(nextStage);setAttempt(1);setPuzzle(localHeistPuzzle(nextStage));setCode("");setLastResult(null);setPhase("guide");
+    const nextStage=stage+1;setStage(nextStage);setAttempt(1);setPuzzle(themedPuzzle(nextStage));setCode("");setLastResult(null);setPhase("guide");
   };
   const submit=(answer:string)=>{
     if(answer===puzzle.answer){setLastResult("solved");setPhase("result");}
     else{setAttempt((value)=>value+1);setLastResult("retry");setCode("");setPhase("guide");}
   };
-  const change=()=>{setPuzzle(localHeistPuzzle(stage));setAttempt((value)=>value+1);setCode("");setLastResult("changed");setPhase("guide");};
+  const change=()=>{setPuzzle(themedPuzzle(stage));setAttempt((value)=>value+1);setCode("");setLastResult("changed");setPhase("guide");};
   const softPass=()=>{setLastResult("soft_pass");advance("soft_pass");};
 
   if(phase==="heist_handoff")return <Handoff lang={lang} name={playerName(state,operative)} onReady={()=>setPhase("operative")}/>;

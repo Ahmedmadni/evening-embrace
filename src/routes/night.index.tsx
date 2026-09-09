@@ -123,25 +123,25 @@ function NightHub() {
   const coreGames: { route: CoreRoute; title: string; body: string; illustration: string }[] = [
     {
       route: "/night/lucky",
-      title: lang === "ar" ? "عجلة الحظ" : "Lucky Wheel",
+      title: lang === "ar" ? "لفة وحكم" : "Spin & Dare",
       body: lang === "ar" ? "6 لفات جريئة، زر إيقاف حقيقي، والفائز يختار 3 كروت وضعيات." : "Six bold spins, a real stop button, and three position cards for the winner.",
       illustration: "/assets/illustrations/lucky-wheel.webp",
     },
     {
       route: "/night/board",
-      title: lang === "ar" ? "لعبة السهرة" : "Couple Board",
+      title: lang === "ar" ? "لودو الحب" : "Love Ludo",
       body: lang === "ar" ? "لودو كلاسيكية بأربع قطع لكل واحد ومفاجآت على الطريق." : "Classic four-piece Ludo with surprises along the way.",
       illustration: "/assets/illustrations/ludo-couple.webp",
     },
     {
       route: "/night/know-me",
-      title: lang === "ar" ? "اعرفني" : "Know Me",
+      title: lang === "ar" ? "تعرفني بجد؟" : "Do You Know Me?",
       body: lang === "ar" ? "شوفوا مين فعلًا عارف اختيارات الطرف التاني." : "Guess your partner’s answer.",
       illustration: "/assets/illustrations/know-me.webp",
     },
     {
       route: "/night/dare",
-      title: lang === "ar" ? "تحديات" : "Dares",
+      title: lang === "ar" ? "ورّيني جرأتك" : "Show Your Nerve",
       body: lang === "ar" ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة." : "Consent-first challenges.",
       illustration: "/assets/illustrations/dare.webp",
     },
@@ -155,7 +155,7 @@ function NightHub() {
   }[] = [
     {
       gameId: "secret_sequence",
-      title: lang === "ar" ? "التسلسل السري" : "Secret Sequence",
+      title: lang === "ar" ? "خطتنا السرية" : "Our Secret Plan",
       body: lang === "ar"
         ? "كل واحد يبني خطة من 3 مراحل سرًا؛ لا يدخل التسلسل المشترك إلا الاختيار المتطابق."
         : "Build private three-stage plans; only matched votes join the shared sequence.",
@@ -163,83 +163,83 @@ function NightHub() {
     },
     {
       gameId: "midnight_draft",
-      title: lang === "ar" ? "اختيارات منتصف الليل" : "Midnight Draft",
+      title: lang === "ar" ? "اختار وخبّي" : "Pick & Hide",
       body: lang === "ar"
         ? "3 جولات: اختار بطاقة في السر ومرّر الباقي لشريكك، والتخطي من غير عقوبة."
         : "Three private-pick rounds; pass the remaining pack with penalty-free skips.",
-      illustration: "/assets/illustrations/midnight-draft.svg",
+      illustration: "/assets/illustrations/midnight-draft.webp",
     },
     {
       gameId: "intimacy_sync",
-      title: lang === "ar" ? "تناغم القرب" : "Intimacy Sync",
+      title: lang === "ar" ? "إحنا شبه بعض؟" : "Are We in Sync?",
       body: lang === "ar"
         ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
         : "Five timed private-choice rounds; matches raise the for-fun sync score.",
-      illustration: "/assets/illustrations/intimacy-sync.svg",
+      illustration: "/assets/illustrations/intimacy-sync.webp",
     },
     {
       gameId: "secret_auction",
-      title: lang === "ar" ? "المزاد السري" : "Secret Auction",
+      title: lang === "ar" ? "مين هيدفع أكتر؟" : "Who Bids More?",
       body: lang === "ar"
         ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
         : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
-      illustration: "/assets/illustrations/secret-auction.svg",
+      illustration: "/assets/illustrations/secret-auction.webp",
     },
     {
       gameId: "the_deal",
-      title: lang === "ar" ? "الصفقة" : "The Deal",
+      title: lang === "ar" ? "نتفق ولا نبدّل؟" : "Deal or Swap?",
       body: lang === "ar"
         ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
         : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
-      illustration: "/assets/illustrations/the-deal.svg",
+      illustration: "/assets/illustrations/the-deal.webp",
     },
     {
       gameId: "chain_reaction",
-      title: lang === "ar" ? "سلسلة التفاعل" : "Chain Reaction",
+      title: lang === "ar" ? "كمّل ولا أوقف؟" : "Keep Going?",
       body: lang === "ar"
         ? "ابنوا سلسلة مشتركة وارفعوا المعامل، ثم اختاروا سرًا Cash Out أو Continue."
         : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
-      illustration: "/assets/illustrations/chain-reaction.svg",
+      illustration: "/assets/illustrations/chain-reaction.webp",
     },
     {
       gameId: "midnight_memory",
-      title: lang === "ar" ? "ذاكرة منتصف الليل" : "Midnight Memory",
+      title: lang === "ar" ? "فاكر ولا لأ؟" : "Do You Remember?",
       body: lang === "ar"
         ? "شبكة 4×4: طابقوا البطاقات واجمعوا النقاط والقوى وبطاقات الوضعيات النهائية."
         : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
-      illustration: "/assets/illustrations/midnight-memory.svg",
+      illustration: "/assets/illustrations/midnight-memory.webp",
     },
     {
       gameId: "double_or_nothing",
-      title: lang === "ar" ? "ضاعف أو لا شيء" : "Double or Nothing",
+      title: lang === "ar" ? "يا تكسب يا تخسر" : "Win It or Lose It",
       body: lang === "ar"
         ? "5 مواجهات بنرد وModifier سري وRisk أو Safe وFire Tokens لإعادة الرمية."
         : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
-      illustration: "/assets/illustrations/double-or-nothing.svg",
+      illustration: "/assets/illustrations/double-or-nothing.webp",
     },
     {
       gameId: "crossroads",
-      title: lang === "ar" ? "مفترق الطرق" : "Crossroads",
+      title: lang === "ar" ? "هتختار إيه؟" : "Which One?",
       body: lang === "ar"
         ? "5 مفترقات باختيارات سرية؛ التطابق يصنع الطريق والاختلاف يعبر جسرًا آمنًا بلا خسارة."
         : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
-      illustration: "/assets/illustrations/crossroads.svg",
+      illustration: "/assets/illustrations/crossroads.webp",
     },
     {
       gameId: "the_vault",
-      title: lang === "ar" ? "الخزنة" : "The Vault",
+      title: lang === "ar" ? "افتح الخزنة" : "Crack the Vault",
       body: lang === "ar"
         ? "افتحوا ثلاثة أقفال تعاونية: شفرة مشتركة، نرد، ثم مفتاح سري متطابق."
         : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
-      illustration: "/assets/illustrations/the-vault.svg",
+      illustration: "/assets/illustrations/the-vault.webp",
     },
     {
       gameId: "midnight_heist",
-      title: lang === "ar" ? "سرقة منتصف الليل" : "Midnight Heist",
+      title: lang === "ar" ? "المهمة السرية" : "The Secret Mission",
       body: lang === "ar"
         ? "أربع مراحل ألغاز غير متماثلة؛ مرشد يرى الدليل ومنفّذ يتصرف، ثم تتبدل الأدوار."
         : "Four asymmetric puzzle stages where a Guide sees the clue, an Operative acts, and roles alternate.",
-      illustration: "/assets/illustrations/midnight-heist.svg",
+      illustration: "/assets/illustrations/midnight-heist.webp",
     },
   ];
 
@@ -326,7 +326,7 @@ function NightHub() {
                 </div>
                 <div className="p-4 pe-14">
                   <p className="text-h3">
-                    {lang === "ar" ? "كوتشينة الوضعيات الجريئة" : "Bold position cards"}
+                    {lang === "ar" ? "كروت القرب" : "Close-Up Cards"}
                   </p>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {lang === "ar"
@@ -347,7 +347,7 @@ function NightHub() {
           </section>
 
           <section>
-            <SectionTitle>{lang === "ar" ? "ألعاب مشتركة على نفس الهاتف" : "Pass-the-phone games"}</SectionTitle>
+            <SectionTitle>{lang === "ar" ? "ألعاب للاتنين على نفس الهاتف" : "Two-player phone games"}</SectionTitle>
             <div className="grid gap-3">
               {sharedGames.map(({ gameId, title, body, illustration }) => (
                 <Panel key={gameId} className="animate-rise relative overflow-hidden p-0">

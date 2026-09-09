@@ -300,16 +300,25 @@ export interface MoveOutcome {
   quickReward: string | null;
 }
 
-const QUICK_REWARDS: Record<number, string> = {
-  5: "قبلة لطيفة لمدة 5 ثوانٍ",
-  12: "حضن دافئ لمدة 15 ثانية",
-  18: "تدليك للكتفين لمدة 30 ثانية",
-  25: "قول حاجة بتحبها في شريكك",
-  32: "قبلة على الجبهة",
-  39: "تدليك لليدين لمدة 30 ثانية",
-  46: "اختار أغنية وارقصوا سوا دقيقة",
-  53: "حضن وقبلة قبل اللفة التالية",
-};
+export const QUICK_REWARD_STEPS = [5, 12, 18, 25, 32, 39, 46, 53] as const;
+
+const QUICK_REWARD_ACTIONS = [
+  "بوسة لطيفة", "حضن دافي", "تدليك للكتفين", "تدليك لليدين", "بوسة على الجبهة",
+  "كلمة حلوة في الودن", "مجاملة صادقة", "رقصة صغيرة", "اختيار أغنية سوا", "كوباية مشروب مفضل",
+  "حكاية ذكرى حلوة", "مسكة إيد", "وعد بخروجة", "صورة سيلفي سوا", "ضحكة من القلب",
+  "شكر على حاجة صغيرة", "اختيار فيلم", "اختيار الحلو", "دلع بالاسم المفضل", "مفاجأة بسيطة",
+] as const;
+
+const QUICK_REWARD_VARIANTS = [
+  "لمدة 5 ثواني", "لمدة 10 ثواني", "لمدة 20 ثانية", "قبل اللفة الجاية", "بعد اللفة الجاية",
+  "وإنتوا باصين لبعض", "من غير كلام", "مرة لكل واحد", "باختيار الفائز", "باختيار الطرف التاني",
+  "مع أغنية هادية", "بشكل مفاجئ", "وبعدها ارموا النرد", "دلوقتي", "في آخر اللعبة",
+] as const;
+
+/** Exactly 300 quick Ludo rewards, combined at runtime without repeating one fixed reward per cell. */
+export const QUICK_REWARD_LIBRARY = QUICK_REWARD_ACTIONS.flatMap((action) =>
+  QUICK_REWARD_VARIANTS.map((variant) => `${action} ${variant}`),
+);
 
 function clone(state: BoardState): BoardState {
   return {
@@ -371,7 +380,9 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     firstFinish,
     won,
     extraRoll,
-    quickReward: QUICK_REWARDS[piece.position] ?? null,
+    quickReward: QUICK_REWARD_STEPS.includes(piece.position as (typeof QUICK_REWARD_STEPS)[number])
+      ? QUICK_REWARD_LIBRARY[(next.rolls * 17 + piece.position * 13) % QUICK_REWARD_LIBRARY.length] ?? null
+      : null,
   };
 }
 

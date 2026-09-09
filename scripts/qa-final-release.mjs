@@ -24,13 +24,19 @@ for (const asset of illustrationPaths) {
 const pawnStart = ludo.indexOf("function LudoPawn");
 const pawnEnd = ludo.indexOf("export function BoardGrid", pawnStart);
 const pawn = ludo.slice(pawnStart, pawnEnd);
-expect(pawn.includes("rounded-full"), "Ludo pieces must remain simple circular discs");
-expect(pawn.includes("radial-gradient"), "Ludo discs need a subtle physical highlight");
-expect(!pawn.includes("clipPath"), "Ludo pieces must not return to tall pawn silhouettes");
-expect(!pawn.includes("rounded-[55%_55%"), "Ludo pieces must not return to the old sculpted shape");
+expect(pawn.includes("rounded-full"), "Ludo pieces must use the classic round head and base");
+expect(pawn.includes("rounded-t-full"), "Ludo pieces must keep the classic pawn body");
+expect(!pawn.includes("gradient"), "Ludo pieces must not use visual-effect gradients");
+expect(!pawn.includes("shadow"), "Ludo pieces must not use visual-effect shadows");
+expect(!pawn.includes("clipPath"), "Ludo pieces must stay simple and CSS-native");
+expect(ludo.includes("SAFE_TILES.map") && ludo.includes("ShieldCheck"), "all protected Ludo cells must be visibly marked");
+expect(ludo.includes("mx-auto") && ludo.includes("aspect-square"), "the Ludo board must remain centered and square");
 
 expect(board.includes('role="status"'), "board results must render as an inline status beside the dice");
 expect(!board.includes("<BoardEvent"), "the blocking board event modal must remain removed");
 expect(board.includes("<Dice3D"), "the board must keep the 3D dice");
+expect(board.includes('board.turn === "player2"') && board.includes("rotate-180"), "the wife dice must appear at the opposite top edge");
+expect(board.includes('board.turn === "player1"') && board.includes("minimal"), "the husband dice must appear at the bottom in compact mode");
+expect(!board.includes("<TurnHud"), "the Ludo screen must not show turn-of-player text");
 
 console.log("Final game-art, Ludo-piece, and inline-result release QA passed.");
