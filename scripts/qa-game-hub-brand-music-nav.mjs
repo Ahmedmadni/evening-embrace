@@ -14,7 +14,7 @@ if (home.includes('title={lang === "ar" ? "كل الألعاب"') && home.includ
   throw new Error("all-games tile must not open the private card deck");
 }
 expect(home, "/assets/brand/after-hours-couple-sticker-v2.webp", "the header must use the approved couple sticker logo");
-expect(fs.existsSync("public/assets/brand/after-hours-couple-sticker-v2.webp"), true, "the approved sticker asset must ship with the app");
+if (!fs.existsSync("public/assets/brand/after-hours-couple-sticker-v2.webp")) throw new Error("the approved sticker asset must ship with the app");
 expect(home, "/assets/stickers/positions.svg", "the gallery needs a position-specific sticker");
 expect(home, "absolute start-1/2 top-0", "dashboard stickers must be centered and overlap the card edge");
 expect(home, "<BottomNavigation />", "local and account dashboards need primary navigation");
