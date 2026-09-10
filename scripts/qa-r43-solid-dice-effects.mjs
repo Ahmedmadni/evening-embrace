@@ -44,8 +44,24 @@ expect(
   dice.includes("FACE_ORIENTATION[value]") &&
     dice.includes("orientation.x") &&
     dice.includes("orientation.y") &&
-    route.includes("setRollingDie(die)"),
-  "the animated final face remains driven by the game-engine result",
+    route.includes("setRollingDie(die)") &&
+    !route.includes("setRolling(false);\n      setRollingDie(null);") &&
+    dice.includes("data-dice-result={value ?? undefined}"),
+  "the animated final face remains visible and driven by the game-engine result",
+);
+expect(
+  [
+    "1: { x: 0, y: 0 }",
+    "2: { x: -90, y: 0 }",
+    "3: { x: 0, y: -90 }",
+    "4: { x: 0, y: 90 }",
+    "5: { x: 90, y: 0 }",
+    "6: { x: 0, y: 180 }",
+  ].every((orientation) => dice.includes(orientation)) &&
+    dice.includes("DICE_CAMERA_TRANSFORM") &&
+    dice.includes('transformStyle: "preserve-3d"') &&
+    !dice.includes("drop-shadow-["),
+  "all six results keep cube depth without a flattening filter",
 );
 expect(
   dice.includes(

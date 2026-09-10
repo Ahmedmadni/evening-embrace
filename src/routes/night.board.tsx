@@ -496,7 +496,6 @@ function CoupleBoardRoute() {
 
     const t1 = setTimeout(() => {
       setRolling(false);
-      setRollingDie(null);
       if (die === 6) buzz(35);
 
       const movable = movablePieces(board, board.turn, die);

@@ -28,49 +28,101 @@ const gameStore = read("src/lib/game/store.tsx");
 const auth = read("src/lib/auth/auth.ts");
 const supabaseBridge = read("src/lib/supabase/client.ts");
 const remotePreferences = read("src/lib/remote/remotePreferences.ts");
-const remotePreferencesUi = read("src/components/afterhours/remotePreferences.tsx");
-const remotePreferencesMigration = read("supabase/migrations/20260903050000_remote_preferences.sql");
+const remotePreferencesUi = read(
+  "src/components/afterhours/remotePreferences.tsx",
+);
+const remotePreferencesMigration = read(
+  "supabase/migrations/20260903050000_remote_preferences.sql",
+);
 const remoteDare = read("src/lib/remote/games/remoteDare.ts");
 const remoteDareUi = read("src/components/afterhours/remoteDare.tsx");
-const remoteDareMigration = read("supabase/migrations/20260903060000_remote_dare.sql");
-const remoteGameSwitchGuard = read("supabase/migrations/20260903060100_remote_game_switch_guard.sql");
+const remoteDareMigration = read(
+  "supabase/migrations/20260903060000_remote_dare.sql",
+);
+const remoteGameSwitchGuard = read(
+  "supabase/migrations/20260903060100_remote_game_switch_guard.sql",
+);
 const remotePositions = read("src/lib/remote/games/remotePositions.ts");
 const remotePositionsUi = read("src/components/afterhours/remotePositions.tsx");
-const remotePositionsMigration = read("supabase/migrations/20260903070000_remote_position_night.sql");
+const remotePositionsMigration = read(
+  "supabase/migrations/20260903070000_remote_position_night.sql",
+);
 
-const activeCurrencyBlock = constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
-const luckyOutcomesBlock = lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
+const activeCurrencyBlock =
+  constants.match(/export const CURRENCIES:[\s\S]*?\];/)?.[0] ?? "";
+const luckyOutcomesBlock =
+  lucky.match(/export const LUCKY_OUTCOMES:[\s\S]*?\n\];/)?.[0] ?? "";
 
-assert(!activeCurrencyBlock.includes("command_tokens"), "Command Tokens are retired from the active wallet UI");
-assert(!luckyOutcomesBlock.includes('type: "command_token"'), "New Lucky spins do not award Command Tokens");
+assert(
+  !activeCurrencyBlock.includes("command_tokens"),
+  "Command Tokens are retired from the active wallet UI",
+);
+assert(
+  !luckyOutcomesBlock.includes('type: "command_token"'),
+  "New Lucky spins do not award Command Tokens",
+);
 assert(
   gameStore.includes('game_level: "after_hours"') &&
     gameStore.includes("mutual_preference_ids: PREFERENCE_ITEMS.map"),
   "A new local night enables every built-in category by default",
 );
 assert(
-  nightSetup.includes("AutomaticNightSetup") && nightPreferences.includes("RetiredPreferencesRedirect"),
+  nightSetup.includes("AutomaticNightSetup") &&
+    nightPreferences.includes("RetiredPreferencesRedirect"),
   "Legacy setup and preference URLs redirect into the ready game hub",
 );
 assert(
-  !coupleSetup.includes("PLAYER_COLOR_CLASS") && coupleSetup.includes("احفظ وابدأ اللعب"),
+  !coupleSetup.includes("PLAYER_COLOR_CLASS") &&
+    coupleSetup.includes("احفظ وابدأ اللعب"),
   "Entry setup asks only for names and avatars before play",
 );
-assert(boardRoute.includes('import { Dice3D }'), "Board uses the dedicated 3D dice component");
-assert(boardRoute.includes("DICE_ROLL_MS = 1800"), "Board waits for the full solid-dice roll before resolving movement");
-assert(dice3d.includes("[transform-style:preserve-3d]"), "3D dice preserves cube depth");
-assert(dice3d.includes("FACE_ORIENTATION"), "3D dice maps the real result to a deterministic face");
-assert(!dareRoute.includes("addPoints(round.targetPlayerId, -"), "Passing a Dare never deducts Love Points");
-assert(dareRoute.includes("LEGACY_COMMAND_MODE_ENTRY_ENABLED = false"), "Old token-paid Command Mode cannot start in new Dare rounds");
-assert(mixedNight.includes("CommandNight.offeredIds still prevents"), "Mixed command selection recovers safely after refresh without repeat");
-assert(remoteRoute.includes("<Outlet />"), "Nested Remote games render through the parent Outlet");
 assert(
-  supabaseBridge.includes('VITE_SUPABASE_PUBLISHABLE_KEY') &&
-    supabaseBridge.includes('lovableCloudSupabase'),
+  boardRoute.includes("import { Dice3D }"),
+  "Board uses the dedicated 3D dice component",
+);
+assert(
+  boardRoute.includes("DICE_ROLL_MS = 1800"),
+  "Board waits for the full solid-dice roll before resolving movement",
+);
+assert(
+  dice3d.includes("[transform-style:preserve-3d]"),
+  "3D dice preserves cube depth",
+);
+assert(
+  dice3d.includes("FACE_ORIENTATION"),
+  "3D dice maps the real result to a deterministic face",
+);
+assert(
+  dice3d.includes("DICE_CAMERA_TRANSFORM") && !dice3d.includes("drop-shadow-["),
+  "3D dice keeps a visible camera angle without a flattening filter",
+);
+assert(
+  !boardRoute.includes("setRolling(false);\n      setRollingDie(null);"),
+  "Board keeps the rolled face visible after landing",
+);
+assert(
+  !dareRoute.includes("addPoints(round.targetPlayerId, -"),
+  "Passing a Dare never deducts Love Points",
+);
+assert(
+  dareRoute.includes("LEGACY_COMMAND_MODE_ENTRY_ENABLED = false"),
+  "Old token-paid Command Mode cannot start in new Dare rounds",
+);
+assert(
+  mixedNight.includes("CommandNight.offeredIds still prevents"),
+  "Mixed command selection recovers safely after refresh without repeat",
+);
+assert(
+  remoteRoute.includes("<Outlet />"),
+  "Nested Remote games render through the parent Outlet",
+);
+assert(
+  supabaseBridge.includes("VITE_SUPABASE_PUBLISHABLE_KEY") &&
+    supabaseBridge.includes("lovableCloudSupabase"),
   "Existing auth/couple/remote modules reuse Lovable Cloud's generated Supabase client",
 );
 assert(
-  supabaseBridge.includes('VITE_SUPABASE_ANON_KEY'),
+  supabaseBridge.includes("VITE_SUPABASE_ANON_KEY"),
   "Legacy anon-key Supabase deployment remains supported outside Lovable Cloud",
 );
 assert(
@@ -80,12 +132,18 @@ assert(
 );
 assert(
   remotePreferencesMigration.includes("primary key (session_id, user_id)") &&
-    remotePreferencesMigration.includes("revoke all on table public.remote_preference_submissions from authenticated"),
+    remotePreferencesMigration.includes(
+      "revoke all on table public.remote_preference_submissions from authenticated",
+    ),
   "Remote raw preferences are session-scoped and not directly readable",
 );
 assert(
-  remotePreferencesMigration.includes("a.value = 'want' and b.value in ('want', 'maybe')") &&
-    remotePreferencesMigration.includes("b.value = 'want' and a.value in ('want', 'maybe')"),
+  remotePreferencesMigration.includes(
+    "a.value = 'want' and b.value in ('want', 'maybe')",
+  ) &&
+    remotePreferencesMigration.includes(
+      "b.value = 'want' and a.value in ('want', 'maybe')",
+    ),
   "Remote mutual preferences require a want+want or want+maybe match",
 );
 assert(
@@ -121,7 +179,9 @@ assert(
 );
 assert(
   remoteGameSwitchGuard.includes("another remote game is active") &&
-    remoteGameSwitchGuard.includes("new.current_game is distinct from old.current_game"),
+    remoteGameSwitchGuard.includes(
+      "new.current_game is distinct from old.current_game",
+    ),
   "An unfinished remote game cannot be overwritten by starting another game",
 );
 assert(
@@ -131,7 +191,9 @@ assert(
 );
 assert(
   remoteKnowMeRoute.includes("getRemotePreferencesStatus") &&
-    remoteKnowMeRoute.includes("const sharedLevel = preferences?.effectiveLevel ?? null"),
+    remoteKnowMeRoute.includes(
+      "const sharedLevel = preferences?.effectiveLevel ?? null",
+    ),
   "Remote Know Me reads the effective shared level from private remote preferences",
 );
 assert(
@@ -170,14 +232,15 @@ assert(
 );
 assert(
   remotePositions.includes("activePositionIds()") &&
-    remotePositions.includes('supabase.rpc(fn, args)') &&
+    remotePositions.includes("supabase.rpc(fn, args)") &&
     remotePositions.includes("elapsedRemotePositionMs"),
   "Remote Position adapter uses the generated manifest and shared RPC/timer state",
 );
 assert(
   remotePositionsUi.includes("<PositionHandGrid") &&
     remotePositionsUi.includes("<PositionRevealCard") &&
-    remotePositionsUi.indexOf("<PositionHandGrid") < remotePositionsUi.indexOf("<PositionRevealCard"),
+    remotePositionsUi.indexOf("<PositionHandGrid") <
+      remotePositionsUi.indexOf("<PositionRevealCard"),
   "Remote Position UI keeps selection face-down before revealing the execution card",
 );
 assert(

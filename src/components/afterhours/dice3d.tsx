@@ -53,6 +53,9 @@ const FACE_TRANSFORM: Record<number, string> = {
   4: "rotateY(-90deg) translateZ(41px)",
 };
 
+/** Keeps the settled result dominant while still exposing the cube's top/right depth. */
+const DICE_CAMERA_TRANSFORM = "rotateX(-13deg) rotateY(18deg)";
+
 const DICE_PARTICLES = Array.from({ length: 28 }, (_, index) => {
   const angle = (index / 28) * Math.PI * 2 + (index % 3) * 0.12;
   const distance = 42 + (index % 5) * 9;
@@ -83,6 +86,8 @@ function DiceFace({ value }: { value: number }) {
       className="absolute inset-0 grid grid-cols-3 grid-rows-3 overflow-hidden rounded-[18px] border-2 border-[#fffdf9] p-2.5 outline outline-1 outline-[#bdaaa1]/55 [backface-visibility:hidden]"
       style={{
         transform: FACE_TRANSFORM[value],
+        backfaceVisibility: "hidden",
+        WebkitBackfaceVisibility: "hidden",
         background:
           "radial-gradient(circle at 30% 20%, #ffffff 0%, #fffdf8 24%, #f4e9dc 70%, #d6c3b7 100%)",
         boxShadow:
@@ -128,7 +133,7 @@ export function Dice3D({
   /** Compact board mode: the die itself is the only visible control. */
   minimal?: boolean;
 }) {
-  const turnsRef = useRef({ x: 0, y: 0 });
+  const turnsRef = useRef({ x: 0, y: 0, z: 0 });
   const wasRollingRef = useRef(false);
   const [transform, setTransform] = useState("rotateX(-20deg) rotateY(32deg)");
   const [burstKey, setBurstKey] = useState(0);
@@ -141,16 +146,17 @@ export function Dice3D({
       turnsRef.current = {
         x: turnsRef.current.x + randomTurns(4, 7),
         y: turnsRef.current.y + randomTurns(5, 8),
+        z: turnsRef.current.z + (randomTurns(0, 1) === 0 ? -1 : 1),
       };
       setTransform(
-        `rotateX(${turnsRef.current.x * 360 + orientation.x}deg) rotateY(${turnsRef.current.y * 360 + orientation.y}deg) rotateZ(${randomTurns(-1, 1) * 360}deg)`,
+        `rotateX(${turnsRef.current.x * 360 + orientation.x}deg) rotateY(${turnsRef.current.y * 360 + orientation.y}deg) rotateZ(${turnsRef.current.z * 360}deg)`,
       );
       return;
     }
 
-    if (turnsRef.current.x === 0 && turnsRef.current.y === 0) {
-      setTransform(`rotateX(${orientation.x}deg) rotateY(${orientation.y}deg)`);
-    }
+    setTransform(
+      `rotateX(${turnsRef.current.x * 360 + orientation.x}deg) rotateY(${turnsRef.current.y * 360 + orientation.y}deg) rotateZ(${turnsRef.current.z * 360}deg)`,
+    );
   }, [rolling, value]);
 
   useEffect(() => {
@@ -166,6 +172,7 @@ export function Dice3D({
       disabled={disabled || rolling}
       aria-label={label}
       aria-busy={rolling}
+      data-dice-result={value ?? undefined}
       className={cn(
         "group relative grid shrink-0 place-items-center press disabled:opacity-50",
         minimal
@@ -179,7 +186,7 @@ export function Dice3D({
           rolling &&
           "shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_0_rgba(68,22,43,.12),0_13px_24px_rgba(38,12,27,.2)]",
       )}
-      style={{ perspective: "900px" }}
+      style={{ perspective: "720px", perspectiveOrigin: "50% 42%" }}
     >
       {!minimal ? (
         <span className="absolute inset-x-5 top-2 h-10 rounded-full bg-white/50 blur-xl" />
@@ -225,17 +232,26 @@ export function Dice3D({
         )}
       >
         <span
-          className="relative block size-[82px] [transform-style:preserve-3d] [will-change:transform] drop-shadow-[0_15px_13px_rgba(49,16,31,.28)]"
+          className="relative block size-[82px] [transform-style:preserve-3d]"
           style={{
-            transform,
-            transition: rolling
-              ? "transform 1750ms cubic-bezier(.08,.78,.16,1)"
-              : "transform 320ms cubic-bezier(.2,.8,.2,1)",
+            transform: DICE_CAMERA_TRANSFORM,
+            transformStyle: "preserve-3d",
           }}
         >
-          {[1, 2, 3, 4, 5, 6].map((face) => (
-            <DiceFace key={face} value={face} />
-          ))}
+          <span
+            className="relative block size-[82px] [transform-style:preserve-3d] [will-change:transform]"
+            style={{
+              transform,
+              transformStyle: "preserve-3d",
+              transition: rolling
+                ? "transform 1750ms cubic-bezier(.08,.78,.16,1)"
+                : "transform 320ms cubic-bezier(.2,.8,.2,1)",
+            }}
+          >
+            {[1, 2, 3, 4, 5, 6].map((face) => (
+              <DiceFace key={face} value={face} />
+            ))}
+          </span>
         </span>
       </span>
 
