@@ -3,11 +3,36 @@ import { cn } from "@/lib/utils";
 
 const PIPS: Record<number, [number, number][]> = {
   1: [[1, 1]],
-  2: [[0, 0], [2, 2]],
-  3: [[0, 0], [1, 1], [2, 2]],
-  4: [[0, 0], [0, 2], [2, 0], [2, 2]],
-  5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]],
-  6: [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 2]],
+  2: [
+    [0, 0],
+    [2, 2],
+  ],
+  3: [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+  ],
+  4: [
+    [0, 0],
+    [0, 2],
+    [2, 0],
+    [2, 2],
+  ],
+  5: [
+    [0, 0],
+    [0, 2],
+    [1, 1],
+    [2, 0],
+    [2, 2],
+  ],
+  6: [
+    [0, 0],
+    [0, 2],
+    [1, 0],
+    [1, 2],
+    [2, 0],
+    [2, 2],
+  ],
 };
 
 const FACE_ORIENTATION: Record<number, { x: number; y: number }> = {
@@ -46,8 +71,10 @@ function DiceFace({ value }: { value: number }) {
       className="absolute inset-0 grid grid-cols-3 grid-rows-3 overflow-hidden rounded-[19px] border border-white/90 p-2.5 [backface-visibility:hidden]"
       style={{
         transform: FACE_TRANSFORM[value],
-        background: "linear-gradient(145deg, #fffdf8 0%, #f6efe5 58%, #ddd1c3 100%)",
-        boxShadow: "inset 5px 5px 10px rgba(255,255,255,.95), inset -7px -7px 13px rgba(74,34,48,.18), 0 0 1px rgba(44,17,29,.5)",
+        background:
+          "linear-gradient(145deg, #fffdf8 0%, #f6efe5 58%, #ddd1c3 100%)",
+        boxShadow:
+          "inset 5px 5px 10px rgba(255,255,255,.95), inset -7px -7px 13px rgba(74,34,48,.18), 0 0 1px rgba(44,17,29,.5)",
       }}
     >
       <span className="pointer-events-none absolute inset-[5px] rounded-[15px] border border-white/60" />
@@ -59,7 +86,10 @@ function DiceFace({ value }: { value: number }) {
             {on ? (
               <span
                 className="size-[13px] rounded-full bg-[#33111f]"
-                style={{ boxShadow: "inset 2px 2px 3px rgba(0,0,0,.72), inset -1px -1px 2px rgba(255,255,255,.2), 0 1px 1px rgba(255,255,255,.8)" }}
+                style={{
+                  boxShadow:
+                    "inset 2px 2px 3px rgba(0,0,0,.72), inset -1px -1px 2px rgba(255,255,255,.2), 0 1px 1px rgba(255,255,255,.8)",
+                }}
               />
             ) : null}
           </span>
@@ -116,14 +146,23 @@ export function Dice3D({
       aria-label={label}
       aria-busy={rolling}
       className={cn(
-        "group relative grid shrink-0 place-items-center overflow-hidden border border-white/60 bg-[radial-gradient(circle_at_50%_22%,rgba(255,255,255,.96),rgba(244,233,224,.88)_48%,rgba(190,166,176,.38))] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_12px_0_rgba(68,22,43,.12),0_20px_34px_rgba(38,12,27,.24)] press disabled:opacity-50",
-        minimal ? "size-24 rounded-[1.65rem]" : "size-36 rounded-[2.25rem]",
-        !disabled && !rolling && "ring-2 ring-coral/45 ring-offset-2 ring-offset-background",
-        rolling && "shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_0_rgba(68,22,43,.12),0_13px_24px_rgba(38,12,27,.2)]",
+        "group relative grid shrink-0 place-items-center press disabled:opacity-50",
+        minimal
+          ? "size-28 overflow-visible border-0 bg-transparent shadow-none"
+          : "size-36 overflow-hidden rounded-[2.25rem] border border-white/60 bg-[radial-gradient(circle_at_50%_22%,rgba(255,255,255,.96),rgba(244,233,224,.88)_48%,rgba(190,166,176,.38))] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_12px_0_rgba(68,22,43,.12),0_20px_34px_rgba(38,12,27,.24)]",
+        !minimal &&
+          !disabled &&
+          !rolling &&
+          "ring-2 ring-coral/45 ring-offset-2 ring-offset-background",
+        !minimal &&
+          rolling &&
+          "shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_7px_0_rgba(68,22,43,.12),0_13px_24px_rgba(38,12,27,.2)]",
       )}
       style={{ perspective: "900px" }}
     >
-      <span className="absolute inset-x-5 top-2 h-10 rounded-full bg-white/50 blur-xl" />
+      {!minimal ? (
+        <span className="absolute inset-x-5 top-2 h-10 rounded-full bg-white/50 blur-xl" />
+      ) : null}
       {!minimal ? (
         <span className="absolute -top-2 z-20 rounded-full border border-white/70 bg-[#6f173d] px-3 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(75,18,46,.28)]">
           {rolling ? "بيتدحرج…" : "ارمي النرد"}
@@ -140,7 +179,7 @@ export function Dice3D({
 
       <span
         className={cn(
-          "relative block size-[82px] [transform-style:preserve-3d] [will-change:transform]",
+          "relative block size-[82px] [transform-style:preserve-3d] [will-change:transform] drop-shadow-[0_12px_12px_rgba(49,16,31,.22)]",
           rolling && "-translate-y-4 scale-[1.04]",
         )}
         style={{
@@ -150,14 +189,22 @@ export function Dice3D({
             : "transform 260ms cubic-bezier(.2,.8,.2,1), translate 260ms ease, scale 260ms ease",
         }}
       >
-        {[1, 2, 3, 4, 5, 6].map((face) => <DiceFace key={face} value={face} />)}
+        {[1, 2, 3, 4, 5, 6].map((face) => (
+          <DiceFace key={face} value={face} />
+        ))}
       </span>
 
-      <span className="absolute bottom-2 text-[9px] font-bold text-plum/55">
-        {value === null ? "جاهز للرمي" : `النتيجة: ${value}`}
-      </span>
+      {!minimal ? (
+        <span className="absolute bottom-2 text-[9px] font-bold text-plum/55">
+          {value === null ? "جاهز للرمي" : `النتيجة: ${value}`}
+        </span>
+      ) : null}
       <span className="sr-only">
-        {rolling ? "جاري رمي النرد" : value === null ? "النرد جاهز للرمي" : `نتيجة النرد ${value}`}
+        {rolling
+          ? "جاري رمي النرد"
+          : value === null
+            ? "النرد جاهز للرمي"
+            : `نتيجة النرد ${value}`}
       </span>
     </button>
   );

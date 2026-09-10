@@ -25,16 +25,16 @@ const HOME_SPOTS: Record<
   Record<PieceId, { row: number; col: number }>
 > = {
   player1: {
-    a: { row: 2, col: 10 },
-    b: { row: 2, col: 12 },
-    c: { row: 4, col: 10 },
-    d: { row: 4, col: 12 },
+    a: { row: 1.525, col: 10.525 },
+    b: { row: 1.525, col: 12.475 },
+    c: { row: 3.475, col: 10.525 },
+    d: { row: 3.475, col: 12.475 },
   },
   player2: {
-    a: { row: 10, col: 2 },
-    b: { row: 10, col: 4 },
-    c: { row: 12, col: 2 },
-    d: { row: 12, col: 4 },
+    a: { row: 10.525, col: 1.525 },
+    b: { row: 10.525, col: 3.475 },
+    c: { row: 12.475, col: 1.525 },
+    d: { row: 12.475, col: 3.475 },
   },
 };
 
