@@ -46,7 +46,8 @@ assert(localUi.includes("buildLocalSharedGamePool(appState, gameId)"), "the sele
 assert(boardData.includes("QUICK_REWARD_ACTIONS.flatMap") && boardData.includes("QUICK_REWARD_VARIANTS.map"), "Ludo combines 20 rewards with 15 variants (300 total)");
 
 assert(boardData.includes("SAFE_TILES") && boardUi.includes("SAFE_TILES.map") && boardUi.includes("ShieldCheck"), "safe cells protect in the engine and display on the board");
-assert(boardUi.includes("rounded-t-full") && !boardUi.slice(boardUi.indexOf("function LudoPawn"), boardUi.indexOf("export function BoardGrid")).includes("gradient"), "Ludo uses flat classic pawns without effects");
+const counter = boardUi.slice(boardUi.indexOf("function LudoCounter"), boardUi.indexOf("function Yard"));
+assert(counter.includes("rounded-full") && !counter.includes("gradient") && !counter.includes("shadow"), "Ludo uses simple flat circular counters without effects");
 assert(boardUi.includes("mx-auto") && boardUi.includes("aspect-square"), "board is centered and square");
 assert(boardRoute.includes('board.turn === "player2"') && boardRoute.includes("rotate-180"), "wife dice appears at the opposite top side");
 assert(boardRoute.includes('board.turn === "player1"') && dice.includes("minimal = false") && boardRoute.includes("minimal"), "husband dice appears compact at the bottom side");

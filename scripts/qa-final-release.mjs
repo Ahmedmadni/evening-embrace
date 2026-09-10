@@ -12,7 +12,7 @@ const board = read("src/routes/night.board.tsx");
 
 const gameSection = hub.slice(hub.indexOf("const coreGames:"), hub.indexOf("return (", hub.indexOf("const coreGames:")));
 const illustrationPaths = [...gameSection.matchAll(/illustration:\s*"([^"]+)"/g)].map((match) => match[1]);
-expect(illustrationPaths.length === 15, `expected 15 illustrated game cards, found ${illustrationPaths.length}`);
+expect(illustrationPaths.length === 16, `expected 16 illustrated game cards, found ${illustrationPaths.length}`);
 expect(new Set(illustrationPaths).size === illustrationPaths.length, "every game card must use a distinct illustration");
 
 for (const asset of illustrationPaths) {
@@ -21,16 +21,17 @@ for (const asset of illustrationPaths) {
   expect(fs.statSync(file).size > 250, `game illustration is unexpectedly empty: ${asset}`);
 }
 
-const pawnStart = ludo.indexOf("function LudoPawn");
-const pawnEnd = ludo.indexOf("export function BoardGrid", pawnStart);
+const pawnStart = ludo.indexOf("function LudoCounter");
+const pawnEnd = ludo.indexOf("function Yard", pawnStart);
 const pawn = ludo.slice(pawnStart, pawnEnd);
-expect(pawn.includes("rounded-full"), "Ludo pieces must use the classic round head and base");
-expect(pawn.includes("rounded-t-full"), "Ludo pieces must keep the classic pawn body");
+expect(pawn.includes("rounded-full"), "Ludo pieces must be circular flat counters");
+expect(pawn.includes("size-[68%]"), "Ludo counters must fit inside one board cell");
 expect(!pawn.includes("gradient"), "Ludo pieces must not use visual-effect gradients");
 expect(!pawn.includes("shadow"), "Ludo pieces must not use visual-effect shadows");
 expect(!pawn.includes("clipPath"), "Ludo pieces must stay simple and CSS-native");
 expect(ludo.includes("SAFE_TILES.map") && ludo.includes("ShieldCheck"), "all protected Ludo cells must be visibly marked");
 expect(ludo.includes("mx-auto") && ludo.includes("aspect-square"), "the Ludo board must remain centered and square");
+expect(!ludo.includes("couple-ludo-board.webp") && ludo.includes("BOARD_CELLS.map"), "the board must be a flat aligned 15x15 layout, not a tilted image");
 
 expect(board.includes('role="status"'), "board results must render as an inline status beside the dice");
 expect(!board.includes("<BoardEvent"), "the blocking board event modal must remain removed");

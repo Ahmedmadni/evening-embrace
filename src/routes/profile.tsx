@@ -80,7 +80,7 @@ function ProfilePage() {
                 </div>
               ) : null}
               <AhButton block onClick={() => navigate({ to: "/setup" })}>
-                <Pencil className="size-4" />
+                <UsersRound className="size-4" />
                 {lang === "ar" ? "إعداد الزوجين" : "Couple setup"}
               </AhButton>
             </Panel>

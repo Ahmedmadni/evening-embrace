@@ -368,7 +368,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
   return (
     <>
-      <Screen>
+      <Screen className="max-w-7xl">
         <div className="space-y-6">
           <header className="flex items-center gap-3">
             {profile?.avatar_url && !ephemeral ? (
@@ -488,15 +488,17 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
           <button
             type="button"
             onClick={openNight}
-            className="press flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-start text-primary-foreground shadow-elegant active:press-active"
+            className="press grid w-full overflow-hidden rounded-3xl border border-border bg-surface text-start shadow-elegant active:press-active md:grid-cols-[minmax(0,1.7fr)_minmax(18rem,.75fr)]"
           >
-            <img
-              src="/assets/illustrations/night-hub.webp"
-              alt=""
-              className="h-24 w-28 shrink-0 object-contain drop-shadow-xl"
-              aria-hidden
-            />
-            <span className="min-w-0 flex-1">
+            <span className="block aspect-[16/9] min-h-52 overflow-hidden md:aspect-auto md:min-h-72">
+              <img
+                src="/assets/illustrations/app-hero-responsive.webp"
+                alt=""
+                className="size-full object-cover object-center"
+                aria-hidden
+              />
+            </span>
+            <span className="flex min-w-0 flex-col justify-center bg-primary p-6 text-primary-foreground md:p-8">
               <span className="block text-h2">
                 {hasSession
                   ? lang === "ar"
@@ -522,7 +524,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <DashboardTile
                 illustration="/assets/illustrations/card-deck.webp"
                 title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
