@@ -26,19 +26,16 @@ export const PLAYER_COLOR_CLASS: Record<PlayerColor, string> = {
 /** Decorative accents only — the primary icon language is Lucide, not emoji. */
 export const AVATAR_EMOJIS = ["Moon", "GlassWater", "Heart", "Flower2", "Flame", "Sparkles", "Layers3", "Crown", "Orbit", "Wine"];
 
-/** Lucide icon names for structured avatar icon-tiles (Couple Setup). */
-export const AVATAR_ICONS = [
-  "Moon",
-  "Sparkles",
-  "Heart",
-  "Flame",
-  "Star",
-  "Gem",
-  "Crown",
-  "Wine",
-  "Music",
-  "Sun",
-] as const;
+/** Full illustrated avatar choices used by the two local players. */
+export const HUSBAND_AVATARS = Array.from(
+  { length: 6 },
+  (_, index) => `/assets/avatars/husband-${index + 1}.webp`,
+);
+
+export const WIFE_AVATARS = Array.from(
+  { length: 6 },
+  (_, index) => `/assets/avatars/wife-${index + 1}.webp`,
+);
 
 export const DURATIONS: { key: DurationMode; minutes: number | null; rounds: number }[] = [
   { key: "quick", minutes: 15, rounds: 3 },

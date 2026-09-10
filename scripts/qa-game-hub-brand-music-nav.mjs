@@ -47,8 +47,8 @@ expect(night, 'illustration: "/assets/illustrations/lucky-wheel.webp"', "wheel n
 expect(night, 'illustration: "/assets/illustrations/ludo-couple.webp"', "Ludo needs a full illustration");
 expect(night, 'illustration: "/assets/illustrations/know-me.webp"', "Know Me needs a full illustration");
 expect(night, 'illustration: "/assets/illustrations/dare.webp"', "Dare needs a full illustration");
-expect(night, "h-44 overflow-hidden", "core game scenes must be presented as wide artwork");
-expect(night, "h-40 overflow-hidden", "shared game scenes must be presented as wide artwork");
+expect(night, "allGames.map", "core and shared games must use one unified card collection");
+expect(night, "aspect-[16/9] overflow-hidden", "every game scene must use the same responsive wide-artwork ratio");
 expect(director, "DIRECTOR_GAME_ILLUSTRATION", "director reveals must use full game illustrations");
 expect(director, "h-52 overflow-hidden", "director reveal artwork must be a full scene");
 expect(music, 'src="/assets/illustrations/music.webp"', "music player needs its full illustration header");

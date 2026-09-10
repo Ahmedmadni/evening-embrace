@@ -36,6 +36,7 @@ export function PlayerBadge({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const illustrated = player.emoji.startsWith("/assets/avatars/");
   return (
     <span
       className={cn(
@@ -48,7 +49,16 @@ export function PlayerBadge({
       )}
       aria-hidden
     >
-      <AppIcon name={player.emoji} className={size === "sm" ? "size-4" : size === "md" ? "size-5" : "size-7"} />
+      {illustrated ? (
+        <img
+          src={player.emoji}
+          alt=""
+          className="size-full rounded-full object-cover"
+          draggable={false}
+        />
+      ) : (
+        <AppIcon name={player.emoji} className={size === "sm" ? "size-4" : size === "md" ? "size-5" : "size-7"} />
+      )}
     </span>
   );
 }

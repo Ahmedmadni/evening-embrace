@@ -8,12 +8,10 @@ import {
   Screen,
   SectionTitle,
 } from "@/components/afterhours/base";
-import { GameHelpHoldIcon } from "@/components/afterhours/gameHelpHold";
 import { GameProgress, ScoreDisplay, WalletBar } from "@/components/afterhours/game";
 import { LocalSharedGameNight } from "@/components/afterhours/localSharedGameNight";
 import { WinnerRewardPicker } from "@/components/afterhours/winnerRewardPicker";
 import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
-import type { GameHelpId } from "@/lib/game/gameHelp";
 import type { LocalSharedGameId } from "@/lib/game/localSharedGames";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
@@ -31,13 +29,6 @@ export const Route = createFileRoute("/night/")({
 });
 
 type CoreRoute = "/night/board" | "/night/know-me" | "/night/dare" | "/night/lucky";
-
-const HELP_BY_ROUTE: Record<CoreRoute, GameHelpId> = {
-  "/night/board": "board",
-  "/night/know-me": "know_me",
-  "/night/dare": "dare",
-  "/night/lucky": "lucky",
-};
 
 function openGame(navigate: ReturnType<typeof useNavigate>, route: CoreRoute) {
   switch (route) {
@@ -243,9 +234,30 @@ function NightHub() {
     },
   ];
 
+  const allGames = [
+    ...coreGames.map((game) => ({
+      id: game.route,
+      title: game.title,
+      illustration: game.illustration,
+      open: () => openGame(navigate, game.route),
+    })),
+    {
+      id: "positions",
+      title: lang === "ar" ? "كروت القرب" : "Close-Up Cards",
+      illustration: "/assets/illustrations/card-deck.webp",
+      open: () => navigate({ to: "/night/positions", search: { returnTo: "/night" } }),
+    },
+    ...sharedGames.map((game) => ({
+      id: game.gameId,
+      title: game.title,
+      illustration: game.illustration,
+      open: () => setSharedGameMode(game.gameId),
+    })),
+  ];
+
   return (
     <>
-      <Screen>
+      <Screen className="max-w-7xl">
         <div className="space-y-6">
           <header className="animate-rise">
             <p className="text-caption">AFTER HOURS</p>
@@ -277,92 +289,54 @@ function NightHub() {
             />
           ) : null}
 
-          <div className="relative animate-rise">
+          <div className="relative animate-rise overflow-hidden rounded-3xl border border-border bg-surface shadow-elegant">
             <button
               type="button"
               onClick={() => navigate({ to: "/night/play" })}
-              className="press active:press-active flex w-full items-center gap-4 rounded-2xl bg-primary p-5 pe-16 text-start shadow-elegant outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="press active:press-active grid w-full text-start outline-none focus-visible:ring-2 focus-visible:ring-ring md:grid-cols-[minmax(0,1.65fr)_minmax(17rem,.7fr)]"
             >
-              <img
-                src="/assets/illustrations/night-hub.webp"
-                alt=""
-                className="h-24 w-28 shrink-0 object-contain drop-shadow-xl"
-                aria-hidden
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-h3 text-primary-foreground">
+              <span className="block aspect-[16/8] min-h-48 overflow-hidden md:aspect-auto md:min-h-64">
+                <img
+                  src="/assets/illustrations/app-hero-responsive.webp"
+                  alt=""
+                  className="size-full object-cover object-center"
+                  aria-hidden
+                />
+              </span>
+              <span className="flex min-w-0 flex-col justify-center bg-primary p-6 text-primary-foreground md:p-8">
+                <span className="block text-h2">
                   {lang === "ar" ? "سيبوا ليلتنا تختار" : "Let the night choose"}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-primary-foreground/75">
+                <span className="mt-2 block text-sm leading-relaxed text-primary-foreground/80">
                   {lang === "ar" ? "هنبدّل بين الألعاب والجولات تلقائيًا من غير ما تحتاروا." : t("start_game_night_sub")}
                 </span>
               </span>
             </button>
-            <GameHelpHoldIcon gameId="director" lang={lang} className="absolute end-4 top-4 border-primary-foreground/30 bg-primary-foreground/15 text-primary-foreground" />
           </div>
 
           <section>
-            <SectionTitle>{lang === "ar" ? "اختاروا لعبة" : t("game_modes")}</SectionTitle>
-            <div className="grid gap-3">
-              {coreGames.map(({ route, title, body, illustration }) => (
-                <Panel key={route} className="animate-rise relative overflow-hidden p-0">
-                  <div className="h-44 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
-                    <img src={illustration} alt="" className="size-full object-contain" aria-hidden />
-                  </div>
-                  <div className="p-4 pe-14">
-                    <p className="text-h3">{title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
-                    <AhButton className="mt-3" size="sm" onClick={() => openGame(navigate, route)}>
-                      {lang === "ar" ? "العب" : t("board_play")}
-                    </AhButton>
-                  </div>
-                  <GameHelpHoldIcon gameId={HELP_BY_ROUTE[route]} lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
-                </Panel>
-              ))}
-
-              <Panel className="animate-rise relative overflow-hidden p-0">
-                <div className="h-44 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
-                  <img src="/assets/illustrations/card-deck.webp" alt="" className="size-full object-contain" aria-hidden />
-                </div>
-                <div className="p-4 pe-14">
-                  <p className="text-h3">
-                    {lang === "ar" ? "كروت القرب" : "Close-Up Cards"}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {lang === "ar"
-                      ? "لعبة مستقلة: اسحبوا كروت وضعيات بدون خلطها بالأحكام. كل كارت اقتراح يحتاج موافقة جديدة."
-                      : "A standalone position-card game, separate from command rewards. Every card is only a suggestion."}
-                  </p>
-                  <AhButton
-                    className="mt-3"
-                    size="sm"
-                    onClick={() => navigate({ to: "/night/positions", search: { returnTo: "/night" } })}
-                  >
-                    {lang === "ar" ? "ابدأ اللعبة" : "Start game"}
-                  </AhButton>
-                </div>
-                <GameHelpHoldIcon gameId="positions" lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
-              </Panel>
-            </div>
-          </section>
-
-          <section>
-            <SectionTitle>{lang === "ar" ? "ألعاب للاتنين على نفس الهاتف" : "Two-player phone games"}</SectionTitle>
-            <div className="grid gap-3">
-              {sharedGames.map(({ gameId, title, body, illustration }) => (
-                <Panel key={gameId} className="animate-rise relative overflow-hidden p-0">
-                  <div className="h-40 overflow-hidden bg-gradient-to-br from-[#07162e] via-[#23142b] to-[#4b102a]">
-                    <img src={illustration} alt="" className="size-full object-contain" aria-hidden />
-                  </div>
-                  <div className="p-4 pe-14">
-                    <p className="text-h3">{title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
-                    <AhButton className="mt-3" size="sm" onClick={() => setSharedGameMode(gameId)}>
-                      {lang === "ar" ? "العب محليًا" : "Play locally"}
-                    </AhButton>
-                  </div>
-                  <GameHelpHoldIcon gameId={gameId} lang={lang} compact className="absolute end-3 top-3 border-white/25 bg-black/35 text-white backdrop-blur" />
-                </Panel>
+            <SectionTitle>{lang === "ar" ? "كل الألعاب" : t("game_modes")}</SectionTitle>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {allGames.map((game) => (
+                <button
+                  key={game.id}
+                  type="button"
+                  onClick={game.open}
+                  className="surface-card press animate-rise group overflow-hidden rounded-3xl p-0 text-start outline-none transition hover:-translate-y-0.5 hover:border-primary/35 focus-visible:ring-2 focus-visible:ring-ring active:press-active"
+                  aria-label={game.title}
+                >
+                  <span className="block aspect-[16/9] overflow-hidden bg-[#111426]">
+                    <img
+                      src={game.illustration}
+                      alt=""
+                      className="size-full object-contain transition duration-300 group-hover:scale-[1.025]"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="block border-t border-border px-4 py-4 text-h3">{game.title}</span>
+                </button>
               ))}
             </div>
           </section>

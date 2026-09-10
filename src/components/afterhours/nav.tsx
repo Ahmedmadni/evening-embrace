@@ -37,7 +37,7 @@ export function BottomNavigation() {
       aria-label={t("nav_home")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 backdrop-blur-xl"
     >
-      <ul className="mx-auto flex max-w-md items-stretch justify-between px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      <ul className="mx-auto flex max-w-4xl items-stretch justify-between px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:px-8">
         {ITEMS.map(({ to, labelKey, Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           const isGames = to === "/night";

@@ -1,15 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import * as Icons from "lucide-react";
+import { Check, Heart, UsersRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { IconTile } from "@/components/ui/icon-tile";
 import { AhButton, EmptyState, Panel, Screen } from "@/components/afterhours/base";
 import { useAuth } from "@/lib/auth/auth";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/game/store";
 import { clearLocalCoupleProfile, saveLocalCoupleProfile } from "@/lib/game/localCoupleProfile";
-import { AVATAR_ICONS } from "@/lib/game/constants";
+import { HUSBAND_AVATARS, WIFE_AVATARS } from "@/lib/game/constants";
 import type { PlayerColor } from "@/lib/game/types";
 
 export const Route = createFileRoute("/setup")({
@@ -27,11 +26,6 @@ export const Route = createFileRoute("/setup")({
   component: SetupPage,
 });
 
-const ICON_LABEL_AR: Record<string, string> = {
-  Moon: "قمر", Sparkles: "لمعان", Heart: "قلب", Flame: "شعلة", Star: "نجمة",
-  Gem: "جوهرة", Crown: "تاج", Wine: "كأس", Music: "موسيقى", Sun: "شمس",
-};
-
 interface PersonaDraft {
   icon: string;
   color: PlayerColor;
@@ -39,10 +33,6 @@ interface PersonaDraft {
 
 interface GuestDraft extends PersonaDraft {
   name: string;
-}
-
-function iconFor(name: string): Icons.LucideIcon {
-  return (Icons as unknown as Record<string, Icons.LucideIcon>)[name] ?? Icons.Moon;
 }
 
 function SetupPage() {
@@ -56,12 +46,16 @@ function SetupPage() {
   // returning couple does not have to set themselves up again.
   const [me, setMe] = useState<GuestDraft>({
     name: state.players?.player1.name ?? "",
-    icon: state.players?.player1.emoji ?? AVATAR_ICONS[0],
+    icon: state.players?.player1.emoji.startsWith("/assets/avatars/husband-")
+      ? state.players.player1.emoji
+      : HUSBAND_AVATARS[0]!,
     color: "plum",
   });
   const [guest, setGuest] = useState<GuestDraft>({
     name: state.players?.player2.name ?? "",
-    icon: state.players?.player2.emoji ?? AVATAR_ICONS[2],
+    icon: state.players?.player2.emoji.startsWith("/assets/avatars/wife-")
+      ? state.players.player2.emoji
+      : WIFE_AVATARS[0]!,
     color: "wine",
   });
 
@@ -110,47 +104,54 @@ function SetupPage() {
   const valid = accountName.length > 0 && guest.name.trim().length > 0;
 
   return (
-    <Screen>
+    <Screen className="max-w-5xl">
       <div className="space-y-6">
-        <header className="animate-rise space-y-3">
-          <p className="text-label tracking-[0.12em] text-accent">AFTER HOURS</p>
-          <div className="h-1.5 w-full rounded-full bg-primary" />
-          <h1 className="text-h1 text-foreground">
-            {lang === "ar" ? "مين معاك على نفس الجهاز؟" : "Who is with you on this device?"}
-          </h1>
-          <p className="text-body text-muted-foreground">
-            {ephemeral
-              ? lang === "ar"
-                ? "اكتبوا الاسمين واختاروا صورتين رمزيتين. بعدها كل الألعاب هتكون جاهزة مباشرة."
-                : "Enter both names. Data stays only for this temporary session and is not saved."
-              : lang === "ar"
-                ? "اسمك جاي من حسابك. اكتب بس اسم الشخص اللي هيلعب معاك كضيف على الموبايل ده."
-                : "Your name comes from your account. Add only the guest playing with you on this device."}
-          </p>
+        <header className="animate-rise grid gap-4 rounded-3xl border border-border bg-surface p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
+          <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
+            <UsersRound className="size-7" aria-hidden />
+          </span>
+          <div>
+            <p className="text-label tracking-[0.12em] text-accent">AFTER HOURS</p>
+            <h1 className="mt-1 text-h1 text-foreground">
+              {lang === "ar" ? "مين معاك على نفس الجهاز؟" : "Who is with you on this device?"}
+            </h1>
+            <p className="mt-2 text-body text-muted-foreground">
+              {ephemeral
+                ? lang === "ar"
+                  ? "اكتبوا الاسمين واختاروا صورة Sticker منفصلة لكل طرف."
+                  : "Enter both names and choose a separate sticker portrait for each person."
+                : lang === "ar"
+                  ? "اسمك جاي من حسابك. اختار صورتك، وبعدها أضف الشخص اللي هيلعب معاك."
+                  : "Your name comes from your account. Pick your portrait, then add your guest."}
+            </p>
+          </div>
         </header>
 
-        {ephemeral ? (
-          <GuestPlayerForm
-            value={me}
-            onChange={setMe}
-            roleLabel={lang === "ar" ? "الزوج · الأزرق الملكي" : "Husband · royal blue"}
-            nameLabel={lang === "ar" ? "اسم الزوج" : "Husband name"}
-          />
-        ) : (
-          <AccountPlayerCard
-            name={accountName}
-            avatarUrl={profile?.avatar_url ?? null}
-            value={me}
-            onChange={(next) => setMe({ ...me, ...next })}
-          />
-        )}
+        <div className="grid gap-4 md:grid-cols-2 md:items-start">
+          {ephemeral ? (
+            <GuestPlayerForm
+              value={me}
+              onChange={setMe}
+              avatarChoices={HUSBAND_AVATARS}
+              roleLabel={lang === "ar" ? "الزوج · الأزرق الملكي" : "Husband · royal blue"}
+              nameLabel={lang === "ar" ? "اسم الزوج" : "Husband name"}
+            />
+          ) : (
+            <AccountPlayerCard
+              name={accountName}
+              value={me}
+              onChange={(next) => setMe({ ...me, ...next })}
+            />
+          )}
 
-        <GuestPlayerForm
-          value={guest}
-          onChange={setGuest}
-          roleLabel={ephemeral ? (lang === "ar" ? "الزوجة · البينك" : "Wife · pink") : undefined}
-          nameLabel={ephemeral ? (lang === "ar" ? "اسم الزوجة" : "Wife name") : undefined}
-        />
+          <GuestPlayerForm
+            value={guest}
+            onChange={setGuest}
+            avatarChoices={WIFE_AVATARS}
+            roleLabel={ephemeral ? (lang === "ar" ? "الزوجة · النبيتي" : "Wife · burgundy") : undefined}
+            nameLabel={ephemeral ? (lang === "ar" ? "اسم الزوجة" : "Wife name") : undefined}
+          />
+        </div>
 
         {ephemeral ? (
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface p-4">
@@ -175,7 +176,7 @@ function SetupPage() {
         {valid ? (
           <div className="animate-rise flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-h3 text-foreground">
             <span>{accountName}</span>
-            <Icons.Heart className="size-4 text-accent" fill="currentColor" strokeWidth={0} />
+            <Heart className="size-4 text-accent" fill="currentColor" strokeWidth={0} />
             <span>{guest.name.trim()}</span>
           </div>
         ) : null}
@@ -204,28 +205,18 @@ function SetupPage() {
 
 function AccountPlayerCard({
   name,
-  avatarUrl,
   value,
   onChange,
 }: {
   name: string;
-  avatarUrl: string | null;
   value: PersonaDraft;
   onChange: (draft: PersonaDraft) => void;
 }) {
   const { lang } = useI18n();
-  const PreviewIcon = iconFor(value.icon);
-
   return (
     <section className="surface-card animate-rise space-y-4 rounded-2xl p-5">
       <div className="flex items-center gap-3">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="" className="size-12 rounded-full object-cover" />
-        ) : (
-          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <PreviewIcon className="size-6" />
-          </span>
-        )}
+        <img src={value.icon} alt="" className="size-16 rounded-2xl object-cover" />
         <div className="min-w-0">
           <p className="text-label text-muted-foreground">{lang === "ar" ? "أنت" : "You"}</p>
           <p className="truncate text-h3">{name}</p>
@@ -234,7 +225,7 @@ function AccountPlayerCard({
           </p>
         </div>
       </div>
-      <PersonaControls value={value} onChange={onChange} />
+      <PersonaControls value={value} choices={HUSBAND_AVATARS} onChange={onChange} />
     </section>
   );
 }
@@ -242,23 +233,21 @@ function AccountPlayerCard({
 function GuestPlayerForm({
   value,
   onChange,
+  avatarChoices,
   roleLabel,
   nameLabel,
 }: {
   value: GuestDraft;
   onChange: (draft: GuestDraft) => void;
+  avatarChoices: readonly string[];
   roleLabel?: string | undefined;
   nameLabel?: string | undefined;
 }) {
   const { t, lang } = useI18n();
-  const PreviewIcon = iconFor(value.icon);
-
   return (
     <section className="surface-card animate-rise space-y-4 rounded-2xl p-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-          <PreviewIcon className="size-6" strokeWidth={2} />
-        </span>
+        <img src={value.icon} alt="" className="size-16 rounded-2xl object-cover" />
         <div>
           <p className="text-label text-muted-foreground">
             {roleLabel ?? (lang === "ar" ? "الضيف" : "Guest")}
@@ -281,7 +270,7 @@ function GuestPlayerForm({
         />
       </div>
 
-      <PersonaControls value={value} onChange={(next) => onChange({ ...value, ...next })} />
+      <PersonaControls value={value} choices={avatarChoices} onChange={(next) => onChange({ ...value, ...next })} />
     </section>
   );
 }
@@ -289,26 +278,35 @@ function GuestPlayerForm({
 function PersonaControls({
   value,
   onChange,
+  choices,
 }: {
   value: PersonaDraft;
   onChange: (draft: PersonaDraft) => void;
+  choices: readonly string[];
 }) {
   const { t, lang } = useI18n();
 
   return (
     <>
       <div className="space-y-1.5">
-        <p className="text-label text-muted-foreground">{lang === "ar" ? "الرمز المحلي" : t("avatar_label")}</p>
-        <div className="grid grid-cols-5 gap-2">
-          {AVATAR_ICONS.map((name) => (
-            <IconTile
-              key={name}
-              icon={iconFor(name)}
-              selected={value.icon === name}
-              onClick={() => onChange({ ...value, icon: name })}
-              aria-label={lang === "ar" ? ICON_LABEL_AR[name] ?? "أيقونة" : name}
-              className="p-2.5"
-            />
+        <p className="text-label text-muted-foreground">{lang === "ar" ? "اختار صورتك" : t("avatar_label")}</p>
+        <div className="grid grid-cols-3 gap-2 lg:grid-cols-6 md:grid-cols-3">
+          {choices.map((src, index) => (
+            <button
+              key={src}
+              type="button"
+              aria-pressed={value.icon === src}
+              aria-label={lang === "ar" ? `اختيار الصورة ${index + 1}` : `Choose portrait ${index + 1}`}
+              onClick={() => onChange({ ...value, icon: src })}
+              className={`relative aspect-square overflow-hidden rounded-2xl border-2 bg-[#fbf5e9] p-0.5 outline-none transition ${value.icon === src ? "border-primary ring-2 ring-primary/25" : "border-border hover:border-primary/45"}`}
+            >
+              <img src={src} alt="" className="size-full rounded-[0.85rem] object-cover" draggable={false} />
+              {value.icon === src ? (
+                <span className="absolute end-1 top-1 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <Check className="size-4" strokeWidth={3} />
+                </span>
+              ) : null}
+            </button>
           ))}
         </div>
       </div>
