@@ -57,7 +57,7 @@ assert(
   "Entry setup asks only for names and avatars before play",
 );
 assert(boardRoute.includes('import { Dice3D }'), "Board uses the dedicated 3D dice component");
-assert(boardRoute.includes("DICE_ROLL_MS = 1050"), "Board waits for the 3D roll before resolving movement");
+assert(boardRoute.includes("DICE_ROLL_MS = 1800"), "Board waits for the full solid-dice roll before resolving movement");
 assert(dice3d.includes("[transform-style:preserve-3d]"), "3D dice preserves cube depth");
 assert(dice3d.includes("FACE_ORIENTATION"), "3D dice maps the real result to a deterministic face");
 assert(!dareRoute.includes("addPoints(round.targetPlayerId, -"), "Passing a Dare never deducts Love Points");
