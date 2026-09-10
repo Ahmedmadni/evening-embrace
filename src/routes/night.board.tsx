@@ -2,7 +2,13 @@ import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Brain, Flame, Trophy, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AhButton, ConfirmDialog, EmptyState, Panel, Screen } from "@/components/afterhours/base";
+import {
+  AhButton,
+  ConfirmDialog,
+  EmptyState,
+  Panel,
+  Screen,
+} from "@/components/afterhours/base";
 import { BoardGrid } from "@/components/afterhours/ludoBoard";
 import { Dice3D } from "@/components/afterhours/dice3d";
 import {
@@ -29,16 +35,27 @@ import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/night/board")({
   validateSearch: (search: Record<string, unknown>) => ({
-    source: search["source"] === "director" ? ("director" as const) : ("standalone" as const),
-    returnTo: (search["returnTo"] === "/night/play" ? "/night/play" : "/night") as
-      "/night" | "/night/play",
+    source:
+      search["source"] === "director"
+        ? ("director" as const)
+        : ("standalone" as const),
+    returnTo: (search["returnTo"] === "/night/play"
+      ? "/night/play"
+      : "/night") as "/night" | "/night/play",
   }),
   head: () => ({
     meta: [
       { title: "لودو الحب — AFTER HOURS" },
-      { name: "description", content: "لودو زوجية حقيقية: نرد، أربع قطع لكل لاعب، أسر ومكافآت سريعة." },
+      {
+        name: "description",
+        content:
+          "لودو زوجية حقيقية: نرد، أربع قطع لكل لاعب، أسر ومكافآت سريعة.",
+      },
       { property: "og:title", content: "لودو الحب — AFTER HOURS" },
-      { property: "og:description", content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق." },
+      {
+        property: "og:description",
+        content: "اتقدموا على اللوحة وافتحوا مفاجآت الطريق.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -56,9 +73,10 @@ interface StoredRewardExperience {
   completed: boolean;
 }
 
-const DICE_ROLL_MS = 1050;
+const DICE_ROLL_MS = 1800;
 const MOVE_STEP_MS = 145;
-const rewardStorageKey = (sessionId: string) => `after-hours:board-reward-experience:v1:${sessionId}`;
+const rewardStorageKey = (sessionId: string) =>
+  `after-hours:board-reward-experience:v1:${sessionId}`;
 
 let gameAudioContext: AudioContext | null = null;
 
@@ -74,20 +92,85 @@ function playDiceSound(enabled: boolean) {
   const context = audioContext();
   if (!context) return;
   const start = context.currentTime;
-  [210, 145, 260, 170, 235, 125, 190, 110].forEach((frequency, index) => {
-    const oscillator = context.createOscillator();
+
+  const noiseHit = (
+    at: number,
+    duration: number,
+    frequency: number,
+    amount: number,
+    filterType: BiquadFilterType = "bandpass",
+  ) => {
+    const frameCount = Math.floor(context.sampleRate * duration);
+    const buffer = context.createBuffer(1, frameCount, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let frame = 0; frame < frameCount; frame += 1) {
+      data[frame] =
+        (Math.random() * 2 - 1) * Math.pow(1 - frame / frameCount, 2.7);
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
     const gain = context.createGain();
-    const at = start + index * 0.075;
-    oscillator.type = index % 2 ? "triangle" : "square";
-    oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(Math.max(70, frequency * 0.55), at + 0.045);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(0.075, at + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.055);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(at);
-    oscillator.stop(at + 0.06);
-  });
+    source.buffer = buffer;
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(frequency, at);
+    filter.Q.value = filterType === "bandpass" ? 1.45 : 0.8;
+    gain.gain.setValueAtTime(amount, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    source.connect(filter).connect(gain).connect(context.destination);
+    source.start(at);
+  };
+
+  const whooshDuration = 0.82;
+  const whooshFrames = Math.floor(context.sampleRate * whooshDuration);
+  const whooshBuffer = context.createBuffer(
+    1,
+    whooshFrames,
+    context.sampleRate,
+  );
+  const whooshData = whooshBuffer.getChannelData(0);
+  for (let frame = 0; frame < whooshFrames; frame += 1) {
+    const progress = frame / whooshFrames;
+    whooshData[frame] = (Math.random() * 2 - 1) * Math.sin(Math.PI * progress);
+  }
+  const whoosh = context.createBufferSource();
+  const whooshFilter = context.createBiquadFilter();
+  const whooshGain = context.createGain();
+  whoosh.buffer = whooshBuffer;
+  whooshFilter.type = "bandpass";
+  whooshFilter.frequency.setValueAtTime(720, start);
+  whooshFilter.frequency.exponentialRampToValueAtTime(
+    260,
+    start + whooshDuration,
+  );
+  whooshGain.gain.setValueAtTime(0.0001, start);
+  whooshGain.gain.exponentialRampToValueAtTime(0.055, start + 0.08);
+  whooshGain.gain.exponentialRampToValueAtTime(0.0001, start + whooshDuration);
+  whoosh.connect(whooshFilter).connect(whooshGain).connect(context.destination);
+  whoosh.start(start);
+
+  [0.02, 0.1, 0.2, 0.33, 0.49, 0.69, 0.93, 1.19, 1.46].forEach(
+    (delay, index) => {
+      noiseHit(
+        start + delay,
+        0.055,
+        1120 + ((index * 379) % 1500),
+        0.075 * (1 - index * 0.055),
+      );
+    },
+  );
+
+  const landing = start + DICE_ROLL_MS / 1000 - 0.08;
+  const thud = context.createOscillator();
+  const thudGain = context.createGain();
+  thud.type = "sine";
+  thud.frequency.setValueAtTime(135, landing);
+  thud.frequency.exponentialRampToValueAtTime(38, landing + 0.34);
+  thudGain.gain.setValueAtTime(0.26, landing);
+  thudGain.gain.exponentialRampToValueAtTime(0.0001, landing + 0.4);
+  thud.connect(thudGain).connect(context.destination);
+  thud.start(landing);
+  thud.stop(landing + 0.42);
+  noiseHit(landing, 0.13, 780, 0.16, "lowpass");
 }
 
 function playPawnStepSound(enabled: boolean, step: number) {
@@ -118,7 +201,10 @@ function playCaptureSound(enabled: boolean) {
     const at = start + index * 0.055;
     oscillator.type = "triangle";
     oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.62, at + 0.11);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      frequency * 0.62,
+      at + 0.11,
+    );
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(0.065, at + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
@@ -134,14 +220,18 @@ function legacyRewardType(type: RewardExperienceType): WinnerRewardType {
   return "mystery";
 }
 
-function experienceFromLegacy(type: WinnerRewardType | null): RewardExperienceType | null {
+function experienceFromLegacy(
+  type: WinnerRewardType | null,
+): RewardExperienceType | null {
   if (type === "scratch") return "position_cards";
   if (type === "command") return "command_cards";
   if (type === "mystery") return "custom_command";
   return null;
 }
 
-function loadRewardExperience(sessionId: string): StoredRewardExperience | null {
+function loadRewardExperience(
+  sessionId: string,
+): StoredRewardExperience | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localPlayStorage.getItem(rewardStorageKey(sessionId));
@@ -160,10 +250,17 @@ function loadRewardExperience(sessionId: string): StoredRewardExperience | null 
   }
 }
 
-function saveRewardExperience(sessionId: string, value: StoredRewardExperience | null) {
+function saveRewardExperience(
+  sessionId: string,
+  value: StoredRewardExperience | null,
+) {
   if (typeof window === "undefined") return;
   try {
-    if (value) localPlayStorage.setItem(rewardStorageKey(sessionId), JSON.stringify(value));
+    if (value)
+      localPlayStorage.setItem(
+        rewardStorageKey(sessionId),
+        JSON.stringify(value),
+      );
     else localPlayStorage.removeItem(rewardStorageKey(sessionId));
   } catch {
     /* winner flow remains usable in memory */
@@ -183,8 +280,15 @@ function loadBoard(sessionId: string): BoardState | null {
 
 function CoupleBoardRoute() {
   const { source, returnTo } = Route.useSearch();
-  const { state, hydrated, grantCurrency, addPoints, bumpRound, setWinner, completeSession } =
-    useStore();
+  const {
+    state,
+    hydrated,
+    grantCurrency,
+    addPoints,
+    bumpRound,
+    setWinner,
+    completeSession,
+  } = useStore();
   const { t } = useI18n();
   const navigate = useNavigate();
   const { session, players, settings } = state;
@@ -197,7 +301,8 @@ function CoupleBoardRoute() {
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const [resumeAsk, setResumeAsk] = useState<BoardState | null>(null);
-  const [rewardExperience, setRewardExperience] = useState<RewardExperienceType | null>(null);
+  const [rewardExperience, setRewardExperience] =
+    useState<RewardExperienceType | null>(null);
   const [rewardDone, setRewardDone] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -233,7 +338,11 @@ function CoupleBoardRoute() {
   }, [board]);
 
   useEffect(() => {
-    if (board?.awaiting_pick && board.last_die !== null && pendingDie === null) {
+    if (
+      board?.awaiting_pick &&
+      board.last_die !== null &&
+      pendingDie === null
+    ) {
       setPendingDie(board.last_die);
     }
   }, [board?.awaiting_pick, board?.last_die, pendingDie]);
@@ -243,7 +352,8 @@ function CoupleBoardRoute() {
   const buzz = useCallback(
     (ms: number) => {
       if (!settings.haptics) return;
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(ms);
+      if (typeof navigator !== "undefined" && "vibrate" in navigator)
+        navigator.vibrate(ms);
     },
     [settings.haptics],
   );
@@ -280,7 +390,12 @@ function CoupleBoardRoute() {
           } else {
             setWinner(slot);
             if (session && !outcome.state.round_committed) {
-              bumpRound(Math.min(session.total_rounds || 1, (session.current_round || 0) + 1));
+              bumpRound(
+                Math.min(
+                  session.total_rounds || 1,
+                  (session.current_round || 0) + 1,
+                ),
+              );
               setBoard({ ...outcome.state, round_committed: true });
             }
           }
@@ -290,7 +405,9 @@ function CoupleBoardRoute() {
         const body = [
           ...outcome.messageKeys.map((key) => t(key)),
           outcome.quickReward,
-        ].filter(Boolean).join(" · ");
+        ]
+          .filter(Boolean)
+          .join(" · ");
         if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
           setEvent({
             title: outcome.won
@@ -305,19 +422,22 @@ function CoupleBoardRoute() {
       };
 
       const before = current.pieces[slot].find((piece) => piece.id === pieceId);
-      const after = outcome.state.pieces[slot].find((piece) => piece.id === pieceId);
+      const after = outcome.state.pieces[slot].find(
+        (piece) => piece.id === pieceId,
+      );
       if (!before || !after || !settings.animations) {
         playPawnStepSound(settings.sound, 0);
         finishMove();
         return;
       }
 
-      const positions = before.position === -1
-        ? [0]
-        : Array.from(
-            { length: Math.max(0, after.position - before.position) },
-            (_, index) => before.position + index + 1,
-          );
+      const positions =
+        before.position === -1
+          ? [0]
+          : Array.from(
+              { length: Math.max(0, after.position - before.position) },
+              (_, index) => before.position + index + 1,
+            );
       if (positions.length === 0) {
         finishMove();
         return;
@@ -325,37 +445,54 @@ function CoupleBoardRoute() {
 
       setMoving(true);
       positions.forEach((position, index) => {
-        const timer = setTimeout(() => {
-          playPawnStepSound(settings.sound, index);
-          if (index === positions.length - 1) {
-            finishMove();
-            return;
-          }
-          const preview: BoardState = {
-            ...current,
-            last_die: die,
-            awaiting_pick: false,
-            pieces: {
-              player1: current.pieces.player1.map((piece) => ({ ...piece })),
-              player2: current.pieces.player2.map((piece) => ({ ...piece })),
-            },
-          };
-          const previewPiece = preview.pieces[slot].find((piece) => piece.id === pieceId);
-          if (previewPiece) previewPiece.position = position;
-          setBoard(preview);
-        }, (index + 1) * MOVE_STEP_MS);
+        const timer = setTimeout(
+          () => {
+            playPawnStepSound(settings.sound, index);
+            if (index === positions.length - 1) {
+              finishMove();
+              return;
+            }
+            const preview: BoardState = {
+              ...current,
+              last_die: die,
+              awaiting_pick: false,
+              pieces: {
+                player1: current.pieces.player1.map((piece) => ({ ...piece })),
+                player2: current.pieces.player2.map((piece) => ({ ...piece })),
+              },
+            };
+            const previewPiece = preview.pieces[slot].find(
+              (piece) => piece.id === pieceId,
+            );
+            if (previewPiece) previewPiece.position = position;
+            setBoard(preview);
+          },
+          (index + 1) * MOVE_STEP_MS,
+        );
         timers.current.push(timer);
       });
     },
-    [payout, setWinner, buzz, session, bumpRound, t, isDirector, settings.animations, settings.sound],
+    [
+      payout,
+      setWinner,
+      buzz,
+      session,
+      bumpRound,
+      t,
+      isDirector,
+      settings.animations,
+      settings.sound,
+    ],
   );
 
   const roll = useCallback(() => {
-    if (!board || board.winner || rolling || moving || board.awaiting_pick) return;
+    if (!board || board.winner || rolling || moving || board.awaiting_pick)
+      return;
     const die = rollDie();
     setRollingDie(die);
     setRolling(true);
     buzz(15);
+    playDiceSound(settings.sound);
 
     const t1 = setTimeout(() => {
       setRolling(false);
@@ -376,7 +513,7 @@ function CoupleBoardRoute() {
       setBoard({ ...board, last_die: die, awaiting_pick: true });
     }, DICE_ROLL_MS);
     timers.current.push(t1);
-  }, [board, rolling, moving, buzz, applyMove]);
+  }, [board, rolling, moving, buzz, applyMove, settings.sound]);
 
   const pick = useCallback(
     (id: PieceId) => {
@@ -388,7 +525,8 @@ function CoupleBoardRoute() {
 
   const chooseReward = useCallback(
     (type: RewardExperienceType) => {
-      if (!board || !board.winner || board.winner_reward_claimed || !session) return;
+      if (!board || !board.winner || board.winner_reward_claimed || !session)
+        return;
       const nextBoard: BoardState = {
         ...board,
         winner_reward_claimed: true,
@@ -406,7 +544,10 @@ function CoupleBoardRoute() {
   const completeRewardExperience = useCallback(() => {
     if (!session || !rewardExperience) return;
     setRewardDone(true);
-    saveRewardExperience(session.id, { type: rewardExperience, completed: true });
+    saveRewardExperience(session.id, {
+      type: rewardExperience,
+      completed: true,
+    });
   }, [session, rewardExperience]);
 
   const restart = useCallback(() => {
@@ -441,7 +582,10 @@ function CoupleBoardRoute() {
             title={t("no_session")}
             body={t("no_session_sub")}
             action={
-              <AhButton className="mt-2" onClick={() => navigate({ to: "/night/setup" })}>
+              <AhButton
+                className="mt-2"
+                onClick={() => navigate({ to: "/night/setup" })}
+              >
                 {t("start_new_night")}
               </AhButton>
             }
@@ -470,7 +614,10 @@ function CoupleBoardRoute() {
           confirmLabel={t("board_new_game")}
           onConfirm={() => {
             setBoard(
-              createBoardState(session.id, resumeAsk?.directorMode ?? source === "director"),
+              createBoardState(
+                session.id,
+                resumeAsk?.directorMode ?? source === "director",
+              ),
             );
             setResumeAsk(null);
             setRewardExperience(null);
@@ -501,7 +648,9 @@ function CoupleBoardRoute() {
         </button>
 
         <div className="flex min-h-[calc(100svh-2rem)] flex-col items-center justify-center gap-2 py-2">
-          {board.turn === "player2" && !board.pendingMiniGame && !board.winner ? (
+          {board.turn === "player2" &&
+          !board.pendingMiniGame &&
+          !board.winner ? (
             <div className="flex min-h-24 w-full rotate-180 items-center justify-center gap-2">
               <Dice3D
                 value={rollingDie ?? board.last_die}
@@ -519,8 +668,14 @@ function CoupleBoardRoute() {
                     onClick={() => setEvent(null)}
                     className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
                   >
-                    <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
-                    {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
+                    <span className="block text-xs font-black text-[#5a1838]">
+                      {event.title}
+                    </span>
+                    {event.body ? (
+                      <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">
+                        {event.body}
+                      </span>
+                    ) : null}
                   </button>
                 </div>
               ) : null}
@@ -537,7 +692,9 @@ function CoupleBoardRoute() {
             onPick={pick}
           />
 
-          {board.turn === "player1" && !board.pendingMiniGame && !board.winner ? (
+          {board.turn === "player1" &&
+          !board.pendingMiniGame &&
+          !board.winner ? (
             <div className="flex min-h-24 w-full items-center justify-center gap-2">
               <Dice3D
                 value={rollingDie ?? board.last_die}
@@ -555,8 +712,14 @@ function CoupleBoardRoute() {
                     onClick={() => setEvent(null)}
                     className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
                   >
-                    <span className="block text-xs font-black text-[#5a1838]">{event.title}</span>
-                    {event.body ? <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">{event.body}</span> : null}
+                    <span className="block text-xs font-black text-[#5a1838]">
+                      {event.title}
+                    </span>
+                    {event.body ? (
+                      <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">
+                        {event.body}
+                      </span>
+                    ) : null}
                   </button>
                 </div>
               ) : null}
@@ -568,14 +731,22 @@ function CoupleBoardRoute() {
           {board.pendingMiniGame?.type === "know_me" ? (
             <Panel className="animate-rise space-y-3 text-center">
               <Brain className="mx-auto size-8 text-primary" aria-hidden />
-              <p className="text-base font-bold">{t("know_me_board_cta_title")}</p>
-              <p className="text-sm text-muted-foreground">{t("know_me_board_cta_body")}</p>
+              <p className="text-base font-bold">
+                {t("know_me_board_cta_title")}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("know_me_board_cta_body")}
+              </p>
               <AhButton
                 block
                 onClick={() =>
                   navigate({
                     to: "/night/know-me",
-                    search: { source: "board", returnTo: "/night", player: null },
+                    search: {
+                      source: "board",
+                      returnTo: "/night",
+                      player: null,
+                    },
                   })
                 }
               >
@@ -586,13 +757,19 @@ function CoupleBoardRoute() {
             <Panel className="animate-rise space-y-3 text-center">
               <Flame className="mx-auto size-8 text-accent" aria-hidden />
               <p className="text-base font-bold">{t("dare_board_cta_title")}</p>
-              <p className="text-sm text-muted-foreground">{t("dare_board_cta_body")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("dare_board_cta_body")}
+              </p>
               <AhButton
                 block
                 onClick={() =>
                   navigate({
                     to: "/night/dare",
-                    search: { source: "board", returnTo: "/night", player: null },
+                    search: {
+                      source: "board",
+                      returnTo: "/night",
+                      player: null,
+                    },
                   })
                 }
               >
@@ -608,11 +785,16 @@ function CoupleBoardRoute() {
               </div>
               <div>
                 <p className="text-xl font-black">كسبت الجولة</p>
-                <p className="mt-1 text-sm text-muted-foreground">{winnerPlayer?.name} هو صاحب الاختيار</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {winnerPlayer?.name} هو صاحب الاختيار
+                </p>
               </div>
 
               {!board.winner_reward_claimed ? (
-                <RewardExperienceChoice selected={rewardExperience} onSelect={chooseReward} />
+                <RewardExperienceChoice
+                  selected={rewardExperience}
+                  onSelect={chooseReward}
+                />
               ) : rewardExperience && !rewardDone && board.winner ? (
                 <WinnerRewardExperience
                   type={rewardExperience}
@@ -674,7 +856,6 @@ function CoupleBoardRoute() {
               </div>
             </Panel>
           ) : null}
-
         </div>
       </Screen>
 

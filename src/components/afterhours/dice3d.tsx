@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 const PIPS: Record<number, [number, number][]> = {
@@ -53,6 +53,18 @@ const FACE_TRANSFORM: Record<number, string> = {
   4: "rotateY(-90deg) translateZ(41px)",
 };
 
+const DICE_PARTICLES = Array.from({ length: 28 }, (_, index) => {
+  const angle = (index / 28) * Math.PI * 2 + (index % 3) * 0.12;
+  const distance = 42 + (index % 5) * 9;
+  return {
+    "--dice-particle-x": `${Math.cos(angle) * distance}px`,
+    "--dice-particle-y": `${Math.sin(angle) * distance - 12}px`,
+    "--dice-particle-delay": `${(index % 7) * 18}ms`,
+    "--dice-particle-color":
+      index % 3 === 0 ? "#f4c95d" : index % 3 === 1 ? "#65b7ff" : "#b30745",
+  } as CSSProperties;
+});
+
 function randomTurns(min: number, max: number) {
   const span = max - min + 1;
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -68,27 +80,28 @@ function DiceFace({ value }: { value: number }) {
   return (
     <span
       aria-hidden
-      className="absolute inset-0 grid grid-cols-3 grid-rows-3 overflow-hidden rounded-[19px] border border-white/90 p-2.5 [backface-visibility:hidden]"
+      className="absolute inset-0 grid grid-cols-3 grid-rows-3 overflow-hidden rounded-[18px] border-2 border-[#fffdf9] p-2.5 outline outline-1 outline-[#bdaaa1]/55 [backface-visibility:hidden]"
       style={{
         transform: FACE_TRANSFORM[value],
         background:
-          "linear-gradient(145deg, #fffdf8 0%, #f6efe5 58%, #ddd1c3 100%)",
+          "radial-gradient(circle at 30% 20%, #ffffff 0%, #fffdf8 24%, #f4e9dc 70%, #d6c3b7 100%)",
         boxShadow:
-          "inset 5px 5px 10px rgba(255,255,255,.95), inset -7px -7px 13px rgba(74,34,48,.18), 0 0 1px rgba(44,17,29,.5)",
+          "inset 7px 7px 12px rgba(255,255,255,.98), inset -9px -9px 15px rgba(74,34,48,.22), inset 0 0 0 3px rgba(239,224,211,.75), 0 2px 4px rgba(44,17,29,.28)",
       }}
     >
-      <span className="pointer-events-none absolute inset-[5px] rounded-[15px] border border-white/60" />
-      <span className="pointer-events-none absolute -start-5 -top-7 h-16 w-20 rotate-[-28deg] rounded-full bg-white/55 blur-md" />
+      <span className="pointer-events-none absolute inset-[5px] rounded-[13px] border border-white/80 shadow-[inset_0_0_7px_rgba(121,82,91,.16)]" />
+      <span className="pointer-events-none absolute -start-4 -top-6 h-14 w-20 rotate-[-28deg] rounded-full bg-white/75 blur-md" />
+      <span className="pointer-events-none absolute -bottom-8 -end-6 size-16 rounded-full bg-[#8e5a70]/12 blur-lg" />
       {Array.from({ length: 9 }, (_, index) => {
         const on = pips.some(([row, col]) => row * 3 + col === index);
         return (
           <span key={index} className="relative z-10 grid place-items-center">
             {on ? (
               <span
-                className="size-[13px] rounded-full bg-[#33111f]"
+                className="size-[14px] rounded-full bg-[radial-gradient(circle_at_38%_32%,#6d3349_0%,#32101f_48%,#12050b_100%)]"
                 style={{
                   boxShadow:
-                    "inset 2px 2px 3px rgba(0,0,0,.72), inset -1px -1px 2px rgba(255,255,255,.2), 0 1px 1px rgba(255,255,255,.8)",
+                    "inset 2px 2px 4px rgba(0,0,0,.82), inset -1px -1px 2px rgba(255,255,255,.24), 0 1px 1px rgba(255,255,255,.85), 0 -1px 2px rgba(43,12,24,.38)",
                 }}
               />
             ) : null}
@@ -116,7 +129,9 @@ export function Dice3D({
   minimal?: boolean;
 }) {
   const turnsRef = useRef({ x: 0, y: 0 });
+  const wasRollingRef = useRef(false);
   const [transform, setTransform] = useState("rotateX(-20deg) rotateY(32deg)");
+  const [burstKey, setBurstKey] = useState(0);
 
   useEffect(() => {
     if (value === null) return;
@@ -137,6 +152,12 @@ export function Dice3D({
       setTransform(`rotateX(${orientation.x}deg) rotateY(${orientation.y}deg)`);
     }
   }, [rolling, value]);
+
+  useEffect(() => {
+    if (wasRollingRef.current && !rolling)
+      setBurstKey((current) => current + 1);
+    wasRollingRef.current = rolling;
+  }, [rolling]);
 
   return (
     <button
@@ -172,6 +193,26 @@ export function Dice3D({
       <span
         aria-hidden
         className={cn(
+          "pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(101,183,255,.2),rgba(244,201,93,.09)_46%,transparent_72%)] blur-md transition-opacity duration-500",
+          rolling ? "scale-125 opacity-100" : "scale-100 opacity-60",
+        )}
+      />
+
+      {burstKey > 0 ? (
+        <span
+          key={burstKey}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-30"
+        >
+          {DICE_PARTICLES.map((style, index) => (
+            <span key={index} className="dice-particle" style={style} />
+          ))}
+        </span>
+      ) : null}
+
+      <span
+        aria-hidden
+        className={cn(
           "absolute bottom-[18px] h-5 w-[86px] rounded-full bg-[#32101f]/25 blur-[7px] transition-all duration-500",
           rolling ? "scale-75 opacity-40" : "scale-100 opacity-80",
         )}
@@ -179,19 +220,23 @@ export function Dice3D({
 
       <span
         className={cn(
-          "relative block size-[82px] [transform-style:preserve-3d] [will-change:transform] drop-shadow-[0_12px_12px_rgba(49,16,31,.22)]",
-          rolling && "-translate-y-4 scale-[1.04]",
+          "relative block size-[82px] [transform-style:preserve-3d]",
+          rolling ? "dice-roll-lift" : "dice-idle-float",
         )}
-        style={{
-          transform,
-          transition: rolling
-            ? "transform 1050ms cubic-bezier(.12,.72,.18,1), translate 240ms cubic-bezier(.2,.8,.2,1), scale 240ms ease"
-            : "transform 260ms cubic-bezier(.2,.8,.2,1), translate 260ms ease, scale 260ms ease",
-        }}
       >
-        {[1, 2, 3, 4, 5, 6].map((face) => (
-          <DiceFace key={face} value={face} />
-        ))}
+        <span
+          className="relative block size-[82px] [transform-style:preserve-3d] [will-change:transform] drop-shadow-[0_15px_13px_rgba(49,16,31,.28)]"
+          style={{
+            transform,
+            transition: rolling
+              ? "transform 1750ms cubic-bezier(.08,.78,.16,1)"
+              : "transform 320ms cubic-bezier(.2,.8,.2,1)",
+          }}
+        >
+          {[1, 2, 3, 4, 5, 6].map((face) => (
+            <DiceFace key={face} value={face} />
+          ))}
+        </span>
       </span>
 
       {!minimal ? (

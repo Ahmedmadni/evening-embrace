@@ -14,9 +14,11 @@
 
 @theme inline {
   --font-sans:
-    "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui,
+    sans-serif;
   --font-display:
-    "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui,
+    sans-serif;
 
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
@@ -119,7 +121,9 @@
   --level-hot: oklch(0.58 0.21 350);
   --level-after: oklch(0.48 0.2 258);
 
-  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.9) inset, 0 10px 28px -18px oklch(0.35 0.1 255 / 0.3);
+  --shadow-soft:
+    0 1px 0 0 oklch(1 0 0 / 0.9) inset,
+    0 10px 28px -18px oklch(0.35 0.1 255 / 0.3);
   --shadow-elegant: 0 20px 48px -24px oklch(0.35 0.14 255 / 0.35);
   --shadow-accent: 0 12px 30px -18px oklch(0.62 0.2 350 / 0.42);
 
@@ -178,7 +182,8 @@
   --level-hot: oklch(0.68 0.18 350);
   --level-after: oklch(0.7 0.15 250);
 
-  --shadow-soft: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 12px 30px -16px oklch(0 0 0 / 0.65);
+  --shadow-soft:
+    0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 12px 30px -16px oklch(0 0 0 / 0.65);
   --shadow-elegant: 0 22px 52px -24px oklch(0 0 0 / 0.78);
   --shadow-accent: 0 14px 34px -18px oklch(0.7 0.18 350 / 0.38);
 }
@@ -431,6 +436,75 @@
   backface-visibility: hidden;
 }
 
+/* ---- Solid 3D die: lift, idle weight, and landing particles ---- */
+@keyframes ah-dice-idle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateZ(-0.35deg);
+  }
+  50% {
+    transform: translateY(-3px) rotateZ(0.35deg);
+  }
+}
+
+@keyframes ah-dice-roll-lift {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  24% {
+    transform: translateY(-17px) scale(1.06);
+  }
+  55% {
+    transform: translateY(-7px) scale(1.03);
+  }
+  78% {
+    transform: translateY(-13px) scale(1.045);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ah-dice-particle-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--dice-particle-x)),
+        calc(-50% + var(--dice-particle-y))
+      )
+      scale(0.05);
+  }
+}
+
+.dice-idle-float {
+  animation: ah-dice-idle-float 3.4s ease-in-out infinite;
+}
+
+.dice-roll-lift {
+  animation: ah-dice-roll-lift 1.8s cubic-bezier(0.12, 0.72, 0.18, 1) both;
+}
+
+.dice-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--dice-particle-color);
+  box-shadow: 0 0 9px
+    color-mix(in srgb, var(--dice-particle-color) 72%, transparent);
+  opacity: 0;
+  animation: ah-dice-particle-burst 780ms cubic-bezier(0.15, 0.75, 0.25, 1)
+    var(--dice-particle-delay) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
