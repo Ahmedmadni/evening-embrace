@@ -1,6 +1,6 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Brain, Flame, Trophy, X } from "lucide-react";
+import { Brain, Flame, Gift, Trophy, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AhButton,
@@ -18,6 +18,7 @@ import {
 } from "@/components/afterhours/rewardCards";
 import {
   BOARD_STORAGE_KEY,
+  armStoredExtraRoll,
   createBoardState,
   eligibleQuickRewards,
   movablePieces,
@@ -68,6 +69,7 @@ interface EventInfo {
   body?: string | undefined;
   reward?: BoardReward | undefined;
   quickReward?: boolean | undefined;
+  owner?: BoardState["turn"] | undefined;
 }
 
 interface StoredRewardExperience {
@@ -269,6 +271,106 @@ function saveRewardExperience(
   }
 }
 
+function GiftInventory({
+  count,
+  armed,
+  disabled,
+  onUse,
+}: {
+  count: number;
+  armed: boolean;
+  disabled: boolean;
+  onUse: () => void;
+}) {
+  return (
+    <div className="flex min-w-[8.5rem] flex-col items-center gap-1 text-center">
+      <div
+        className="flex items-center gap-1.5 rounded-full border border-[#d4ad59]/55 bg-[#fff8e9] px-3 py-1 text-[11px] font-black text-[#6d4a19] shadow-sm"
+        aria-label={`مخزون الرميات الإضافية: ${count}`}
+      >
+        <Gift className="size-3.5" aria-hidden />
+        <span>رمية إضافية × {count}</span>
+      </div>
+      {armed ? (
+        <span className="text-[10px] font-bold text-[#087554]">
+          الهدية مفعّلة للرمية دي
+        </span>
+      ) : count > 0 ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onUse}
+          className="min-h-9 rounded-full bg-[#6d4a19] px-3 text-[11px] font-black text-white disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          استخدمها دلوقتي
+        </button>
+      ) : (
+        <span className="text-[10px] text-muted-foreground">
+          اجمع هدية من خانات الصندوق
+        </span>
+      )}
+    </div>
+  );
+}
+
+function EventNotice({
+  event,
+  onClose,
+  onChange,
+}: {
+  event: EventInfo;
+  onClose: () => void;
+  onChange: () => void;
+}) {
+  return (
+    <div role="status" aria-live="polite">
+      <div className="max-w-[15rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
+        <span className="block text-xs font-black text-[#5a1838]">
+          {event.title}
+        </span>
+        {event.body ? (
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">
+            {event.body}
+          </span>
+        ) : null}
+        {event.quickReward ? (
+          <div className="mt-2 grid grid-cols-3 gap-1 text-[11px] font-bold">
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-[#0f67c8] px-2 text-white"
+              onClick={onClose}
+            >
+              موافق
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+              onClick={onChange}
+            >
+              تغيير
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+              onClick={onClose}
+            >
+              مش الليلة
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="mt-2 min-h-11 w-full rounded-xl border border-[#a8732d]/30 px-3 text-xs font-bold text-[#67364b]"
+            onClick={onClose}
+          >
+            تمام
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function loadBoard(sessionId: string): BoardState | null {
   if (typeof window === "undefined") return null;
   try {
@@ -410,20 +512,29 @@ function CoupleBoardRoute() {
         const hasReward = Object.values(outcome.reward).some((n) => n > 0);
         const body = [
           ...outcome.messageKeys.map((key) => t(key)),
+          outcome.giftAward
+            ? "رمية إضافية اتحفظت في مخزونك وتقدر تستخدمها قبل أي رمية جاية"
+            : null,
           outcome.quickReward,
         ]
           .filter(Boolean)
           .join(" · ");
-        if (!outcome.requiresMiniGame && (outcome.won || hasReward || body)) {
+        if (
+          !outcome.requiresMiniGame &&
+          (outcome.won || hasReward || outcome.giftAward || body)
+        ) {
           setEvent({
             title: outcome.won
               ? "كسبت الجولة"
-              : outcome.quickReward
-                ? "مكافأة سريعة"
-                : t("board_event_title"),
+              : outcome.giftAward
+                ? `${players?.[slot].name ?? "اللاعب"} كسب هدية`
+                : outcome.quickReward
+                  ? "مكافأة سريعة"
+                  : t("board_event_title"),
             body: body || undefined,
             reward: hasReward ? outcome.reward : undefined,
             quickReward: Boolean(outcome.quickReward),
+            owner: slot,
           });
         }
       };
@@ -489,6 +600,7 @@ function CoupleBoardRoute() {
       isDirector,
       settings.animations,
       settings.sound,
+      players,
     ],
   );
 
@@ -529,6 +641,19 @@ function CoupleBoardRoute() {
     [board, pendingDie, applyMove],
   );
 
+  const useStoredExtraRoll = useCallback(() => {
+    if (!board || rolling || moving || board.awaiting_pick) return;
+    const next = armStoredExtraRoll(board, board.turn);
+    if (next === board) return;
+    setBoard(next);
+    setEvent({
+      title: "الهدية جاهزة",
+      body: "بعد ما تحرّك القطعة هتاخد رمية إضافية، حتى لو النرد مش ٦.",
+      owner: board.turn,
+    });
+    buzz(25);
+  }, [board, rolling, moving, buzz]);
+
   const changeQuickReward = useCallback(() => {
     if (!session) return;
     const choices = eligibleQuickRewards({
@@ -540,8 +665,13 @@ function CoupleBoardRoute() {
       return;
     }
     const next = choices[Math.floor(Math.random() * choices.length)]!;
-    setEvent({ title: "مكافأة سريعة", body: next.text, quickReward: true });
-  }, [event?.body, session]);
+    setEvent({
+      title: "مكافأة سريعة",
+      body: next.text,
+      quickReward: true,
+      owner: event?.owner ?? board?.turn,
+    });
+  }, [board?.turn, event?.body, event?.owner, session]);
 
   const chooseReward = useCallback(
     (type: RewardExperienceType) => {
@@ -668,64 +798,36 @@ function CoupleBoardRoute() {
         </button>
 
         <div className="flex min-h-[calc(100svh-2rem)] flex-col items-center justify-center gap-2 py-2">
-          {board.turn === "player2" &&
-          !board.pendingMiniGame &&
-          !board.winner ? (
-            <div className="flex min-h-24 w-full rotate-180 items-center justify-center gap-2">
-              <Dice3D
-                value={rollingDie ?? board.last_die}
-                rolling={rolling}
-                disabled={board.awaiting_pick || moving}
-                onRoll={roll}
-                label={t("board_roll")}
-                minimal
-              />
-              {event ? (
-                <div role="status" aria-live="polite">
-                  <div className="max-w-[15rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
-                    <span className="block text-xs font-black text-[#5a1838]">
-                      {event.title}
-                    </span>
-                    {event.body ? (
-                      <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">
-                        {event.body}
-                      </span>
-                    ) : null}
-                    {event.quickReward ? (
-                      <div className="mt-2 grid grid-cols-3 gap-1 text-[11px] font-bold">
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl bg-[#0f67c8] px-2 text-white"
-                          onClick={() => setEvent(null)}
-                        >
-                          موافق
-                        </button>
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
-                          onClick={changeQuickReward}
-                        >
-                          تغيير
-                        </button>
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
-                          onClick={() => setEvent(null)}
-                        >
-                          مش الليلة
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="mt-2 min-h-11 w-full rounded-xl border border-[#a8732d]/30 px-3 text-xs font-bold text-[#67364b]"
-                        onClick={() => setEvent(null)}
-                      >
-                        تمام
-                      </button>
-                    )}
-                  </div>
-                </div>
+          {!board.pendingMiniGame &&
+          !board.winner &&
+          (board.turn === "player2" || event?.owner === "player2") ? (
+            <div className="flex min-h-24 w-full rotate-180 flex-wrap items-center justify-center gap-2">
+              {board.turn === "player2" ? (
+                <>
+                  <Dice3D
+                    value={rollingDie ?? board.last_die}
+                    rolling={rolling}
+                    disabled={board.awaiting_pick || moving}
+                    onRoll={roll}
+                    label={t("board_roll")}
+                    minimal
+                  />
+                  <GiftInventory
+                    count={board.gift_inventory.player2.extra_rolls}
+                    armed={board.armed_extra_roll === "player2"}
+                    disabled={rolling || moving || board.awaiting_pick}
+                    onUse={useStoredExtraRoll}
+                  />
+                </>
+              ) : null}
+              {event &&
+              (event.owner === "player2" ||
+                (!event.owner && board.turn === "player2")) ? (
+                <EventNotice
+                  event={event}
+                  onClose={() => setEvent(null)}
+                  onChange={changeQuickReward}
+                />
               ) : null}
             </div>
           ) : (
@@ -740,64 +842,36 @@ function CoupleBoardRoute() {
             onPick={pick}
           />
 
-          {board.turn === "player1" &&
-          !board.pendingMiniGame &&
-          !board.winner ? (
-            <div className="flex min-h-24 w-full items-center justify-center gap-2">
-              <Dice3D
-                value={rollingDie ?? board.last_die}
-                rolling={rolling}
-                disabled={board.awaiting_pick || moving}
-                onRoll={roll}
-                label={t("board_roll")}
-                minimal
-              />
-              {event ? (
-                <div role="status" aria-live="polite">
-                  <div className="max-w-[15rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
-                    <span className="block text-xs font-black text-[#5a1838]">
-                      {event.title}
-                    </span>
-                    {event.body ? (
-                      <span className="mt-0.5 block text-[11px] leading-relaxed text-[#67364b]">
-                        {event.body}
-                      </span>
-                    ) : null}
-                    {event.quickReward ? (
-                      <div className="mt-2 grid grid-cols-3 gap-1 text-[11px] font-bold">
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl bg-[#0f67c8] px-2 text-white"
-                          onClick={() => setEvent(null)}
-                        >
-                          موافق
-                        </button>
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
-                          onClick={changeQuickReward}
-                        >
-                          تغيير
-                        </button>
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
-                          onClick={() => setEvent(null)}
-                        >
-                          مش الليلة
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="mt-2 min-h-11 w-full rounded-xl border border-[#a8732d]/30 px-3 text-xs font-bold text-[#67364b]"
-                        onClick={() => setEvent(null)}
-                      >
-                        تمام
-                      </button>
-                    )}
-                  </div>
-                </div>
+          {!board.pendingMiniGame &&
+          !board.winner &&
+          (board.turn === "player1" || event?.owner === "player1") ? (
+            <div className="flex min-h-24 w-full flex-wrap items-center justify-center gap-2">
+              {board.turn === "player1" ? (
+                <>
+                  <Dice3D
+                    value={rollingDie ?? board.last_die}
+                    rolling={rolling}
+                    disabled={board.awaiting_pick || moving}
+                    onRoll={roll}
+                    label={t("board_roll")}
+                    minimal
+                  />
+                  <GiftInventory
+                    count={board.gift_inventory.player1.extra_rolls}
+                    armed={board.armed_extra_roll === "player1"}
+                    disabled={rolling || moving || board.awaiting_pick}
+                    onUse={useStoredExtraRoll}
+                  />
+                </>
+              ) : null}
+              {event &&
+              (event.owner === "player1" ||
+                (!event.owner && board.turn === "player1")) ? (
+                <EventNotice
+                  event={event}
+                  onClose={() => setEvent(null)}
+                  onChange={changeQuickReward}
+                />
               ) : null}
             </div>
           ) : (

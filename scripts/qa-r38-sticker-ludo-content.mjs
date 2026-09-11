@@ -119,6 +119,21 @@ assert(
   "board is centered and square",
 );
 assert(
+  boardUi.includes("TRACK_GUIDES.map") &&
+    boardUi.includes("HOME_GATES.map") &&
+    boardUi.includes("DoorOpen"),
+  "the board displays directional path guides and distinct home-entry gates",
+);
+assert(
+  boardUi.includes("STORED_GIFT_STEPS.map") && boardUi.includes("<Gift"),
+  "stored-gift cells are visible on the physical board",
+);
+assert(
+  boardUi.includes("radial-gradient(circle at 50% 58%") &&
+    boardUi.includes("inset 0 9px 14px"),
+  "each player yard is rendered as a recessed three-dimensional compartment",
+);
+assert(
   boardUi.includes('const top = slot === "player1" ? 60 : 0') &&
     boardUi.includes('const left = slot === "player1" ? 0 : 60') &&
     boardData.includes('slot === "player1" ? 26 : 0'),
@@ -142,6 +157,13 @@ assert(
 assert(
   boardRoute.includes('role="status"') && !boardRoute.includes("<BoardEvent"),
   "only inline result and reward notices appear beside the dice",
+);
+assert(
+  boardData.includes("gift_inventory") &&
+    boardData.includes("armStoredExtraRoll") &&
+    boardRoute.includes("<GiftInventory") &&
+    boardRoute.includes("كسب هدية"),
+  "earned extra rolls persist in a player-owned inventory with an inline notice",
 );
 
 console.log("R38 sticker, Ludo, naming, and 300-item content QA passed.");
