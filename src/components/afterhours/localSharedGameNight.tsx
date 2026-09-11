@@ -649,7 +649,14 @@ function LocalMidnightMemory({ pool, state, lang, onWinner }: { pool: LocalShare
 
 function LocalMemoryCardFace({ card, visible, matched, lang, onFlip }: { card: LocalMemoryCard; visible: boolean; matched: boolean; lang: Lang; onFlip: () => void }) {
   const icon = card.kind === "command" ? "ScrollText" : card.kind === "fire" ? "Flame" : card.kind === "love" ? "Heart" : "RefreshCw";
-  return <button type="button" disabled={visible} onClick={onFlip} className={(matched ? "border-success/35 bg-success/5 opacity-75" : visible ? "border-primary bg-primary/5" : "border-border bg-card") + " flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border p-1"}>{!visible ? <AppIcon name="Moon" className="size-7" /> : card.kind === "position" && card.position?.imageUrl ? <img src={card.position.imageUrl} alt={itemText(card.position, lang)} className="h-full w-full rounded-lg object-contain" /> : <div className="text-center"><AppIcon name={icon} className="mx-auto size-7" /><span className="block text-[9px] font-bold">{card.kind}</span></div>}</button>;
+  const powerLabel = card.kind === "command"
+    ? (lang === "ar" ? "ثبّت الدور" : "Keep turn")
+    : card.kind === "fire"
+      ? (lang === "ar" ? "نار" : "Fire")
+      : card.kind === "love"
+        ? (lang === "ar" ? "حب" : "Love")
+        : (lang === "ar" ? "بدّل" : "Swap");
+  return <button type="button" disabled={visible} onClick={onFlip} className={(matched ? "border-success/35 bg-success/5 opacity-75" : visible ? "border-primary bg-primary/5" : "border-border bg-card") + " flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border p-1"}>{!visible ? <AppIcon name="Moon" className="size-7" /> : card.kind === "position" && card.position?.imageUrl ? <img src={card.position.imageUrl} alt={itemText(card.position, lang)} className="h-full w-full rounded-lg object-contain" /> : card.kind === "position" && card.position ? <span className="line-clamp-5 px-1 text-center text-[10px] font-bold leading-relaxed text-primary">{itemText(card.position, lang)}</span> : <div className="text-center"><AppIcon name={icon} className="mx-auto size-7" /><span className="block text-[10px] font-bold">{powerLabel}</span></div>}</button>;
 }
 type LocalDoublePhase = "modifier_p1" | "handoff_modifier" | "modifier_p2" | "stance_p1" | "handoff_stance" | "stance_p2" | "reroll_p1" | "handoff_reroll" | "reroll_p2" | "result" | "done";
 type LocalDoubleModifier = "attack" | "defend";
@@ -859,7 +866,6 @@ function LocalVault({ pool, state, lang }: { pool: LocalSharedItem[]; state: App
   const [phase, setPhase] = useState<LocalVaultPhase>("sequence_p1");
   const [code, setCode] = useState(localVaultCode);
   const [input, setInput] = useState("");
-  const [codeP1, setCodeP1] = useState<string | null>(null);
   const [dice, setDice] = useState<Partial<Record<PlayerSlot, number>>>({});
   const [keyP1, setKeyP1] = useState<LocalVaultKey | null>(null);
   const [attempt, setAttempt] = useState(1);
@@ -872,12 +878,12 @@ function LocalVault({ pool, state, lang }: { pool: LocalSharedItem[]; state: App
   const currentLock: LocalVaultJourney["lock"] = phase.startsWith("sequence") ? "sequence" : phase.startsWith("dice") ? "dice" : "key";
 
   const submitCode = (slot: PlayerSlot) => {
-    if (input.length !== 4) return;
     if (slot === "player1") {
-      setCodeP1(input); setInput(""); setPhase("sequence_handoff"); return;
+      setInput(""); setPhase("sequence_handoff"); return;
     }
-    const success = codeP1 === code && input === code;
-    setCodeP1(null); setInput("");
+    if (input.length !== 4) return;
+    const success = input === code;
+    setInput("");
     if (success) {
       setOpened((value) => value + 1);
       setJourney((items) => [...items, { lock: "sequence", result: "opened" }]);
@@ -923,14 +929,14 @@ function LocalVault({ pool, state, lang }: { pool: LocalSharedItem[]; state: App
   };
 
   const change = () => {
-    setCodeP1(null); setKeyP1(null); setDice({}); setInput(""); setAttempt((value) => value + 1);
+    setKeyP1(null); setDice({}); setInput(""); setAttempt((value) => value + 1);
     if (currentLock === "sequence") setCode(localVaultCode());
     setNotice(lang === "ar" ? "تم تغيير المحاولة ومسح أي إجابة معلقة." : "The attempt changed and pending answers were cleared.");
     setPhase(currentLock === "sequence" ? "sequence_p1" : currentLock === "dice" ? "dice_p1" : "key_p1");
   };
 
   const softPass = () => {
-    setCodeP1(null); setKeyP1(null); setDice({}); setInput(""); setAttempt(1);
+    setKeyP1(null); setDice({}); setInput(""); setAttempt(1);
     setJourney((items) => [...items, { lock: currentLock, result: "soft_pass" }]);
     setNotice(lang === "ar" ? "Soft Pass بلا عقوبة." : "Soft Pass with no penalty.");
     if (currentLock === "sequence") setPhase("dice_p1");
@@ -940,13 +946,13 @@ function LocalVault({ pool, state, lang }: { pool: LocalSharedItem[]; state: App
 
   if (phase === "sequence_handoff") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("sequence_p2")} />;
   if (phase === "key_handoff") return <Handoff lang={lang} name={playerName(state, "player2")} onReady={() => setPhase("key_p2")} />;
-  if (phase === "done") return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{lang === "ar" ? "الخزنة اتفتحت" : "The Vault is open"}</h2><Pill tone="gold">{lang === "ar" ? `${opened} أقفال فُتحت بالتعاون` : `${opened} locks opened together`}</Pill><p className="text-xs text-muted-foreground">{lang === "ar" ? "لا يوجد فائز فردي، ولم يتم حفظ أي شفرة أو مفتاح أو اعتبار النتيجة موافقة تنفيذ." : "There is no individual winner; no code or key was saved, and the result is not execution consent."}</p></Panel>{journey.map((entry,index)=><Panel key={index} className="flex items-center justify-between p-3"><span className="text-xs font-bold">{entry.lock}</span><Pill tone="muted">{entry.result === "opened" ? (lang === "ar" ? "مفتوح" : "Opened") : "Soft Pass"}</Pill></Panel>)}</div>;
+  if (phase === "done") return <div className="space-y-4"><Panel className="space-y-3 text-center"><Sparkles className="mx-auto size-10 text-primary"/><h2 className="text-h2">{opened === 3 ? (lang === "ar" ? "الخزنة اتفتحت" : "The Vault is open") : (lang === "ar" ? "المحاولة انتهت بهدوء" : "The attempt ended safely")}</h2><Pill tone="gold">{lang === "ar" ? `${opened} من 3 أقفال اتفتحت بالتعاون` : `${opened} of 3 locks opened together`}</Pill><p className="text-xs text-muted-foreground">{lang === "ar" ? "لا يوجد فائز فردي، ولم يتم حفظ أي شفرة أو مفتاح أو اعتبار النتيجة موافقة تنفيذ." : "There is no individual winner; no code or key was saved, and the result is not execution consent."}</p></Panel>{journey.map((entry,index)=><Panel key={index} className="flex items-center justify-between p-3"><span className="text-xs font-bold">{entry.lock === "sequence" ? (lang === "ar" ? "الشفرة" : "Code") : entry.lock === "dice" ? (lang === "ar" ? "النرد" : "Dice") : (lang === "ar" ? "المفتاح" : "Key")}</span><Pill tone="muted">{entry.result === "opened" ? (lang === "ar" ? "مفتوح" : "Opened") : (lang === "ar" ? "تمرير هادئ" : "Soft Pass")}</Pill></Panel>)}</div>;
 
   const controls = <div className="grid grid-cols-2 gap-2"><AhButton size="sm" variant="outline" onClick={change}>Change</AhButton><AhButton size="sm" variant="ghost" onClick={softPass}>Soft Pass</AhButton></div>;
   if (phase === "sequence_p1" || phase === "sequence_p2") {
     const slot: PlayerSlot = phase === "sequence_p1" ? "player1" : "player2";
     const positions = slot === "player1" ? [0,2] : [1,3];
-    return <div className="space-y-4"><VaultLocalStatus opened={opened} attempt={attempt} notice={notice} lang={lang}/><Panel className="space-y-4 text-center"><AppIcon name="LockKeyhole" className="mx-auto size-10 text-primary" /><h2 className="text-h3">{playerName(state,slot)} · {lang === "ar" ? "الشفرة المشتركة" : "Shared code"}</h2><div className="grid grid-cols-4 gap-2">{[0,1,2,3].map((index)=><div key={index} className="rounded-xl border border-border p-3 text-xl font-black text-primary">{positions.includes(index) ? code[index] : "?"}</div>)}</div><p className="text-xs text-muted-foreground">{lang === "ar" ? "قل أرقامك لشريكك من غير ما تعرض الشاشة، ثم أدخل الشفرة كاملة من 1 إلى 4." : "Tell your partner your digits without showing the screen, then enter the complete 1–4 code."}</p><input value={input} onChange={(event)=>setInput(event.target.value.replace(/[^1-4]/g,"").slice(0,4))} inputMode="numeric" aria-label="Vault code" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-center text-xl font-black tracking-[0.5em]"/><AhButton block disabled={input.length!==4} onClick={()=>submitCode(slot)}>{lang === "ar" ? "اقفل إجابتي" : "Lock my answer"}</AhButton></Panel>{controls}</div>;
+    return <div className="space-y-4"><VaultLocalStatus opened={opened} attempt={attempt} notice={notice} lang={lang}/><Panel className="space-y-4 text-center"><AppIcon name="LockKeyhole" className="mx-auto size-10 text-primary" /><h2 className="text-h3">{playerName(state,slot)} · {lang === "ar" ? "الشفرة المشتركة" : "Shared code"}</h2><div className="grid grid-cols-4 gap-2">{[0,1,2,3].map((index)=><div key={index} className="rounded-xl border border-border p-3 text-xl font-black text-primary">{positions.includes(index) ? code[index] : "?"}</div>)}</div><p className="text-xs text-muted-foreground">{slot === "player1" ? (lang === "ar" ? "احفظ الرقمين وقلهم لشريكك بصوتك من غير ما تعرض الشاشة." : "Remember your two digits and tell them to your partner without showing the screen.") : (lang === "ar" ? "ادمج الرقمين اللي سمعتهم مع الرقمين الظاهرين عندك، واكتب الشفرة كاملة." : "Combine the two spoken digits with the two shown here, then enter the complete code.")}</p>{slot === "player2" ? <input value={input} onChange={(event)=>setInput(event.target.value.replace(/[^1-4]/g,"").slice(0,4))} inputMode="numeric" aria-label={lang === "ar" ? "الشفرة الكاملة" : "Complete vault code"} className="w-full rounded-xl border border-border bg-background px-4 py-3 text-center text-xl font-black tracking-[0.5em]"/> : null}<AhButton block disabled={slot === "player2" && input.length!==4} onClick={()=>submitCode(slot)}>{slot === "player1" ? (lang === "ar" ? "حفظت الرقمين" : "I memorized my digits") : (lang === "ar" ? "افتح القفل" : "Open the lock")}</AhButton></Panel>{controls}</div>;
   }
   if (phase === "dice_p1" || phase === "dice_p2") {
     const slot: PlayerSlot = phase === "dice_p1" ? "player1" : "player2";
