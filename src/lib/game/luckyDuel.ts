@@ -38,7 +38,8 @@ export interface LuckyDuelState {
 }
 
 export const LUCKY_DUEL_STORAGE_KEY = "after-hours:lucky-duel:v1";
-export const LUCKY_DECLINE_BONUS = 10;
+/** Declining an intimate suggestion must never move either player's score. */
+export const LUCKY_DECLINE_BONUS = 0;
 const other = (slot: PlayerSlot): PlayerSlot => slot === "player1" ? "player2" : "player1";
 const stamp = () => new Date().toISOString();
 const uid = () => typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -100,8 +101,8 @@ export function finishLuckyTurn(
   skipped: boolean,
 ): LuckyDuelState {
   if (duel.status !== "result" || !duel.turn || !duel.actionId) return duel;
-  const awardedTo = skipped ? other(duel.turn) : duel.turn;
-  const awardedPoints = skipped ? points + LUCKY_DECLINE_BONUS : points;
+  const awardedTo = duel.turn;
+  const awardedPoints = skipped ? 0 : points;
   const history = [...duel.history, {
     playerId: duel.turn,
     awardedTo,

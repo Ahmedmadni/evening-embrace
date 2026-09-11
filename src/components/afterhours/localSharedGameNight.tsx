@@ -225,12 +225,15 @@ function SecretSequence({ pool, state, lang }: { pool: LocalSharedItem[]; state:
     return <div className="space-y-4"><Panel><Pill tone="gold">{lang === "ar" ? "تصويت سري" : "Private vote"}</Pill><h2 className="mt-2 text-h3">{playerName(state, slot)}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "اختار الاقتراح الأول أو الثاني، أو مرّر بهدوء." : "Pick the first or second suggestion, or Soft Pass."}</p></Panel><AhButton block onClick={() => choose("plan1")}>{lang === "ar" ? "الاقتراح الأول" : "First suggestion"}</AhButton><AhButton block variant="outline" onClick={() => choose("plan2")}>{lang === "ar" ? "الاقتراح الثاني" : "Second suggestion"}</AhButton><AhButton block variant="ghost" onClick={() => choose("soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div>;
   }
 
-  const advance = () => {
-    if (agreedKey) setShared((current) => [...current, agreedKey]);
+  const resolveOutcome = (outcome: ConsentOutcome) => {
+    if (outcome === "change") {
+      setVote1(null); setVote2(null); setPhase("p1_vote"); return;
+    }
+    if (outcome === "accept" && agreedKey) setShared((current) => [...current, agreedKey]);
     setVote1(null); setVote2(null);
     if (stage >= 2) setPhase("done"); else { setStage((value) => value + 1); setPhase("reveal"); }
   };
-  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{agreement ? (lang === "ar" ? "اختيار متطابق" : "A match") : (lang === "ar" ? "مفيش تطابق — بدون أي عقوبة" : "No match — no penalty")}</h2>{agreedKey && byKey.get(agreedKey) ? <p className="text-body">{itemText(byKey.get(agreedKey) as LocalSharedItem, lang)}</p> : null}</Panel><OutcomeButtons lang={lang} onChoose={advance} /></div>;
+  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{agreement ? (lang === "ar" ? "اختيار متطابق" : "A match") : (lang === "ar" ? "مفيش تطابق — بدون أي عقوبة" : "No match — no penalty")}</h2>{agreedKey && byKey.get(agreedKey) ? <p className="text-body">{itemText(byKey.get(agreedKey) as LocalSharedItem, lang)}</p> : null}</Panel><OutcomeButtons lang={lang} onChoose={resolveOutcome} /></div>;
 }
 
 type DraftPhase = "p1" | "handoff" | "p2" | "result" | "done";
@@ -259,13 +262,20 @@ function MidnightDraft({ pool, state, lang }: { pool: LocalSharedItem[]; state: 
     return <div className="space-y-4"><Panel><Pill tone="gold">{lang === "ar" ? `جولة ${round} من 3` : `Round ${round} of 3`}</Pill><h2 className="mt-2 text-h3">{playerName(state, slot)}</h2><p className="text-xs text-muted-foreground">{lang === "ar" ? "اختار بطاقة في السر؛ الباقي هيتنقل لشريكك في الجولة الجاية." : "Pick one privately; the rest passes to your partner next round."}</p></Panel>{pack.map((item) => <ItemCard key={item.key} item={item} lang={lang} onClick={() => choose(item)} />)}<AhButton block variant="ghost" onClick={() => choose(null)}>{lang === "ar" ? "تخطي من غير عقوبة" : "Skip with no penalty"}</AhButton></div>;
   }
 
-  const advance = () => {
-    if (round >= 3) { setPhase("done"); return; }
-    const remaining1 = pick1 ? pack1.filter((item) => item.key !== pick1.key) : pack1;
-    const remaining2 = pick2 ? pack2.filter((item) => item.key !== pick2.key) : pack2;
+  const resolveOutcome = (outcome: ConsentOutcome) => {
+    if (outcome !== "accept") {
+      if (pick1) setDraft1((items) => items.filter((_, index) => index !== items.length - 1));
+      if (pick2) setDraft2((items) => items.filter((_, index) => index !== items.length - 1));
+    }
+    if (outcome === "change") {
+      setPick1(null); setPick2(null); setPhase("p1"); return;
+    }
+    if (round >= 3) { setPick1(null); setPick2(null); setPhase("done"); return; }
+    const remaining1 = outcome === "accept" && pick1 ? pack1.filter((item) => item.key !== pick1.key) : pack1;
+    const remaining2 = outcome === "accept" && pick2 ? pack2.filter((item) => item.key !== pick2.key) : pack2;
     setPack1(remaining2); setPack2(remaining1); setPick1(null); setPick2(null); setRound((value) => value + 1); setPhase("p1");
   };
-  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{lang === "ar" ? "اختيارات الجولة" : "Round picks"}</h2><p className="text-sm">{pick1 ? itemText(pick1, lang) : (lang === "ar" ? `${playerName(state, "player1")}: تمرير هادئ` : `${playerName(state, "player1")}: Soft Pass`)}</p><p className="text-sm">{pick2 ? itemText(pick2, lang) : (lang === "ar" ? `${p2}: تمرير هادئ` : `${p2}: Soft Pass`)}</p></Panel><OutcomeButtons lang={lang} onChoose={advance} /></div>;
+  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{lang === "ar" ? "اختيارات الجولة" : "Round picks"}</h2><p className="text-sm">{pick1 ? itemText(pick1, lang) : (lang === "ar" ? `${playerName(state, "player1")}: تمرير هادئ` : `${playerName(state, "player1")}: Soft Pass`)}</p><p className="text-sm">{pick2 ? itemText(pick2, lang) : (lang === "ar" ? `${p2}: تمرير هادئ` : `${p2}: Soft Pass`)}</p></Panel><OutcomeButtons lang={lang} onChoose={resolveOutcome} /></div>;
 }
 
 type SyncPhase = "p1" | "handoff" | "p2" | "reveal" | "done";
@@ -307,15 +317,19 @@ function IntimacySync({ pool, state, lang }: { pool: LocalSharedItem[]; state: A
     return <div className="space-y-4"><Panel className="flex items-center justify-between"><div><Pill tone="gold">{lang === "ar" ? `جولة ${round} من 5` : `Round ${round} of 5`}</Pill><h2 className="mt-2 text-h3">{playerName(state, slot)}</h2></div><div className="flex items-center gap-1 text-lg font-black text-primary"><Clock3 className="size-5" />{seconds}</div></Panel><p className="text-center text-xs text-muted-foreground">{lang === "ar" ? "اختيارك مخفي، وسيظهر الاختياران معًا بعد القفل." : "Your choice is hidden; both choices reveal only after lock."}</p>{pair.map((item) => <ItemCard key={item.key} item={item} lang={lang} onClick={() => choose(slot, item.key)} />)}<AhButton block variant="ghost" onClick={() => choose(slot, "soft_pass")}>{lang === "ar" ? "تمرير هادئ" : "Soft Pass"}</AhButton></div>;
   }
 
-  const advance = () => {
-    const nextScore = score + (matched ? 20 : 0);
-    if (matchedItem) setMatches((value) => [...value, matchedItem]);
+  const resolveOutcome = (outcome: ConsentOutcome) => {
+    if (outcome === "change") {
+      setChoice1(null); setChoice2(null); setPhase("p1"); return;
+    }
+    const acceptedMatch = outcome === "accept" && matched;
+    const nextScore = score + (acceptedMatch ? 20 : 0);
+    if (acceptedMatch && matchedItem) setMatches((value) => [...value, matchedItem]);
     setScore(nextScore);
     if (round >= 5) { setPhase("done"); return; }
     const nextUsed = [...used, ...pair.map((item) => item.key)];
     setUsed(nextUsed); setPair(pickLocalPair(pool, nextUsed)); setChoice1(null); setChoice2(null); setRound((value) => value + 1); setPhase("p1");
   };
-  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{matched ? (lang === "ar" ? "تناغم! +20" : "In sync! +20") : (lang === "ar" ? "مفيش تطابق — بدون عقوبة" : "No match — no penalty")}</h2><p className="text-sm text-muted-foreground">{choice1 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player1")}: تمرير هادئ` : `${playerName(state, "player1")}: Soft Pass`) : null}</p><p className="text-sm text-muted-foreground">{choice2 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player2")}: تمرير هادئ` : `${playerName(state, "player2")}: Soft Pass`) : null}</p>{matchedItem ? <p className="text-body">{itemText(matchedItem, lang)}</p> : null}<Pill tone="success">{score + (matched ? 20 : 0)}/100</Pill></Panel><OutcomeButtons lang={lang} onChoose={advance} /></div>;
+  return <div className="space-y-4"><Panel className="space-y-2 text-center"><h2 className="text-h2">{matched ? (lang === "ar" ? "تناغم! +20 بعد القبول" : "In sync! +20 after accepting") : (lang === "ar" ? "مفيش تطابق — بدون عقوبة" : "No match — no penalty")}</h2><p className="text-sm text-muted-foreground">{choice1 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player1")}: تمرير هادئ` : `${playerName(state, "player1")}: Soft Pass`) : null}</p><p className="text-sm text-muted-foreground">{choice2 === "soft_pass" ? (lang === "ar" ? `${playerName(state, "player2")}: تمرير هادئ` : `${playerName(state, "player2")}: Soft Pass`) : null}</p>{matchedItem ? <p className="text-body">{itemText(matchedItem, lang)}</p> : null}<Pill tone="success">{score + (matched ? 20 : 0)}/100</Pill></Panel><OutcomeButtons lang={lang} onChoose={resolveOutcome} /></div>;
 }
 type LocalAuctionPhase = "p1" | "handoff_auction" | "p2" | "reveal" | "done";
 
@@ -370,10 +384,15 @@ function LocalSecretAuction({ pool, state, lang }: { pool: LocalSharedItem[]; st
     );
   }
 
-  const advance = () => {
-    const nextChips = { player1: chips.player1 - bid1, player2: chips.player2 - bid2 };
-    setChips(nextChips);
-    if (winner) setWins((current) => [...current, { item, winner, bid: winner === "player1" ? bid1 : bid2 }]);
+  const resolveOutcome = (outcome: ConsentOutcome) => {
+    if (outcome === "change") {
+      setBid1(0); setBid2(0); setPhase("p1"); return;
+    }
+    if (outcome === "accept") {
+      const winningBid = winner === "player1" ? bid1 : winner === "player2" ? bid2 : 0;
+      setChips((current) => winner ? { ...current, [winner]: current[winner] - winningBid } : current);
+      if (winner) setWins((current) => [...current, { item, winner, bid: winningBid }]);
+    }
     setBid1(0); setBid2(0);
     if (round >= 4) setPhase("done"); else { setRound((value) => value + 1); setPhase("p1"); }
   };
@@ -383,9 +402,9 @@ function LocalSecretAuction({ pool, state, lang }: { pool: LocalSharedItem[]; st
       <Panel className="space-y-3 text-center">
         <h2 className="text-h2">{winner ? (lang === "ar" ? `${playerName(state, winner)} فاز بالمزاد` : `${playerName(state, winner)} won`) : bid1 === bid2 && bid1 > 0 ? (lang === "ar" ? "تعادل — لا فائز" : "Tie — no winner") : "No Bid"}</h2>
         <div className="grid grid-cols-2 gap-2 text-sm"><Pill tone={winner === "player1" ? "success" : "muted"}>{playerName(state, "player1")}: {bid1}</Pill><Pill tone={winner === "player2" ? "success" : "muted"}>{playerName(state, "player2")}: {bid2}</Pill></div>
-        <p className="text-xs text-muted-foreground">{lang === "ar" ? "المزايدتان ستُخصمان. الفوز اقتراح فقط." : "Both bids will be spent. Winning is only a suggestion."}</p>
+        <p className="text-xs text-muted-foreground">{lang === "ar" ? "عند القبول تُخصم المزايدة الفائزة فقط. التغيير يعيد المزاد، والتمرير يلغي الجولة بلا خصم." : "Accept spends only the winning bid. Change restarts the auction; Soft Pass cancels the round with no charge."}</p>
       </Panel>
-      <OutcomeButtons lang={lang} onChoose={advance} />
+      <OutcomeButtons lang={lang} onChoose={resolveOutcome} />
     </div>
   );
 }

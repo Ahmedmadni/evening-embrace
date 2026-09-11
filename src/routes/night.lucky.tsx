@@ -21,7 +21,6 @@ import {
   finishLuckyTurn,
   loadLuckyDuel,
   luckyWinner,
-  LUCKY_DECLINE_BONUS,
   saveLuckyDuel,
   settleLuckySpin,
   stopLuckySpin,
@@ -229,7 +228,7 @@ function LuckyRoute() {
             <div className="animate-rise space-y-5 py-6">
               <ScreenHeader eyebrow="6 لفّات · 3 لكل طرف" title="مين يبدأ المبارزة؟" subtitle="كل لفة تمنح نقاط حظ. بعد النهاية، صاحب أعلى مجموع يختار 3 كروت وضعيات مقلوبة." />
               <LuckyPlayerSelector players={players} selected={duel.startingPlayer} onSelect={(slot) => setDuel(chooseLuckyStarter(duel, slot))} />
-              <Panel className="flex gap-3 text-sm leading-6 text-muted-foreground"><ShieldCheck className="mt-1 size-5 shrink-0 text-success" /><p>كل نتيجة اقتراح فقط، والتنفيذ يحتاج موافقة لحظية. لو الطرف صاحب الدور اختار «غير موافق»، الطرف الآخر يحصل على نقاط إضافية.</p></Panel>
+              <Panel className="flex gap-3 text-sm leading-6 text-muted-foreground"><ShieldCheck className="mt-1 size-5 shrink-0 text-success" /><p>كل نتيجة اقتراح فقط، والتنفيذ يحتاج موافقة لحظية. «غير موافق» ينهي النتيجة فورًا من غير خصم أو نقاط لأي طرف.</p></Panel>
             </div>
           ) : duel.status === "choosing_cards" ? (
             <div className="animate-rise space-y-5 py-4 text-center">
@@ -247,7 +246,7 @@ function LuckyRoute() {
               <div className="flex items-center justify-between text-xs font-bold text-muted-foreground"><span>اللفة {Math.min(duel.spinIndex + 1, duel.totalSpins)} من {duel.totalSpins}</span><span>دور {duel.turn ? players[duel.turn].name : "—"}</span></div>
               {duel.status === "result" && currentAction && duel.turn ? (
                 <LuckyActionPanel action={currentAction} categoryLabel={currentCategory?.label.replace("\n", " ")} playerName={players[duel.turn].name}>
-                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> موافق — اللفة التالية</AhButton><AhButton variant="outline" block onClick={changeResult}><RefreshCw className="size-4" /> غيّر الحكم</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> غير موافق — +{currentAction.points + LUCKY_DECLINE_BONUS} للطرف الآخر</AhButton></div>
+                  <div className="grid gap-2"><AhButton block onClick={() => resolveTurn(false)}><Check className="size-4" /> موافق — اللفة التالية</AhButton><AhButton variant="outline" block onClick={changeResult}><RefreshCw className="size-4" /> غيّر الحكم</AhButton><AhButton variant="outline" block onClick={() => resolveTurn(true)}><SkipForward className="size-4" /> غير موافق — بدون نقاط أو عقوبة</AhButton></div>
                 </LuckyActionPanel>
               ) : (
                 <>
