@@ -38,23 +38,74 @@ const LocalGameCompletionContext = createContext<(() => void) | undefined>(
 
 const GAME_META: Record<
   LocalSharedGameId,
-  { ar: string; en: string; minimum: number }
+  { ar: string; en: string; minimum: number; illustration: string }
 > = {
-  secret_sequence: { ar: "خطتنا السرية", en: "Our Secret Plan", minimum: 3 },
-  midnight_draft: { ar: "اختار وخبّي", en: "Pick & Hide", minimum: 6 },
-  intimacy_sync: { ar: "إحنا شبه بعض؟", en: "Are We in Sync?", minimum: 2 },
-  secret_auction: { ar: "مين هيدفع أكتر؟", en: "Who Bids More?", minimum: 1 },
-  the_deal: { ar: "نتفق ولا نبدّل؟", en: "Deal or Swap?", minimum: 10 },
-  chain_reaction: { ar: "كمّل ولا أوقف؟", en: "Keep Going?", minimum: 1 },
-  midnight_memory: { ar: "فاكر ولا لأ؟", en: "Do You Remember?", minimum: 4 },
+  secret_sequence: {
+    ar: "خطتنا السرية",
+    en: "Our Secret Plan",
+    minimum: 3,
+    illustration: "/assets/illustrations/secret-games.webp",
+  },
+  midnight_draft: {
+    ar: "اختار وخبّي",
+    en: "Pick & Hide",
+    minimum: 6,
+    illustration: "/assets/illustrations/midnight-draft.webp",
+  },
+  intimacy_sync: {
+    ar: "إحنا شبه بعض؟",
+    en: "Are We in Sync?",
+    minimum: 2,
+    illustration: "/assets/illustrations/intimacy-sync.webp",
+  },
+  secret_auction: {
+    ar: "مين هيدفع أكتر؟",
+    en: "Who Bids More?",
+    minimum: 1,
+    illustration: "/assets/illustrations/secret-auction.webp",
+  },
+  the_deal: {
+    ar: "نتفق ولا نبدّل؟",
+    en: "Deal or Swap?",
+    minimum: 10,
+    illustration: "/assets/illustrations/the-deal.webp",
+  },
+  chain_reaction: {
+    ar: "كمّل ولا أوقف؟",
+    en: "Keep Going?",
+    minimum: 1,
+    illustration: "/assets/illustrations/chain-reaction.webp",
+  },
+  midnight_memory: {
+    ar: "فاكر ولا لأ؟",
+    en: "Do You Remember?",
+    minimum: 4,
+    illustration: "/assets/illustrations/midnight-memory.webp",
+  },
   double_or_nothing: {
     ar: "يا تكسب يا تخسر",
     en: "Win It or Lose It",
     minimum: 0,
+    illustration: "/assets/illustrations/double-or-nothing.webp",
   },
-  crossroads: { ar: "هتختار إيه؟", en: "Which One?", minimum: 0 },
-  the_vault: { ar: "افتح الخزنة", en: "Crack the Vault", minimum: 0 },
-  midnight_heist: { ar: "المهمة السرية", en: "The Secret Mission", minimum: 0 },
+  crossroads: {
+    ar: "هتختار إيه؟",
+    en: "Which One?",
+    minimum: 0,
+    illustration: "/assets/illustrations/crossroads.webp",
+  },
+  the_vault: {
+    ar: "افتح الخزنة",
+    en: "Crack the Vault",
+    minimum: 0,
+    illustration: "/assets/illustrations/the-vault.webp",
+  },
+  midnight_heist: {
+    ar: "المهمة السرية",
+    en: "The Secret Mission",
+    minimum: 0,
+    illustration: "/assets/illustrations/midnight-heist.webp",
+  },
 };
 
 function itemText(item: LocalSharedItem, lang: Lang) {
@@ -88,7 +139,7 @@ function ConsentNotice({ lang }: { lang: Lang }) {
           className="mt-0.5 size-5 shrink-0 text-success"
           aria-hidden
         />
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {lang === "ar"
             ? "كل نتيجة هنا اقتراح فقط وليست موافقة على التنفيذ. القبول أو التغيير أو التمرير الهادئ متاح في أي وقت، من غير نقاط مخصومة أو عقوبة."
             : "Every result is only a suggestion, never consent to perform it. Accept, change, or Soft Pass at any time with no penalty."}
@@ -526,13 +577,22 @@ export function LocalSharedGameNight({
 
   return (
     <LocalGameCompletionContext.Provider value={onComplete}>
-      <div className="space-y-4">
+      <div className="space-y-4 [&_p.text-xs]:text-sm">
         <GameHeader
           helpGameId={gameId}
           title={lang === "ar" ? meta.ar : meta.en}
           exitLabel={lang === "ar" ? "رجوع" : "Back"}
           onExit={onExit}
         />
+        <div className="overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-night-blue/10 via-background to-burgundy/10 shadow-sm">
+          <img
+            src={meta.illustration}
+            alt={
+              lang === "ar" ? `مشهد لعبة ${meta.ar}` : `${meta.en} game scene`
+            }
+            className="aspect-[16/6] w-full object-contain object-center"
+          />
+        </div>
         <ConsentNotice lang={lang} />
         {insufficientPool ? (
           <EmptyState
@@ -1350,7 +1410,9 @@ function LocalSecretAuction({
               ? lang === "ar"
                 ? "تعادل — لا فائز"
                 : "Tie — no winner"
-              : "No Bid"}
+              : lang === "ar"
+                ? "محدش زايد"
+                : "No bid"}
         </h2>
         <div className="grid grid-cols-2 gap-2 text-sm">
           <Pill tone={winner === "player1" ? "success" : "muted"}>
@@ -3015,13 +3077,15 @@ function LocalDoubleOrNothing({
                 : "Match tied"}
           </h2>
           <p className="text-xs text-muted-foreground">
-            P1: رمية اللاعب 1: {lastResult.rolls.player1} ·{" "}
-            {lastResult.modifiers.player1} · {lastResult.stances.player1} ·
-            القوة {lastResult.powers.player1}
+            {playerName(state, "player1")}: {lang === "ar" ? "رمية" : "roll"}{" "}
+            {lastResult.rolls.player1} · {lastResult.modifiers.player1} ·{" "}
+            {lastResult.stances.player1} ·{lang === "ar" ? " القوة" : " power"}{" "}
+            {lastResult.powers.player1}
             <br />
-            P2: رمية اللاعب 2: {lastResult.rolls.player2} ·{" "}
-            {lastResult.modifiers.player2} · {lastResult.stances.player2} ·
-            القوة {lastResult.powers.player2}
+            {playerName(state, "player2")}: {lang === "ar" ? "رمية" : "roll"}{" "}
+            {lastResult.rolls.player2} · {lastResult.modifiers.player2} ·{" "}
+            {lastResult.stances.player2} ·{lang === "ar" ? " القوة" : " power"}{" "}
+            {lastResult.powers.player2}
           </p>
           <Pill tone="gold">
             {lang === "ar"
@@ -3302,7 +3366,7 @@ function LocalCrossroads({
           variant="ghost"
           onClick={() => choose(slot, "soft_pass")}
         >
-          Soft Pass
+          {lang === "ar" ? "تمرير هادئ" : "Soft Pass"}
         </AhButton>
         <AhButton block size="sm" variant="outline" onClick={changeScene}>
           {lang === "ar" ? "تغيير المشهد" : "Change scene"}
@@ -3475,7 +3539,7 @@ function LocalVault({
       { lock: currentLock, result: "soft_pass" },
     ]);
     setNotice(
-      lang === "ar" ? "Soft Pass بلا عقوبة." : "Soft Pass with no penalty.",
+      lang === "ar" ? "تمرير هادئ بلا عقوبة." : "Soft Pass with no penalty.",
     );
     if (currentLock === "sequence") setPhase("dice_p1");
     else if (currentLock === "dice") setPhase("key_p1");
@@ -3556,10 +3620,10 @@ function LocalVault({
   const controls = (
     <div className="grid grid-cols-2 gap-2">
       <AhButton size="sm" variant="outline" onClick={change}>
-        Change
+        {lang === "ar" ? "تغيير" : "Change"}
       </AhButton>
       <AhButton size="sm" variant="ghost" onClick={softPass}>
-        Soft Pass
+        {lang === "ar" ? "تمرير هادئ" : "Soft Pass"}
       </AhButton>
     </div>
   );
@@ -3654,7 +3718,11 @@ function LocalVault({
               ? "كل طرف يرمي مرة؛ مجموع 7 أو أكثر يفتح القفل."
               : "Each partner rolls once; a total of seven or more opens the lock."}
           </p>
-          {dice.player1 ? <Pill tone="gold">P1: {dice.player1}</Pill> : null}
+          {dice.player1 ? (
+            <Pill tone="gold">
+              {playerName(state, "player1")}: {dice.player1}
+            </Pill>
+          ) : null}
           <AhButton block onClick={() => rollDie(slot)}>
             {lang === "ar" ? "ارمِ النرد" : "Roll the die"}
           </AhButton>
@@ -3975,7 +4043,9 @@ function LocalMidnightHeist({
                 ? lang === "ar"
                   ? "تم الحل"
                   : "Solved"
-                : "Soft Pass"}
+                : lang === "ar"
+                  ? "تمرير هادئ"
+                  : "Soft Pass"}
             </Pill>
           </Panel>
         ))}
@@ -3985,10 +4055,10 @@ function LocalMidnightHeist({
   const controls = (
     <div className="grid grid-cols-2 gap-2">
       <AhButton size="sm" variant="outline" onClick={change}>
-        Change
+        {lang === "ar" ? "تغيير" : "Change"}
       </AhButton>
       <AhButton size="sm" variant="ghost" onClick={softPass}>
-        Soft Pass
+        {lang === "ar" ? "تمرير هادئ" : "Soft Pass"}
       </AhButton>
     </div>
   );
