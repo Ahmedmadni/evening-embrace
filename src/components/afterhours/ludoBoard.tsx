@@ -279,6 +279,10 @@ export function BoardGrid({
             const inCenter =
               cell.row >= 6 && cell.row <= 8 && cell.col >= 6 && cell.col <= 8;
             if (!inCross || inCenter) return null;
+            const unusedSeparator =
+              cell.col === 7 &&
+              ((cell.row >= 1 && cell.row <= 5) ||
+                (cell.row >= 9 && cell.row <= 13));
             const lane = HOME_LANES.find(
               (candidate) =>
                 candidate.row === cell.row && candidate.col === cell.col,
@@ -290,10 +294,16 @@ export function BoardGrid({
                 className="absolute border border-[#684726]"
                 style={{
                   ...cellStyle(cell),
-                  backgroundColor: lane ? TONE[lane.slot].solid : "#fffaf0",
+                  background: lane
+                    ? TONE[lane.slot].solid
+                    : unusedSeparator
+                      ? "linear-gradient(145deg, #e2c99d 0%, #f0dfbf 50%, #d6b985 100%)"
+                      : "#fffaf0",
                   boxShadow: lane
                     ? "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(40,20,8,.16)"
-                    : "inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(111,76,39,.12)",
+                    : unusedSeparator
+                      ? "inset 2px 2px 4px rgba(91,58,28,.2), inset -1px -1px 2px rgba(255,255,255,.72)"
+                      : "inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(111,76,39,.12)",
                 }}
               />
             );

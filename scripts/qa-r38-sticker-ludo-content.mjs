@@ -119,6 +119,13 @@ assert(
   "board is centered and square",
 );
 assert(
+  boardUi.includes("unusedSeparator") &&
+    boardUi.includes("cell.col === 7") &&
+    boardUi.includes("cell.row >= 1 && cell.row <= 5") &&
+    boardUi.includes("cell.row >= 9 && cell.row <= 13"),
+  "only the unused middle separators are shaded outside the playable path",
+);
+assert(
   boardUi.includes("TRACK_GUIDES.map") &&
     boardUi.includes("HOME_GATES.map") &&
     boardUi.includes("DoorOpen"),
