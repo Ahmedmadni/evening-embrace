@@ -69,11 +69,11 @@ const BOARD_CELLS = Array.from({ length: 15 * 15 }, (_, index) => ({
 const TRACK_GUIDES = [
   { row: 6, col: 11, direction: "left" },
   { row: 3, col: 8, direction: "up" },
-  { row: 2, col: 6, direction: "down" },
+  { row: 4, col: 6, direction: "down" },
   { row: 6, col: 3, direction: "left" },
   { row: 8, col: 3, direction: "right" },
   { row: 11, col: 6, direction: "down" },
-  { row: 12, col: 8, direction: "up" },
+  { row: 10, col: 8, direction: "up" },
   { row: 8, col: 11, direction: "right" },
 ] as const;
 
