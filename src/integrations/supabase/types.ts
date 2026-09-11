@@ -14,6 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_content: {
+        Row: {
+          body_ar: string | null
+          body_en: string | null
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          game_id: string
+          id: string
+          image_url: string | null
+          intensity: number
+          kind: string
+          metadata: Json
+          sort_order: number
+          storage_path: string | null
+          title_ar: string | null
+          title_en: string | null
+          updated_at: string
+        }
+        Insert: {
+          body_ar?: string | null
+          body_en?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          game_id?: string
+          id?: string
+          image_url?: string | null
+          intensity?: number
+          kind: string
+          metadata?: Json
+          sort_order?: number
+          storage_path?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body_ar?: string | null
+          body_en?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          game_id?: string
+          id?: string
+          image_url?: string | null
+          intensity?: number
+          kind?: string
+          metadata?: Json
+          sort_order?: number
+          storage_path?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      app_content_audit: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string | null
+          content_id: string | null
+          current_row: Json | null
+          id: number
+          previous_row: Json | null
+        }
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by?: string | null
+          content_id?: string | null
+          current_row?: Json | null
+          id?: never
+          previous_row?: Json | null
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string | null
+          content_id?: string | null
+          current_row?: Json | null
+          id?: never
+          previous_row?: Json | null
+        }
+        Relationships: []
+      }
       couple_invitations: {
         Row: {
           accepted_at: string | null
@@ -1818,6 +1905,7 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: Json
       }
+      is_content_admin: { Args: never; Returns: boolean }
       is_couple_member: { Args: { target_couple_id: string }; Returns: boolean }
       lookup_player_by_public_id: {
         Args: { p_public_id: string }
