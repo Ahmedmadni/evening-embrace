@@ -25,16 +25,16 @@ const HOME_SPOTS: Record<
   Record<PieceId, { row: number; col: number }>
 > = {
   player1: {
-    a: { row: 1.525, col: 10.525 },
-    b: { row: 1.525, col: 12.475 },
-    c: { row: 3.475, col: 10.525 },
-    d: { row: 3.475, col: 12.475 },
-  },
-  player2: {
     a: { row: 10.525, col: 1.525 },
     b: { row: 10.525, col: 3.475 },
     c: { row: 12.475, col: 1.525 },
     d: { row: 12.475, col: 3.475 },
+  },
+  player2: {
+    a: { row: 1.525, col: 10.525 },
+    b: { row: 1.525, col: 12.475 },
+    c: { row: 3.475, col: 10.525 },
+    d: { row: 3.475, col: 12.475 },
   },
 };
 
@@ -42,12 +42,12 @@ const HOME_LANES = [
   ...Array.from({ length: 5 }, (_, index) => ({
     row: 7,
     col: 13 - index,
-    slot: "player1" as const,
+    slot: "player2" as const,
   })),
   ...Array.from({ length: 5 }, (_, index) => ({
     row: 7,
     col: index + 1,
-    slot: "player2" as const,
+    slot: "player1" as const,
   })),
 ];
 
@@ -126,8 +126,8 @@ function LudoCounter({
 }
 
 function Yard({ slot }: { slot: PlayerSlot }) {
-  const top = slot === "player1" ? 0 : 60;
-  const left = slot === "player1" ? 60 : 0;
+  const top = slot === "player1" ? 60 : 0;
+  const left = slot === "player1" ? 0 : 60;
   const tone = TONE[slot];
   return (
     <div

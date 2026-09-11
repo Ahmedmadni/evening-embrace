@@ -119,6 +119,12 @@ assert(
   "board is centered and square",
 );
 assert(
+  boardUi.includes('const top = slot === "player1" ? 60 : 0') &&
+    boardUi.includes('const left = slot === "player1" ? 0 : 60') &&
+    boardData.includes('slot === "player1" ? 26 : 0'),
+  "husband pieces face the bottom player and wife pieces face the top player",
+);
+assert(
   boardRoute.includes('board.turn === "player2"') &&
     boardRoute.includes("rotate-180"),
   "wife dice appears at the opposite top side",
