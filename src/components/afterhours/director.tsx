@@ -4,16 +4,86 @@ import { useI18n } from "@/lib/i18n";
 import { AhButton, Panel } from "./base";
 import { PlayerBadge } from "./game";
 import { AppIcon } from "./appIcon";
-import type { DirectorGameType, GameDirectorState, NightWinner } from "@/lib/game/gameDirector";
+import type {
+  DirectorGameType,
+  GameDirectorState,
+  NightWinner,
+} from "@/lib/game/gameDirector";
 import type { Player, PlayerSlot, Wallet } from "@/lib/game/types";
 
-export const DIRECTOR_GAME_META: Record<DirectorGameType, { emoji: string; titleKey: string }> = {
-  couple_board: { emoji: "Dices", titleKey: "mode_couple_board" },
-  know_me: { emoji: "Brain", titleKey: "mode_know_me" },
-  dare: { emoji: "Flame", titleKey: "mode_dare_battle" },
-  lucky: { emoji: "CircleDashed", titleKey: "mode_lucky_night" },
-  position_cards: { emoji: "Images", titleKey: "mode_position_cards" },
-  scratch: { emoji: "Layers3", titleKey: "mode_scratch_night" },
+export const DIRECTOR_GAME_META: Record<
+  DirectorGameType,
+  { emoji: string; titleAr: string; titleEn: string }
+> = {
+  couple_board: { emoji: "Dices", titleAr: "لودو الحب", titleEn: "Love Ludo" },
+  know_me: { emoji: "Brain", titleAr: "تعرفني بجد؟", titleEn: "Know Me?" },
+  dare: { emoji: "Flame", titleAr: "ورّيني جرأتك", titleEn: "Dare Me" },
+  lucky: { emoji: "CircleDashed", titleAr: "لفة وحكم", titleEn: "Spin & Dare" },
+  position_cards: {
+    emoji: "Images",
+    titleAr: "كروت القرب",
+    titleEn: "Close Cards",
+  },
+  scratch: {
+    emoji: "Layers3",
+    titleAr: "اكشط واكشف",
+    titleEn: "Scratch & Reveal",
+  },
+  secret_sequence: {
+    emoji: "ListOrdered",
+    titleAr: "خطتنا السرية",
+    titleEn: "Our Secret Plan",
+  },
+  midnight_draft: {
+    emoji: "GalleryHorizontal",
+    titleAr: "اختار وخبّي",
+    titleEn: "Pick & Hide",
+  },
+  intimacy_sync: {
+    emoji: "HeartHandshake",
+    titleAr: "إحنا شبه بعض؟",
+    titleEn: "Are We in Sync?",
+  },
+  secret_auction: {
+    emoji: "Gavel",
+    titleAr: "مين هيدفع أكتر؟",
+    titleEn: "Who Bids More?",
+  },
+  the_deal: {
+    emoji: "Handshake",
+    titleAr: "نتفق ولا نبدّل؟",
+    titleEn: "Deal or Swap?",
+  },
+  chain_reaction: {
+    emoji: "Link",
+    titleAr: "كمّل ولا أوقف؟",
+    titleEn: "Keep Going?",
+  },
+  midnight_memory: {
+    emoji: "PanelsTopLeft",
+    titleAr: "فاكر ولا لأ؟",
+    titleEn: "Do You Remember?",
+  },
+  double_or_nothing: {
+    emoji: "Swords",
+    titleAr: "يا تكسب يا تخسر",
+    titleEn: "Double or Nothing",
+  },
+  crossroads: {
+    emoji: "Signpost",
+    titleAr: "هتختار إيه؟",
+    titleEn: "Which One?",
+  },
+  the_vault: {
+    emoji: "LockKeyhole",
+    titleAr: "افتح الخزنة",
+    titleEn: "Crack the Vault",
+  },
+  midnight_heist: {
+    emoji: "SearchCheck",
+    titleAr: "المهمة السرية",
+    titleEn: "The Secret Mission",
+  },
 };
 
 const DIRECTOR_GAME_ILLUSTRATION: Record<DirectorGameType, string> = {
@@ -23,6 +93,17 @@ const DIRECTOR_GAME_ILLUSTRATION: Record<DirectorGameType, string> = {
   lucky: "/assets/illustrations/lucky-wheel.webp",
   position_cards: "/assets/illustrations/card-deck.webp",
   scratch: "/assets/illustrations/card-deck.webp",
+  secret_sequence: "/assets/illustrations/secret-games.webp",
+  midnight_draft: "/assets/illustrations/midnight-draft.webp",
+  intimacy_sync: "/assets/illustrations/intimacy-sync.webp",
+  secret_auction: "/assets/illustrations/secret-auction.webp",
+  the_deal: "/assets/illustrations/the-deal.webp",
+  chain_reaction: "/assets/illustrations/chain-reaction.webp",
+  midnight_memory: "/assets/illustrations/midnight-memory.webp",
+  double_or_nothing: "/assets/illustrations/double-or-nothing.webp",
+  crossroads: "/assets/illustrations/crossroads.webp",
+  the_vault: "/assets/illustrations/the-vault.webp",
+  midnight_heist: "/assets/illustrations/midnight-heist.webp",
 };
 
 /* ------------------------------------------------------------- DirectorHeader */
@@ -48,7 +129,13 @@ export function DirectorHeader({ onExit }: { onExit: () => void }) {
 
 /* -------------------------------------------------------------- RoundCounter */
 
-export function RoundCounter({ current, total }: { current: number; total: number }) {
+export function RoundCounter({
+  current,
+  total,
+}: {
+  current: number;
+  total: number;
+}) {
   const { t } = useI18n();
   const pct = total > 0 ? Math.min(100, (current / total) * 100) : 0;
   return (
@@ -59,7 +146,10 @@ export function RoundCounter({ current, total }: { current: number; total: numbe
           .replace("{total}", String(total))}
       </p>
       <div className="mx-auto h-2 w-full max-w-xs overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full bg-gold transition-all"
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );
@@ -68,7 +158,11 @@ export function RoundCounter({ current, total }: { current: number; total: numbe
 /* ------------------------------------------------------------ FireBoostCard */
 
 /** Games whose reward is Love-Points based and can be doubled by a Fire boost. */
-export const FIRE_BOOST_GAMES: DirectorGameType[] = ["know_me", "dare", "couple_board"];
+export const FIRE_BOOST_GAMES: DirectorGameType[] = [
+  "know_me",
+  "dare",
+  "couple_board",
+];
 
 export function FireBoostCard({
   fireTokens,
@@ -102,10 +196,14 @@ export function FireBoostCard({
         {ownerName ? ` · ${ownerName}` : ""}
       </p>
       {unavailable ? (
-        <p className="text-xs font-semibold text-muted-foreground">{t("fire_boost_none")}</p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t("fire_boost_none")}
+        </p>
       ) : armed ? (
         <div className="grid gap-2">
-          <p className="text-xs font-bold text-primary">{t("fire_boost_armed")}</p>
+          <p className="text-xs font-bold text-primary">
+            {t("fire_boost_armed")}
+          </p>
           <AhButton variant="outline" size="md" block onClick={onDisarm}>
             {t("fire_boost_cancel")}
           </AhButton>
@@ -116,7 +214,9 @@ export function FireBoostCard({
             <Flame className="size-4" strokeWidth={2} aria-hidden />
             {t("fire_boost_activate")}
           </AhButton>
-          <p className="text-[11px] text-muted-foreground">{t("fire_boost_cost")}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {t("fire_boost_cost")}
+          </p>
         </div>
       )}
     </Panel>
@@ -145,7 +245,7 @@ export function NextGameReveal({
       }
     | undefined;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const meta = DIRECTOR_GAME_META[gameType];
   const showBoost = boost && FIRE_BOOST_GAMES.includes(gameType);
   return (
@@ -154,14 +254,19 @@ export function NextGameReveal({
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
           {t("director_next_game")}
         </p>
-        <div className="relative h-52 overflow-hidden w-full max-w-sm rounded-3xl bg-gradient-to-br from-[#061a3c] via-[#24132d] to-[#611231]" aria-hidden>
+        <div
+          className="relative h-52 overflow-hidden w-full max-w-sm rounded-3xl bg-gradient-to-br from-[#061a3c] via-[#24132d] to-[#611231]"
+          aria-hidden
+        >
           <img
             src={DIRECTOR_GAME_ILLUSTRATION[gameType]}
             alt=""
             className="size-full object-contain"
           />
         </div>
-        <h2 className="text-xl font-bold">{t(meta.titleKey)}</h2>
+        <h2 className="text-xl font-bold">
+          {lang === "ar" ? meta.titleAr : meta.titleEn}
+        </h2>
         {player ? (
           <div className="flex items-center gap-2">
             <PlayerBadge player={player} size="sm" />
@@ -181,7 +286,9 @@ export function NextGameReveal({
       ) : null}
 
       <AhButton block disabled={disabled} onClick={onStart}>
-        {showBoost && boost.armed ? t("director_start_round") : t("director_start_round")}
+        {showBoost && boost.armed
+          ? t("director_start_round")
+          : t("director_start_round")}
       </AhButton>
     </div>
   );
@@ -226,7 +333,8 @@ export function RoundSummary({
             <PlayerBadge player={players[slot]} size="sm" />
             <span className="text-xs font-semibold">{players[slot].name}</span>
             <span className="text-sm font-bold text-gold tabular-nums">
-              <Heart className="size-4" aria-hidden /> {wallets[slot].love_points}
+              <Heart className="size-4" aria-hidden />{" "}
+              {wallets[slot].love_points}
             </span>
           </div>
         ))}
@@ -237,7 +345,13 @@ export function RoundSummary({
             <AhButton block disabled={disabled} onClick={onExtraRound}>
               {t("director_extra_round")}
             </AhButton>
-            <AhButton variant="outline" size="md" block disabled={disabled} onClick={onFinishNight}>
+            <AhButton
+              variant="outline"
+              size="md"
+              block
+              disabled={disabled}
+              onClick={onFinishNight}
+            >
               {t("director_end_night")}
             </AhButton>
           </>
@@ -274,7 +388,9 @@ export function GameNightScoreboard({
           >
             <div className="flex items-center gap-2">
               <PlayerBadge player={players[slot]} size="sm" />
-              <span className="truncate text-sm font-semibold">{players[slot].name}</span>
+              <span className="truncate text-sm font-semibold">
+                {players[slot].name}
+              </span>
             </div>
             <span className="text-2xl font-bold text-gold tabular-nums">
               {wallets[slot].love_points}
@@ -353,10 +469,15 @@ export function FinalNightResult({
           className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary-foreground/15"
           aria-hidden
         >
-          <Trophy className="size-8 text-primary-foreground" strokeWidth={1.75} />
+          <Trophy
+            className="size-8 text-primary-foreground"
+            strokeWidth={1.75}
+          />
         </div>
         <h1 className="text-display text-primary-foreground">
-          {isTie ? t("director_tie") : players[(winner as { slot: PlayerSlot }).slot].name}
+          {isTie
+            ? t("director_tie")
+            : players[(winner as { slot: PlayerSlot }).slot].name}
         </h1>
       </div>
 
@@ -368,10 +489,17 @@ export function FinalNightResult({
         </p>
         <div className="grid grid-cols-2 gap-3">
           {(["player1", "player2"] as PlayerSlot[]).map((slot) => (
-            <div key={slot} className="rounded-2xl border border-border p-3 text-center text-xs">
+            <div
+              key={slot}
+              className="rounded-2xl border border-border p-3 text-center text-xs"
+            >
               <p className="mb-1 font-semibold">{players[slot].name}</p>
               <p className="tabular-nums">
-                <Layers3 className="inline size-4" aria-hidden /> {wallets[slot].scratch_tokens} · <Crown className="inline size-4" aria-hidden /> {wallets[slot].command_tokens} · <Flame className="inline size-4" aria-hidden />{" "}
+                <Layers3 className="inline size-4" aria-hidden />{" "}
+                {wallets[slot].scratch_tokens} ·{" "}
+                <Crown className="inline size-4" aria-hidden />{" "}
+                {wallets[slot].command_tokens} ·{" "}
+                <Flame className="inline size-4" aria-hidden />{" "}
                 {wallets[slot].fire_tokens}
               </p>
             </div>
@@ -398,7 +526,11 @@ export function FinalNightResult({
         </Panel>
       ) : null}
 
-      <AhButton block variant={prizeClaimed || isTie ? "gold" : "ghost"} onClick={onFinishNight}>
+      <AhButton
+        block
+        variant={prizeClaimed || isTie ? "gold" : "ghost"}
+        onClick={onFinishNight}
+      >
         {t("director_end_night")}
       </AhButton>
     </div>

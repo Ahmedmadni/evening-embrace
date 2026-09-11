@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Check,
   Clock3,
@@ -25,6 +32,9 @@ import type { AppState, PlayerSlot } from "@/lib/game/types";
 type Lang = "ar" | "en";
 type ConsentOutcome = "accept" | "change" | "soft_pass";
 type WinnerReporter = (winner: PlayerSlot) => void;
+const LocalGameCompletionContext = createContext<(() => void) | undefined>(
+  undefined,
+);
 
 const GAME_META: Record<
   LocalSharedGameId,
@@ -394,6 +404,7 @@ function FinalGameReward({
   state: AppState;
   lang: Lang;
 }) {
+  const onComplete = useContext(LocalGameCompletionContext);
   const level = state.session?.game_level ?? "romantic";
   const maxIntensity = level === "after_hours" ? 3 : level === "hot" ? 2 : 1;
   const mutual = new Set(state.session?.mutual_preference_ids ?? []);
@@ -409,7 +420,12 @@ function FinalGameReward({
     "player1" | "handoff" | "player2" | "accepted" | "passed"
   >("player1");
   const reward = rewards[index % Math.max(1, rewards.length)];
-  if (!reward) return null;
+  if (!reward)
+    return onComplete ? (
+      <AhButton block onClick={onComplete}>
+        {lang === "ar" ? "كمّلوا السهرة" : "Continue the night"}
+      </AhButton>
+    ) : null;
   if (phase === "handoff") {
     return (
       <Handoff
@@ -421,7 +437,7 @@ function FinalGameReward({
   }
   if (phase === "accepted" || phase === "passed") {
     return (
-      <Panel className="text-center">
+      <Panel className="space-y-3 text-center">
         <Pill tone={phase === "accepted" ? "success" : "muted"}>
           {phase === "accepted"
             ? lang === "ar"
@@ -431,6 +447,11 @@ function FinalGameReward({
               ? "تمرير هادئ بلا أي عقوبة"
               : "Soft Pass with no penalty"}
         </Pill>
+        {onComplete ? (
+          <AhButton block onClick={onComplete}>
+            {lang === "ar" ? "كمّلوا السهرة" : "Continue the night"}
+          </AhButton>
+        ) : null}
       </Panel>
     );
   }
@@ -468,12 +489,14 @@ export function LocalSharedGameNight({
   lang,
   onExit,
   onWinner,
+  onComplete,
 }: {
   gameId: LocalSharedGameId;
   appState: AppState;
   lang: Lang;
   onExit: () => void;
   onWinner?: WinnerReporter;
+  onComplete?: () => void;
 }) {
   const pool = useMemo(
     () => buildLocalSharedGamePool(appState, gameId),
@@ -502,72 +525,86 @@ export function LocalSharedGameNight({
         : playablePool.length < meta.minimum;
 
   return (
-    <div className="space-y-4">
-      <GameHeader
-        helpGameId={gameId}
-        title={lang === "ar" ? meta.ar : meta.en}
-        exitLabel={lang === "ar" ? "رجوع" : "Back"}
-        onExit={onExit}
-      />
-      <ConsentNotice lang={lang} />
-      {insufficientPool ? (
-        <EmptyState
-          emoji="🃏"
-          title={
-            lang === "ar"
-              ? "محتاجين اختيارات مشتركة أكتر"
-              : "More mutual choices needed"
-          }
-          body={
-            lang === "ar"
-              ? "ارجعوا لإعداد الليلة ووافقوا سوا على تحديات أو مكافآت خاصة. لا يتم استخدام أي اختيار فردي هنا."
-              : "Return to night setup and mutually enable challenges or private rewards. Individual choices are never used here."
-          }
-          action={
-            <AhButton onClick={onExit}>
-              {lang === "ar" ? "رجوع للألعاب" : "Back to games"}
-            </AhButton>
-          }
+    <LocalGameCompletionContext.Provider value={onComplete}>
+      <div className="space-y-4">
+        <GameHeader
+          helpGameId={gameId}
+          title={lang === "ar" ? meta.ar : meta.en}
+          exitLabel={lang === "ar" ? "رجوع" : "Back"}
+          onExit={onExit}
         />
-      ) : gameId === "secret_sequence" ? (
-        <SecretSequence pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "midnight_draft" ? (
-        <MidnightDraft pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "intimacy_sync" ? (
-        <IntimacySync pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "secret_auction" ? (
-        <LocalSecretAuction pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "the_deal" ? (
-        <LocalTheDeal
-          pool={playablePool}
-          state={appState}
-          lang={lang}
-          onWinner={onWinner}
-        />
-      ) : gameId === "chain_reaction" ? (
-        <LocalChainReaction pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "midnight_memory" ? (
-        <LocalMidnightMemory
-          pool={playablePool}
-          state={appState}
-          lang={lang}
-          onWinner={onWinner}
-        />
-      ) : gameId === "double_or_nothing" ? (
-        <LocalDoubleOrNothing
-          pool={playablePool}
-          state={appState}
-          lang={lang}
-          onWinner={onWinner}
-        />
-      ) : gameId === "crossroads" ? (
-        <LocalCrossroads pool={playablePool} state={appState} lang={lang} />
-      ) : gameId === "the_vault" ? (
-        <LocalVault pool={playablePool} state={appState} lang={lang} />
-      ) : (
-        <LocalMidnightHeist pool={playablePool} state={appState} lang={lang} />
-      )}
-    </div>
+        <ConsentNotice lang={lang} />
+        {insufficientPool ? (
+          <EmptyState
+            emoji="🃏"
+            title={
+              lang === "ar"
+                ? "محتاجين اختيارات مشتركة أكتر"
+                : "More mutual choices needed"
+            }
+            body={
+              lang === "ar"
+                ? "ارجعوا لإعداد الليلة ووافقوا سوا على تحديات أو مكافآت خاصة. لا يتم استخدام أي اختيار فردي هنا."
+                : "Return to night setup and mutually enable challenges or private rewards. Individual choices are never used here."
+            }
+            action={
+              <AhButton onClick={onExit}>
+                {lang === "ar" ? "رجوع للألعاب" : "Back to games"}
+              </AhButton>
+            }
+          />
+        ) : gameId === "secret_sequence" ? (
+          <SecretSequence pool={playablePool} state={appState} lang={lang} />
+        ) : gameId === "midnight_draft" ? (
+          <MidnightDraft pool={playablePool} state={appState} lang={lang} />
+        ) : gameId === "intimacy_sync" ? (
+          <IntimacySync pool={playablePool} state={appState} lang={lang} />
+        ) : gameId === "secret_auction" ? (
+          <LocalSecretAuction
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+          />
+        ) : gameId === "the_deal" ? (
+          <LocalTheDeal
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+            onWinner={onWinner}
+          />
+        ) : gameId === "chain_reaction" ? (
+          <LocalChainReaction
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+          />
+        ) : gameId === "midnight_memory" ? (
+          <LocalMidnightMemory
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+            onWinner={onWinner}
+          />
+        ) : gameId === "double_or_nothing" ? (
+          <LocalDoubleOrNothing
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+            onWinner={onWinner}
+          />
+        ) : gameId === "crossroads" ? (
+          <LocalCrossroads pool={playablePool} state={appState} lang={lang} />
+        ) : gameId === "the_vault" ? (
+          <LocalVault pool={playablePool} state={appState} lang={lang} />
+        ) : (
+          <LocalMidnightHeist
+            pool={playablePool}
+            state={appState}
+            lang={lang}
+          />
+        )}
+      </div>
+    </LocalGameCompletionContext.Provider>
   );
 }
 

@@ -1,5 +1,6 @@
 import { localPlayStorage } from "./localPlayStorage";
 import { activePositionIds } from "./positionDeck";
+import type { LocalSharedGameId } from "./localSharedGames";
 import type { GameLevel, PlayerSlot, Wallet } from "./types";
 
 /**
@@ -17,7 +18,13 @@ import type { GameLevel, PlayerSlot, Wallet } from "./types";
  */
 
 export type DirectorGameType =
-  "couple_board" | "know_me" | "dare" | "lucky" | "position_cards" | "scratch";
+  | "couple_board"
+  | "know_me"
+  | "dare"
+  | "lucky"
+  | "position_cards"
+  | "scratch"
+  | LocalSharedGameId;
 
 export type DirectorRoundStatus = "pending" | "active" | "completed";
 
@@ -31,7 +38,8 @@ export interface DirectorRoundRecord {
   metadata?: Record<string, unknown>;
 }
 
-export type DirectorStatus = "ready" | "between_rounds" | "playing" | "completed";
+export type DirectorStatus =
+  "ready" | "between_rounds" | "playing" | "completed";
 
 export interface GameDirectorState {
   version: 1;
@@ -107,16 +115,30 @@ const BASE_WEIGHTS: Record<DirectorGameType, number> = {
   lucky: 16,
   position_cards: 14,
   scratch: 8,
+  secret_sequence: 11,
+  midnight_draft: 11,
+  intimacy_sync: 12,
+  secret_auction: 10,
+  the_deal: 11,
+  chain_reaction: 10,
+  midnight_memory: 9,
+  double_or_nothing: 10,
+  crossroads: 11,
+  the_vault: 9,
+  midnight_heist: 9,
 };
 
 export function isGameTypeEligible(
   type: DirectorGameType,
   ctx: DirectorEligibilityContext,
 ): boolean {
+  const mutual = new Set(ctx.mutualPreferenceIds);
+  const hasAny = (...ids: string[]) => ids.some((id) => mutual.has(id));
   switch (type) {
     case "scratch":
       return (
-        (ctx.wallets.player1.scratch_tokens > 0 || ctx.wallets.player2.scratch_tokens > 0) &&
+        (ctx.wallets.player1.scratch_tokens > 0 ||
+          ctx.wallets.player2.scratch_tokens > 0) &&
         activePositionIds().length > 0
       );
     case "position_cards":
@@ -125,6 +147,30 @@ export function isGameTypeEligible(
       return ctx.dareEligibleFn ? ctx.dareEligibleFn() : true;
     case "know_me":
       return ctx.knowMeEligibleFn ? ctx.knowMeEligibleFn() : true;
+    case "intimacy_sync":
+    case "the_vault":
+      return hasAny("guess_partner", "deep_questions");
+    case "midnight_memory":
+      return mutual.has("private_rewards") && activePositionIds().length >= 4;
+    case "secret_sequence":
+    case "midnight_draft":
+    case "midnight_heist":
+      return hasAny("light_dares", "bold_dares", "surprise_round");
+    case "secret_auction":
+      return hasAny("light_dares", "bold_dares", "winner_command");
+    case "the_deal":
+      return hasAny("light_dares", "bold_dares", "partner_pick");
+    case "chain_reaction":
+      return hasAny(
+        "light_dares",
+        "bold_dares",
+        "guess_partner",
+        "deep_questions",
+      );
+    case "double_or_nothing":
+      return hasAny("light_dares", "bold_dares", "mystery_card");
+    case "crossroads":
+      return hasAny("guess_partner", "partner_pick");
     default:
       return true;
   }
@@ -166,8 +212,8 @@ export function selectNextGameType(
   const lastType = completed[completed.length - 1]?.gameType ?? null;
   const recent = completed.slice(-3).map((r) => r.gameType);
 
-  const candidates = (Object.keys(BASE_WEIGHTS) as DirectorGameType[]).filter((type) =>
-    isGameTypeEligible(type, ctx),
+  const candidates = (Object.keys(BASE_WEIGHTS) as DirectorGameType[]).filter(
+    (type) => isGameTypeEligible(type, ctx),
   );
   if (candidates.length === 0) return null;
 
@@ -223,11 +269,20 @@ export function commitNextRound(
 }
 
 /** Called right before navigating into the mini-game route. */
-export function activateCurrentRound(state: GameDirectorState): GameDirectorState {
+export function activateCurrentRound(
+  state: GameDirectorState,
+): GameDirectorState {
   const current = state.history[state.history.length - 1];
   if (!current || current.status !== "pending") return state;
-  const next = state.history.slice(0, -1).concat({ ...current, status: "active" });
-  return { ...state, history: next, status: "playing", updatedAt: new Date().toISOString() };
+  const next = state.history
+    .slice(0, -1)
+    .concat({ ...current, status: "active" });
+  return {
+    ...state,
+    history: next,
+    status: "playing",
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export interface DirectorGameResult {
@@ -254,7 +309,8 @@ export function completeCurrentRound(
   const history = state.history.slice(0, -1).concat(updated);
   // Unlimited mode never auto-completes at the round-count boundary — the
   // between-rounds screen offers "إنهاء الليلة" / "جولة إضافية" instead (#40).
-  const reachedEnd = !state.unlimited && state.currentRound >= state.totalRounds;
+  const reachedEnd =
+    !state.unlimited && state.currentRound >= state.totalRounds;
   return {
     ...state,
     history,
@@ -289,7 +345,8 @@ export function addExtraRound(state: GameDirectorState): GameDirectorState {
   return {
     ...state,
     totalRounds: state.totalRounds + 1,
-    status: state.currentRound >= state.totalRounds ? "between_rounds" : state.status,
+    status:
+      state.currentRound >= state.totalRounds ? "between_rounds" : state.status,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -311,7 +368,9 @@ export function claimFinalPrize(
 
 export type NightWinner = { slot: PlayerSlot } | { tie: true };
 
-export function computeNightWinner(wallets: Record<PlayerSlot, Wallet>): NightWinner {
+export function computeNightWinner(
+  wallets: Record<PlayerSlot, Wallet>,
+): NightWinner {
   const a = wallets.player1.love_points;
   const b = wallets.player2.love_points;
   if (a === b) return { tie: true };
@@ -320,7 +379,9 @@ export function computeNightWinner(wallets: Record<PlayerSlot, Wallet>): NightWi
 
 /* ------------------------------------------------------------------ current */
 
-export function currentRoundRecord(state: GameDirectorState): DirectorRoundRecord | null {
+export function currentRoundRecord(
+  state: GameDirectorState,
+): DirectorRoundRecord | null {
   return state.history[state.history.length - 1] ?? null;
 }
 
