@@ -70,8 +70,9 @@ export function tileAt(index: number): Tile {
   return BOARD[Math.max(0, Math.min(BOARD_SIZE, index))]!;
 }
 
-// Classic 15x15 Ludo track. Blue starts at the right arm and burgundy
-// starts at the opposite square. Progress is stored relative to each player.
+// Classic 15x15 Ludo track. With the phone between the couple, player1's
+// blue home/start sits on the bottom side and player2's burgundy home/start
+// sits on the opposite top side. Progress stays relative to each player.
 export const LUDO_TRACK: { row: number; col: number }[] = [
   ...Array.from({ length: 5 }, (_, i) => ({ row: 6, col: 13 - i })),
   ...Array.from({ length: 6 }, (_, i) => ({ row: 5 - i, col: 8 })),
@@ -90,15 +91,15 @@ export const LUDO_TRACK: { row: number; col: number }[] = [
 export const SAFE_TILES = [0, 8, 13, 21, 26, 34, 39, 47];
 export function trackIndex(slot: PlayerSlot, position: number): number | null {
   return position >= 0 && position <= 50
-    ? (position + (slot === "player1" ? 0 : 26)) % TRACK_LENGTH
+    ? (position + (slot === "player1" ? 26 : 0)) % TRACK_LENGTH
     : null;
 }
 export function tileToCell(position: number, slot: PlayerSlot = "player1") {
   const index = trackIndex(slot, position);
   if (index !== null) return LUDO_TRACK[index]!;
   if (position >= BOARD_SIZE)
-    return { row: 7, col: slot === "player1" ? 8 : 6 };
-  return { row: 7, col: slot === "player1" ? 64 - position : position - 50 };
+    return { row: 7, col: slot === "player1" ? 6 : 8 };
+  return { row: 7, col: slot === "player1" ? position - 50 : 64 - position };
 }
 
 function randomInt(max: number) {

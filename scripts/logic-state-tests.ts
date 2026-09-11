@@ -5,6 +5,7 @@ import {
   movablePieces,
   movePiece,
   normalizeBoardState,
+  tileToCell,
   type BoardState,
 } from "../src/lib/game/board";
 import { DARE_PASS_PENALTY, allDares, replaceManagedDares } from "../src/lib/game/dares";
@@ -56,6 +57,10 @@ function boardWith(mutator: (state: BoardState) => void) {
 
 // Ludo movement, exact finish, capture and safe-cell rules.
 const fresh = createBoardState("logic-test");
+assert(
+  tileToCell(0, "player1").row > 7 && tileToCell(0, "player2").row < 7,
+  "each Ludo player starts from the board side directly in front of them",
+);
 assert(
   movablePieces(fresh, "player1", 5).length === 0,
   "a home piece cannot leave without a six",
