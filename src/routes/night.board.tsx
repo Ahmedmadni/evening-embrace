@@ -19,6 +19,7 @@ import {
 import {
   BOARD_STORAGE_KEY,
   createBoardState,
+  eligibleQuickRewards,
   movablePieces,
   movePiece,
   normalizeBoardState,
@@ -66,6 +67,7 @@ interface EventInfo {
   title: string;
   body?: string | undefined;
   reward?: BoardReward | undefined;
+  quickReward?: boolean | undefined;
 }
 
 interface StoredRewardExperience {
@@ -292,6 +294,7 @@ function CoupleBoardRoute() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { session, players, settings } = state;
+  const sessionId = session?.id;
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
@@ -309,15 +312,15 @@ function CoupleBoardRoute() {
   const isDirector = board?.directorMode ?? source === "director";
 
   useEffect(() => {
-    if (!hydrated || !session || board) return;
-    const saved = loadBoard(session.id);
+    if (!hydrated || !sessionId || board) return;
+    const saved = loadBoard(sessionId);
     if (saved && !saved.winner && saved.rolls > 0) setResumeAsk(saved);
-    else setBoard(saved ?? createBoardState(session.id, source === "director"));
-  }, [hydrated, session?.id]);
+    else setBoard(saved ?? createBoardState(sessionId, source === "director"));
+  }, [board, hydrated, sessionId, source]);
 
   useEffect(() => {
-    if (!session) return;
-    const stored = loadRewardExperience(session.id);
+    if (!sessionId) return;
+    const stored = loadRewardExperience(sessionId);
     if (stored) {
       setRewardExperience(stored.type);
       setRewardDone(stored.completed);
@@ -326,7 +329,7 @@ function CoupleBoardRoute() {
     if (board?.winner_reward_claimed) {
       setRewardExperience(experienceFromLegacy(board.winner_reward_type));
     }
-  }, [session?.id, board?.winner_reward_claimed, board?.winner_reward_type]);
+  }, [sessionId, board?.winner_reward_claimed, board?.winner_reward_type]);
 
   useEffect(() => {
     if (!board) return;
@@ -369,7 +372,10 @@ function CoupleBoardRoute() {
   const applyMove = useCallback(
     (current: BoardState, pieceId: PieceId, die: number) => {
       const slot = current.turn;
-      const outcome = movePiece(current, pieceId, die);
+      const outcome = movePiece(current, pieceId, die, {
+        level: session?.game_level ?? "romantic",
+        mutualPreferenceIds: session?.mutual_preference_ids ?? [],
+      });
       if (outcome.state === current) return;
 
       const finishMove = () => {
@@ -417,6 +423,7 @@ function CoupleBoardRoute() {
                 : t("board_event_title"),
             body: body || undefined,
             reward: hasReward ? outcome.reward : undefined,
+            quickReward: Boolean(outcome.quickReward),
           });
         }
       };
@@ -521,6 +528,20 @@ function CoupleBoardRoute() {
     },
     [board, pendingDie, applyMove],
   );
+
+  const changeQuickReward = useCallback(() => {
+    if (!session) return;
+    const choices = eligibleQuickRewards({
+      level: session.game_level ?? "romantic",
+      mutualPreferenceIds: session.mutual_preference_ids,
+    }).filter((reward) => reward.text !== event?.body);
+    if (choices.length === 0) {
+      setEvent(null);
+      return;
+    }
+    const next = choices[Math.floor(Math.random() * choices.length)]!;
+    setEvent({ title: "مكافأة سريعة", body: next.text, quickReward: true });
+  }, [event?.body, session]);
 
   const chooseReward = useCallback(
     (type: RewardExperienceType) => {
@@ -661,12 +682,7 @@ function CoupleBoardRoute() {
               />
               {event ? (
                 <div role="status" aria-live="polite">
-                  <button
-                    type="button"
-                    aria-label="إغلاق النتيجة"
-                    onClick={() => setEvent(null)}
-                    className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
-                  >
+                  <div className="max-w-[15rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
                     <span className="block text-xs font-black text-[#5a1838]">
                       {event.title}
                     </span>
@@ -675,7 +691,40 @@ function CoupleBoardRoute() {
                         {event.body}
                       </span>
                     ) : null}
-                  </button>
+                    {event.quickReward ? (
+                      <div className="mt-2 grid grid-cols-3 gap-1 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl bg-[#0f67c8] px-2 text-white"
+                          onClick={() => setEvent(null)}
+                        >
+                          موافق
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+                          onClick={changeQuickReward}
+                        >
+                          تغيير
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+                          onClick={() => setEvent(null)}
+                        >
+                          مش الليلة
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mt-2 min-h-11 w-full rounded-xl border border-[#a8732d]/30 px-3 text-xs font-bold text-[#67364b]"
+                        onClick={() => setEvent(null)}
+                      >
+                        تمام
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -705,12 +754,7 @@ function CoupleBoardRoute() {
               />
               {event ? (
                 <div role="status" aria-live="polite">
-                  <button
-                    type="button"
-                    aria-label="إغلاق النتيجة"
-                    onClick={() => setEvent(null)}
-                    className="max-w-[12rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm"
-                  >
+                  <div className="max-w-[15rem] rounded-2xl border border-[#f4c95d]/60 bg-[#fff8e9] px-3 py-2 text-start shadow-sm">
                     <span className="block text-xs font-black text-[#5a1838]">
                       {event.title}
                     </span>
@@ -719,7 +763,40 @@ function CoupleBoardRoute() {
                         {event.body}
                       </span>
                     ) : null}
-                  </button>
+                    {event.quickReward ? (
+                      <div className="mt-2 grid grid-cols-3 gap-1 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl bg-[#0f67c8] px-2 text-white"
+                          onClick={() => setEvent(null)}
+                        >
+                          موافق
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+                          onClick={changeQuickReward}
+                        >
+                          تغيير
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-xl border border-[#a8732d]/30 px-2 text-[#67364b]"
+                          onClick={() => setEvent(null)}
+                        >
+                          مش الليلة
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mt-2 min-h-11 w-full rounded-xl border border-[#a8732d]/30 px-3 text-xs font-bold text-[#67364b]"
+                        onClick={() => setEvent(null)}
+                      >
+                        تمام
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : null}
             </div>

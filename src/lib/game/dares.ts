@@ -5,7 +5,8 @@ import type { GameLevel } from "./types";
  * helpers. Mirrors questions.ts's shape and conventions.
  */
 
-export type DareCategory = "romance" | "fun" | "connection" | "surprise" | "private" | "command";
+export type DareCategory =
+  "romance" | "fun" | "connection" | "surprise" | "private" | "command";
 
 export type DareIntensity = 1 | 2 | 3;
 
@@ -32,7 +33,8 @@ export const DARE_REWARD_BY_INTENSITY: Record<DareIntensity, number> = {
   3: 40,
 };
 
-export const DARE_PASS_PENALTY = 10;
+/** Consent is never penalized; this remains exported for old saved rounds. */
+export const DARE_PASS_PENALTY = 0;
 
 /**
  * Maps each Dare category to the mutual-preference item id(s) (from
@@ -141,7 +143,8 @@ const BASE_DARES: DareCard[] = [
     category: "romance",
     intensity: 1,
     textAr: "اكتب جملة قصيرة تصف بها شريكك الليلة وشاركها معه.",
-    textEn: "Write one short line describing your partner tonight and share it.",
+    textEn:
+      "Write one short line describing your partner tonight and share it.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[1],
     enabled: true,
   },
@@ -170,7 +173,8 @@ const BASE_DARES: DareCard[] = [
     category: "fun",
     intensity: 1,
     textAr: "اطلب من شريكك أن يختار لك مشروبًا أو حلوى يحضّرها لك الآن.",
-    textEn: "Ask your partner to pick and make you a drink or a small treat right now.",
+    textEn:
+      "Ask your partner to pick and make you a drink or a small treat right now.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[1],
     enabled: true,
   },
@@ -179,7 +183,8 @@ const BASE_DARES: DareCard[] = [
     category: "private",
     intensity: 1,
     textAr: "اهمس لشريكك بكلمة واحدة تصف بها إحساسك تجاهه الآن.",
-    textEn: "Whisper one word to your partner that describes how you feel about them right now.",
+    textEn:
+      "Whisper one word to your partner that describes how you feel about them right now.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[1],
     enabled: true,
   },
@@ -208,7 +213,8 @@ const BASE_DARES: DareCard[] = [
     category: "romance",
     intensity: 2,
     textAr: "اقترب من شريكك وهمس له بما يعجبك في هذه الليلة.",
-    textEn: "Move close to your partner and whisper what you're enjoying about tonight.",
+    textEn:
+      "Move close to your partner and whisper what you're enjoying about tonight.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -226,7 +232,8 @@ const BASE_DARES: DareCard[] = [
     category: "private",
     intensity: 2,
     textAr: "اهمس لشريكك بشيء صغير تتمنى فعله معه الليلة.",
-    textEn: "Whisper to your partner one small thing you'd love to do together tonight.",
+    textEn:
+      "Whisper to your partner one small thing you'd love to do together tonight.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -235,7 +242,8 @@ const BASE_DARES: DareCard[] = [
     category: "fun",
     intensity: 2,
     textAr: "دع شريكك يختار أغنية ويقودك في رقصة أقرب مما اعتدتما.",
-    textEn: "Let your partner pick a song and lead a slower, closer dance than usual.",
+    textEn:
+      "Let your partner pick a song and lead a slower, closer dance than usual.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -244,7 +252,8 @@ const BASE_DARES: DareCard[] = [
     category: "surprise",
     intensity: 2,
     textAr: "خطط بصوت عالٍ لمفاجأة صغيرة تنويها لشريكك قريبًا.",
-    textEn: "Say out loud a small surprise you're planning for your partner soon.",
+    textEn:
+      "Say out loud a small surprise you're planning for your partner soon.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -253,7 +262,8 @@ const BASE_DARES: DareCard[] = [
     category: "romance",
     intensity: 2,
     textAr: "امدح جسد شريكك بكلمة واحدة تشعره بالجاذبية.",
-    textEn: "Compliment one thing about your partner's body in a way that makes them feel desired.",
+    textEn:
+      "Compliment one thing about your partner's body in a way that makes them feel desired.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -271,7 +281,8 @@ const BASE_DARES: DareCard[] = [
     category: "private",
     intensity: 2,
     textAr: "قل لشريكك سرًا صغيرًا عن رغبة عندك لم تخبره بها من قبل.",
-    textEn: "Tell your partner a small secret desire you haven't shared before.",
+    textEn:
+      "Tell your partner a small secret desire you haven't shared before.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -298,7 +309,8 @@ const BASE_DARES: DareCard[] = [
     category: "surprise",
     intensity: 2,
     textAr: "غيّر الإضاءة أو الجو حولكما بطريقة يقترحها شريكك.",
-    textEn: "Change the lighting or mood around you the way your partner suggests.",
+    textEn:
+      "Change the lighting or mood around you the way your partner suggests.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -346,7 +358,8 @@ const BASE_DARES: DareCard[] = [
     category: "private",
     intensity: 3,
     textAr: "اهمس لشريكك بما تتمنى أن تفعلاه أول شيء الليلة.",
-    textEn: "Whisper to your partner what you'd want to do together first tonight.",
+    textEn:
+      "Whisper to your partner what you'd want to do together first tonight.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -409,7 +422,8 @@ const BASE_DARES: DareCard[] = [
     category: "connection",
     intensity: 3,
     textAr: "دع شريكك يختار وضعية جلوس أو احتضان أقرب مما اعتدتما.",
-    textEn: "Let your partner choose a closer sitting or embracing position than usual.",
+    textEn:
+      "Let your partner choose a closer sitting or embracing position than usual.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -418,7 +432,8 @@ const BASE_DARES: DareCard[] = [
     category: "romance",
     intensity: 3,
     textAr: "همس لشريكك بجملة جريئة تصف رغبتك فيه.",
-    textEn: "Whisper a bold line to your partner describing your desire for them.",
+    textEn:
+      "Whisper a bold line to your partner describing your desire for them.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -436,7 +451,8 @@ const BASE_DARES: DareCard[] = [
     category: "surprise",
     intensity: 3,
     textAr: "فاجئ شريكك بلمسة لم تكن يتوقعها الآن.",
-    textEn: "Surprise your partner with a touch they weren't expecting right now.",
+    textEn:
+      "Surprise your partner with a touch they weren't expecting right now.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -454,7 +470,8 @@ const BASE_DARES: DareCard[] = [
     category: "romance",
     intensity: 3,
     textAr: "اجعل شريكك يشعر برغبتك فيه بطريقة غير مباشرة الآن.",
-    textEn: "Let your partner feel your desire for them, indirectly, right now.",
+    textEn:
+      "Let your partner feel your desire for them, indirectly, right now.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -463,7 +480,8 @@ const BASE_DARES: DareCard[] = [
     category: "private",
     intensity: 3,
     textAr: "شارك شريكك خيالًا رومانسيًا صغيرًا تتمنى تحقيقه معه.",
-    textEn: "Share with your partner one small romantic fantasy you'd love to live out with them.",
+    textEn:
+      "Share with your partner one small romantic fantasy you'd love to live out with them.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
@@ -492,7 +510,8 @@ const BASE_DARES: DareCard[] = [
     category: "command",
     intensity: 2,
     textAr: "أنا آمرك أن تجلس بجانبي وتمسك يدي لبقية الجولة.",
-    textEn: "I command you to sit beside me and hold my hand for the rest of the round.",
+    textEn:
+      "I command you to sit beside me and hold my hand for the rest of the round.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[2],
     enabled: true,
   },
@@ -501,33 +520,134 @@ const BASE_DARES: DareCard[] = [
     category: "command",
     intensity: 3,
     textAr: "أنا آمرك أن تخبرني بأكثر شيء تريده مني الليلة.",
-    textEn: "I command you to tell me the one thing you want from me most tonight.",
+    textEn:
+      "I command you to tell me the one thing you want from me most tonight.",
     rewardPoints: DARE_REWARD_BY_INTENSITY[3],
     enabled: true,
   },
 ];
 
 const DARE_ACTIONS = [
-  { ar: "قول لشريكك حاجة بتحبها فيه", en: "Tell your partner something you love about them", category: "romance", intensity: 1 },
-  { ar: "اختار أغنية وارقصوا سوا", en: "Pick a song and dance together", category: "fun", intensity: 1 },
-  { ar: "خدوا حضن هادي من غير كلام", en: "Share a quiet hug without talking", category: "connection", intensity: 1 },
-  { ar: "اعمل لشريكك مشروبه المفضل", en: "Make your partner their favorite drink", category: "surprise", intensity: 1 },
-  { ar: "احكوا موقف مضحك حصل بينكم", en: "Retell a funny moment you shared", category: "fun", intensity: 1 },
-  { ar: "اكتبوا لبعض رسالة قصيرة", en: "Write each other a short note", category: "romance", intensity: 1 },
-  { ar: "دلّك كتف شريكك بهدوء", en: "Gently massage your partner's shoulders", category: "connection", intensity: 1 },
-  { ar: "اختاروا صورة قديمة واحكوا قصتها", en: "Pick an old photo and tell its story", category: "connection", intensity: 1 },
-  { ar: "همس لشريكك بكلمة حلوة", en: "Whisper something sweet to your partner", category: "romance", intensity: 2 },
-  { ar: "خلي شريكك يختار مفاجأة صغيرة", en: "Let your partner choose a small surprise", category: "surprise", intensity: 2 },
-  { ar: "اتبادلوا قبلة بطيئة", en: "Share a slow kiss", category: "private", intensity: 2 },
-  { ar: "غمّض عينك وخمّن لمسة شريكك", en: "Close your eyes and guess your partner's touch", category: "private", intensity: 2 },
-  { ar: "قول أمنية نفسك تحققوها سوا", en: "Share a wish you want to achieve together", category: "connection", intensity: 2 },
-  { ar: "خلي شريكك يختار مكان قعدتك", en: "Let your partner choose where you sit", category: "command", intensity: 2 },
-  { ar: "اعملوا تحدي ضحك من غير صوت", en: "Try to make each other laugh silently", category: "fun", intensity: 2 },
-  { ar: "قول لشريكك إيه أكتر حاجة بتجذبك فيه", en: "Tell your partner what attracts you most", category: "private", intensity: 3 },
-  { ar: "خلي الفائز يختار حكمًا مرحًا", en: "Let the winner choose a playful dare", category: "command", intensity: 3 },
-  { ar: "اختاروا لحظة قرب مريحة للطرفين", en: "Choose a close moment comfortable for both", category: "private", intensity: 3 },
-  { ar: "اهمس بحاجة نفسك تجربوها بموافقة بعض", en: "Whisper something you both may want to try", category: "private", intensity: 3 },
-  { ar: "خلي شريكك يقود اللحظة مع حق التوقف", en: "Let your partner lead with an always-open stop option", category: "command", intensity: 3 },
+  {
+    ar: "ادّي شريكك بوسة هادية",
+    en: "Give your partner a gentle kiss",
+    category: "romance",
+    intensity: 1,
+  },
+  {
+    ar: "حضنوا بعض بقرب",
+    en: "Hold each other close",
+    category: "connection",
+    intensity: 1,
+  },
+  {
+    ar: "دلّك كتف شريكك",
+    en: "Massage your partner's shoulders",
+    category: "connection",
+    intensity: 1,
+  },
+  {
+    ar: "اهمس كلمة حلوة مع بوسة",
+    en: "Whisper something sweet with a kiss",
+    category: "romance",
+    intensity: 1,
+  },
+  {
+    ar: "ادّي شريكك ثلاث بوسات يختار مكانهم",
+    en: "Give three kisses on spots your partner chooses",
+    category: "surprise",
+    intensity: 1,
+  },
+  {
+    ar: "حضن شريكك من الخلف",
+    en: "Hug your partner from behind",
+    category: "romance",
+    intensity: 1,
+  },
+  {
+    ar: "دلّك إيدين شريكك",
+    en: "Massage your partner's hands",
+    category: "connection",
+    intensity: 1,
+  },
+  {
+    ar: "خلي شريكك يختار نوع البوسة",
+    en: "Let your partner choose the kind of kiss",
+    category: "command",
+    intensity: 1,
+  },
+  {
+    ar: "بادلوا قبلات بطيئة على الرقبة",
+    en: "Share slow neck kisses",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "دلّك فخذي شريكك برفق",
+    en: "Gently massage your partner's thighs",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "اعمل مشبك خفيف متفق عليه",
+    en: "Give one agreed playful pinch",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "وجّه إيد شريكك لمكان لمسة مريح",
+    en: "Guide your partner's hand to a comfortable touch spot",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "ابدأ طريق قبلات من الرقبة للصدر",
+    en: "Start a trail of kisses from neck to chest",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "خلي شريكك يقود بوسة طويلة",
+    en: "Let your partner lead a long kiss",
+    category: "command",
+    intensity: 2,
+  },
+  {
+    ar: "اختار لمسة جريئة يقبلها الطرف الآخر",
+    en: "Choose a bold touch the other partner accepts",
+    category: "command",
+    intensity: 2,
+  },
+  {
+    ar: "داعب صدر الزوجة بالفم",
+    en: "Pleasure the wife's chest orally",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "قدّم لشريكك مداعبة فموية",
+    en: "Give your partner oral pleasure",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "داعب شريكك باليد بالطريقة اللي يختارها",
+    en: "Pleasure your partner by hand as they guide",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "تبادلوا مداعبة حميمة",
+    en: "Share mutual intimate touch",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "خلي شريكك يقود المداعبة مع حق التوقف",
+    en: "Let your partner lead with an always-open stop option",
+    category: "command",
+    intensity: 3,
+  },
 ] as const satisfies readonly {
   ar: string;
   en: string;
@@ -539,23 +659,35 @@ const DARE_MOMENTS = [
   { ar: "لمدة 10 ثواني", en: "for 10 seconds" },
   { ar: "لمدة 20 ثانية", en: "for 20 seconds" },
   { ar: "لمدة 30 ثانية", en: "for 30 seconds" },
-  { ar: "قبل اللفة الجاية", en: "before the next turn" },
+  { ar: "دلوقتي قبل اللفة الجاية", en: "right now before the next turn" },
   { ar: "وإنتوا باصين لبعض", en: "while looking at each other" },
-  { ar: "من غير استخدام الموبايل", en: "without using the phone" },
-  { ar: "مع اختيار أغنية مناسبة", en: "with a fitting song" },
-  { ar: "بطريقة مفاجئة ولطيفة", en: "in a sweet, surprising way" },
-  { ar: "وخلي الطرف التاني يكملها", en: "and let the other person finish it" },
+  {
+    ar: "والطرف التاني يحدد السرعة",
+    en: "with the other partner setting the pace",
+  },
+  { ar: "بعد عد تنازلي من خمسة", en: "after a countdown from five" },
+  { ar: "ببطء ومن غير استعجال", en: "slowly and without rushing" },
+  { ar: "وبعدين خلي الطرف التاني يقود", en: "then let the other partner lead" },
   { ar: "مرة لكل واحد", en: "once for each partner" },
-  { ar: "مع إمكانية التغيير من غير عقوبة", en: "with a penalty-free change option" },
-  { ar: "بعد موافقة واضحة من الطرفين", en: "after clear agreement from both partners" },
-  { ar: "واختاروا بعدها الحكم اللي بعده", en: "then choose the next dare together" },
+  {
+    ar: "مع إمكانية التغيير من غير عقوبة",
+    en: "with a penalty-free change option",
+  },
+  {
+    ar: "بعد موافقة واضحة من الطرفين",
+    en: "after clear agreement from both partners",
+  },
+  { ar: "وبعدها ارجعوا للعب فورًا", en: "then return to the game immediately" },
 ] as const;
 
 const GENERATED_DARES: DareCard[] = Array.from(
   { length: Math.max(0, 300 - BASE_DARES.length) },
   (_, index) => {
     const action = DARE_ACTIONS[index % DARE_ACTIONS.length]!;
-    const moment = DARE_MOMENTS[Math.floor(index / DARE_ACTIONS.length) % DARE_MOMENTS.length]!;
+    const moment =
+      DARE_MOMENTS[
+        Math.floor(index / DARE_ACTIONS.length) % DARE_MOMENTS.length
+      ]!;
     return {
       id: `expanded_dare_${String(index + 1).padStart(3, "0")}`,
       category: action.category,
@@ -569,7 +701,10 @@ const GENERATED_DARES: DareCard[] = Array.from(
 );
 
 /** Exactly 300 unique playable challenges, with the hand-authored set first. */
-export const DARES: DareCard[] = [...BASE_DARES, ...GENERATED_DARES].slice(0, 300);
+export const DARES: DareCard[] = [...BASE_DARES, ...GENERATED_DARES].slice(
+  0,
+  300,
+);
 
 /* ------------------------------------------------------------ selection */
 
@@ -596,7 +731,9 @@ export function selectDare(opts: SelectDareOptions): DareCard | null {
       d.enabled &&
       allowedIntensity.includes(d.intensity) &&
       (!opts.category || d.category === opts.category) &&
-      DARE_CATEGORY_PREFERENCE_MAP[d.category].some((prefId) => mutualSet.has(prefId)),
+      DARE_CATEGORY_PREFERENCE_MAP[d.category].some((prefId) =>
+        mutualSet.has(prefId),
+      ),
   );
   if (base.length === 0) return null;
 

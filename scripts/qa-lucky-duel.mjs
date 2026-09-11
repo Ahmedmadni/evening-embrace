@@ -23,8 +23,8 @@ assert(duel.includes("totalSpins: 6"), "The duel gives three spins to each playe
 assert(duel.includes('status: "spinning"') && duel.includes('status: "stopping"'), "Spin and stop are separate state transitions");
 assert(ui.includes("إيقاف العجلة") && ui.includes("lucky-wheel-cruise"), "Wheel exposes a real stop control and continuous rotation");
 assert(ui.includes("fontWeight=\"900\""), "Arabic sector labels are bold and rendered on the wheel");
-assert(duel.includes("points + LUCKY_DECLINE_BONUS") && duel.includes("skipped ? other(duel.turn)"), "Refusal awards a larger score to the other player");
-assert(route.includes("غير موافق") && route.includes("LUCKY_DECLINE_BONUS"), "Refusal consequence is clear before confirming");
+assert(duel.includes("const awardedPoints = skipped ? 0 : points"), "Refusal never changes either player's score");
+assert(route.includes("غير موافق — بدون نقاط أو عقوبة"), "Penalty-free refusal is clear before confirming");
 assert(route.includes("غيّر الحكم") && duel.includes("changeLuckyResult"), "Partners can request a different result without consuming the turn");
 assert(hub.includes('route: "/night/lucky"') && hub.includes('title: lang === "ar" ? "لفة وحكم"'), "Lucky Wheel appears with the Egyptian-Arabic name");
 assert(ai.includes("createServerFn") && ai.includes("OPENAI_API_KEY") && ai.includes("actionIds: fallback"), "Smart refresh has a server-only AI path and local fallback");

@@ -1,4 +1,4 @@
-import type { PlayerSlot } from "./types";
+import type { GameLevel, PlayerSlot } from "./types";
 
 /**
  * LUDO — pure engine (v3: four pieces, 52-square shared track).
@@ -53,11 +53,18 @@ const TILE_EMOJI: Record<TileKind, string> = {
 // Board rewards are separate from the physical Ludo movement rules.
 const SPECIALS: Record<number, TileKind> = {};
 
-export const BOARD: Tile[] = Array.from({ length: BOARD_SIZE + 1 }, (_, index) => {
-  const kind: TileKind =
-    index === 0 ? "start" : index === BOARD_SIZE ? "finish" : (SPECIALS[index] ?? "normal");
-  return { index, kind, emoji: TILE_EMOJI[kind] };
-});
+export const BOARD: Tile[] = Array.from(
+  { length: BOARD_SIZE + 1 },
+  (_, index) => {
+    const kind: TileKind =
+      index === 0
+        ? "start"
+        : index === BOARD_SIZE
+          ? "finish"
+          : (SPECIALS[index] ?? "normal");
+    return { index, kind, emoji: TILE_EMOJI[kind] };
+  },
+);
 
 export function tileAt(index: number): Tile {
   return BOARD[Math.max(0, Math.min(BOARD_SIZE, index))]!;
@@ -83,12 +90,14 @@ export const LUDO_TRACK: { row: number; col: number }[] = [
 export const SAFE_TILES = [0, 8, 13, 21, 26, 34, 39, 47];
 export function trackIndex(slot: PlayerSlot, position: number): number | null {
   return position >= 0 && position <= 50
-    ? (position + (slot === "player1" ? 0 : 26)) % TRACK_LENGTH : null;
+    ? (position + (slot === "player1" ? 0 : 26)) % TRACK_LENGTH
+    : null;
 }
 export function tileToCell(position: number, slot: PlayerSlot = "player1") {
   const index = trackIndex(slot, position);
   if (index !== null) return LUDO_TRACK[index]!;
-  if (position >= BOARD_SIZE) return { row: 7, col: slot === "player1" ? 8 : 6 };
+  if (position >= BOARD_SIZE)
+    return { row: 7, col: slot === "player1" ? 8 : 6 };
   return { row: 7, col: slot === "player1" ? 64 - position : position - 50 };
 }
 
@@ -154,9 +163,13 @@ export interface BoardState {
 export const MAX_EXTRA_ROLLS = 2;
 export const BOARD_STORAGE_KEY = "after-hours:board:v3";
 
-const newPieces = (): Piece[] => PIECE_IDS.map((id) => ({ id, position: HOME }));
+const newPieces = (): Piece[] =>
+  PIECE_IDS.map((id) => ({ id, position: HOME }));
 
-export function createBoardState(session_id: string, directorMode = false): BoardState {
+export function createBoardState(
+  session_id: string,
+  directorMode = false,
+): BoardState {
   return {
     version: 3,
     session_id,
@@ -178,26 +191,49 @@ export function createBoardState(session_id: string, directorMode = false): Boar
   };
 }
 
-export function normalizeBoardState(raw: unknown, session_id: string): BoardState | null {
+export function normalizeBoardState(
+  raw: unknown,
+  session_id: string,
+): BoardState | null {
   if (!raw || typeof raw !== "object") return null;
   const s = raw as Partial<BoardState>;
   if (s.session_id !== session_id) return null;
   // Old 36-cell progress cannot be interpreted as Ludo coordinates.
-  if (Number(s.version) !== 3) return createBoardState(session_id, s.directorMode === true);
-  const valid = (pieces: Piece[] | undefined) => Array.isArray(pieces) &&
-    pieces.length === 4 && PIECE_IDS.every((id) => pieces.filter((p) => p.id === id).length === 1) &&
-    pieces.every((p) => Number.isInteger(p.position) && p.position >= HOME && p.position <= BOARD_SIZE);
+  if (Number(s.version) !== 3)
+    return createBoardState(session_id, s.directorMode === true);
+  const valid = (pieces: Piece[] | undefined) =>
+    Array.isArray(pieces) &&
+    pieces.length === 4 &&
+    PIECE_IDS.every((id) => pieces.filter((p) => p.id === id).length === 1) &&
+    pieces.every(
+      (p) =>
+        Number.isInteger(p.position) &&
+        p.position >= HOME &&
+        p.position <= BOARD_SIZE,
+    );
   if (!valid(s.pieces?.player1) || !valid(s.pieces?.player2)) return null;
   if (s.turn !== "player1" && s.turn !== "player2") return null;
   const state: BoardState = {
-    ...createBoardState(session_id), ...s,
-    pieces: { player1: s.pieces!.player1.map((p) => ({ ...p })), player2: s.pieces!.player2.map((p) => ({ ...p })) },
+    ...createBoardState(session_id),
+    ...s,
+    pieces: {
+      player1: s.pieces!.player1.map((p) => ({ ...p })),
+      player2: s.pieces!.player2.map((p) => ({ ...p })),
+    },
     directorMode: s.directorMode === true,
     pendingMiniGame: null,
   };
-  state.winner = hasWon(state, "player1") ? "player1" : hasWon(state, "player2") ? "player2" : null;
-  state.awaiting_pick = !state.winner && s.awaiting_pick === true &&
-    Number.isInteger(s.last_die) && Number(s.last_die) >= 1 && Number(s.last_die) <= 6;
+  state.winner = hasWon(state, "player1")
+    ? "player1"
+    : hasWon(state, "player2")
+      ? "player2"
+      : null;
+  state.awaiting_pick =
+    !state.winner &&
+    s.awaiting_pick === true &&
+    Number.isInteger(s.last_die) &&
+    Number(s.last_die) >= 1 &&
+    Number(s.last_die) <= 6;
   return state;
 }
 
@@ -213,19 +249,42 @@ export function hasWon(state: BoardState, slot: PlayerSlot) {
   return state.pieces[slot].every(isFinished);
 }
 
-export function movablePieces(state: BoardState, slot: PlayerSlot, die: number | null): PieceId[] {
-  if (state.winner || state.pendingMiniGame || die === null || !Number.isInteger(die) || die < 1 || die > 6) return [];
+export function movablePieces(
+  state: BoardState,
+  slot: PlayerSlot,
+  die: number | null,
+): PieceId[] {
+  if (
+    state.winner ||
+    state.pendingMiniGame ||
+    die === null ||
+    !Number.isInteger(die) ||
+    die < 1 ||
+    die > 6
+  )
+    return [];
   if (die === 6 && state.consecutive_extra_rolls >= MAX_EXTRA_ROLLS) return [];
-  return state.pieces[slot].filter((p) => p.position === HOME ? die === 6 :
-    !isFinished(p) && p.position + die <= BOARD_SIZE).map((p) => p.id);
+  return state.pieces[slot]
+    .filter((p) =>
+      p.position === HOME
+        ? die === 6
+        : !isFinished(p) && p.position + die <= BOARD_SIZE,
+    )
+    .map((p) => p.id);
 }
 
 /** Resolve a roll without a legal move (including the third consecutive six). */
 export function passRoll(state: BoardState, die: number): BoardState {
   const extra = die === 6 && state.consecutive_extra_rolls < MAX_EXTRA_ROLLS;
-  return { ...state, last_die: die, rolls: state.rolls + 1, awaiting_pick: false,
-    turn: extra ? state.turn : other(state.turn), extra_roll_pending: extra,
-    consecutive_extra_rolls: extra ? state.consecutive_extra_rolls + 1 : 0 };
+  return {
+    ...state,
+    last_die: die,
+    rolls: state.rolls + 1,
+    awaiting_pick: false,
+    turn: extra ? state.turn : other(state.turn),
+    extra_roll_pending: extra,
+    consecutive_extra_rolls: extra ? state.consecutive_extra_rolls + 1 : 0,
+  };
 }
 
 export interface BoardReward {
@@ -243,7 +302,10 @@ export const NO_REWARD: BoardReward = {
   fire_tokens: 0,
 };
 
-export function addReward(a: BoardReward, b: Partial<BoardReward>): BoardReward {
+export function addReward(
+  a: BoardReward,
+  b: Partial<BoardReward>,
+): BoardReward {
   return {
     love_points: a.love_points + (b.love_points ?? 0),
     scratch_tokens: a.scratch_tokens + (b.scratch_tokens ?? 0),
@@ -258,7 +320,12 @@ export const SWAP_FALLBACK_BONUS = 20;
 
 const LUCKY_OUTCOMES = [
   { key: "lucky_love", reward: { love_points: 30 }, move: 0, extraRoll: false },
-  { key: "lucky_scratch", reward: { scratch_tokens: 1 }, move: 0, extraRoll: false },
+  {
+    key: "lucky_scratch",
+    reward: { scratch_tokens: 1 },
+    move: 0,
+    extraRoll: false,
+  },
   { key: "lucky_fire", reward: { fire_tokens: 1 }, move: 0, extraRoll: false },
   { key: "lucky_forward", reward: {}, move: 2, extraRoll: false },
   { key: "lucky_back", reward: {}, move: -2, extraRoll: false },
@@ -300,25 +367,143 @@ export interface MoveOutcome {
   quickReward: string | null;
 }
 
-export const QUICK_REWARD_STEPS = [5, 12, 18, 25, 32, 39, 46, 53] as const;
+export const QUICK_REWARD_STEPS = [8, 18, 29, 40, 53] as const;
 
-const QUICK_REWARD_ACTIONS = [
-  "بوسة لطيفة", "حضن دافي", "تدليك للكتفين", "تدليك لليدين", "بوسة على الجبهة",
-  "كلمة حلوة في الودن", "مجاملة صادقة", "رقصة صغيرة", "اختيار أغنية سوا", "كوباية مشروب مفضل",
-  "حكاية ذكرى حلوة", "مسكة إيد", "وعد بخروجة", "صورة سيلفي سوا", "ضحكة من القلب",
-  "شكر على حاجة صغيرة", "اختيار فيلم", "اختيار الحلو", "دلع بالاسم المفضل", "مفاجأة بسيطة",
+type QuickRewardIntensity = 1 | 2 | 3;
+
+export interface QuickRewardAction {
+  id: string;
+  text: string;
+  intensity: QuickRewardIntensity;
+  preferenceIds: string[];
+}
+
+export interface QuickRewardContext {
+  level: GameLevel;
+  mutualPreferenceIds: string[];
+}
+
+const ROMANTIC_REWARDS = [
+  "بوسة هادية على الشفايف لمدة 10 ثواني",
+  "حضن قريب لمدة 20 ثانية",
+  "بوسة على الرقبة لمدة 10 ثواني",
+  "تدليك للكتفين لمدة 30 ثانية",
+  "تدليك لليدين لمدة 20 ثانية",
+  "ثلاث بوسات يختار الشريك أماكنها",
+  "مسكة خصر وقبلة قصيرة",
+  "قبلة طويلة واحدة قبل الرمية الجاية",
+  "همسة حلوة في الودن مع بوسة",
+  "تدليك خفيف للظهر لمدة 30 ثانية",
+  "بوسة مفاجئة يختار الفائز توقيتها الآن",
+  "حضن من الخلف لمدة 20 ثانية",
+  "قبلة من غير استخدام الإيدين لمدة 15 ثانية",
+  "تبادلوا خمس بوسات بطيئة",
+  "لمسة حنونة للوجه مع قبلة",
+  "تدليك للقدمين لمدة 30 ثانية",
+  "بوسة مع تواصل بالعين لمدة 15 ثانية",
+  "اقعدوا قريب من بعض لحد الرمية الجاية",
 ] as const;
 
-const QUICK_REWARD_VARIANTS = [
-  "لمدة 5 ثواني", "لمدة 10 ثواني", "لمدة 20 ثانية", "قبل اللفة الجاية", "بعد اللفة الجاية",
-  "وإنتوا باصين لبعض", "من غير كلام", "مرة لكل واحد", "باختيار الفائز", "باختيار الطرف التاني",
-  "مع أغنية هادية", "بشكل مفاجئ", "وبعدها ارموا النرد", "دلوقتي", "في آخر اللعبة",
+const HOT_REWARDS = [
+  "قبلات بطيئة على الرقبة لمدة 20 ثانية",
+  "تدليك للفخذين لمدة 30 ثانية",
+  "عضة خفيفة متفق عليها في مكان يختاره الشريك",
+  "مشبك خفيف متفق عليه مرة واحدة",
+  "طريق قبلات من الرقبة للصدر لمدة 30 ثانية",
+  "قبلة طويلة والطرف التاني يحدد سرعتها",
+  "لمسة جريئة في مكان يختاره الشريك لمدة 20 ثانية",
+  "مداعبة فوق الملابس لمدة 30 ثانية",
+  "قبلات للفخذين لمدة 20 ثانية",
+  "الفائز يوجه إيد شريكه للمكان المريح له",
+  "تدليك قريب بالزيت أو الكريم لمدة دقيقة",
+  "قبلة معصوب العينين لمدة 20 ثانية لو مناسب",
+  "مداعبة الرقبة والصدر بالنفس والقبلات لمدة 30 ثانية",
+  "انزعوا قطعة ملابس واحدة فقط لو الطرفين موافقين",
+  "رقصة قريبة لمدة 30 ثانية",
+  "الفائز يختار قبلة أو لمسة جريئة الآن",
+  "مداعبة بقطعة ثلج لمدة 20 ثانية لو مناسبة",
+  "تبادلوا دور المبادرة في قبلة مدتها 30 ثانية",
 ] as const;
 
-/** Exactly 300 quick Ludo rewards, combined at runtime without repeating one fixed reward per cell. */
-export const QUICK_REWARD_LIBRARY = QUICK_REWARD_ACTIONS.flatMap((action) =>
-  QUICK_REWARD_VARIANTS.map((variant) => `${action} ${variant}`),
-);
+const AFTER_HOURS_REWARDS = [
+  "مداعبة الزوجة باليد لمدة 45 ثانية",
+  "مداعبة الزوج باليد لمدة 45 ثانية",
+  "مداعبة صدر الزوجة بالفم لمدة 30 ثانية",
+  "مداعبة فموية للزوجة لمدة 45 ثانية",
+  "مداعبة فموية للزوج لمدة 45 ثانية",
+  "تدليك الخصيتين برفق لمدة 30 ثانية",
+  "مداعبة متبادلة لمدة دقيقة",
+  "الفائز يختار نقطة إثارة واحدة لمداعبتها 45 ثانية",
+  "مداعبة بطيئة لمدة دقيقة ثم توقفوا مع المؤقت",
+  "مداعبة فموية متبادلة لمدة دقيقة لو مناسبة",
+  "الشريك يختار مكان المداعبة وسرعتها لمدة دقيقة",
+  "مداعبة معصوب العينين لمدة 45 ثانية لو مناسبة",
+  "الفائز يتلقى المداعبة التي يختارها لمدة دقيقة",
+  "قبلات ومداعبة من الرقبة حتى أكثر مكان يفضله الشريك",
+] as const;
+
+const QUICK_REWARD_STYLES = [
+  "ابدأوا بعد موافقة واضحة.",
+  "بهدوء ومن غير استعجال.",
+  "والطرف التاني له حق يغيّرها.",
+  "والطرف التاني يحدد الوتيرة.",
+  "مع كلمة توقف واضحة بينكم.",
+  "نفّذوها الآن ثم ارجعوا للعب فورًا.",
+] as const;
+
+function expandQuickRewards(
+  prefix: string,
+  actions: readonly string[],
+  intensity: QuickRewardIntensity,
+  preferenceIds: string[],
+): QuickRewardAction[] {
+  return actions.flatMap((text, actionIndex) =>
+    QUICK_REWARD_STYLES.map((style, styleIndex) => ({
+      id: `${prefix}_${actionIndex + 1}_${styleIndex + 1}`,
+      text: `${text}. ${style}`,
+      intensity,
+      preferenceIds,
+    })),
+  );
+}
+
+/** 300 immediate, Ludo-specific rewards: 108 romantic, 108 hot and 84 private. */
+export const QUICK_REWARD_LIBRARY: QuickRewardAction[] = [
+  ...expandQuickRewards("romantic", ROMANTIC_REWARDS, 1, ["light_dares"]),
+  ...expandQuickRewards("hot", HOT_REWARDS, 2, ["bold_dares"]),
+  ...expandQuickRewards("after_hours", AFTER_HOURS_REWARDS, 3, [
+    "bold_dares",
+    "private_rewards",
+  ]),
+];
+
+const LEVEL_INTENSITY: Record<GameLevel, QuickRewardIntensity> = {
+  romantic: 1,
+  hot: 2,
+  after_hours: 3,
+};
+
+export function eligibleQuickRewards(
+  context: QuickRewardContext,
+): QuickRewardAction[] {
+  const mutual = new Set(context.mutualPreferenceIds);
+  return QUICK_REWARD_LIBRARY.filter(
+    (reward) =>
+      reward.intensity <= LEVEL_INTENSITY[context.level] &&
+      reward.preferenceIds.every((id) => mutual.has(id)),
+  );
+}
+
+function pickQuickReward(
+  context: QuickRewardContext | undefined,
+  seed: number,
+): string | null {
+  if (!context) return null;
+  const eligible = eligibleQuickRewards(context);
+  return eligible.length > 0
+    ? eligible[Math.abs(seed) % eligible.length]!.text
+    : null;
+}
 
 function clone(state: BoardState): BoardState {
   return {
@@ -331,11 +516,26 @@ function clone(state: BoardState): BoardState {
   };
 }
 
-export function movePiece(state: BoardState, pieceId: PieceId, die: number): MoveOutcome {
-  const unchanged: MoveOutcome = { state, reward: { ...NO_REWARD }, messageKeys: [],
-    collided: false, swapped: false, firstFinish: false, won: false, extraRoll: false,
-    requiresMiniGame: null, quickReward: null };
-  if (!movablePieces(state, state.turn, die).includes(pieceId)) return unchanged;
+export function movePiece(
+  state: BoardState,
+  pieceId: PieceId,
+  die: number,
+  rewardContext?: QuickRewardContext,
+): MoveOutcome {
+  const unchanged: MoveOutcome = {
+    state,
+    reward: { ...NO_REWARD },
+    messageKeys: [],
+    collided: false,
+    swapped: false,
+    firstFinish: false,
+    won: false,
+    extraRoll: false,
+    requiresMiniGame: null,
+    quickReward: null,
+  };
+  if (!movablePieces(state, state.turn, die).includes(pieceId))
+    return unchanged;
   const next = clone(state);
   const slot = state.turn;
   const opp = other(slot);
@@ -354,13 +554,17 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     }
   }
   if (collided) {
-    unchanged.reward = addReward(unchanged.reward, { love_points: COLLISION_BONUS });
+    unchanged.reward = addReward(unchanged.reward, {
+      love_points: COLLISION_BONUS,
+    });
     unchanged.messageKeys.push("board_collision_msg");
   }
   const firstFinish = isFinished(piece) && !next.first_finish_bonus[slot];
   if (firstFinish) {
     next.first_finish_bonus[slot] = true;
-    unchanged.reward = addReward(unchanged.reward, { love_points: FIRST_FINISH_BONUS });
+    unchanged.reward = addReward(unchanged.reward, {
+      love_points: FIRST_FINISH_BONUS,
+    });
     unchanged.messageKeys.push("board_first_piece_home");
   }
   const won = hasWon(next, slot);
@@ -370,7 +574,8 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
   next.rolls += 1;
   next.awaiting_pick = false;
   next.extra_roll_pending = extraRoll;
-  next.consecutive_extra_rolls = die === 6 ? state.consecutive_extra_rolls + 1 : 0;
+  next.consecutive_extra_rolls =
+    die === 6 ? state.consecutive_extra_rolls + 1 : 0;
   next.turn = extraRoll || won ? slot : opp;
   if (extraRoll && !won) unchanged.messageKeys.push("board_extra_turn");
   return {
@@ -380,8 +585,10 @@ export function movePiece(state: BoardState, pieceId: PieceId, die: number): Mov
     firstFinish,
     won,
     extraRoll,
-    quickReward: QUICK_REWARD_STEPS.includes(piece.position as (typeof QUICK_REWARD_STEPS)[number])
-      ? QUICK_REWARD_LIBRARY[(next.rolls * 17 + piece.position * 13) % QUICK_REWARD_LIBRARY.length] ?? null
+    quickReward: QUICK_REWARD_STEPS.includes(
+      piece.position as (typeof QUICK_REWARD_STEPS)[number],
+    )
+      ? pickQuickReward(rewardContext, next.rolls * 17 + piece.position * 13)
       : null,
   };
 }

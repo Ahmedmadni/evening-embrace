@@ -14,7 +14,11 @@ import {
   X,
 } from "lucide-react";
 import { AhButton, Panel, ScreenHeader } from "./base";
-import { PositionHandGrid, PositionImageError, PositionRevealCard } from "./positions";
+import {
+  PositionHandGrid,
+  PositionImageError,
+  PositionRevealCard,
+} from "./positions";
 import {
   activePositionIds,
   consumeCandidate,
@@ -67,7 +71,9 @@ const POSITION_SHARED_OFFER_PREFIX = "after-hours:position-reward-offers:v1:";
 function loadSharedPositionOffers(sessionId: string): number[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localPlayStorage.getItem(`${POSITION_SHARED_OFFER_PREFIX}${sessionId}`);
+    const raw = localPlayStorage.getItem(
+      `${POSITION_SHARED_OFFER_PREFIX}${sessionId}`,
+    );
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { offeredIds?: unknown };
     return Array.isArray(parsed.offeredIds)
@@ -83,7 +89,11 @@ function saveSharedPositionOffers(sessionId: string, ids: number[]) {
   try {
     localPlayStorage.setItem(
       `${POSITION_SHARED_OFFER_PREFIX}${sessionId}`,
-      JSON.stringify({ version: 1, sessionId, offeredIds: Array.from(new Set(ids)) }),
+      JSON.stringify({
+        version: 1,
+        sessionId,
+        offeredIds: Array.from(new Set(ids)),
+      }),
     );
   } catch {
     /* mixed state still protects this screen from repeats */
@@ -98,10 +108,15 @@ export function MixedCardNight({
   onExit: () => void;
 }) {
   const session = appState.session;
+  const sessionId = session?.id;
   const players = appState.players;
-  const [positionDeck, setPositionDeck] = useState<PositionDeckState | null>(null);
+  const [positionDeck, setPositionDeck] = useState<PositionDeckState | null>(
+    null,
+  );
   const [commandDeck, setCommandDeck] = useState<CommandDeckState | null>(null);
-  const [commandNight, setCommandNight] = useState<CommandNightState | null>(null);
+  const [commandNight, setCommandNight] = useState<CommandNightState | null>(
+    null,
+  );
   const [night, setNight] = useState<MixedCardNightState | null>(null);
   const [commandCandidates, setCommandCandidates] = useState<CommandCard[]>([]);
   const [imageError, setImageError] = useState(false);
@@ -111,12 +126,14 @@ export function MixedCardNight({
   const [, forceTick] = useState(0);
 
   useEffect(() => {
-    if (!session) return;
+    if (!sessionId) return;
     setPositionDeck(loadPositionDeckState());
     setCommandDeck(loadCommandDeckState());
-    setCommandNight(loadCommandNightState(session.id) ?? createCommandNightState(session.id));
-    setNight(loadMixedCardNight(session.id));
-  }, [session?.id]);
+    setCommandNight(
+      loadCommandNightState(sessionId) ?? createCommandNightState(sessionId),
+    );
+    setNight(loadMixedCardNight(sessionId));
+  }, [sessionId]);
 
   useEffect(() => {
     if (positionDeck) savePositionDeckState(positionDeck);
@@ -152,7 +169,9 @@ export function MixedCardNight({
         ...baseNight.positionOfferedIds,
         ...loadSharedPositionOffers(session.id),
       ]);
-      const ids = advanced.remainingIds.filter((id) => !alreadyOffered.has(id)).slice(0, 6);
+      const ids = advanced.remainingIds
+        .filter((id) => !alreadyOffered.has(id))
+        .slice(0, 6);
       const nextNight = setMixedPositionCandidates(baseNight, ids);
       saveSharedPositionOffers(session.id, [
         ...loadSharedPositionOffers(session.id),
@@ -170,26 +189,54 @@ export function MixedCardNight({
       baseDeck: CommandDeckState,
       baseSharedNight: CommandNightState,
     ) => {
-      const result = dealCommandCandidates(baseDeck, baseSharedNight, baseNight.turn, "all", 6);
+      const result = dealCommandCandidates(
+        baseDeck,
+        baseSharedNight,
+        baseNight.turn,
+        "all",
+        6,
+      );
       setCommandDeck(result.deck);
       setCommandNight(result.night);
       setCommandCandidates(result.cards);
-      setNight(setMixedCommandCandidates(baseNight, result.cards.map((card) => card.id)));
+      setNight(
+        setMixedCommandCandidates(
+          baseNight,
+          result.cards.map((card) => card.id),
+        ),
+      );
     },
     [],
   );
 
   useEffect(() => {
-    if (!night || night.status !== "choosing" || !positionDeck || !commandDeck || !commandNight) return;
-    if (night.candidateKind === "position" && night.currentPositionCandidateIds.length === 0) {
+    if (
+      !night ||
+      night.status !== "choosing" ||
+      !positionDeck ||
+      !commandDeck ||
+      !commandNight
+    )
+      return;
+    if (
+      night.candidateKind === "position" &&
+      night.currentPositionCandidateIds.length === 0
+    ) {
       dealPosition(night, positionDeck);
     }
-    if (night.candidateKind === "command" && night.currentCommandCandidateIds.length === 0) {
+    if (
+      night.candidateKind === "command" &&
+      night.currentCommandCandidateIds.length === 0
+    ) {
       dealCommand(night, commandDeck, commandNight);
     }
     // The candidate kind/current hand are the domain trigger; hydrated deck refs are intentionally omitted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [night?.candidateKind, night?.currentPositionCandidateIds.length, night?.currentCommandCandidateIds.length]);
+  }, [
+    night?.candidateKind,
+    night?.currentPositionCandidateIds.length,
+    night?.currentCommandCandidateIds.length,
+  ]);
 
   const commandById = useMemo(
     () => new Map((commandDeck?.cards ?? []).map((card) => [card.id, card])),
@@ -197,11 +244,17 @@ export function MixedCardNight({
   );
 
   if (!session || !players || !positionDeck || !commandDeck || !commandNight) {
-    return <Panel className="text-center text-sm text-muted-foreground">جاري تجهيز ليلة الكروت…</Panel>;
+    return (
+      <Panel className="text-center text-sm text-muted-foreground">
+        جاري تجهيز ليلة الكروت…
+      </Panel>
+    );
   }
 
   if (!night) {
-    const activeCommands = commandDeck.cards.filter((card) => card.active).length;
+    const activeCommands = commandDeck.cards.filter(
+      (card) => card.active,
+    ).length;
     return (
       <div className="space-y-5 py-6 text-center">
         <ScreenHeader
@@ -214,7 +267,9 @@ export function MixedCardNight({
               key={count}
               variant="outline"
               size="lg"
-              disabled={activePositionIds().length === 0 || activeCommands === 0}
+              disabled={
+                activePositionIds().length === 0 || activeCommands === 0
+              }
               onClick={() => {
                 clearMixedCardNight();
                 setNight(createMixedCardNight(session.id, count));
@@ -225,10 +280,16 @@ export function MixedCardNight({
           ))}
         </div>
         <Panel className="space-y-2 text-sm leading-6 text-muted-foreground">
-          <p>أي كارت يظهر في مجموعة اختيار مش هيظهر تاني في نفس الليلة حتى لو ما اخترتوش.</p>
-          <p>الكارت اللي تختاروه بيتشال من دورة الدِك لحد ما باقي الكروت ياخدوا دورهم.</p>
+          <p>
+            أي كارت يظهر في مجموعة اختيار مش هيظهر تاني في نفس الليلة حتى لو ما
+            اخترتوش.
+          </p>
+          <p>
+            الكارت اللي تختاروه بيتشال من دورة الدِك لحد ما باقي الكروت ياخدوا
+            دورهم.
+          </p>
         </Panel>
-        {(activePositionIds().length === 0 || activeCommands === 0) ? (
+        {activePositionIds().length === 0 || activeCommands === 0 ? (
           <Panel className="text-sm text-destructive">
             المكس محتاج كروت وضعيات وأحكام مفعّلة مع بعض.
           </Panel>
@@ -239,12 +300,13 @@ export function MixedCardNight({
 
   const activeSelection = currentMixedSelection(night);
   const activePosition =
-    activeSelection?.kind === "position" && activeSelection.positionId !== undefined
+    activeSelection?.kind === "position" &&
+    activeSelection.positionId !== undefined
       ? toPositionCard(activeSelection.positionId)
       : null;
   const activeCommand =
     activeSelection?.kind === "command" && activeSelection.commandId
-      ? commandById.get(activeSelection.commandId) ?? null
+      ? (commandById.get(activeSelection.commandId) ?? null)
       : null;
   const elapsed = elapsedMixedTimerMs(night);
 
@@ -269,7 +331,10 @@ export function MixedCardNight({
     if (!activePosition || !rating) return;
     const next = finishMixedPosition(night, { rating, favorite, repeat });
     const execution = next.executions.at(-1);
-    if (execution?.kind === "position" && next.executions.length > night.executions.length) {
+    if (
+      execution?.kind === "position" &&
+      next.executions.length > night.executions.length
+    ) {
       appendPositionHistoryEntry({
         id: `${night.id}:${execution.key}`,
         positionId: execution.positionId,
@@ -291,7 +356,10 @@ export function MixedCardNight({
     if (!activeCommand) return;
     const next = finishMixedCommand(night, { outcome, favorite, repeat });
     const execution = next.executions.at(-1);
-    if (execution?.kind === "command" && next.executions.length > night.executions.length) {
+    if (
+      execution?.kind === "command" &&
+      next.executions.length > night.executions.length
+    ) {
       appendCommandHistoryEntry({
         id: `${night.id}:${execution.key}`,
         commandId: activeCommand.id,
@@ -312,8 +380,10 @@ export function MixedCardNight({
 
   if (night.status === "choosing") {
     const noCandidates =
-      (night.candidateKind === "position" && night.currentPositionCandidateIds.length === 0) ||
-      (night.candidateKind === "command" && night.currentCommandCandidateIds.length === 0);
+      (night.candidateKind === "position" &&
+        night.currentPositionCandidateIds.length === 0) ||
+      (night.candidateKind === "command" &&
+        night.currentCommandCandidateIds.length === 0);
     return (
       <div className="space-y-4">
         <ScreenHeader
@@ -322,7 +392,8 @@ export function MixedCardNight({
           subtitle={`اخترتوا ${night.selections.length} من ${night.targetCount}`}
         />
 
-        {night.candidateKind === "position" && night.currentPositionCandidateIds.length > 0 ? (
+        {night.candidateKind === "position" &&
+        night.currentPositionCandidateIds.length > 0 ? (
           <PositionHandGrid
             key={night.currentPositionCandidateIds.join("-")}
             count={night.currentPositionCandidateIds.length}
@@ -332,7 +403,11 @@ export function MixedCardNight({
         ) : null}
 
         {night.candidateKind === "command" && commandCandidates.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3" role="group" aria-label="كروت أحكام مقلوبة">
+          <div
+            className="grid grid-cols-2 gap-3"
+            role="group"
+            aria-label="كروت أحكام مقلوبة"
+          >
             {commandCandidates.map((card, index) => (
               <button
                 key={card.id}
@@ -355,9 +430,14 @@ export function MixedCardNight({
 
         {noCandidates ? (
           <Panel className="space-y-3 text-center">
-            <p className="font-bold">مفيش كروت جديدة من النوع ده من غير تكرار.</p>
+            <p className="font-bold">
+              مفيش كروت جديدة من النوع ده من غير تكرار.
+            </p>
             {night.selections.length > 0 ? (
-              <AhButton block onClick={() => setNight(forceMixedCardNightReady(night))}>
+              <AhButton
+                block
+                onClick={() => setNight(forceMixedCardNightReady(night))}
+              >
                 ابدأوا باللي اخترتوه
               </AhButton>
             ) : null}
@@ -377,7 +457,11 @@ export function MixedCardNight({
           subtitle={`${night.selections.length} كارت مترتبين. هننفذهم واحد واحد بنفس ترتيب الاختيار.`}
         />
         <MixedTray night={night} commandById={commandById} large />
-        <AhButton block size="lg" onClick={() => setNight(startMixedCardNightExecution(night))}>
+        <AhButton
+          block
+          size="lg"
+          onClick={() => setNight(startMixedCardNightExecution(night))}
+        >
           يلا نبدأ
         </AhButton>
       </div>
@@ -401,20 +485,35 @@ export function MixedCardNight({
             {imageError ? (
               <PositionImageError onRetry={() => setImageError(false)} />
             ) : (
-              <PositionRevealCard card={activePosition} onError={() => setImageError(true)} />
+              <PositionRevealCard
+                card={activePosition}
+                onError={() => setImageError(true)}
+              />
             )}
             <Panel className="space-y-4 text-center">
               <div className="flex items-center justify-center gap-2">
                 <Timer className="size-5 text-coral" />
-                <span className="text-3xl font-black tabular-nums">{formatDuration(elapsed)}</span>
+                <span className="text-3xl font-black tabular-nums">
+                  {formatDuration(elapsed)}
+                </span>
               </div>
               {night.timer.runningSince ? (
-                <AhButton variant="outline" block onClick={() => setNight(pauseMixedTimer(night))}>
+                <AhButton
+                  variant="outline"
+                  block
+                  onClick={() => setNight(pauseMixedTimer(night))}
+                >
                   <Pause className="size-4" /> وقف مؤقت
                 </AhButton>
               ) : (
-                <AhButton block onClick={() => setNight(startMixedTimer(night))}>
-                  <Play className="size-4" /> {night.timer.accumulatedMs > 0 ? "كمّل المؤقت" : "ابدأ المؤقت"}
+                <AhButton
+                  block
+                  onClick={() => setNight(startMixedTimer(night))}
+                >
+                  <Play className="size-4" />{" "}
+                  {night.timer.accumulatedMs > 0
+                    ? "كمّل المؤقت"
+                    : "ابدأ المؤقت"}
                 </AhButton>
               )}
               <div className="grid grid-cols-2 gap-2">
@@ -426,12 +525,21 @@ export function MixedCardNight({
                     ["skip", "مش بتاعتنا"],
                   ] as [PositionRating, string][]
                 ).map(([value, label]) => (
-                  <ChoiceButton key={value} active={rating === value} onClick={() => setRating(value)}>
+                  <ChoiceButton
+                    key={value}
+                    active={rating === value}
+                    onClick={() => setRating(value)}
+                  >
                     {label}
                   </ChoiceButton>
                 ))}
               </div>
-              <FeedbackRow favorite={favorite} repeat={repeat} setFavorite={setFavorite} setRepeat={setRepeat} />
+              <FeedbackRow
+                favorite={favorite}
+                repeat={repeat}
+                setFavorite={setFavorite}
+                setRepeat={setRepeat}
+              />
               <AhButton block disabled={!rating} onClick={completePosition}>
                 احفظ وهات اللي بعده
               </AhButton>
@@ -442,17 +550,31 @@ export function MixedCardNight({
             <Panel className="animate-flip-in space-y-4 rounded-3xl border-2 border-coral/45 text-center">
               <Crown className="mx-auto size-8 text-coral-strong" />
               <p className="text-xs font-bold text-muted-foreground">
-                من {activeCommand.createdBy === "player1" ? players.player1.name : players.player2.name}
+                من{" "}
+                {activeCommand.createdBy === "player1"
+                  ? players.player1.name
+                  : players.player2.name}
               </p>
-              <p className="text-xl font-black leading-9">{activeCommand.text}</p>
+              <p className="text-xl font-black leading-9">
+                {activeCommand.text}
+              </p>
             </Panel>
             <Panel className="space-y-4">
-              <FeedbackRow favorite={favorite} repeat={repeat} setFavorite={setFavorite} setRepeat={setRepeat} />
+              <FeedbackRow
+                favorite={favorite}
+                repeat={repeat}
+                setFavorite={setFavorite}
+                setRepeat={setRepeat}
+              />
               <div className="grid grid-cols-2 gap-2">
                 <AhButton block onClick={() => completeCommand("done")}>
                   <Check className="size-4" /> تم
                 </AhButton>
-                <AhButton variant="outline" block onClick={() => completeCommand("skip")}>
+                <AhButton
+                  variant="outline"
+                  block
+                  onClick={() => completeCommand("skip")}
+                >
                   <X className="size-4" /> تخطي
                 </AhButton>
               </div>
@@ -553,8 +675,12 @@ function MixedTray({
       <div className="flex gap-2 overflow-x-auto pb-1">
         {night.selections.map((selection, index) => {
           const done = index < night.executionIndex;
-          const current = night.status === "executing" && index === night.executionIndex;
-          if (selection.kind === "position" && selection.positionId !== undefined) {
+          const current =
+            night.status === "executing" && index === night.executionIndex;
+          if (
+            selection.kind === "position" &&
+            selection.positionId !== undefined
+          ) {
             const card = toPositionCard(selection.positionId);
             return (
               <div
@@ -566,12 +692,18 @@ function MixedTray({
                   done && "opacity-50",
                 )}
               >
-                <img src={card.imageUrl} alt={`كارت ${card.id}`} className="aspect-[3/4] w-full object-cover" />
+                <img
+                  src={card.imageUrl}
+                  alt={`كارت ${card.id}`}
+                  className="aspect-[3/4] w-full object-cover"
+                />
                 <TrayStatus done={done} current={current} />
               </div>
             );
           }
-          const command = selection.commandId ? commandById.get(selection.commandId) : null;
+          const command = selection.commandId
+            ? commandById.get(selection.commandId)
+            : null;
           return (
             <div
               key={selection.key}
@@ -584,7 +716,9 @@ function MixedTray({
             >
               <Crown className="size-5 text-coral" />
               {large && command ? (
-                <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[9px]">{command.text}</span>
+                <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[9px]">
+                  {command.text}
+                </span>
               ) : null}
               <TrayStatus done={done} current={current} />
             </div>
@@ -601,7 +735,9 @@ function TrayStatus({ done, current }: { done: boolean; current: boolean }) {
     <span
       className={cn(
         "absolute inset-x-1 bottom-1 rounded-full px-2 py-1 text-center text-[9px] font-black",
-        done ? "bg-background/75 text-foreground" : "bg-coral text-primary-foreground",
+        done
+          ? "bg-background/75 text-foreground"
+          : "bg-coral text-primary-foreground",
       )}
     >
       {done ? "تم" : "دلوقتي"}
@@ -630,7 +766,11 @@ function MixedSummary({
         subtitle={`${executions.length} كارت اتنفذ أو اتراجع. كل التقييمات محفوظة في تاريخها.`}
       />
       <div className="grid grid-cols-3 gap-2">
-        <MiniStat label="وضعيات" value={String(positions.length)} Icon={Images} />
+        <MiniStat
+          label="وضعيات"
+          value={String(positions.length)}
+          Icon={Images}
+        />
         <MiniStat label="أحكام" value={String(commands.length)} Icon={Crown} />
         <MiniStat label="مفضلة" value={String(favorites)} Icon={Heart} />
       </div>
@@ -638,16 +778,25 @@ function MixedSummary({
         {executions.map((execution, index) => (
           <Panel key={execution.key} className="flex items-start gap-3 p-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              {execution.kind === "position" ? <Images className="size-4" /> : <Crown className="size-4" />}
+              {execution.kind === "position" ? (
+                <Images className="size-4" />
+              ) : (
+                <Crown className="size-4" />
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold">
-                {index + 1}. {execution.kind === "position" ? `وضعية #${execution.positionId}` : commandById.get(execution.commandId)?.text ?? "حكم"}
+                {index + 1}.{" "}
+                {execution.kind === "position"
+                  ? `وضعية #${execution.positionId}`
+                  : (commandById.get(execution.commandId)?.text ?? "حكم")}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {execution.kind === "position"
                   ? `${formatDuration(execution.durationMs)} · ${ratingLabel(execution.rating)}`
-                  : execution.outcome === "done" ? "تم التنفيذ" : "تم التخطي"}
+                  : execution.outcome === "done"
+                    ? "تم التنفيذ"
+                    : "تم التخطي"}
               </p>
             </div>
           </Panel>
@@ -656,7 +805,9 @@ function MixedSummary({
       <AhButton block onClick={onNewNight}>
         <RotateCcw className="size-4" /> مكس جديد
       </AhButton>
-      <AhButton variant="outline" block onClick={onExit}>ارجع للألعاب</AhButton>
+      <AhButton variant="outline" block onClick={onExit}>
+        ارجع للألعاب
+      </AhButton>
     </div>
   );
 }
