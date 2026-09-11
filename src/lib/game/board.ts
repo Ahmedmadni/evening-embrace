@@ -151,6 +151,8 @@ export interface BoardState {
   consecutive_extra_rolls: number;
   awaiting_pick: boolean;
   extra_roll_pending: boolean;
+  gift_inventory: Record<PlayerSlot, { extra_rolls: number }>;
+  armed_extra_roll: PlayerSlot | null;
   first_finish_bonus: Record<PlayerSlot, boolean>;
   winner: PlayerSlot | null;
   winner_reward_claimed: boolean;
@@ -181,6 +183,11 @@ export function createBoardState(
     consecutive_extra_rolls: 0,
     awaiting_pick: false,
     extra_roll_pending: false,
+    gift_inventory: {
+      player1: { extra_rolls: 0 },
+      player2: { extra_rolls: 0 },
+    },
+    armed_extra_roll: null,
     first_finish_bonus: { player1: false, player2: false },
     winner: null,
     winner_reward_claimed: false,
@@ -221,6 +228,24 @@ export function normalizeBoardState(
       player1: s.pieces!.player1.map((p) => ({ ...p })),
       player2: s.pieces!.player2.map((p) => ({ ...p })),
     },
+    gift_inventory: {
+      player1: {
+        extra_rolls: Math.max(
+          0,
+          Math.floor(Number(s.gift_inventory?.player1?.extra_rolls) || 0),
+        ),
+      },
+      player2: {
+        extra_rolls: Math.max(
+          0,
+          Math.floor(Number(s.gift_inventory?.player2?.extra_rolls) || 0),
+        ),
+      },
+    },
+    armed_extra_roll:
+      s.armed_extra_roll === "player1" || s.armed_extra_roll === "player2"
+        ? s.armed_extra_roll
+        : null,
     directorMode: s.directorMode === true,
     pendingMiniGame: null,
   };
@@ -276,16 +301,43 @@ export function movablePieces(
 
 /** Resolve a roll without a legal move (including the third consecutive six). */
 export function passRoll(state: BoardState, die: number): BoardState {
-  const extra = die === 6 && state.consecutive_extra_rolls < MAX_EXTRA_ROLLS;
+  const sixExtra = die === 6 && state.consecutive_extra_rolls < MAX_EXTRA_ROLLS;
+  const storedExtra = state.armed_extra_roll === state.turn;
+  const extra = sixExtra || storedExtra;
+  const next = clone(state);
+  // A stored gift is only spent when it creates an extra turn. A natural six
+  // already grants one, so return the gift to the player's inventory.
+  if (storedExtra && sixExtra) next.gift_inventory[state.turn].extra_rolls += 1;
   return {
-    ...state,
+    ...next,
     last_die: die,
     rolls: state.rolls + 1,
     awaiting_pick: false,
     turn: extra ? state.turn : other(state.turn),
     extra_roll_pending: extra,
-    consecutive_extra_rolls: extra ? state.consecutive_extra_rolls + 1 : 0,
+    consecutive_extra_rolls: sixExtra ? state.consecutive_extra_rolls + 1 : 0,
+    armed_extra_roll: null,
   };
+}
+
+export function armStoredExtraRoll(
+  state: BoardState,
+  slot: PlayerSlot,
+): BoardState {
+  if (
+    state.winner ||
+    state.pendingMiniGame ||
+    state.turn !== slot ||
+    state.awaiting_pick ||
+    state.armed_extra_roll ||
+    state.gift_inventory[slot].extra_rolls < 1
+  ) {
+    return state;
+  }
+  const next = clone(state);
+  next.gift_inventory[slot].extra_rolls -= 1;
+  next.armed_extra_roll = slot;
+  return next;
 }
 
 export interface BoardReward {
@@ -366,9 +418,11 @@ export interface MoveOutcome {
   extraRoll: boolean;
   requiresMiniGame: MiniGameType | null;
   quickReward: string | null;
+  giftAward: "extra_roll" | null;
 }
 
 export const QUICK_REWARD_STEPS = [8, 18, 29, 40, 53] as const;
+export const STORED_GIFT_STEPS = [5, 15, 25, 35, 45] as const;
 
 type QuickRewardIntensity = 1 | 2 | 3;
 
@@ -514,6 +568,10 @@ function clone(state: BoardState): BoardState {
       player2: state.pieces.player2.map((p) => ({ ...p })),
     },
     first_finish_bonus: { ...state.first_finish_bonus },
+    gift_inventory: {
+      player1: { ...state.gift_inventory.player1 },
+      player2: { ...state.gift_inventory.player2 },
+    },
   };
 }
 
@@ -534,6 +592,7 @@ export function movePiece(
     extraRoll: false,
     requiresMiniGame: null,
     quickReward: null,
+    giftAward: null,
   };
   if (!movablePieces(state, state.turn, die).includes(pieceId))
     return unchanged;
@@ -569,12 +628,21 @@ export function movePiece(
     unchanged.messageKeys.push("board_first_piece_home");
   }
   const won = hasWon(next, slot);
-  const extraRoll = !won && (die === 6 || collided || isFinished(piece));
+  const usedStoredExtra = state.armed_extra_roll === slot;
+  const wonStoredGift = STORED_GIFT_STEPS.includes(
+    piece.position as (typeof STORED_GIFT_STEPS)[number],
+  );
+  if (wonStoredGift) next.gift_inventory[slot].extra_rolls += 1;
+  const naturalExtraRoll = die === 6 || collided || isFinished(piece);
+  if (usedStoredExtra && naturalExtraRoll)
+    next.gift_inventory[slot].extra_rolls += 1;
+  const extraRoll = !won && (naturalExtraRoll || usedStoredExtra);
   next.winner = won ? slot : null;
   next.last_die = die;
   next.rolls += 1;
   next.awaiting_pick = false;
   next.extra_roll_pending = extraRoll;
+  next.armed_extra_roll = null;
   next.consecutive_extra_rolls =
     die === 6 ? state.consecutive_extra_rolls + 1 : 0;
   next.turn = extraRoll || won ? slot : opp;
@@ -586,6 +654,7 @@ export function movePiece(
     firstFinish,
     won,
     extraRoll,
+    giftAward: wonStoredGift ? "extra_roll" : null,
     quickReward: QUICK_REWARD_STEPS.includes(
       piece.position as (typeof QUICK_REWARD_STEPS)[number],
     )

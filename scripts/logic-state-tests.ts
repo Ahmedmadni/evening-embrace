@@ -1,14 +1,21 @@
 import {
   HOME,
+  STORED_GIFT_STEPS,
+  armStoredExtraRoll,
   createBoardState,
   eligibleQuickRewards,
   movablePieces,
   movePiece,
   normalizeBoardState,
+  passRoll,
   tileToCell,
   type BoardState,
 } from "../src/lib/game/board";
-import { DARE_PASS_PENALTY, allDares, replaceManagedDares } from "../src/lib/game/dares";
+import {
+  DARE_PASS_PENALTY,
+  allDares,
+  replaceManagedDares,
+} from "../src/lib/game/dares";
 import { activePositionIds } from "../src/lib/game/positionDeck";
 import {
   activateCurrentRound,
@@ -25,9 +32,20 @@ import {
   buildLocalSharedGameOptions,
   type LocalSharedGameId,
 } from "../src/lib/game/localSharedGames";
-import { QUESTIONS, allQuestions, replaceManagedQuestions } from "../src/lib/game/questions";
-import { TRUTH_QUESTIONS, allTruthQuestions, replaceManagedTruthQuestions } from "../src/lib/game/truth";
-import { allLuckyActions, replaceManagedLuckyActions } from "../src/lib/game/luckyWheel";
+import {
+  QUESTIONS,
+  allQuestions,
+  replaceManagedQuestions,
+} from "../src/lib/game/questions";
+import {
+  TRUTH_QUESTIONS,
+  allTruthQuestions,
+  replaceManagedTruthQuestions,
+} from "../src/lib/game/truth";
+import {
+  allLuckyActions,
+  replaceManagedLuckyActions,
+} from "../src/lib/game/luckyWheel";
 import {
   LUCKY_DECLINE_BONUS,
   beginLuckySpin,
@@ -138,6 +156,47 @@ assert(
 assert(
   movePiece(rewardState, "a", 1).quickReward === null,
   "Ludo never emits an intimate reward without consent context",
+);
+
+const giftState = boardWith((state) => {
+  state.pieces.player1[0]!.position = STORED_GIFT_STEPS[0] - 1;
+});
+const giftMove = movePiece(giftState, "a", 1);
+assert(
+  giftMove.giftAward === "extra_roll" &&
+    giftMove.state.gift_inventory.player1.extra_rolls === 1,
+  "landing on a gift cell stores an extra roll for the winning player",
+);
+const readyGift = boardWith((state) => {
+  state.gift_inventory.player1.extra_rolls = 1;
+});
+const armedGift = armStoredExtraRoll(readyGift, "player1");
+assert(
+  armedGift.armed_extra_roll === "player1" &&
+    armedGift.gift_inventory.player1.extra_rolls === 0,
+  "a stored extra roll can be armed only by its owner on their turn",
+);
+const spentGift = passRoll(armedGift, 2);
+assert(
+  spentGift.turn === "player1" && spentGift.armed_extra_roll === null,
+  "an armed gift grants another turn even when no piece can move",
+);
+const naturalSix = passRoll(armedGift, 6);
+assert(
+  naturalSix.gift_inventory.player1.extra_rolls === 1,
+  "a natural extra turn refunds an armed gift instead of wasting it",
+);
+const legacyGiftState = JSON.parse(JSON.stringify(readyGift)) as Record<
+  string,
+  unknown
+>;
+delete legacyGiftState.gift_inventory;
+delete legacyGiftState.armed_extra_roll;
+const restoredLegacyGift = normalizeBoardState(legacyGiftState, "logic-test");
+assert(
+  restoredLegacyGift?.gift_inventory.player1.extra_rolls === 0 &&
+    restoredLegacyGift.armed_extra_roll === null,
+  "older saved Ludo games receive an empty gift inventory safely",
 );
 assert(
   eligibleQuickRewards({
@@ -319,13 +378,66 @@ assert(
 );
 
 // Remotely managed content extends, but never mutates, the complete built-in packs.
-replaceManagedQuestions([{ id: "managed:q", type: "free_answer", category: "private", intensity: 3, promptAr: "سؤال مُدار", promptEn: "Managed question", enabled: true }]);
-replaceManagedTruthQuestions([{ id: "managed:t", category: "desire", intensity: 3, textAr: "سؤال صراحة مُدار", textEn: "Managed truth", enabled: true }]);
-replaceManagedDares([{ id: "managed:d", category: "private", intensity: 3, textAr: "حكم مُدار", textEn: "Managed rule", rewardPoints: 45, enabled: true }]);
-replaceManagedLuckyActions([{ id: "managed:r", label: "مكافأة مُدارة", detail: "تفاصيل", icon: "Sparkles", points: 45, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8, categoryId: "surprise" }]);
-assert(allQuestions().length === QUESTIONS.length + 1, "managed questions extend the built-in Know Me pack");
-assert(allTruthQuestions().length === TRUTH_QUESTIONS.length + 1, "managed questions extend the built-in Truth pack");
-assert(allDares().length === 301, "managed rules extend the built-in Dare pack");
-assert(allLuckyActions().length === 301, "managed rewards extend the built-in wheel pack");
+replaceManagedQuestions([
+  {
+    id: "managed:q",
+    type: "free_answer",
+    category: "private",
+    intensity: 3,
+    promptAr: "سؤال مُدار",
+    promptEn: "Managed question",
+    enabled: true,
+  },
+]);
+replaceManagedTruthQuestions([
+  {
+    id: "managed:t",
+    category: "desire",
+    intensity: 3,
+    textAr: "سؤال صراحة مُدار",
+    textEn: "Managed truth",
+    enabled: true,
+  },
+]);
+replaceManagedDares([
+  {
+    id: "managed:d",
+    category: "private",
+    intensity: 3,
+    textAr: "حكم مُدار",
+    textEn: "Managed rule",
+    rewardPoints: 45,
+    enabled: true,
+  },
+]);
+replaceManagedLuckyActions([
+  {
+    id: "managed:r",
+    label: "مكافأة مُدارة",
+    detail: "تفاصيل",
+    icon: "Sparkles",
+    points: 45,
+    intensity: 3,
+    preferenceIds: ["bold_dares", "private_rewards"],
+    weight: 8,
+    categoryId: "surprise",
+  },
+]);
+assert(
+  allQuestions().length === QUESTIONS.length + 1,
+  "managed questions extend the built-in Know Me pack",
+);
+assert(
+  allTruthQuestions().length === TRUTH_QUESTIONS.length + 1,
+  "managed questions extend the built-in Truth pack",
+);
+assert(
+  allDares().length === 301,
+  "managed rules extend the built-in Dare pack",
+);
+assert(
+  allLuckyActions().length === 301,
+  "managed rewards extend the built-in wheel pack",
+);
 
 console.log(`Logic state suite passed: ${passed} assertions.`);
