@@ -174,7 +174,12 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 1,
     promptAr: "كيف تفضل أن تسترخي معي في نهاية يوم طويل؟",
     promptEn: "How do you prefer to unwind with me after a long day?",
-    optionsAr: ["نشاهد شيئًا معًا", "نتحدث بهدوء", "نطلب طعامًا ونجلس", "نمشي قليلًا"],
+    optionsAr: [
+      "نشاهد شيئًا معًا",
+      "نتحدث بهدوء",
+      "نطلب طعامًا ونجلس",
+      "نمشي قليلًا",
+    ],
     optionsEn: [
       "Watch something together",
       "Talk quietly",
@@ -190,8 +195,18 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 1,
     promptAr: "ما الذي يشعرك بالحب أكثر؟",
     promptEn: "What makes you feel most loved?",
-    optionsAr: ["الكلمات اللطيفة", "الأفعال الصغيرة", "الوقت المشترك", "اللمسة الحانية"],
-    optionsEn: ["Kind words", "Small actions", "Quality time", "A gentle touch"],
+    optionsAr: [
+      "الكلمات اللطيفة",
+      "الأفعال الصغيرة",
+      "الوقت المشترك",
+      "اللمسة الحانية",
+    ],
+    optionsEn: [
+      "Kind words",
+      "Small actions",
+      "Quality time",
+      "A gentle touch",
+    ],
     enabled: true,
   },
   {
@@ -201,8 +216,18 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 1,
     promptAr: "أي مكان يذكّرك بأجمل لحظاتنا؟",
     promptEn: "Which place reminds you of our best moments?",
-    optionsAr: ["أول مكان التقينا فيه", "أول رحلة معًا", "البيت", "مكان لا ينساه أحد"],
-    optionsEn: ["Where we first met", "Our first trip", "Home", "A place neither forgets"],
+    optionsAr: [
+      "أول مكان التقينا فيه",
+      "أول رحلة معًا",
+      "البيت",
+      "مكان لا ينساه أحد",
+    ],
+    optionsEn: [
+      "Where we first met",
+      "Our first trip",
+      "Home",
+      "A place neither forgets",
+    ],
     enabled: true,
   },
   {
@@ -229,7 +254,12 @@ const BASE_QUESTIONS: Question[] = [
     promptAr: "ما نوع الأمسية التي تتمناها معي هذا الأسبوع؟",
     promptEn: "What kind of evening with me would you want this week?",
     optionsAr: ["أمسية هادئة", "خروج بسيط", "طبخ معًا", "ليلة أفلام"],
-    optionsEn: ["A quiet evening", "A simple outing", "Cooking together", "Movie night"],
+    optionsEn: [
+      "A quiet evening",
+      "A simple outing",
+      "Cooking together",
+      "Movie night",
+    ],
     enabled: true,
   },
   {
@@ -373,7 +403,8 @@ const BASE_QUESTIONS: Question[] = [
     category: "private",
     intensity: 2,
     promptAr: "هل تحب أن يبدأ أحدكما الليلة أم تأتي الأمور بشكل عفوي؟",
-    promptEn: "Do you like one of you to start the night, or let it happen naturally?",
+    promptEn:
+      "Do you like one of you to start the night, or let it happen naturally?",
     optionsAr: ["أحدنا يبدأ", "تأتي عفويًا", "حسب المزاج", "نخطط معًا"],
     optionsEn: [
       "One of us starts",
@@ -390,8 +421,18 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 2,
     promptAr: "هل تفضل المفاجآت أم التخطيط؟",
     promptEn: "Do you prefer surprises or planning ahead?",
-    optionsAr: ["مفاجآت دائمًا", "تخطيط دائمًا", "مزيج من الاثنين", "حسب المناسبة"],
-    optionsEn: ["Always surprises", "Always planned", "A mix of both", "Depends on the occasion"],
+    optionsAr: [
+      "مفاجآت دائمًا",
+      "تخطيط دائمًا",
+      "مزيج من الاثنين",
+      "حسب المناسبة",
+    ],
+    optionsEn: [
+      "Always surprises",
+      "Always planned",
+      "A mix of both",
+      "Depends on the occasion",
+    ],
     enabled: true,
   },
   {
@@ -402,7 +443,12 @@ const BASE_QUESTIONS: Question[] = [
     promptAr: "أي نوع من الاهتمام يشعرك بالرغبة أكثر؟",
     promptEn: "What kind of attention makes you feel most wanted?",
     optionsAr: ["كلمات مغازلة", "لمسات خفيفة", "نظرات معبّرة", "وقت خاص بيننا"],
-    optionsEn: ["Flirty words", "Light touches", "Meaningful looks", "Private time together"],
+    optionsEn: [
+      "Flirty words",
+      "Light touches",
+      "Meaningful looks",
+      "Private time together",
+    ],
     enabled: true,
   },
   {
@@ -423,7 +469,12 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 2,
     promptAr: "متى تشعر بأكبر قدر من الثقة معي؟",
     promptEn: "When do you feel most confident with me?",
-    optionsAr: ["حين أثني عليك", "حين أبادر أنا", "حين نضحك معًا", "حين نكون وحدنا تمامًا"],
+    optionsAr: [
+      "حين أثني عليك",
+      "حين أبادر أنا",
+      "حين نضحك معًا",
+      "حين نكون وحدنا تمامًا",
+    ],
     optionsEn: [
       "When I compliment you",
       "When I take the lead",
@@ -523,7 +574,8 @@ const BASE_QUESTIONS: Question[] = [
     category: "couple",
     intensity: 3,
     promptAr: "ما الإشارة الخاصة التي تتمنى أن نتفق عليها لليالٍ كهذه؟",
-    promptEn: "What private signal would you love us to agree on for nights like this?",
+    promptEn:
+      "What private signal would you love us to agree on for nights like this?",
     distractorPoolAr: [
       "كلمة سرية بيننا",
       "نظرة معينة",
@@ -548,7 +600,8 @@ const BASE_QUESTIONS: Question[] = [
     category: "surprise",
     intensity: 3,
     promptAr: "لو استطعت تصميم ليلتنا المثالية بالكامل، كيف ستكون؟",
-    promptEn: "If you could design our perfect night completely, what would it look like?",
+    promptEn:
+      "If you could design our perfect night completely, what would it look like?",
     distractorPoolAr: [
       "هادئة وحميمية في المنزل",
       "مفاجأة خارج المنزل",
@@ -575,7 +628,12 @@ const BASE_QUESTIONS: Question[] = [
     promptAr: "أي مكان في المنزل تفضل أن تكون فيه ليلة خاصة؟",
     promptEn: "Which spot in the house do you prefer for a special night?",
     optionsAr: ["غرفة النوم", "الصالة", "أي مكان هادئ", "لا يهم المكان"],
-    optionsEn: ["The bedroom", "The living room", "Any quiet spot", "The place doesn't matter"],
+    optionsEn: [
+      "The bedroom",
+      "The living room",
+      "Any quiet spot",
+      "The place doesn't matter",
+    ],
     enabled: true,
   },
   {
@@ -586,7 +644,12 @@ const BASE_QUESTIONS: Question[] = [
     promptAr: "أي وتيرة تفضلها لليلة خاصة؟",
     promptEn: "What pace do you prefer for a special night?",
     optionsAr: ["بطيئة وهادئة", "متدرجة", "عفوية وسريعة", "حسب اللحظة"],
-    optionsEn: ["Slow and calm", "Gradual", "Spontaneous and quick", "Depends on the moment"],
+    optionsEn: [
+      "Slow and calm",
+      "Gradual",
+      "Spontaneous and quick",
+      "Depends on the moment",
+    ],
     enabled: true,
   },
   {
@@ -597,7 +660,12 @@ const BASE_QUESTIONS: Question[] = [
     promptAr: "هل تفضل أن تكون الليلة هادئة أم أكثر جرأة؟",
     promptEn: "Do you prefer the night to be quiet or bolder?",
     optionsAr: ["هادئة تمامًا", "جريئة قليلًا", "جريئة جدًا", "حسب مزاجنا"],
-    optionsEn: ["Completely quiet", "A little bolder", "Very bold", "Depends on our mood"],
+    optionsEn: [
+      "Completely quiet",
+      "A little bolder",
+      "Very bold",
+      "Depends on our mood",
+    ],
     enabled: true,
   },
   {
@@ -618,7 +686,12 @@ const BASE_QUESTIONS: Question[] = [
     intensity: 3,
     promptAr: "كيف تحب أن تنتهي ليلتنا الخاصة؟",
     promptEn: "How do you like our special night to end?",
-    optionsAr: ["حديث هادئ قبل النوم", "احتضان طويل", "نوم مبكر بجانب بعض", "لا نريدها أن تنتهي"],
+    optionsAr: [
+      "حديث هادئ قبل النوم",
+      "احتضان طويل",
+      "نوم مبكر بجانب بعض",
+      "لا نريدها أن تنتهي",
+    ],
     optionsEn: [
       "A quiet talk before sleep",
       "A long embrace",
@@ -668,51 +741,336 @@ const QUESTION_TOPICS: {
   category: QuestionCategory;
   intensity: QuestionIntensity;
 }[] = [
-  { ar: "خروجة مثالية", en: "an ideal date", category: "romance", intensity: 1 },
-  { ar: "ذكرى بتضحّكك", en: "a memory that makes you laugh", category: "memories", intensity: 1 },
-  { ar: "طريقة الاعتذار", en: "the best way to apologize", category: "personality", intensity: 1 },
-  { ar: "هدية بسيطة", en: "a small gift", category: "preferences", intensity: 1 },
-  { ar: "أكلة مفضلة", en: "a favorite meal", category: "preferences", intensity: 1 },
-  { ar: "رحلة نفسنا نعملها", en: "a trip we want to take", category: "couple", intensity: 1 },
-  { ar: "وقت هادي سوا", en: "quiet time together", category: "couple", intensity: 1 },
-  { ar: "مفاجأة حلوة", en: "a sweet surprise", category: "surprise", intensity: 1 },
-  { ar: "حاجة بتطمنك", en: "something that reassures you", category: "personality", intensity: 1 },
-  { ar: "كلمة بتحب تسمعها", en: "words you love hearing", category: "romance", intensity: 1 },
-  { ar: "عادة نفسنا نبدأها", en: "a habit we should start", category: "couple", intensity: 2 },
-  { ar: "حاجة نفسك أفتكرها", en: "something you want me to remember", category: "memories", intensity: 2 },
-  { ar: "أكتر وقت بتحس فيه بقربي", en: "when you feel closest to me", category: "romance", intensity: 2 },
-  { ar: "طريقة نحل بيها خلاف", en: "how we should resolve a disagreement", category: "couple", intensity: 2 },
-  { ar: "صفة بتحبها فيا", en: "a quality you love in me", category: "personality", intensity: 2 },
+  {
+    ar: "خروجة مثالية",
+    en: "an ideal date",
+    category: "romance",
+    intensity: 1,
+  },
+  {
+    ar: "ذكرى بتضحّكك",
+    en: "a memory that makes you laugh",
+    category: "memories",
+    intensity: 1,
+  },
+  {
+    ar: "طريقة الاعتذار",
+    en: "the best way to apologize",
+    category: "personality",
+    intensity: 1,
+  },
+  {
+    ar: "هدية بسيطة",
+    en: "a small gift",
+    category: "preferences",
+    intensity: 1,
+  },
+  {
+    ar: "أكلة مفضلة",
+    en: "a favorite meal",
+    category: "preferences",
+    intensity: 1,
+  },
+  {
+    ar: "رحلة نفسنا نعملها",
+    en: "a trip we want to take",
+    category: "couple",
+    intensity: 1,
+  },
+  {
+    ar: "وقت هادي سوا",
+    en: "quiet time together",
+    category: "couple",
+    intensity: 1,
+  },
+  {
+    ar: "مفاجأة حلوة",
+    en: "a sweet surprise",
+    category: "surprise",
+    intensity: 1,
+  },
+  {
+    ar: "حاجة بتطمنك",
+    en: "something that reassures you",
+    category: "personality",
+    intensity: 1,
+  },
+  {
+    ar: "كلمة بتحب تسمعها",
+    en: "words you love hearing",
+    category: "romance",
+    intensity: 1,
+  },
+  {
+    ar: "عادة نفسنا نبدأها",
+    en: "a habit we should start",
+    category: "couple",
+    intensity: 2,
+  },
+  {
+    ar: "حاجة نفسك أفتكرها",
+    en: "something you want me to remember",
+    category: "memories",
+    intensity: 2,
+  },
+  {
+    ar: "أكتر وقت بتحس فيه بقربي",
+    en: "when you feel closest to me",
+    category: "romance",
+    intensity: 2,
+  },
+  {
+    ar: "طريقة نحل بيها خلاف",
+    en: "how we should resolve a disagreement",
+    category: "couple",
+    intensity: 2,
+  },
+  {
+    ar: "صفة بتحبها فيا",
+    en: "a quality you love in me",
+    category: "personality",
+    intensity: 2,
+  },
   { ar: "حلم مشترك", en: "a shared dream", category: "couple", intensity: 2 },
-  { ar: "لحظة حسيت فيها بالفخر بيا", en: "a moment you felt proud of me", category: "memories", intensity: 2 },
-  { ar: "نوع الدلع المفضل", en: "your favorite kind of affection", category: "private", intensity: 2 },
-  { ar: "أجواء رومانسية مفضلة", en: "your favorite romantic mood", category: "private", intensity: 2 },
-  { ar: "حدود مهمة بالنسبالك", en: "a boundary that matters to you", category: "private", intensity: 3 },
-  { ar: "مفاجأة جريئة لكن مريحة", en: "a bold but comfortable surprise", category: "private", intensity: 3 },
-  { ar: "اختيار تحب يكون بإيدك", en: "a choice you prefer to control", category: "private", intensity: 3 },
+  {
+    ar: "لحظة حسيت فيها بالفخر بيا",
+    en: "a moment you felt proud of me",
+    category: "memories",
+    intensity: 2,
+  },
+  {
+    ar: "نوع الدلع المفضل",
+    en: "your favorite kind of affection",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "أجواء رومانسية مفضلة",
+    en: "your favorite romantic mood",
+    category: "private",
+    intensity: 2,
+  },
+  {
+    ar: "حدود مهمة بالنسبالك",
+    en: "a boundary that matters to you",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "مفاجأة جريئة لكن مريحة",
+    en: "a bold but comfortable surprise",
+    category: "private",
+    intensity: 3,
+  },
+  {
+    ar: "اختيار تحب يكون بإيدك",
+    en: "a choice you prefer to control",
+    category: "private",
+    intensity: 3,
+  },
 ];
 
 const QUESTION_FRAMES = [
-  { ar: (topic: string) => `لو هنختار ${topic} دلوقتي، تتوقع اختياري يكون إيه؟`, en: (topic: string) => `If we chose ${topic} now, what do you think I would pick?` },
-  { ar: (topic: string) => `إيه أول حاجة بتيجي في بالك لما أقول ${topic}؟`, en: (topic: string) => `What first comes to mind when I say ${topic}?` },
-  { ar: (topic: string) => `تفتكر أنا بفضّل إيه بخصوص ${topic}؟`, en: (topic: string) => `What do you think I prefer about ${topic}?` },
-  { ar: (topic: string) => `مين فينا فاهم التاني أكتر في موضوع ${topic}؟`, en: (topic: string) => `Who understands the other better about ${topic}?` },
-  { ar: (topic: string) => `لو عندنا اختيارين في ${topic}، أميل للهادي ولا المفاجئ؟`, en: (topic: string) => `For ${topic}, would I lean calm or surprising?` },
-  { ar: (topic: string) => `إيه التفاصيل الصغيرة اللي تفرق معايا في ${topic}؟`, en: (topic: string) => `Which small detail matters most to me in ${topic}?` },
-  { ar: (topic: string) => `تقيّمني من 1 لـ10: قد إيه أنا واضح في ${topic}؟`, en: (topic: string) => `From 1 to 10, how clear am I about ${topic}?` },
-  { ar: (topic: string) => `لو هتفاجئني بحاجة تخص ${topic}، تختار إيه؟`, en: (topic: string) => `If you surprised me with ${topic}, what would you choose?` },
-  { ar: (topic: string) => `إيه الاختيار اللي مستحيل أرفضه في ${topic}؟`, en: (topic: string) => `What choice would I never refuse about ${topic}?` },
-  { ar: (topic: string) => `هل ذوقنا قريب ولا مختلف في ${topic}؟`, en: (topic: string) => `Are our tastes similar or different about ${topic}?` },
-  { ar: (topic: string) => `إيه إجابة شريكك المتوقعة عن ${topic}؟`, en: (topic: string) => `What answer do you expect from your partner about ${topic}?` },
-  { ar: (topic: string) => `لو هنغيّر حاجة واحدة تخص ${topic}، تكون إيه؟`, en: (topic: string) => `If we changed one thing about ${topic}, what would it be?` },
+  {
+    ar: (topic: string) => `لو هنختار ${topic} دلوقتي، تتوقع اختياري يكون إيه؟`,
+    en: (topic: string) =>
+      `If we chose ${topic} now, what do you think I would pick?`,
+  },
+  {
+    ar: (topic: string) => `إيه أول حاجة بتيجي في بالك لما أقول ${topic}؟`,
+    en: (topic: string) => `What first comes to mind when I say ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `تفتكر أنا بفضّل إيه بخصوص ${topic}؟`,
+    en: (topic: string) => `What do you think I prefer about ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `مين فينا فاهم التاني أكتر في موضوع ${topic}؟`,
+    en: (topic: string) => `Who understands the other better about ${topic}?`,
+  },
+  {
+    ar: (topic: string) =>
+      `لو عندنا اختيارين في ${topic}، أميل للهادي ولا المفاجئ؟`,
+    en: (topic: string) => `For ${topic}, would I lean calm or surprising?`,
+  },
+  {
+    ar: (topic: string) => `إيه التفاصيل الصغيرة اللي تفرق معايا في ${topic}؟`,
+    en: (topic: string) => `Which small detail matters most to me in ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `تقيّمني من 1 لـ10: قد إيه أنا واضح في ${topic}؟`,
+    en: (topic: string) => `From 1 to 10, how clear am I about ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `لو هتفاجئني بحاجة تخص ${topic}، تختار إيه؟`,
+    en: (topic: string) =>
+      `If you surprised me with ${topic}, what would you choose?`,
+  },
+  {
+    ar: (topic: string) => `إيه الاختيار اللي مستحيل أرفضه في ${topic}؟`,
+    en: (topic: string) => `What choice would I never refuse about ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `هل ذوقنا قريب ولا مختلف في ${topic}؟`,
+    en: (topic: string) =>
+      `Are our tastes similar or different about ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `إيه إجابة شريكك المتوقعة عن ${topic}؟`,
+    en: (topic: string) =>
+      `What answer do you expect from your partner about ${topic}?`,
+  },
+  {
+    ar: (topic: string) => `لو هنغيّر حاجة واحدة تخص ${topic}، تكون إيه؟`,
+    en: (topic: string) =>
+      `If we changed one thing about ${topic}, what would it be?`,
+  },
 ];
+
+const QUESTION_ANSWER_BANKS: Record<
+  QuestionCategory,
+  { ar: string[]; en: string[] }
+> = {
+  romance: {
+    ar: [
+      "بوسة وحضن",
+      "كلام حلو",
+      "وقت هادي سوا",
+      "مفاجأة بسيطة",
+      "اهتمام من غير طلب",
+      "قرب ولمسات",
+    ],
+    en: [
+      "A kiss and hug",
+      "Sweet words",
+      "Quiet time together",
+      "A small surprise",
+      "Unprompted care",
+      "Closeness and touch",
+    ],
+  },
+  memories: {
+    ar: [
+      "أول خروجة",
+      "أول بوسة",
+      "رحلة سوا",
+      "موقف ضحكنا فيه",
+      "لحظة دعم",
+      "مفاجأة قديمة",
+    ],
+    en: [
+      "Our first date",
+      "Our first kiss",
+      "A trip together",
+      "A funny moment",
+      "A supportive moment",
+      "An old surprise",
+    ],
+  },
+  preferences: {
+    ar: ["الهادي", "المفاجئ", "في البيت", "برّه البيت", "مخطط له", "عفوي"],
+    en: ["Calm", "Surprising", "At home", "Out", "Planned", "Spontaneous"],
+  },
+  personality: {
+    ar: [
+      "الكلام المباشر",
+      "التصرف العملي",
+      "وقت للهدوء",
+      "حضن الأول",
+      "مناقشة سريعة",
+      "مساحة صغيرة",
+    ],
+    en: [
+      "Direct words",
+      "Practical action",
+      "Quiet time",
+      "A hug first",
+      "A quick talk",
+      "A little space",
+    ],
+  },
+  fun: {
+    ar: ["تحدي سريع", "لعبة تخمين", "منافسة", "رقصة", "مفاجأة", "ضحك وهزار"],
+    en: [
+      "A quick dare",
+      "A guessing game",
+      "Competition",
+      "A dance",
+      "A surprise",
+      "Joking around",
+    ],
+  },
+  private: {
+    ar: [
+      "بوسة طويلة",
+      "قبلات رقبة",
+      "تدليك قريب",
+      "همس جريء",
+      "لمسة باختيار الشريك",
+      "الشريك يقود",
+    ],
+    en: [
+      "A long kiss",
+      "Neck kisses",
+      "A close massage",
+      "A bold whisper",
+      "Partner-guided touch",
+      "Partner leads",
+    ],
+  },
+  couple: {
+    ar: [
+      "نتفق سوا",
+      "واحد يبدأ",
+      "نبدّل الأدوار",
+      "نخطط الأول",
+      "نجرب مرة",
+      "نختار حل وسط",
+    ],
+    en: [
+      "Agree together",
+      "One starts",
+      "Swap roles",
+      "Plan first",
+      "Try once",
+      "Choose a compromise",
+    ],
+  },
+  surprise: {
+    ar: [
+      "بوسة فجأة",
+      "رسالة خاصة",
+      "تدليك قصير",
+      "اختيار مخفي",
+      "همسة في الودن",
+      "مكافأة صغيرة",
+    ],
+    en: [
+      "A surprise kiss",
+      "A private note",
+      "A short massage",
+      "A hidden choice",
+      "A whisper",
+      "A small reward",
+    ],
+  },
+};
 
 const GENERATED_QUESTIONS: Question[] = Array.from(
   { length: Math.max(0, 300 - BASE_QUESTIONS.length) },
   (_, index) => {
     const topic = QUESTION_TOPICS[index % QUESTION_TOPICS.length]!;
-    const frame = QUESTION_FRAMES[Math.floor(index / QUESTION_TOPICS.length) % QUESTION_FRAMES.length]!;
-    const type: QuestionType = index % 3 === 0 ? "this_or_that" : index % 3 === 1 ? "preference_choice" : "free_answer";
+    const frame =
+      QUESTION_FRAMES[
+        Math.floor(index / QUESTION_TOPICS.length) % QUESTION_FRAMES.length
+      ]!;
+    const type: QuestionType =
+      index % 3 === 0
+        ? "this_or_that"
+        : index % 3 === 1
+          ? "preference_choice"
+          : "free_answer";
+    const answerBank = QUESTION_ANSWER_BANKS[topic.category];
     return {
       id: `expanded_question_${String(index + 1).padStart(3, "0")}`,
       type,
@@ -722,12 +1080,12 @@ const GENERATED_QUESTIONS: Question[] = Array.from(
       promptEn: frame.en(topic.en),
       ...(type === "free_answer"
         ? {
-            distractorPoolAr: ["اختيار هادي", "مفاجأة بسيطة", "وقت سوا", "حاجة جديدة", "نفس اختيارك", "لسه بفكر"],
-            distractorPoolEn: ["A calm choice", "A small surprise", "Time together", "Something new", "Your choice", "Still thinking"],
+            distractorPoolAr: answerBank.ar,
+            distractorPoolEn: answerBank.en,
           }
         : {
-            optionsAr: type === "this_or_that" ? ["الهادي", "المفاجئ"] : ["دلوقتي", "بعد شوية", "نخطط لها", "سيبها مفاجأة"],
-            optionsEn: type === "this_or_that" ? ["Calm", "Surprising"] : ["Now", "Later", "Plan it", "Keep it a surprise"],
+            optionsAr: answerBank.ar.slice(0, type === "this_or_that" ? 2 : 4),
+            optionsEn: answerBank.en.slice(0, type === "this_or_that" ? 2 : 4),
           }),
       enabled: true,
     };
@@ -735,7 +1093,10 @@ const GENERATED_QUESTIONS: Question[] = Array.from(
 );
 
 /** Exactly 300 unique playable questions, with the hand-authored set first. */
-export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...GENERATED_QUESTIONS].slice(0, 300);
+export const QUESTIONS: Question[] = [
+  ...BASE_QUESTIONS,
+  ...GENERATED_QUESTIONS,
+].slice(0, 300);
 
 export function getQuestionById(id: string): Question | undefined {
   return QUESTIONS.find((q) => q.id === id);
@@ -805,7 +1166,11 @@ export function normalizeAnswer(raw: string): string {
  * Builds the 4-option guess grid for a free_answer question: the real answer
  * once, plus 3 distractors from the question's pool, shuffled.
  */
-export function buildGuessOptions(q: Question, answer: string, lang: "ar" | "en"): string[] {
+export function buildGuessOptions(
+  q: Question,
+  answer: string,
+  lang: "ar" | "en",
+): string[] {
   const pool = (lang === "ar" ? q.distractorPoolAr : q.distractorPoolEn) ?? [];
   const normalizedAnswer = normalizeAnswer(answer);
 
@@ -822,7 +1187,8 @@ export function buildGuessOptions(q: Question, answer: string, lang: "ar" | "en"
   // still renders 4 distinct options rather than crashing.
   let filler = 1;
   while (distractors.length < 3) {
-    const label = lang === "ar" ? `إجابة أخرى ${filler}` : `Another answer ${filler}`;
+    const label =
+      lang === "ar" ? `إجابة أخرى ${filler}` : `Another answer ${filler}`;
     if (!seen.has(normalizeAnswer(label))) {
       seen.add(normalizeAnswer(label));
       distractors.push(label);

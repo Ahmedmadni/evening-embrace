@@ -19,39 +19,122 @@ const boardRoute = read("src/routes/night.board.tsx");
 const dice = read("src/components/afterhours/dice3d.tsx");
 
 const newIllustrations = [
-  "midnight-draft", "intimacy-sync", "secret-auction", "the-deal", "chain-reaction",
-  "midnight-memory", "double-or-nothing", "crossroads", "the-vault", "midnight-heist",
+  "midnight-draft",
+  "intimacy-sync",
+  "secret-auction",
+  "the-deal",
+  "chain-reaction",
+  "midnight-memory",
+  "double-or-nothing",
+  "crossroads",
+  "the-vault",
+  "midnight-heist",
 ];
 for (const name of newIllustrations) {
   const webp = `/assets/illustrations/${name}.webp`;
   assert(hub.includes(webp), `${name} is wired to its own WebP illustration`);
-  assert(!hub.includes(`/assets/illustrations/${name}.svg`), `${name} no longer uses the primitive SVG`);
+  assert(
+    !hub.includes(`/assets/illustrations/${name}.svg`),
+    `${name} no longer uses the primitive SVG`,
+  );
   const file = path.join("public", webp.slice(1));
-  assert(fs.existsSync(file) && fs.statSync(file).size > 50_000, `${name} contains a full illustration asset`);
+  assert(
+    fs.existsSync(file) && fs.statSync(file).size > 50_000,
+    `${name} contains a full illustration asset`,
+  );
 }
 
 const expectedNames = [
-  "لفة وحكم", "لودو الحب", "تعرفني بجد؟", "ورّيني جرأتك", "خطتنا السرية",
-  "اختار وخبّي", "إحنا شبه بعض؟", "مين هيدفع أكتر؟", "نتفق ولا نبدّل؟",
-  "كمّل ولا أوقف؟", "فاكر ولا لأ؟", "يا تكسب يا تخسر", "هتختار إيه؟",
-  "افتح الخزنة", "المهمة السرية",
+  "لفة وحكم",
+  "لودو الحب",
+  "تعرفني بجد؟",
+  "ورّيني جرأتك",
+  "خطتنا السرية",
+  "اختار وخبّي",
+  "إحنا شبه بعض؟",
+  "مين هيدفع أكتر؟",
+  "نتفق ولا نبدّل؟",
+  "كمّل ولا أوقف؟",
+  "فاكر ولا لأ؟",
+  "يا تكسب يا تخسر",
+  "هتختار إيه؟",
+  "افتح الخزنة",
+  "المهمة السرية",
 ];
-for (const name of expectedNames) assert(hub.includes(name) || localUi.includes(name), `Egyptian-Arabic title is present: ${name}`);
+for (const name of expectedNames)
+  assert(
+    hub.includes(name) || localUi.includes(name),
+    `Egyptian-Arabic title is present: ${name}`,
+  );
 
-assert(questions.includes("300 - BASE_QUESTIONS.length") && questions.includes(".slice(0, 300)"), "Know Me exports exactly 300 questions");
-assert(dares.includes("300 - BASE_DARES.length") && dares.includes(".slice(0, 300)"), "Dares exports exactly 300 challenges");
-assert(wheel.includes("300 - BASE_LUCKY_ACTIONS.length") && wheel.includes(".slice(0, 300)"), "Lucky Wheel exports exactly 300 outcomes");
-assert(localData.includes("Array.from({ length: 300 }") && localData.includes("Record<LocalSharedGameId"), "every local shared game owns a 300-option library");
-assert(localUi.includes("buildLocalSharedGamePool(appState, gameId)"), "the selected shared game receives its own option library");
-assert(boardData.includes("QUICK_REWARD_ACTIONS.flatMap") && boardData.includes("QUICK_REWARD_VARIANTS.map"), "Ludo combines 20 rewards with 15 variants (300 total)");
+const exportsThreeHundred = (source, baseName) =>
+  source.includes(`300 - ${baseName}.length`) &&
+  /\.slice\(\s*0,\s*300\s*,?\s*\)/s.test(source);
+assert(
+  exportsThreeHundred(questions, "BASE_QUESTIONS"),
+  "Know Me exports exactly 300 questions",
+);
+assert(
+  exportsThreeHundred(dares, "BASE_DARES"),
+  "Dares exports exactly 300 challenges",
+);
+assert(
+  exportsThreeHundred(wheel, "BASE_LUCKY_ACTIONS"),
+  "Lucky Wheel exports exactly 300 outcomes",
+);
+assert(
+  localData.includes("Array.from({ length: 300 }") &&
+    localData.includes("Record<LocalSharedGameId"),
+  "every local shared game owns a 300-option library",
+);
+assert(
+  localUi.includes("buildLocalSharedGamePool(appState, gameId)"),
+  "the selected shared game receives its own option library",
+);
+assert(
+  boardData.includes("QUICK_REWARD_LIBRARY") &&
+    boardData.includes("108 romantic, 108 hot and 84 private"),
+  "Ludo exports 300 immediate level-aware rewards",
+);
 
-assert(boardData.includes("SAFE_TILES") && boardUi.includes("SAFE_TILES.map") && boardUi.includes("ShieldCheck"), "safe cells protect in the engine and display on the board");
-const counter = boardUi.slice(boardUi.indexOf("function LudoCounter"), boardUi.indexOf("function Yard"));
-assert(counter.includes("rounded-full") && !counter.includes("gradient") && !counter.includes("shadow"), "Ludo uses simple flat circular counters without effects");
-assert(boardUi.includes("mx-auto") && boardUi.includes("aspect-square"), "board is centered and square");
-assert(boardRoute.includes('board.turn === "player2"') && boardRoute.includes("rotate-180"), "wife dice appears at the opposite top side");
-assert(boardRoute.includes('board.turn === "player1"') && dice.includes("minimal = false") && boardRoute.includes("minimal"), "husband dice appears compact at the bottom side");
-assert(!boardRoute.includes("<TurnHud") && !boardRoute.includes("board_turn_of"), "no turn-of-player copy appears on the Ludo screen");
-assert(boardRoute.includes('role="status"') && !boardRoute.includes("<BoardEvent"), "only inline result and reward notices appear beside the dice");
+assert(
+  boardData.includes("SAFE_TILES") &&
+    boardUi.includes("SAFE_TILES.map") &&
+    boardUi.includes("ShieldCheck"),
+  "safe cells protect in the engine and display on the board",
+);
+const counter = boardUi.slice(
+  boardUi.indexOf("function LudoCounter"),
+  boardUi.indexOf("function Yard"),
+);
+assert(
+  counter.includes("rounded-full") &&
+    !counter.includes("gradient") &&
+    !counter.includes("shadow"),
+  "Ludo uses simple flat circular counters without effects",
+);
+assert(
+  boardUi.includes("mx-auto") && boardUi.includes("aspect-square"),
+  "board is centered and square",
+);
+assert(
+  boardRoute.includes('board.turn === "player2"') &&
+    boardRoute.includes("rotate-180"),
+  "wife dice appears at the opposite top side",
+);
+assert(
+  boardRoute.includes('board.turn === "player1"') &&
+    dice.includes("minimal = false") &&
+    boardRoute.includes("minimal"),
+  "husband dice appears compact at the bottom side",
+);
+assert(
+  !boardRoute.includes("<TurnHud") && !boardRoute.includes("board_turn_of"),
+  "no turn-of-player copy appears on the Ludo screen",
+);
+assert(
+  boardRoute.includes('role="status"') && !boardRoute.includes("<BoardEvent"),
+  "only inline result and reward notices appear beside the dice",
+);
 
 console.log("R38 sticker, Ludo, naming, and 300-item content QA passed.");
