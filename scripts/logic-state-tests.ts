@@ -7,7 +7,7 @@ import {
   normalizeBoardState,
   type BoardState,
 } from "../src/lib/game/board";
-import { DARE_PASS_PENALTY } from "../src/lib/game/dares";
+import { DARE_PASS_PENALTY, allDares, replaceManagedDares } from "../src/lib/game/dares";
 import { activePositionIds } from "../src/lib/game/positionDeck";
 import {
   activateCurrentRound,
@@ -24,6 +24,9 @@ import {
   buildLocalSharedGameOptions,
   type LocalSharedGameId,
 } from "../src/lib/game/localSharedGames";
+import { QUESTIONS, allQuestions, replaceManagedQuestions } from "../src/lib/game/questions";
+import { TRUTH_QUESTIONS, allTruthQuestions, replaceManagedTruthQuestions } from "../src/lib/game/truth";
+import { allLuckyActions, replaceManagedLuckyActions } from "../src/lib/game/luckyWheel";
 import {
   LUCKY_DECLINE_BONUS,
   beginLuckySpin,
@@ -163,6 +166,27 @@ assert(
   "declining a wheel result awards neither partner",
 );
 
+const intimateQuestions = QUESTIONS.filter((item) =>
+  item.id.startsWith("intimate_question_"),
+);
+assert(QUESTIONS.length === 400, "Know Me owns 400 questions after expansion");
+assert(
+  intimateQuestions.length === 100,
+  "Know Me adds exactly 100 intimate questions",
+);
+assert(
+  new Set(intimateQuestions.map((item) => item.promptAr)).size === 100,
+  "the 100 intimate Know Me prompts are textually unique",
+);
+assert(
+  TRUTH_QUESTIONS.length === 130,
+  "Truth owns its original 30 plus 100 intimate questions",
+);
+assert(
+  new Set(TRUTH_QUESTIONS.map((item) => item.textAr)).size === 130,
+  "Truth prompts are textually unique",
+);
+
 // All local games own a distinct 300-item library.
 const localIds: LocalSharedGameId[] = [
   "secret_sequence",
@@ -288,5 +312,15 @@ assert(
     "revealed",
   "server reveal state takes precedence after both locks",
 );
+
+// Remotely managed content extends, but never mutates, the complete built-in packs.
+replaceManagedQuestions([{ id: "managed:q", type: "free_answer", category: "private", intensity: 3, promptAr: "سؤال مُدار", promptEn: "Managed question", enabled: true }]);
+replaceManagedTruthQuestions([{ id: "managed:t", category: "desire", intensity: 3, textAr: "سؤال صراحة مُدار", textEn: "Managed truth", enabled: true }]);
+replaceManagedDares([{ id: "managed:d", category: "private", intensity: 3, textAr: "حكم مُدار", textEn: "Managed rule", rewardPoints: 45, enabled: true }]);
+replaceManagedLuckyActions([{ id: "managed:r", label: "مكافأة مُدارة", detail: "تفاصيل", icon: "Sparkles", points: 45, intensity: 3, preferenceIds: ["bold_dares", "private_rewards"], weight: 8, categoryId: "surprise" }]);
+assert(allQuestions().length === QUESTIONS.length + 1, "managed questions extend the built-in Know Me pack");
+assert(allTruthQuestions().length === TRUTH_QUESTIONS.length + 1, "managed questions extend the built-in Truth pack");
+assert(allDares().length === 301, "managed rules extend the built-in Dare pack");
+assert(allLuckyActions().length === 301, "managed rewards extend the built-in wheel pack");
 
 console.log(`Logic state suite passed: ${passed} assertions.`);

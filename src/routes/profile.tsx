@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Copy, LogOut, Moon, Pencil, Plus, Sun, Trash2, UsersRound } from "lucide-react";
+import { Check, Copy, LogOut, Moon, Pencil, Plus, ShieldCheck, Sun, Trash2, UsersRound } from "lucide-react";
 import {
   AhButton,
   ConfirmDialog,
@@ -156,6 +156,16 @@ function ProfilePage() {
             <UsersRound className="size-4" />
             {lang === "ar" ? "الأصدقاء وطلبات الصداقة" : "Friends & requests"}
           </Link>
+
+          {user.email?.toLowerCase() === "elmadnim@gmail.com" ? (
+            <Link
+              to="/admin"
+              className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-4 text-sm font-bold text-primary"
+            >
+              <ShieldCheck className="size-4" />
+              {lang === "ar" ? "إدارة محتوى الألعاب" : "Manage game content"}
+            </Link>
+          ) : null}
 
           <AhButton variant="outline" block onClick={() => void signOut()}>
             <LogOut className="size-4" />

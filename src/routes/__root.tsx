@@ -16,6 +16,7 @@ import { StoreProvider, useStore } from "../lib/game/store";
 import { AuthProvider } from "../lib/auth/auth";
 import { registerAfterHoursPwa } from "../lib/pwa/registerPwa";
 import { NightMusicPlayer } from "../components/afterhours/nightMusicPlayer";
+import { ManagedContentLoader } from "../lib/admin/managedContentRuntime";
 
 function NotFoundComponent() {
   return (
@@ -171,7 +172,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         <AuthProvider>
-          <AppShell />
+          <ManagedContentLoader>
+            <AppShell />
+          </ManagedContentLoader>
         </AuthProvider>
       </StoreProvider>
     </QueryClientProvider>

@@ -26,8 +26,9 @@ import {
   type LocalSharedItem,
   type LocalSharedItemKind,
 } from "@/lib/game/localSharedGames";
-import { QUESTIONS } from "@/lib/game/questions";
+import { allQuestions } from "@/lib/game/questions";
 import type { AppState, PlayerSlot } from "@/lib/game/types";
+import { managedImageForGame } from "@/lib/admin/managedContentRuntime";
 
 type Lang = "ar" | "en";
 type ConsentOutcome = "accept" | "change" | "soft_pass";
@@ -586,7 +587,7 @@ export function LocalSharedGameNight({
         />
         <div className="overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-night-blue/10 via-background to-burgundy/10 shadow-sm">
           <img
-            src={meta.illustration}
+            src={managedImageForGame(gameId, meta.illustration)}
             alt={
               lang === "ar" ? `مشهد لعبة ${meta.ar}` : `${meta.en} game scene`
             }
@@ -1843,7 +1844,7 @@ function LocalChainReaction({
       state.session?.mutual_preference_ids.some(
         (id) => id === "guess_partner" || id === "deep_questions",
       ) === true;
-    const questions: LocalSharedItem[] = QUESTIONS.filter(
+    const questions: LocalSharedItem[] = allQuestions().filter(
       (q) => allowQuestions && q.enabled && q.intensity <= max,
     ).map((q) => ({
       key: `know_me:${q.id}`,

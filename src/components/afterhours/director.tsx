@@ -10,6 +10,7 @@ import type {
   NightWinner,
 } from "@/lib/game/gameDirector";
 import type { Player, PlayerSlot, Wallet } from "@/lib/game/types";
+import { managedImageForGame } from "@/lib/admin/managedContentRuntime";
 
 export const DIRECTOR_GAME_META: Record<
   DirectorGameType,
@@ -259,7 +260,7 @@ export function NextGameReveal({
           aria-hidden
         >
           <img
-            src={DIRECTOR_GAME_ILLUSTRATION[gameType]}
+            src={managedImageForGame(gameType, DIRECTOR_GAME_ILLUSTRATION[gameType])}
             alt=""
             className="size-full object-contain"
           />
