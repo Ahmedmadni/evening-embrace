@@ -18,6 +18,7 @@ import { BottomNavigation, GameHeader } from "@/components/afterhours/nav";
 import type { LocalSharedGameId } from "@/lib/game/localSharedGames";
 import { useStore } from "@/lib/game/store";
 import { useI18n } from "@/lib/i18n";
+import { managedImageForGame } from "@/lib/admin/managedContentRuntime";
 
 export const Route = createFileRoute("/night/")({
   head: () => ({
@@ -311,11 +312,18 @@ function NightHub() {
     },
   ];
 
+  const coreImageKeys: Record<CoreRoute, string> = {
+    "/night/lucky": "lucky",
+    "/night/board": "couple_board",
+    "/night/know-me": "know_me",
+    "/night/dare": "dare",
+  };
+
   const allGames = [
     ...coreGames.map((game) => ({
       id: game.route,
       title: game.title,
-      illustration: game.illustration,
+      illustration: managedImageForGame(coreImageKeys[game.route], game.illustration),
       open: () => openGame(navigate, game.route),
     })),
     {
@@ -328,7 +336,7 @@ function NightHub() {
     ...sharedGames.map((game) => ({
       id: game.gameId,
       title: game.title,
-      illustration: game.illustration,
+      illustration: managedImageForGame(game.gameId, game.illustration),
       open: () => setSharedGameMode(game.gameId),
     })),
   ];
@@ -423,7 +431,7 @@ function NightHub() {
                 >
                   <span className="block aspect-[16/9] overflow-hidden bg-[#111426]">
                     <img
-                      src={game.illustration}
+                      src={game.id === "positions" ? managedImageForGame("position_cards", game.illustration) : game.illustration}
                       alt=""
                       className="size-full object-contain transition duration-300 group-hover:scale-[1.025]"
                       loading="lazy"

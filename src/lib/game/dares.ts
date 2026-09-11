@@ -706,6 +706,17 @@ export const DARES: DareCard[] = [...BASE_DARES, ...GENERATED_DARES].slice(
   300,
 );
 
+let managedDares: DareCard[] = [];
+
+/** Replaces the remotely managed extension without mutating the built-in pack. */
+export function replaceManagedDares(items: DareCard[]): void {
+  managedDares = items.filter((item) => item.id.startsWith("managed:"));
+}
+
+export function allDares(): DareCard[] {
+  return [...DARES, ...managedDares];
+}
+
 /* ------------------------------------------------------------ selection */
 
 export interface SelectDareOptions {
@@ -726,7 +737,7 @@ export interface SelectDareOptions {
 export function selectDare(opts: SelectDareOptions): DareCard | null {
   const allowedIntensity = LEVEL_INTENSITY[opts.level];
   const mutualSet = new Set(opts.mutualPreferenceIds);
-  const base = DARES.filter(
+  const base = allDares().filter(
     (d) =>
       d.enabled &&
       allowedIntensity.includes(d.intensity) &&
@@ -743,7 +754,7 @@ export function selectDare(opts: SelectDareOptions): DareCard | null {
 }
 
 export function getDareById(id: string): DareCard | undefined {
-  return DARES.find((d) => d.id === id);
+  return allDares().find((d) => d.id === id);
 }
 
 export function dareText(d: DareCard, lang: "ar" | "en") {

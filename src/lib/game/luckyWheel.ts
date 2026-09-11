@@ -136,6 +136,16 @@ const GENERATED_LUCKY_ACTIONS: LuckyAction[] = Array.from(
 /** Exactly 300 reviewed outcomes; the original hand-authored actions stay first. */
 export const LUCKY_ACTIONS: LuckyAction[] = [...BASE_LUCKY_ACTIONS, ...GENERATED_LUCKY_ACTIONS].slice(0, 300);
 
+let managedLuckyActions: LuckyAction[] = [];
+
+export function replaceManagedLuckyActions(items: LuckyAction[]): void {
+  managedLuckyActions = items.filter((item) => item.id.startsWith("managed:"));
+}
+
+export function allLuckyActions(): LuckyAction[] {
+  return [...LUCKY_ACTIONS, ...managedLuckyActions];
+}
+
 const CATEGORY_IDS: Partial<Record<LuckyCategoryId, string[]>> = {
   kissing: ["kiss_10", "kiss_30", "neck_kisses", "ear_kisses", "inner_thigh_kisses", "blindfold_kisses", "no_hands_kiss", "chest_kiss_path"],
   touch: ["guided_touch", "slow_foreplay", "wife_manual", "husband_manual", "mutual_foreplay", "favorite_spot", "two_minute_foreplay", "testicle_massage"],
@@ -186,7 +196,7 @@ export function eligibleLuckyActions(
 ): LuckyAction[] {
   const mutual = new Set(mutualPreferenceIds);
   const maxIntensity = LEVEL_INTENSITY[level];
-  const eligible = LUCKY_ACTIONS.filter((action) => {
+  const eligible = allLuckyActions().filter((action) => {
     if (action.intensity > maxIntensity) return false;
     // The most intimate sectors require both bold + private approval.
     if (action.intensity === 3) return action.preferenceIds.every((id) => mutual.has(id));

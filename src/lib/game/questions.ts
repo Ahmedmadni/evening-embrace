@@ -1,4 +1,8 @@
 import type { GameLevel } from "./types";
+import {
+  INTIMATE_QUESTION_SEEDS,
+  type IntimateAnswerBank,
+} from "./intimateQuestionSeeds";
 
 /**
  * KNOW ME — question library and pure selection helpers.
@@ -1092,14 +1096,89 @@ const GENERATED_QUESTIONS: Question[] = Array.from(
   },
 );
 
-/** Exactly 300 unique playable questions, with the hand-authored set first. */
+const INTIMATE_ANSWER_BANKS: Record<
+  IntimateAnswerBank,
+  { ar: string[]; en: string[] }
+> = {
+  kiss: {
+    ar: ["ببطء", "بحماس", "مع حضن", "حسب المود"],
+    en: ["Slowly", "Passionately", "With a hug", "Follow the mood"],
+  },
+  touch: {
+    ar: ["لمسة خفيفة", "تدليك", "توجيه باليد", "حسب اختيار الشريك"],
+    en: ["A light touch", "Massage", "Hand guidance", "Partner chooses"],
+  },
+  lead: {
+    ar: ["الزوج يبدأ", "الزوجة تبدأ", "بالتبادل", "نقرر وقتها"],
+    en: ["Husband leads", "Wife leads", "Take turns", "Decide then"],
+  },
+  mood: {
+    ar: ["كلام وهمس", "موسيقى", "إضاءة هادية", "قرب من غير كلام"],
+    en: ["Words and whispers", "Music", "Soft lighting", "Quiet closeness"],
+  },
+  pace: {
+    ar: ["قصير وسريع", "بطيء", "وقت محدد", "حسب الإحساس"],
+    en: ["Quick", "Slow", "Timed", "Follow the feeling"],
+  },
+  oral: {
+    ar: ["للزوج", "للزوجة", "بالتبادل", "مش الليلة"],
+    en: ["For husband", "For wife", "Take turns", "Not tonight"],
+  },
+  aftercare: {
+    ar: ["حضن", "كلام", "مياه وراحة", "هدوء ومساحة"],
+    en: ["A hug", "Talking", "Water and rest", "Quiet space"],
+  },
+  boundary: {
+    ar: ["اسأل الأول", "اتفاق عام", "إشارة واضحة", "مش مناسب الليلة"],
+    en: ["Ask first", "General agreement", "Clear signal", "Not tonight"],
+  },
+  fantasy: {
+    ar: ["نتكلم عنها فقط", "نجرب جزء بسيط", "نخطط لها", "مش مناسبة"],
+    en: ["Talk only", "Try a small part", "Plan it", "Not for us"],
+  },
+  place: {
+    ar: ["السرير", "الكنبة", "مكان جديد", "حسب الخصوصية"],
+    en: ["Bed", "Sofa", "Somewhere new", "Where privacy allows"],
+  },
+};
+
+const INTIMATE_QUESTIONS: Question[] = INTIMATE_QUESTION_SEEDS.map(
+  (seed, index) => {
+    const answers = INTIMATE_ANSWER_BANKS[seed.bank];
+    return {
+      id: `intimate_question_${String(index + 1).padStart(3, "0")}`,
+      type: "preference_choice",
+      category: seed.intensity === 1 ? "romance" : "private",
+      intensity: seed.intensity,
+      promptAr: seed.ar,
+      promptEn: seed.en,
+      optionsAr: answers.ar,
+      optionsEn: answers.en,
+      enabled: true,
+    };
+  },
+);
+
+/** 400 unique playable questions: the original 300 plus 100 intimate prompts. */
 export const QUESTIONS: Question[] = [
   ...BASE_QUESTIONS,
   ...GENERATED_QUESTIONS,
-].slice(0, 300);
+  ...INTIMATE_QUESTIONS,
+].slice(0, 400);
+
+let managedQuestions: Question[] = [];
+
+/** Replaces the remotely managed extension without mutating the built-in pack. */
+export function replaceManagedQuestions(items: Question[]): void {
+  managedQuestions = items.filter((item) => item.id.startsWith("managed:"));
+}
+
+export function allQuestions(): Question[] {
+  return [...QUESTIONS, ...managedQuestions];
+}
 
 export function getQuestionById(id: string): Question | undefined {
-  return QUESTIONS.find((q) => q.id === id);
+  return allQuestions().find((q) => q.id === id);
 }
 
 /* ------------------------------------------------------------ selection */
@@ -1118,7 +1197,7 @@ export interface SelectQuestionOptions {
  */
 export function selectQuestion(opts: SelectQuestionOptions): Question | null {
   const allowedIntensity = LEVEL_INTENSITY[opts.level];
-  const base = QUESTIONS.filter(
+  const base = allQuestions().filter(
     (q) =>
       q.enabled &&
       allowedIntensity.includes(q.intensity) &&

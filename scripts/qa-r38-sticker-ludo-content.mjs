@@ -71,8 +71,9 @@ const exportsThreeHundred = (source, baseName) =>
   source.includes(`300 - ${baseName}.length`) &&
   /\.slice\(\s*0,\s*300\s*,?\s*\)/s.test(source);
 assert(
-  exportsThreeHundred(questions, "BASE_QUESTIONS"),
-  "Know Me exports exactly 300 questions",
+  questions.includes("...INTIMATE_QUESTIONS") &&
+    /\.slice\(\s*0,\s*400\s*,?\s*\)/s.test(questions),
+  "Know Me exports the original 300 plus 100 intimate questions",
 );
 assert(
   exportsThreeHundred(dares, "BASE_DARES"),
