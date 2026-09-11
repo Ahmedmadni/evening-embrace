@@ -1,6 +1,14 @@
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Sparkles } from "lucide-react";
 import {
   AhButton,
@@ -16,7 +24,6 @@ import {
   UnfinishedRound,
 } from "@/components/afterhours/director";
 import { DirectorFinalExperience } from "@/components/afterhours/directorFinal";
-import { LocalSharedGameNight } from "@/components/afterhours/localSharedGameNight";
 import type { RewardExperienceType } from "@/components/afterhours/rewardCards";
 import { loadDareSessionState } from "@/lib/game/dareRound";
 import { selectDare } from "@/lib/game/dares";
@@ -68,6 +75,12 @@ export const Route = createFileRoute("/night/play")({
 
 const finalRewardDoneKey = (sessionId: string) =>
   `after-hours:director-final-reward-done:v1:${sessionId}`;
+
+const LocalSharedGameNight = lazy(() =>
+  import("@/components/afterhours/localSharedGameNight").then((module) => ({
+    default: module.LocalSharedGameNight,
+  })),
+);
 
 const LOCAL_DIRECTOR_GAMES = new Set<DirectorGameType>([
   "secret_sequence",
@@ -370,30 +383,38 @@ function GameNightDirectorRoute() {
         current.status === "active" &&
         isLocalDirectorGame(current.gameType) &&
         localGameOpen ? (
-          <LocalSharedGameNight
-            gameId={current.gameType}
-            appState={state}
-            lang={lang}
-            onWinner={setLocalWinner}
-            onExit={() => setLocalGameOpen(false)}
-            onComplete={() => {
-              setDirector((previous) =>
-                previous
-                  ? completeCurrentRound(previous, {
-                      gameType: current.gameType,
-                      completed: true,
-                      ...(localWinner ? { playerIds: [localWinner] } : {}),
-                      metadata: {
-                        local: true,
-                        ...(localWinner ? { winner: localWinner } : {}),
-                      },
-                    })
-                  : previous,
-              );
-              setLocalGameOpen(false);
-              setLocalWinner(null);
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-muted-foreground">
+                {lang === "ar" ? "بنجهّز اللعبة…" : "Loading game…"}
+              </div>
+            }
+          >
+            <LocalSharedGameNight
+              gameId={current.gameType}
+              appState={state}
+              lang={lang}
+              onWinner={setLocalWinner}
+              onExit={() => setLocalGameOpen(false)}
+              onComplete={() => {
+                setDirector((previous) =>
+                  previous
+                    ? completeCurrentRound(previous, {
+                        gameType: current.gameType,
+                        completed: true,
+                        ...(localWinner ? { playerIds: [localWinner] } : {}),
+                        metadata: {
+                          local: true,
+                          ...(localWinner ? { winner: localWinner } : {}),
+                        },
+                      })
+                    : previous,
+                );
+                setLocalGameOpen(false);
+                setLocalWinner(null);
+              }}
+            />
+          </Suspense>
         ) : (
           <div className="space-y-5">
             {director.status === "completed" ? (

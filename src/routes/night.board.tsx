@@ -294,6 +294,7 @@ function CoupleBoardRoute() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { session, players, settings } = state;
+  const sessionId = session?.id;
 
   const [board, setBoard] = useState<BoardState | null>(null);
   const [rolling, setRolling] = useState(false);
@@ -311,15 +312,15 @@ function CoupleBoardRoute() {
   const isDirector = board?.directorMode ?? source === "director";
 
   useEffect(() => {
-    if (!hydrated || !session || board) return;
-    const saved = loadBoard(session.id);
+    if (!hydrated || !sessionId || board) return;
+    const saved = loadBoard(sessionId);
     if (saved && !saved.winner && saved.rolls > 0) setResumeAsk(saved);
-    else setBoard(saved ?? createBoardState(session.id, source === "director"));
-  }, [hydrated, session?.id]);
+    else setBoard(saved ?? createBoardState(sessionId, source === "director"));
+  }, [board, hydrated, sessionId, source]);
 
   useEffect(() => {
-    if (!session) return;
-    const stored = loadRewardExperience(session.id);
+    if (!sessionId) return;
+    const stored = loadRewardExperience(sessionId);
     if (stored) {
       setRewardExperience(stored.type);
       setRewardDone(stored.completed);
@@ -328,7 +329,7 @@ function CoupleBoardRoute() {
     if (board?.winner_reward_claimed) {
       setRewardExperience(experienceFromLegacy(board.winner_reward_type));
     }
-  }, [session?.id, board?.winner_reward_claimed, board?.winner_reward_type]);
+  }, [sessionId, board?.winner_reward_claimed, board?.winner_reward_type]);
 
   useEffect(() => {
     if (!board) return;
