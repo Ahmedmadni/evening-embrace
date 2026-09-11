@@ -329,7 +329,7 @@ function NightHub() {
     {
       id: "positions",
       title: lang === "ar" ? "كروت القرب" : "Close-Up Cards",
-      illustration: managedImageForGame("position_cards", "/assets/illustrations/card-deck.webp"),
+      illustration: "/assets/illustrations/card-deck.webp",
       open: () =>
         navigate({ to: "/night/positions", search: { returnTo: "/night" } }),
     },
@@ -431,7 +431,7 @@ function NightHub() {
                 >
                   <span className="block aspect-[16/9] overflow-hidden bg-[#111426]">
                     <img
-                      src={game.illustration}
+                      src={game.id === "positions" ? managedImageForGame("position_cards", game.illustration) : game.illustration}
                       alt=""
                       className="size-full object-contain transition duration-300 group-hover:scale-[1.025]"
                       loading="lazy"
