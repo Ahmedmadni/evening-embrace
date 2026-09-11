@@ -174,7 +174,7 @@ function NightHub() {
         lang === "ar"
           ? "6 لفات جريئة، زر إيقاف حقيقي، والفائز يختار 3 كروت وضعيات."
           : "Six bold spins, a real stop button, and three position cards for the winner.",
-      illustration: managedImageForGame("lucky", "/assets/illustrations/lucky-wheel.webp"),
+      illustration: "/assets/illustrations/lucky-wheel.webp",
     },
     {
       route: "/night/board",
@@ -183,7 +183,7 @@ function NightHub() {
         lang === "ar"
           ? "لودو كلاسيكية بأربع قطع لكل واحد ومفاجآت على الطريق."
           : "Classic four-piece Ludo with surprises along the way.",
-      illustration: managedImageForGame("couple_board", "/assets/illustrations/ludo-couple.webp"),
+      illustration: "/assets/illustrations/ludo-couple.webp",
     },
     {
       route: "/night/know-me",
@@ -192,7 +192,7 @@ function NightHub() {
         lang === "ar"
           ? "شوفوا مين فعلًا عارف اختيارات الطرف التاني."
           : "Guess your partner’s answer.",
-      illustration: managedImageForGame("know_me", "/assets/illustrations/know-me.webp"),
+      illustration: "/assets/illustrations/know-me.webp",
     },
     {
       route: "/night/dare",
@@ -201,7 +201,7 @@ function NightHub() {
         lang === "ar"
           ? "تحديات اختيارية، والرفض دايمًا من غير عقوبة."
           : "Consent-first challenges.",
-      illustration: managedImageForGame("dare", "/assets/illustrations/dare.webp"),
+      illustration: "/assets/illustrations/dare.webp",
     },
   ];
 
@@ -218,7 +218,7 @@ function NightHub() {
         lang === "ar"
           ? "كل واحد يبني خطة من 3 مراحل سرًا؛ لا يدخل التسلسل المشترك إلا الاختيار المتطابق."
           : "Build private three-stage plans; only matched votes join the shared sequence.",
-      illustration: managedImageForGame("secret_sequence", "/assets/illustrations/secret-games.webp"),
+      illustration: "/assets/illustrations/secret-games.webp",
     },
     {
       gameId: "midnight_draft",
@@ -227,7 +227,7 @@ function NightHub() {
         lang === "ar"
           ? "3 جولات: اختار بطاقة في السر ومرّر الباقي لشريكك، والتخطي من غير عقوبة."
           : "Three private-pick rounds; pass the remaining pack with penalty-free skips.",
-      illustration: managedImageForGame("midnight_draft", "/assets/illustrations/midnight-draft.webp"),
+      illustration: "/assets/illustrations/midnight-draft.webp",
     },
     {
       gameId: "intimacy_sync",
@@ -236,7 +236,7 @@ function NightHub() {
         lang === "ar"
           ? "5 جولات واختياران سريان بمهلة 15 ثانية؛ التطابق يرفع المؤشر فقط."
           : "Five timed private-choice rounds; matches raise the for-fun sync score.",
-      illustration: managedImageForGame("intimacy_sync", "/assets/illustrations/intimacy-sync.webp"),
+      illustration: "/assets/illustrations/intimacy-sync.webp",
     },
     {
       gameId: "secret_auction",
@@ -245,7 +245,7 @@ function NightHub() {
         lang === "ar"
           ? "5 جولات و100 رقاقة لكل طرف؛ زايدوا في السر أو اختاروا No Bid."
           : "Five private-bid rounds with 100 chips each and an always-available No Bid.",
-      illustration: managedImageForGame("secret_auction", "/assets/illustrations/secret-auction.webp"),
+      illustration: "/assets/illustrations/secret-auction.webp",
     },
     {
       gameId: "the_deal",
@@ -254,7 +254,7 @@ function NightHub() {
         lang === "ar"
           ? "5 بطاقات سرية لكل طرف: اكشفوا القيم فقط وتفاوضوا على التبديل في 5 جولات."
           : "Five private cards each; reveal values only and negotiate swaps across five rounds.",
-      illustration: managedImageForGame("the_deal", "/assets/illustrations/the-deal.webp"),
+      illustration: "/assets/illustrations/the-deal.webp",
     },
     {
       gameId: "chain_reaction",
@@ -263,7 +263,7 @@ function NightHub() {
         lang === "ar"
           ? "ابنوا سلسلة مشتركة وارفعوا المعامل، ثم اختاروا سرًا Cash Out أو Continue."
           : "Build a shared combo, raise the multiplier, then privately choose Cash Out or Continue.",
-      illustration: managedImageForGame("chain_reaction", "/assets/illustrations/chain-reaction.webp"),
+      illustration: "/assets/illustrations/chain-reaction.webp",
     },
     {
       gameId: "midnight_memory",
@@ -272,7 +272,7 @@ function NightHub() {
         lang === "ar"
           ? "شبكة 4×4: طابقوا البطاقات واجمعوا النقاط والقوى وبطاقات الوضعيات النهائية."
           : "Match a 4×4 grid to collect points, powers, and final Position rewards.",
-      illustration: managedImageForGame("midnight_memory", "/assets/illustrations/midnight-memory.webp"),
+      illustration: "/assets/illustrations/midnight-memory.webp",
     },
     {
       gameId: "double_or_nothing",
@@ -281,7 +281,7 @@ function NightHub() {
         lang === "ar"
           ? "5 مواجهات بنرد وModifier سري وRisk أو Safe وFire Tokens لإعادة الرمية."
           : "Five dice matches with private modifiers, Risk or Safe, and Fire Token rerolls.",
-      illustration: managedImageForGame("double_or_nothing", "/assets/illustrations/double-or-nothing.webp"),
+      illustration: "/assets/illustrations/double-or-nothing.webp",
     },
     {
       gameId: "crossroads",
@@ -290,7 +290,7 @@ function NightHub() {
         lang === "ar"
           ? "5 مفترقات باختيارات سرية؛ التطابق يصنع الطريق والاختلاف يعبر جسرًا آمنًا بلا خسارة."
           : "Five private-choice crossroads; matches choose the path and mismatches take a safe bridge.",
-      illustration: managedImageForGame("crossroads", "/assets/illustrations/crossroads.webp"),
+      illustration: "/assets/illustrations/crossroads.webp",
     },
     {
       gameId: "the_vault",
@@ -299,7 +299,7 @@ function NightHub() {
         lang === "ar"
           ? "افتحوا ثلاثة أقفال تعاونية: شفرة مشتركة، نرد، ثم مفتاح سري متطابق."
           : "Open three cooperative locks: a shared code, server dice, then a matching secret key.",
-      illustration: managedImageForGame("the_vault", "/assets/illustrations/the-vault.webp"),
+      illustration: "/assets/illustrations/the-vault.webp",
     },
     {
       gameId: "midnight_heist",
@@ -308,15 +308,22 @@ function NightHub() {
         lang === "ar"
           ? "أربع مراحل ألغاز غير متماثلة؛ مرشد يرى الدليل ومنفّذ يتصرف، ثم تتبدل الأدوار."
           : "Four asymmetric puzzle stages where a Guide sees the clue, an Operative acts, and roles alternate.",
-      illustration: managedImageForGame("midnight_heist", "/assets/illustrations/midnight-heist.webp"),
+      illustration: "/assets/illustrations/midnight-heist.webp",
     },
   ];
+
+  const coreImageKeys: Record<CoreRoute, string> = {
+    "/night/lucky": "lucky",
+    "/night/board": "couple_board",
+    "/night/know-me": "know_me",
+    "/night/dare": "dare",
+  };
 
   const allGames = [
     ...coreGames.map((game) => ({
       id: game.route,
       title: game.title,
-      illustration: game.illustration,
+      illustration: managedImageForGame(coreImageKeys[game.route], game.illustration),
       open: () => openGame(navigate, game.route),
     })),
     {
@@ -329,7 +336,7 @@ function NightHub() {
     ...sharedGames.map((game) => ({
       id: game.gameId,
       title: game.title,
-      illustration: game.illustration,
+      illustration: managedImageForGame(game.gameId, game.illustration),
       open: () => setSharedGameMode(game.gameId),
     })),
   ];
