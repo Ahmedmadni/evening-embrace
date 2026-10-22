@@ -1,0 +1,4 @@
+- [ ] Fix and verify entry selection and account access.
+- [ ] Run game logic and browser smoke checks.
+- [ ] Check page metadata and database warnings.
+- [ ] Apply required package security update and verify preview.
