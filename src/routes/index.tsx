@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BadgeCheck,
   Copy,
@@ -33,19 +33,19 @@ export const Route = createFileRoute("/")({
         name: "description",
         content: "تجربة زوجية خاصة للبالغين، محليًا أو أونلاين بحساب شخصي.",
       },
+      { property: "og:title", content: "AFTER HOURS — ليلتكم ببساطة" },
+      { property: "og:description", content: "تجربة زوجية خاصة للبالغين، محليًا أو أونلاين بحساب شخصي." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
 });
 
 function Index() {
-  const { state, hydrated, persistenceMode, startEphemeralLocalPlay } = useStore();
+  const { state, hydrated, persistenceMode } = useStore();
   const { loading, user, remoteAvailable } = useAuth();
   const { lang } = useI18n();
-
-  useEffect(() => {
-    if (hydrated && persistenceMode === "undecided") startEphemeralLocalPlay();
-  }, [hydrated, persistenceMode, startEphemeralLocalPlay]);
 
   if (!hydrated) {
     return (
@@ -57,7 +57,7 @@ function Index() {
     );
   }
 
-  if (persistenceMode === "undecided") return <Screen className="flex items-center justify-center"><p className="text-sm text-muted-foreground">{lang === "ar" ? "جاري فتح اللعب المحلي…" : "Opening local play…"}</p></Screen>;
+  if (persistenceMode === "undecided") return <EntryLanding />;
   if (persistenceMode === "ephemeral") return <HomeDashboard ephemeral />;
 
   if (loading) {
@@ -108,7 +108,6 @@ function ConsentPoints() {
 function EntryLanding() {
   const { lang } = useI18n();
   const { confirmAge, startEphemeralLocalPlay, startPersistentLocalPlay } = useStore();
-  const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
 
   return (
@@ -193,14 +192,15 @@ function EntryChoice({
   onClick: () => void;
 }) {
   return (
-    <button
+    <AhButton
       type="button"
+      variant="outline"
       disabled={disabled}
       onClick={onClick}
       className="surface-card press flex w-full items-center gap-4 rounded-3xl p-4 text-start disabled:cursor-not-allowed disabled:opacity-45"
     >
       <span
-        className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${accent ? "bg-accent" : "bg-primary"}`}
+        className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${accent ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground"}`}
       >
         <img
           src={illustration}
@@ -215,7 +215,7 @@ function EntryChoice({
         <span className="block text-base font-bold">{title}</span>
         <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{body}</span>
       </span>
-    </button>
+    </AhButton>
   );
 }
 
