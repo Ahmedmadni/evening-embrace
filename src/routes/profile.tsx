@@ -371,6 +371,7 @@ const CONTENT_CREDITS = [
   { name: "busybar-table-talk-spicy (DeepShift-Dev)", licence: "MIT", url: "https://github.com/DeepShift-Dev/busybar-table-talk-spicy" },
   { name: "couplecards (qiaeru)", licence: "MIT", url: "https://github.com/qiaeru/couplecards" },
   { name: "questions-for-couples (dekadem)", licence: "CC0", url: "https://github.com/dekadem/questions-for-couples" },
+  { name: "SexPositions.Club", licence: "Licensed by owner", url: "https://sexpositions.club" },
 ] as const;
 
 function CreditsPanel() {

@@ -5,6 +5,7 @@ import { AhButton, Panel, Screen, ScreenHeader } from "@/components/afterhours/b
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { activePositionIds, getPositionImageUrl } from "@/lib/game/positionDeck";
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
+import { SEXPOSITIONS_BY_ID, SEXPOSITIONS_LEVEL_AR, SEXPOSITIONS_TAG_AR } from "@/lib/game/sexPositionsClub";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/positions")({
@@ -41,11 +42,16 @@ function PositionGallery() {
   const ids = useMemo(() => activePositionIds(), []);
 
   const visibleIds = useMemo(() => {
-    const q = query.trim();
+    const q = query.trim().toLowerCase();
     return ids.filter((id) => {
       if (favoritesOnly && !favorites.has(id)) return false;
-      if (q && !String(id).includes(q)) return false;
-      return true;
+      if (!q) return true;
+      const entry = SEXPOSITIONS_BY_ID.get(id);
+      return (
+        String(id).includes(q) ||
+        (entry?.titleEn.toLowerCase().includes(q) ?? false) ||
+        (entry?.tags.some((tag) => tag.toLowerCase().includes(q)) ?? false)
+      );
     });
   }, [ids, query, favoritesOnly, favorites]);
 
@@ -118,10 +124,10 @@ function PositionGallery() {
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value.replace(/[^0-9]/g, ""))}
-              inputMode="numeric"
-              placeholder={lang === "ar" ? "ابحث برقم الوضعية…" : "Search by position number…"}
-              aria-label={lang === "ar" ? "ابحث برقم الوضعية" : "Search by position number"}
+              onChange={(event) => setQuery(event.target.value)}
+              
+              placeholder={lang === "ar" ? "ابحث برقم أو اسم الوضعية…" : "Search by number or name…"}
+              aria-label={lang === "ar" ? "ابحث برقم أو اسم الوضعية" : "Search by number or name"}
               className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             {query ? (
@@ -175,8 +181,12 @@ function PositionGallery() {
                     className="aspect-[4/5] w-full bg-muted object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   <span className="flex items-center gap-2 px-3 py-2 text-xs font-bold">
-                    <Images className="size-4 text-primary" aria-hidden />
-                    {lang === "ar" ? `وضعية ${id}` : `Position ${id}`}
+                    <Images className="size-4 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 truncate">
+                      {SEXPOSITIONS_BY_ID.get(id)
+                        ? `${id} · ${SEXPOSITIONS_BY_ID.get(id)?.titleEn}`
+                        : lang === "ar" ? `وضعية ${id}` : `Position ${id}`}
+                    </span>
                   </span>
                 </button>
                 <button
@@ -251,8 +261,14 @@ function PositionGallery() {
               >
                 {lang === "ar" ? <ChevronRight className="size-5" aria-hidden /> : <ChevronLeft className="size-5" aria-hidden />}
               </button>
-              <span className="rounded-full bg-background px-4 py-2 text-sm font-bold text-foreground">
-                {lang === "ar" ? `وضعية ${selectedId}` : `Position ${selectedId}`}
+              <span className="rounded-full bg-background px-4 py-2 text-center text-sm font-bold text-foreground">
+                {SEXPOSITIONS_BY_ID.get(selectedId)
+                  ? `${selectedId} · ${SEXPOSITIONS_BY_ID.get(selectedId)?.titleEn} · ${
+                      lang === "ar"
+                        ? SEXPOSITIONS_LEVEL_AR[SEXPOSITIONS_BY_ID.get(selectedId)?.level ?? "Safe"]
+                        : SEXPOSITIONS_BY_ID.get(selectedId)?.level
+                    }`
+                  : lang === "ar" ? `وضعية ${selectedId}` : `Position ${selectedId}`}
               </span>
               <button
                 type="button"
@@ -263,6 +279,13 @@ function PositionGallery() {
                 {lang === "ar" ? <ChevronLeft className="size-5" aria-hidden /> : <ChevronRight className="size-5" aria-hidden />}
               </button>
             </figcaption>
+            {SEXPOSITIONS_BY_ID.get(selectedId)?.tags.length ? (
+              <p className="rounded-full bg-background/90 px-4 py-1.5 text-xs font-semibold text-foreground">
+                {SEXPOSITIONS_BY_ID.get(selectedId)
+                  ?.tags.map((tag) => (lang === "ar" ? SEXPOSITIONS_TAG_AR[tag] ?? tag : tag))
+                  .join(" · ")}
+              </p>
+            ) : null}
           </figure>
         </div>
       ) : null}
