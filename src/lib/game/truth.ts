@@ -2,6 +2,7 @@ import type { GameLevel } from "./types";
 import { INTIMATE_QUESTION_SEEDS } from "./intimateQuestionSeeds";
 import { OPEN_SOURCE_TRUTH_QUESTIONS } from "./openSourcePack";
 import { OPEN_SOURCE_PACK2_TRUTH_QUESTIONS } from "./openSourcePack2";
+import { ORIGINAL_PACK3_TRUTH_QUESTIONS } from "./originalPack3";
 
 export type TruthCategory =
   "connection" | "memories" | "desire" | "boundaries" | "future";
@@ -310,7 +311,7 @@ export function replaceManagedTruthQuestions(items: TruthQuestion[]): void {
 }
 
 export function allTruthQuestions(): TruthQuestion[] {
-  return [...TRUTH_QUESTIONS, ...OPEN_SOURCE_TRUTH_QUESTIONS, ...OPEN_SOURCE_PACK2_TRUTH_QUESTIONS, ...managedTruthQuestions];
+  return [...TRUTH_QUESTIONS, ...OPEN_SOURCE_TRUTH_QUESTIONS, ...OPEN_SOURCE_PACK2_TRUTH_QUESTIONS, ...ORIGINAL_PACK3_TRUTH_QUESTIONS, ...managedTruthQuestions];
 }
 
 function randomIndex(max: number) {

@@ -31,6 +31,7 @@ import { Route as NightPreferencesRouteImport } from './routes/night.preferences
 import { Route as NightRemoteRouteImport } from './routes/night.remote'
 import { Route as NightScratchRouteImport } from './routes/night.scratch'
 import { Route as NightSetupRouteImport } from './routes/night.setup'
+import { Route as NightTruthDareRouteImport } from './routes/night.truth-dare'
 import { Route as NightOnlineCommandsRouteImport } from './routes/night.online.commands'
 import { Route as NightRemoteKnowMeRouteImport } from './routes/night.remote.know-me'
 
@@ -144,6 +145,11 @@ const NightSetupRoute = NightSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => NightRoute,
 } as any)
+const NightTruthDareRoute = NightTruthDareRouteImport.update({
+  id: '/truth-dare',
+  path: '/truth-dare',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightOnlineCommandsRoute = NightOnlineCommandsRouteImport.update({
   id: '/online/commands',
   path: '/online/commands',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
+  '/night/truth-dare': typeof NightTruthDareRoute
   '/night/': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
@@ -202,6 +209,7 @@ export interface FileRoutesByTo {
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
+  '/night/truth-dare': typeof NightTruthDareRoute
   '/night': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
+  '/night/truth-dare': typeof NightTruthDareRoute
   '/night/': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
   '/night/remote/know-me': typeof NightRemoteKnowMeRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
+    | '/night/truth-dare'
     | '/night/'
     | '/night/online/commands'
     | '/night/remote/know-me'
@@ -282,6 +292,7 @@ export interface FileRouteTypes {
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
+    | '/night/truth-dare'
     | '/night'
     | '/night/online/commands'
     | '/night/remote/know-me'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
+    | '/night/truth-dare'
     | '/night/'
     | '/night/online/commands'
     | '/night/remote/know-me'
@@ -481,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightSetupRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/truth-dare': {
+      id: '/night/truth-dare'
+      path: '/truth-dare'
+      fullPath: '/night/truth-dare'
+      preLoaderRoute: typeof NightTruthDareRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/online/commands': {
       id: '/night/online/commands'
       path: '/online/commands'
@@ -523,6 +542,7 @@ interface NightRouteChildren {
   NightRemoteRoute: typeof NightRemoteRouteWithChildren
   NightScratchRoute: typeof NightScratchRoute
   NightSetupRoute: typeof NightSetupRoute
+  NightTruthDareRoute: typeof NightTruthDareRoute
   NightIndexRoute: typeof NightIndexRoute
   NightOnlineCommandsRoute: typeof NightOnlineCommandsRoute
 }
@@ -540,6 +560,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightRemoteRoute: NightRemoteRouteWithChildren,
   NightScratchRoute: NightScratchRoute,
   NightSetupRoute: NightSetupRoute,
+  NightTruthDareRoute: NightTruthDareRoute,
   NightIndexRoute: NightIndexRoute,
   NightOnlineCommandsRoute: NightOnlineCommandsRoute,
 }
