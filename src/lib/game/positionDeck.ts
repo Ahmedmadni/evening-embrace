@@ -1,6 +1,7 @@
 import { localPlayStorage } from "./localPlayStorage";
 import { POSITION_IMAGE_IDS } from "@/generated/position-manifest";
 import { isPositionIdEnabled } from "./positionMetadata";
+import { SEXPOSITIONS_BY_ID, SEXPOSITIONS_CLUB_POSITIONS } from "./sexPositionsClub";
 
 /**
  * POSITION CARDS — shuffle-bag deck engine.
@@ -33,9 +34,11 @@ export const DEFAULT_HAND_SIZE = 6;
 
 /* --------------------------------------------------------------- helpers */
 
-/** Single canonical path builder — never construct this URL elsewhere. */
+/** Single canonical path builder — never construct this URL elsewhere.
+ * Ids 311+ are the licensed SexPositions.Club library (see
+ * sexPositionsClub.ts) served from the source CDN; ids 1–310 are local. */
 export function getPositionImageUrl(id: number): string {
-  return `/assets/positions/${id}.webp`;
+  return SEXPOSITIONS_BY_ID.get(id)?.imageUrl ?? `/assets/positions/${id}.webp`;
 }
 
 export function toPositionCard(id: number): PositionCard {
@@ -44,7 +47,10 @@ export function toPositionCard(id: number): PositionCard {
 
 /** Active manifest ids (generated file, minus any temporarily disabled). */
 export function activePositionIds(): number[] {
-  return POSITION_IMAGE_IDS.filter(isPositionIdEnabled);
+  return [
+    ...POSITION_IMAGE_IDS,
+    ...SEXPOSITIONS_CLUB_POSITIONS.map((entry) => entry.id),
+  ].filter(isPositionIdEnabled);
 }
 
 function randomInt(max: number): number {

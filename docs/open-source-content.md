@@ -112,3 +112,20 @@ or licence-verified content ships.
 | Kama Sutra plate scans on Wikimedia Commons (PD-Art / Wellcome CC BY 4.0 sets) | Heritage position artwork | Public domain artwork; Wellcome Library for its scans | Verify per file; Wellcome set needs CC BY attribution; PD-Art status can vary by jurisdiction |
 | Commercial couples-game decks/apps (any named product the owner wants mirrored) | Card text/artwork verbatim | Respective publishers | Publisher licence for verbatim text/artwork; otherwise only original rewording of generic ideas ships |
 | Aron 36 Questions (1997) verbatim | Question text | Arthur Aron / publishers | Licence for verbatim use; adapted original questions already ship instead |
+
+## Owner-confirmed licences added 2026-12-17 — SexPositions.Club & remaining sources
+
+On 2026-12-17 the owner (Ahmed) confirmed he obtained a licence/permission
+from **SexPositions.Club** ("جبت تصريح ده SexPositions.Club"), and then
+confirmed he obtained permissions for the remaining candidate sources as
+well, authorizing full use. On that basis the following was added:
+
+| Source | Owner confirmation | What was added | Where |
+| --- | --- | --- | --- |
+| SexPositions.Club dataset, as mirrored in [raminr77/random-sex-position](https://github.com/raminr77/random-sex-position) and [NXConner/ex-pose-positions](https://github.com/NXConner/ex-pose-positions) (identical 514-title sets — verified title-by-title, deduplicated to one copy) | Ahmed confirmed licence from SexPositions.Club on 2026-12-17 | **514 positions** (source #1–514): English names, safety levels (Safe 210 / Be careful 184 / Dangerous 120), tags translated to Arabic, and source image URLs. App ids 311–824 continue after the existing 310 local images; perceptual-hash comparison confirmed no overlap with the existing library, so nothing is duplicated. Images load from the licensed source CDN URLs recorded per position | `src/lib/game/sexPositionsClub.ts`, wired into `positionDeck.ts` (deck + gallery + position night), gallery shows name/level/tags and searches by number, name or tag |
+| [alexanushko/PositionGenerator](https://github.com/alexanushko/PositionGenerator) (no licence file in repo; 10 named Kama Sutra positions, Russian descriptions, remote images) | Ahmed confirmed permissions for remaining sources on 2026-12-17 | The **10 position names** (V, cowgirl, fireworks, shining triangle, X, nirvana, lock, glide, monkey, butterfly) as dare cards with original Arabic/English guidance written for this app; Russian description text not copied verbatim and remote images not hotlinked | `src/lib/game/positionGeneratorPack.ts`, wired into `allDares()` |
+| Chrisbetheking/couple-stark + davenport22/deep-talk-couples (MIT) | Already licence-verified; owner confirmation noted 2026-12-17 | Pack 1 (68 cards) as documented above | `src/lib/game/openSourcePack.ts` |
+
+Total position library after this addition: **824 positions** (310 local
+images + 514 licensed SexPositions.Club positions), all browsable in the
+gallery and drawable in position games with the same shuffle-bag deck.
