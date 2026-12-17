@@ -1,4 +1,4 @@
-import { localPlayStorage, setLocalPlayPersistenceMode } from "./localPlayStorage";
+import { clearAllLocalPlayData, localPlayStorage, setLocalPlayPersistenceMode } from "./localPlayStorage";
 import { clearLocalCoupleProfile, loadLocalCoupleProfile } from "./localCoupleProfile";
 import {
   createContext,
@@ -576,6 +576,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(() => {
     clearLocalCoupleProfile();
+    clearAllLocalPlayData();
     setState({ ...initialState, settings: { ...DEFAULT_SETTINGS, age_confirmed: true } });
   }, []);
 

@@ -42,3 +42,24 @@ export const localPlayStorage: Pick<Storage, "getItem" | "setItem" | "removeItem
     window.localStorage.removeItem(key);
   },
 };
+
+/**
+ * Privacy reset: remove every on-device game slice (all after-hours: /
+ * afterhours: keys) from browser storage and the ephemeral memory map.
+ * This is the one place allowed to touch window.localStorage directly for
+ * game data; account/auth storage uses its own adapter and is untouched.
+ */
+export function clearAllLocalPlayData(): void {
+  ephemeralItems.clear();
+  if (typeof window === "undefined") return;
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && (key.startsWith("after-hours:") || key.startsWith("afterhours:"))) {
+        keys.push(key);
+      }
+    }
+    keys.forEach((key) => storage.removeItem(key));
+  }
+}
