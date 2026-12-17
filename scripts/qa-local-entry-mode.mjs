@@ -16,7 +16,7 @@ const storage = read("src/lib/game/localPlayStorage.ts");
 
 expect(index, "سجّل الدخول للمزامنة", "entry screen must offer account saving");
 expect(index, "العب على هذا الجهاز", "entry screen must offer local play");
-expect(index, "وتظل بيانات الليلة مؤقتة", "entry screen must disclose that night data stays ephemeral");
+expect(index, "اختيارات الليلة مؤقتة", "entry screen must disclose that night data stays ephemeral");
 expect(index, 'persistenceMode === "undecided"', "startup must recognize an unresolved local mode");
 // Consent-first entry (2026-12-17): hydration resolves to the entry landing,
 // and ephemeral local play starts only after the adults/consent checkbox —
