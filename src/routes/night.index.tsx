@@ -364,6 +364,12 @@ function NightHub() {
       open: () => navigate({ to: "/night/pile-poil" }),
     },
     {
+      id: "mechanics",
+      title: lang === "ar" ? "طريق القرب وخطة الليلة" : "Closeness Path & Tonight Plan",
+      illustration: "/assets/illustrations/mechanics.svg",
+      open: () => navigate({ to: "/night/mechanics" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",
