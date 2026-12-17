@@ -218,3 +218,13 @@ design; 21 illustrated cards), 300 items in 4 source-labelled modes:
 | [andynadal/date-game](https://github.com/andynadal/date-game) | Apache-2.0 (appendix copyright placeholder; attributed to repo, changes indicated) | 81 at-home challenges (of 83) | 2 unsuitable; outdoor framing adapted to home |
 
 Changes for all: Egyptian-Arabic translation and couples-at-home adaptation.
+
+## Pile-Poil round 2026-12-18
+
+New game «خمس مستويات / Pile-Poil» `/night/pile-poil` (same card design; 22
+illustrated cards) from [MrDDream/Pile-Poil](https://github.com/MrDDream/Pile-Poil)
+(MIT, Copyright (c) 2026 Dorian): **1,983 items** (1,908 questions + 75
+challenges) across 5 levels, translated French → Egyptian Arabic/English,
+guess-options preserved. Excluded 150 of 2,058 questions: alcohol/bar 13,
+public/risky display 61, group/third-party 15, jealousy/pressure 13,
+unsuitable 48. Source line in game + credits.

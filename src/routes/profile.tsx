@@ -379,6 +379,7 @@ const CONTENT_CREDITS = [
   { name: "cmejo/question-game", licence: "MIT", url: "https://github.com/cmejo/question-game" },
   { name: "PairClear couples kits & questionnaires", licence: "CC BY 4.0", url: "https://pairclear.com" },
   { name: "andynadal/date-game", licence: "Apache-2.0", url: "https://github.com/andynadal/date-game" },
+  { name: "MrDDream/Pile-Poil", licence: "MIT", url: "https://github.com/MrDDream/Pile-Poil" },
 ] as const;
 
 function CreditsPanel() {

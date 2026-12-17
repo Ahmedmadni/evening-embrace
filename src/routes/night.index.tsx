@@ -358,6 +358,12 @@ function NightHub() {
       open: () => navigate({ to: "/night/deeper" }),
     },
     {
+      id: "pile_poils",
+      title: lang === "ar" ? "خمس مستويات" : "Pile-Poil",
+      illustration: "/assets/illustrations/pile-poil.svg",
+      open: () => navigate({ to: "/night/pile-poil" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",

@@ -28,6 +28,7 @@ import { Route as NightDeeperRouteImport } from './routes/night.deeper'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
 import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
 import { Route as NightLuckyRouteImport } from './routes/night.lucky'
+import { Route as NightPilePoilRouteImport } from './routes/night.pile-poil'
 import { Route as NightPlayRouteImport } from './routes/night.play'
 import { Route as NightPositionsRouteImport } from './routes/night.positions'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
@@ -134,6 +135,11 @@ const NightLuckyRoute = NightLuckyRouteImport.update({
   path: '/lucky',
   getParentRoute: () => NightRoute,
 } as any)
+const NightPilePoilRoute = NightPilePoilRouteImport.update({
+  id: '/pile-poil',
+  path: '/pile-poil',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightPlayRoute = NightPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/pile-poil': typeof NightPilePoilRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/pile-poil': typeof NightPilePoilRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
+  '/night/pile-poil': typeof NightPilePoilRoute
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/pile-poil'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/pile-poil'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
+    | '/night/pile-poil'
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
@@ -520,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightLuckyRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/pile-poil': {
+      id: '/night/pile-poil'
+      path: '/pile-poil'
+      fullPath: '/night/pile-poil'
+      preLoaderRoute: typeof NightPilePoilRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/play': {
       id: '/night/play'
       path: '/play'
@@ -615,6 +634,7 @@ interface NightRouteChildren {
   NightEngineRoute: typeof NightEngineRoute
   NightKnowMeRoute: typeof NightKnowMeRoute
   NightLuckyRoute: typeof NightLuckyRoute
+  NightPilePoilRoute: typeof NightPilePoilRoute
   NightPlayRoute: typeof NightPlayRoute
   NightPositionsRoute: typeof NightPositionsRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
@@ -637,6 +657,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightEngineRoute: NightEngineRoute,
   NightKnowMeRoute: NightKnowMeRoute,
   NightLuckyRoute: NightLuckyRoute,
+  NightPilePoilRoute: NightPilePoilRoute,
   NightPlayRoute: NightPlayRoute,
   NightPositionsRoute: NightPositionsRoute,
   NightPreferencesRoute: NightPreferencesRoute,
