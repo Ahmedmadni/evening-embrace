@@ -24,6 +24,7 @@ import { Route as NightBoundariesRouteImport } from './routes/night.boundaries'
 import { Route as NightCloserRouteImport } from './routes/night.closer'
 import { Route as NightCommandsRouteImport } from './routes/night.commands'
 import { Route as NightDareRouteImport } from './routes/night.dare'
+import { Route as NightDeeperRouteImport } from './routes/night.deeper'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
 import { Route as NightKnowMeRouteImport } from './routes/night.know-me'
 import { Route as NightLuckyRouteImport } from './routes/night.lucky'
@@ -113,6 +114,11 @@ const NightDareRoute = NightDareRouteImport.update({
   path: '/dare',
   getParentRoute: () => NightRoute,
 } as any)
+const NightDeeperRoute = NightDeeperRouteImport.update({
+  id: '/deeper',
+  path: '/deeper',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightEngineRoute = NightEngineRouteImport.update({
   id: '/engine',
   path: '/engine',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
+  '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
+  '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
+  '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
   '/night/know-me': typeof NightKnowMeRoute
   '/night/lucky': typeof NightLuckyRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/night/closer'
     | '/night/commands'
     | '/night/dare'
+    | '/night/deeper'
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/night/closer'
     | '/night/commands'
     | '/night/dare'
+    | '/night/deeper'
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/night/closer'
     | '/night/commands'
     | '/night/dare'
+    | '/night/deeper'
     | '/night/engine'
     | '/night/know-me'
     | '/night/lucky'
@@ -480,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightDareRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/deeper': {
+      id: '/night/deeper'
+      path: '/deeper'
+      fullPath: '/night/deeper'
+      preLoaderRoute: typeof NightDeeperRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/engine': {
       id: '/night/engine'
       path: '/engine'
@@ -592,6 +611,7 @@ interface NightRouteChildren {
   NightCloserRoute: typeof NightCloserRoute
   NightCommandsRoute: typeof NightCommandsRoute
   NightDareRoute: typeof NightDareRoute
+  NightDeeperRoute: typeof NightDeeperRoute
   NightEngineRoute: typeof NightEngineRoute
   NightKnowMeRoute: typeof NightKnowMeRoute
   NightLuckyRoute: typeof NightLuckyRoute
@@ -613,6 +633,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightCloserRoute: NightCloserRoute,
   NightCommandsRoute: NightCommandsRoute,
   NightDareRoute: NightDareRoute,
+  NightDeeperRoute: NightDeeperRoute,
   NightEngineRoute: NightEngineRoute,
   NightKnowMeRoute: NightKnowMeRoute,
   NightLuckyRoute: NightLuckyRoute,

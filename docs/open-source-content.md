@@ -204,3 +204,17 @@ to SexPositions.Club / local-library gallery badges. Position library after
 this round: **986** (310 local + 514 SexPositions.Club + 155 pose-catalog +
 7 Seedfeeder). Games hub: **20** illustrated game cards. Provenance of the
 310 local images remains undocumented (see above); no licence claim added.
+
+## Deeper Questions round 2026-12-18 — cmejo, PairClear, date-game
+
+New game «أسئلة أعمق / Deeper Questions» `/night/deeper` (same game-card
+design; 21 illustrated cards), 300 items in 4 source-labelled modes:
+
+| Source | Licence (verified) | Added | Excluded |
+|---|---|---:|---|
+| [cmejo/question-game](https://github.com/cmejo/question-game) © 2025 Christopher Mejo | MIT | 124 questions (of 186; 52 duplicates in source) | 10 unsuitable (past-relationship pain, death, conspiracy, guaranteed-secret lie, nonsense) |
+| [pairclear/couples-counseling-kit](https://github.com/pairclear/couples-counseling-kit) | CC BY 4.0, attribution to PairClear | 48 prompts from 7 homework worksheets | Practitioner templates, AI prompts, guide |
+| [pairclear/relationship-questionnaires](https://github.com/pairclear/relationship-questionnaires) | Texts CC BY 4.0 — "Relationship questionnaires by PairClear, https://pairclear.com" | 47 check-in items | Post-breakup + situationship sets, safety items, phone-checking anxiety items |
+| [andynadal/date-game](https://github.com/andynadal/date-game) | Apache-2.0 (appendix copyright placeholder; attributed to repo, changes indicated) | 81 at-home challenges (of 83) | 2 unsuitable; outdoor framing adapted to home |
+
+Changes for all: Egyptian-Arabic translation and couples-at-home adaptation.
