@@ -147,7 +147,7 @@ not been added. Full comparison (source content counted 2026-12-17):
 | qiaeru/couplecards (MIT) | 158 activity cards (80 home + 78 outdoor) | Pack 2 at-home ideas | Outdoor pile | Pack 4 outdoor dares |
 | dekadem/questions-for-couples (CC0) | 30 conversation questions | Pack 2 themes | Remaining conversation themes | Pack 4 truth themes |
 
-Pack 4 (`src/lib/game/openSourcePack4.ts`) adds 36 dares + 36 truth
+Pack 4 (`src/lib/game/openSourcePack4.ts`) adds 36 dares + 38 truth
 questions; Quickfire (`src/lib/game/quickfire.ts`, route
 `/night/quickfire`) adds 96 prompts across 8 modes as a new game card
 in the games hub using the exact same card design. All wording is
@@ -162,3 +162,27 @@ CC BY-SA and Kama Sutra/Wellcome artwork (per-file review path recorded
 above — no new artwork was needed with 824 positions already shipped);
 provenance of the pre-existing 310 local images remains the owner's
 record to confirm, as documented above.
+
+## Additional candidate sources surveyed 2026-12-17 (not yet imported)
+
+Surveyed after the sweep above; licences verified from each repo's LICENSE/README
+unless noted. Nothing below was copied in this round — each needs content review,
+deduplication against the current library, and (where noted) translation before
+import. Recorded here so the inventory is complete.
+
+| Candidate | Licence | Content | Why not imported yet |
+|---|---|---|---|
+| [edriso/closer](https://github.com/edriso/closer) | MIT | ~547 Arabic-first/English items: 162 conversation questions, 148 pre-marriage, 36-question journey, would-you-rather / know-me / two-truths games, 59 activities | Highest-value next import (native Arabic); needs tone/dedup review against existing 286 cards + Quickfire |
+| [EthnicErotic/pose-catalog](https://huggingface.co/datasets/EthnicErotic/pose-catalog) | CC BY 4.0 (verify dataset card) | 232 structured positions with original clinical descriptions + COCO-17 keypoints per participant | Verify dataset-card licence first; value is drawing own stick figures, filter out group entries |
+| [MrDDream/Pile-Poil](https://github.com/MrDDream/Pile-Poil) | MIT | French couples questions, 5 levels, ~350–495/level (>2000) + challenges | Needs French→Arabic translation + dedup vs Hiberius |
+| [beatrizsaoliveira/TruthOrDare](https://github.com/beatrizsaoliveira/TruthOrDare) | MIT | 800 Portuguese cards, 4 levels × 200, age gates | Translation + dedup; engine ideas (partner-only routing, no-repeat) noted |
+| [itsbrunodev/party-game-sentences](https://github.com/itsbrunodev/party-game-sentences) | MIT | Large JSON sentence packs (WYR/NHIE/Truth-or-Dare/Trivia) | Mostly trivia; needs filtering + provenance review |
+| [tim-toothed/truth-or-game](https://github.com/tim-toothed/truth-or-game) | CC0 1.0 | 300+ Truth-or-Drink questions (Personal/Sex/Trash) | README says scraped from the internet; originality review needed; alcohol framing to strip |
+| [djedie/couple-communication-worksheets](https://github.com/djedie/couple-communication-worksheets) | MIT | Yes/No/Maybe consent & boundaries worksheets EN/FR/ES | Feature idea (structured boundaries section), not cards; design decision pending |
+| safesploit/truth-or-shot, cmejo/question-game (186), Neuracal/Ludo4Couples (88 tasks), gaohan9802/intimacy-wheel, pairclear/couples-counseling-kit (CC BY 4.0), ferrixx/risky-sips (Apache-2.0), FaVaGit/CardApp, andynadal/date-game (Apache-2.0), WilderNoTrack romantic board game, LastationVRChat decks, jardevil NHIE data (33), gabriel18278172 WYR | MIT unless noted | Various question banks / mechanics | Lower priority: translation, alcohol/party framing, unverified counts, or mechanics-only value |
+
+Excluded in the survey: bergdev27/sexualsync (PolyForm Noncommercial — inspiration
+only), repos with no LICENSE file, nivaboaz/CoupleCards (suspicious ZIP download),
+kyrexiii/TalkShitGetDared (licence conflict), TraxDinosaur/SexPositions (unverifiable
+scrape + licence conflict), GPL/commercial/NC-SA material, and per-file Wikimedia
+artwork beyond the Seedfeeder/Kama Sutra note above.
