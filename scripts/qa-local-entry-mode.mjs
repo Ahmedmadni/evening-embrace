@@ -18,8 +18,13 @@ expect(index, "تسجيل الدخول وحفظ البيانات", "entry screen
 expect(index, "اللعب محليًا", "entry screen must offer local play");
 expect(index, "وتظل بيانات الليلة مؤقتة", "entry screen must disclose that night data stays ephemeral");
 expect(index, 'persistenceMode === "undecided"', "startup must recognize an unresolved local mode");
-expect(index, 'hydrated && persistenceMode === "undecided"', "local-first startup must resolve after hydration");
-expect(index, "startEphemeralLocalPlay();", "local-first startup must automatically enter ephemeral mode");
+// Consent-first entry (2026-12-17): hydration resolves to the entry landing,
+// and ephemeral local play starts only after the adults/consent checkbox —
+// never automatically, so the age/consent gate cannot be bypassed.
+expect(index, "if (!hydrated) {", "startup must wait for hydration before resolving entry mode");
+expect(index, 'if (persistenceMode === "undecided") return <EntryLanding />;', "unresolved mode must land on the consent entry screen after hydration");
+expect(index, "disabled={!checked}", "entry choices must stay disabled until adults/consent is confirmed");
+expect(index, "startEphemeralLocalPlay();", "local play must enter ephemeral mode from the entry screen");
 expect(index, "اللعب المحلي متاح الآن بدون انتظار", "Cloud failure needs a non-blocking local fallback");
 expect(setup, 'persistenceMode === "ephemeral"', "setup must allow account-free local play");
 expect(setup, 'startSession();', "initial local setup must start an all-enabled night");
