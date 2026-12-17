@@ -1,6 +1,7 @@
 import type { GameLevel } from "./types";
 import { OPEN_SOURCE_DARES } from "./openSourcePack";
 import { OPEN_SOURCE_PACK2_DARES } from "./openSourcePack2";
+import { ORIGINAL_PACK3_DARES } from "./originalPack3";
 
 /**
  * DARE BATTLE / COMMAND SYSTEM — challenge library and pure selection
@@ -716,7 +717,7 @@ export function replaceManagedDares(items: DareCard[]): void {
 }
 
 export function allDares(): DareCard[] {
-  return [...DARES, ...OPEN_SOURCE_DARES, ...OPEN_SOURCE_PACK2_DARES, ...managedDares];
+  return [...DARES, ...OPEN_SOURCE_DARES, ...OPEN_SOURCE_PACK2_DARES, ...ORIGINAL_PACK3_DARES, ...managedDares];
 }
 
 /* ------------------------------------------------------------ selection */

@@ -333,6 +333,12 @@ function NightHub() {
       open: () =>
         navigate({ to: "/night/positions", search: { returnTo: "/night" } }),
     },
+    {
+      id: "truth_dare",
+      title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
+      illustration: "/assets/illustrations/truth-dare.svg",
+      open: () => navigate({ to: "/night/truth-dare" }),
+    },
     ...sharedGames.map((game) => ({
       id: game.gameId,
       title: game.title,
