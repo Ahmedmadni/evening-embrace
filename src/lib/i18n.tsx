@@ -307,6 +307,8 @@ export const AR: Dict = {
   no_session_sub: "ابدآ ليلة جديدة للمتابعة.",
 
   know_me_title: "اعرفني",
+  know_me_desc: "ورّيني بقى فاكر اختياراتي ولا لأ.",
+  know_me_guess_label: "تخمينك",
   know_me_your_turn: "دور {name}",
   know_me_secret_instruction: "أجب بسرية — لن يرى شريكك إجابتك قبل النتيجة.",
   know_me_begin: "ابدأ السؤال",
@@ -766,6 +768,8 @@ export const EN: Dict = {
   no_session_sub: "Start a new night to continue.",
 
   know_me_title: "Know Me",
+  know_me_desc: "Do you really know what they would pick?",
+  know_me_guess_label: "Your guess",
   know_me_your_turn: "{name}'s turn",
   know_me_secret_instruction: "Answer secretly — your partner won't see it until the result.",
   know_me_begin: "Start the question",

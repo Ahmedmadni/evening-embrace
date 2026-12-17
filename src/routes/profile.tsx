@@ -97,6 +97,7 @@ function ProfilePage() {
                   : lang === "ar" ? "تسجيل الدخول اختياريًا" : "Optional sign-in"}
               </AhButton>
             </Panel>
+            <AppSettingsSections />
             <CreditsPanel />
           </div>
         </Screen>
@@ -397,5 +398,84 @@ function CreditsPanel() {
         </ul>
       </Panel>
     </section>
+  );
+}
+
+function AppSettingsSections() {
+  const { t, lang } = useI18n();
+  const { state, updateSettings, resetAll } = useStore();
+  const navigate = useNavigate();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const { settings } = state;
+  const toggle = (key: keyof AppSettings) => (
+    <Switch
+      checked={Boolean(settings[key])}
+      onCheckedChange={(v) => updateSettings({ [key]: v })}
+      aria-label={t(key)}
+    />
+  );
+  return (
+    <>
+      <section className="mt-6">
+        <SectionTitle>{t("language")}</SectionTitle>
+        <div className="grid grid-cols-2 gap-3">
+          <SelectableCard selected={settings.language === "ar"} onClick={() => updateSettings({ language: "ar" })}>
+            <span className="font-semibold">{t("arabic")}</span>
+          </SelectableCard>
+          <SelectableCard selected={settings.language === "en"} onClick={() => updateSettings({ language: "en" })}>
+            <span className="font-semibold">{t("english")}</span>
+          </SelectableCard>
+        </div>
+      </section>
+      <section className="mt-6">
+        <SectionTitle>{t("theme")}</SectionTitle>
+        <div className="grid grid-cols-2 gap-3">
+          <SelectableCard selected={settings.theme === "light"} onClick={() => updateSettings({ theme: "light" })}>
+            <span className="flex items-center gap-2 font-semibold">
+              <Sun className="size-4" strokeWidth={2} />
+              {t("theme_light")}
+            </span>
+          </SelectableCard>
+          <SelectableCard selected={settings.theme === "dark"} onClick={() => updateSettings({ theme: "dark" })}>
+            <span className="flex items-center gap-2 font-semibold">
+              <Moon className="size-4" strokeWidth={2} />
+              {t("theme_dark")}
+            </span>
+          </SelectableCard>
+        </div>
+      </section>
+      <section className="mt-6">
+        <SectionTitle>{lang === "ar" ? "تفضيلات التطبيق" : "App preferences"}</SectionTitle>
+        <Panel className="divide-y divide-border/60 p-0">
+          {(["sound", "haptics", "animations", "hide_previews"] as const).map((key) => (
+            <div key={key} className="flex items-center justify-between gap-4 px-4 py-3.5">
+              <span className="text-sm font-medium">{t(key)}</span>
+              {toggle(key)}
+            </div>
+          ))}
+        </Panel>
+      </section>
+      <div className="mt-8">
+        <AhButton variant="danger" block onClick={() => setConfirmReset(true)}>
+          {lang === "ar" ? "مسح بيانات اللعب المحلي" : "Reset local play data"}
+        </AhButton>
+      </div>
+      <ConfirmDialog
+        open={confirmReset}
+        onOpenChange={setConfirmReset}
+        title={lang === "ar" ? "مسح بيانات اللعب المحلي؟" : t("reset_confirm")}
+        body={
+          lang === "ar"
+            ? "ده يمسح كل إعدادات وجلسات وبطاقات وتاريخ اللعب الموجود على الجهاز فقط."
+            : "This clears all on-device play settings, sessions, cards and history."
+        }
+        confirmLabel={lang === "ar" ? "مسح البيانات المحلية" : t("reset_yes")}
+        destructive
+        onConfirm={() => {
+          resetAll();
+          navigate({ to: "/" });
+        }}
+      />
+    </>
   );
 }

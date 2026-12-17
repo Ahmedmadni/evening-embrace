@@ -57,14 +57,14 @@ this round because each file needs individual licence + visual review
 before entering a couples app; it remains the documented path if more
 position artwork is wanted.
 
-## Existing 311 position images — provenance status (honest record)
+## Existing 310 position images — provenance status (honest record)
 
-`public/assets/positions/` ships 311 owner-added `.webp` images (see
+`public/assets/positions/` ships 310 owner-added `.webp` images (see
 `public/assets/positions/README.md`: "The project owner adds the real
 artwork directly"). Their original source/licence could **not** be verified
 from the repository — no source record, licence file, or attribution exists
 in the repo for them. This file therefore makes **no licence claim** for
-those 311 images. Recommended owner action: record where they came from
+those 310 images. Recommended owner action: record where they came from
 (own artwork / licensed pack / other) here; if any came from a source
 without a reuse licence, replace them (e.g. with per-file-verified
 Seedfeeder PD-self illustrations or original artwork).
@@ -75,7 +75,7 @@ For everything added in packs 1 and 2 (164 cards total), the owner holds
 the required licences: MIT ×5 sources, CC BY 4.0 ×1 (attributed with link,
 changes indicated), CC0 ×1 — all permitting commercial use, modification
 and translation, with notices/attribution kept in this file and in the
-in-app credits panel. The only unverified item is the pre-existing 311
+in-app credits panel. The only unverified item is the pre-existing 310
 position images, documented above.
 
 ## Original pack 3 + new game (2026-12-17, owner update)
@@ -91,7 +91,7 @@ sizes and states as the existing game cards.
 Owner note (2026-12-17): the owner said he will obtain any licences himself
 if originals are wanted. Nothing in packs 1–3 needs that: pack 1–2 are
 licence-verified (above) and pack 3 is original. The only item that would
-need the owner's licence/provenance record remains the pre-existing 311
+need the owner's licence/provenance record remains the pre-existing 310
 position images documented above; if he wants the scraped sexpositions.club
 artwork set or any other unlicensed originals added verbatim, that is the
 item to licence first — it was not copied.
@@ -107,7 +107,7 @@ or licence-verified content ships.
 | Candidate source | What would be taken | Rights holder (if known) | Licence needed before adding |
 | --- | --- | --- | --- |
 | [sexpositions.club](https://sexpositions.club) artwork set (515 position images/descriptions, via raminr77/random-sex-position and NXConner/ex-pose-positions scrapes) | Position artwork + descriptions | sexpositions.club / original artists (unidentified in the scrapes) | Written licence from the site/artists covering reproduction, modification and commercial in-app use of the artwork |
-| Existing 311 images in `public/assets/positions/` | Already shipped; provenance record only | Unknown — owner to identify | Owner confirmation of source + licence (own artwork, licensed pack, or other); replace any unlicensed items |
+| Existing 310 images in `public/assets/positions/` | Already shipped; provenance record only | Unknown — owner to identify | Owner confirmation of source + licence (own artwork, licensed pack, or other); replace any unlicensed items |
 | Seedfeeder illustrations on Wikimedia Commons that are CC BY-SA 3.0/GFDL (per-file; SVG derivatives may differ from PD PNG originals) | Position illustrations | Seedfeeder / derivative authors | No purchase needed: either take PD-self files only, or accept CC BY-SA attribution + ShareAlike on modified artwork, file by file |
 | Kama Sutra plate scans on Wikimedia Commons (PD-Art / Wellcome CC BY 4.0 sets) | Heritage position artwork | Public domain artwork; Wellcome Library for its scans | Verify per file; Wellcome set needs CC BY attribution; PD-Art status can vary by jurisdiction |
 | Commercial couples-game decks/apps (any named product the owner wants mirrored) | Card text/artwork verbatim | Respective publishers | Publisher licence for verbatim text/artwork; otherwise only original rewording of generic ideas ships |
