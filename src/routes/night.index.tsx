@@ -352,6 +352,12 @@ function NightHub() {
       open: () => navigate({ to: "/night/boundaries" }),
     },
     {
+      id: "deeper",
+      title: lang === "ar" ? "أسئلة أعمق" : "Deeper Questions",
+      illustration: "/assets/illustrations/deeper.svg",
+      open: () => navigate({ to: "/night/deeper" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",
