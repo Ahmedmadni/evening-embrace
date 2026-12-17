@@ -370,6 +370,12 @@ function NightHub() {
       open: () => navigate({ to: "/night/mechanics" }),
     },
     {
+      id: "truth_packs",
+      title: lang === "ar" ? "حزم الحقيقة والجرأة" : "Truth & Dare Packs",
+      illustration: "/assets/illustrations/truth-packs.svg",
+      open: () => navigate({ to: "/night/truth-packs" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",

@@ -240,3 +240,16 @@ oral-genital detail, penetration instruction, degrading, hygiene).
 (MIT © 2026 gaohan9802): 49 of 50 options in 10 tonight-plan pools; bar
 pick-up roleplay excluded. Translated Chinese → Egyptian Arabic/English;
 source line per mode + credits.
+
+## Truth packs round 2026-12-18 — TruthOrDare + party-game-sentences
+
+New game «حزم الحقيقة والجرأة / Truth & Dare Packs» `/night/truth-packs`
+(same card design; 24 illustrated cards), 1,850 cards:
+[beatrizsaoliveira/TruthOrDare](https://github.com/beatrizsaoliveira/TruthOrDare)
+(MIT © 2026 Beatriz Oliveira): 678 of 800 across 4 levels; excluded 122
+(third-party 57, alcohol/shots 16, group/public 37, duplicates/QA 12).
+[itsbrunodev/party-game-sentences](https://github.com/itsbrunodev/party-game-sentences)
+(MIT © 2023 brunolepis): 1,172 truth/dare/NHIE/WYR; trivia excluded entirely
+(CC BY-SA OpenTriviaQA origin); 28 party/alcohol/jealousy/group/malformed
+excluded. Portuguese/English → Egyptian Arabic machine translation with
+rule post-editing and automated QA; human Arabic review recommended.
