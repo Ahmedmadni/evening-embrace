@@ -382,6 +382,8 @@ const CONTENT_CREDITS = [
   { name: "MrDDream/Pile-Poil", licence: "MIT", url: "https://github.com/MrDDream/Pile-Poil" },
   { name: "Neuracal/Ludo4Couples", licence: "MIT", url: "https://github.com/Neuracal/Ludo4Couples" },
   { name: "gaohan9802/intimacy-wheel", licence: "MIT", url: "https://github.com/gaohan9802/intimacy-wheel" },
+  { name: "beatrizsaoliveira/TruthOrDare", licence: "MIT", url: "https://github.com/beatrizsaoliveira/TruthOrDare" },
+  { name: "itsbrunodev/party-game-sentences", licence: "MIT", url: "https://github.com/itsbrunodev/party-game-sentences" },
 ] as const;
 
 function CreditsPanel() {
