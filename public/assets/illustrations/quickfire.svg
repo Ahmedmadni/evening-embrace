@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111426"/><stop offset="1" stop-color="#2e1c44"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g fill="#ffdcb4" opacity="0.55">
+    <circle cx="90" cy="90" r="3"/><circle cx="300" cy="60" r="2"/><circle cx="600" cy="80" r="3"/>
+    <circle cx="900" cy="55" r="2"/><circle cx="1100" cy="120" r="3"/><circle cx="120" cy="700" r="2"/>
+    <circle cx="1080" cy="710" r="2"/>
+  </g>
+  <g transform="rotate(-6 420 400)">
+    <rect x="230" y="150" width="380" height="500" rx="42" fill="#1c1834" stroke="#ff6996" stroke-width="8"/>
+    <path d="M420 520 C330 440 295 390 295 330 C295 275 335 240 380 240 C405 240 420 255 420 275 C420 255 435 240 460 240 C505 240 545 275 545 330 C545 390 510 440 420 520 Z" fill="#ff5082"/>
+  </g>
+  <g transform="rotate(6 780 400)">
+    <rect x="590" y="150" width="380" height="500" rx="42" fill="#1c1834" stroke="#ffa03c" stroke-width="8"/>
+    <path d="M815 210 L665 470 L765 470 L725 610 L905 350 L795 350 Z" fill="#ffcd50"/>
+  </g>
+</svg>
