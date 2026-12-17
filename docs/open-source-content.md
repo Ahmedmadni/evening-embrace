@@ -129,3 +129,36 @@ well, authorizing full use. On that basis the following was added:
 Total position library after this addition: **824 positions** (310 local
 images + 514 licensed SexPositions.Club positions), all browsable in the
 gallery and drawable in position games with the same shuffle-bag deck.
+
+## Remaining-source sweep 2026-12-17 — inventory, pack 4 & Quickfire
+
+Ahmed asked whether anything in the examined repositories/sources had
+not been added. Full comparison (source content counted 2026-12-17):
+
+| Source | Source content | Already in app before sweep | Remaining suitable | Added in this sweep |
+| --- | --- | --- | --- | --- |
+| SexPositions.Club (via raminr77 + NXConner mirrors) | 514 positions | All 514 (ids 311–824) | None | — |
+| alexanushko/PositionGenerator | 10 named positions | All 10 as dare cards | Remote images/descriptions verbatim — not needed, original guidance already ships | — |
+| Chrisbetheking/couple-stark (MIT) | 209 cards + scenes/tools/dice/wheel/boundary formats | Pack 1 themes (68 cards with deep-talk) | Scene/tool/dice/wheel/boundary formats + higher-level themes | Pack 4 dare formats |
+| davenport22/deep-talk-couples (MIT) | 292 cards, 18 category/level groups | Pack 1 truth themes | Remaining category themes | Pack 4 truth themes |
+| Hiberius/couples-card-game (MIT) | 500 prompts, levels 1–3 | Pack 2 level 1–2 themes | Level-3 themes (filtered: no MEAN/jealousy-pressure, no alcohol) | Pack 4 truth/dare themes |
+| Free Couple Games couple-questions (CC BY 4.0) | 30 sets, 682 prompts | Pillow-talk/deep/would-you-rather/fantasy themes in pack 2 | 8 whole game formats unused (Never Have I Ever, Most Likely, This or That, Two Truths One Lie, Finish My Sentence, Red/Green Flag, Would You Rather, Hot Seat) + check-in/newlywed/long-distance/21-questions/quiz themes | New **Quickfire Couples** game (8 modes × 12 prompts = 96, same game-card design) + pack 4 truth themes. 36 Questions set still deliberately excluded (Aron, not openly licensed); drinking/charades/pictionary/word-guessing/kiss-marry-kill/road-trip/sync-watch/virtual-dinner/emoji sets not added (alcohol, party/group or off-format for a couples night) |
+| DeepShift busybar-table-talk-spicy (MIT) | Party + Date Night decks, questions + forfeits | Pack 2 date-night themes | Party prompts reworked for two + forfeit ideas | Pack 4 truth/dare themes |
+| qiaeru/couplecards (MIT) | 158 activity cards (80 home + 78 outdoor) | Pack 2 at-home ideas | Outdoor pile | Pack 4 outdoor dares |
+| dekadem/questions-for-couples (CC0) | 30 conversation questions | Pack 2 themes | Remaining conversation themes | Pack 4 truth themes |
+
+Pack 4 (`src/lib/game/openSourcePack4.ts`) adds 36 dares + 36 truth
+questions; Quickfire (`src/lib/game/quickfire.ts`, route
+`/night/quickfire`) adds 96 prompts across 8 modes as a new game card
+in the games hub using the exact same card design. All wording is
+original Egyptian-Arabic/English adaptation; licences and attribution
+duties are as recorded above (MIT notices kept here and in credits;
+Free Couple Games CC BY 4.0 attributed with link, changes indicated).
+
+Still not added, deliberately: verbatim source text/images beyond the
+owner-confirmed SexPositions.Club set; Aron 36 Questions verbatim;
+alcohol/party/group formats; MEAN/jealousy-pressure prompts; Seedfeeder
+CC BY-SA and Kama Sutra/Wellcome artwork (per-file review path recorded
+above — no new artwork was needed with 824 positions already shipped);
+provenance of the pre-existing 310 local images remains the owner's
+record to confirm, as documented above.

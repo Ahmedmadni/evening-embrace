@@ -334,6 +334,12 @@ function NightHub() {
         navigate({ to: "/night/positions", search: { returnTo: "/night" } }),
     },
     {
+      id: "quickfire",
+      title: lang === "ar" ? "أسئلة سريعة" : "Quickfire Couples",
+      illustration: "/assets/illustrations/quickfire.svg",
+      open: () => navigate({ to: "/night/quickfire" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",
