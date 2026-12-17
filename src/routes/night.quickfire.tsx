@@ -148,6 +148,11 @@ function QuickfireGame() {
                 {lang === "ar" ? mode.titleAr : mode.titleEn}
               </p>
               <p className="text-h2 leading-relaxed">{lang === "ar" ? drawn.ar : drawn.en}</p>
+              <p className="text-xs text-muted-foreground">
+                {lang === "ar"
+                  ? "المصدر: Free Couple Games · CC BY 4.0"
+                  : "Source: Free Couple Games · CC BY 4.0"}
+              </p>
               <div className="grid gap-2">
                 <AhButton block onClick={() => resolve(true)}>
                   <Check className="size-4" aria-hidden />

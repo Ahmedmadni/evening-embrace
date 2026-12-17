@@ -12,9 +12,9 @@ const board = read("src/routes/night.board.tsx");
 
 const gameSection = hub.slice(hub.indexOf("const coreGames:"), hub.indexOf("return (", hub.indexOf("const coreGames:")));
 const illustrationPaths = [...gameSection.matchAll(/illustration:\s*"([^"]+)"/g)].map((match) => match[1]);
-// 18 since 2026-12-17: Truth or Dare and Quickfire Couples game cards joined
-// the hub with their own original illustrations, same card design as every game.
-expect(illustrationPaths.length === 18, `expected 18 illustrated game cards, found ${illustrationPaths.length}`);
+// 20 since 2026-12-17 import-all: Closer and Our Boundaries game cards joined
+// Truth or Dare and Quickfire in the hub, same card design as every game.
+expect(illustrationPaths.length === 20, `expected 20 illustrated game cards, found ${illustrationPaths.length}`);
 expect(new Set(illustrationPaths).size === illustrationPaths.length, "every game card must use a distinct illustration");
 
 for (const asset of illustrationPaths) {

@@ -172,6 +172,12 @@ function TruthDareGame() {
               <p className="text-h2 leading-relaxed">
                 {drawn.kind === "truth" ? truthText(drawn.card, lang) : dareText(drawn.card, lang)}
               </p>
+              {drawn.card.source ? (
+                <p className="text-xs text-muted-foreground">
+                  {lang === "ar" ? "المصدر: " : "Source: "}
+                  {drawn.card.source}
+                </p>
+              ) : null}
               <div className="grid gap-2">
                 <AhButton block onClick={() => resolve(true)}>
                   <Check className="size-4" aria-hidden />

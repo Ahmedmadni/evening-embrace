@@ -23,6 +23,7 @@ export interface DareCard {
   textEn: string;
   rewardPoints: number;
   enabled: boolean;
+  source?: string;
 }
 
 /** Session game level → allowed challenge intensities (same rule as Know Me). */
@@ -718,8 +719,19 @@ export function replaceManagedDares(items: DareCard[]): void {
   managedDares = items.filter((item) => item.id.startsWith("managed:"));
 }
 
+const tagDare = (items: DareCard[], source: string) =>
+  items.map((item) => ({ ...item, source: item.source ?? source }));
+
 export function allDares(): DareCard[] {
-  return [...DARES, ...OPEN_SOURCE_DARES, ...OPEN_SOURCE_PACK2_DARES, ...ORIGINAL_PACK3_DARES, ...POSITION_GENERATOR_DARES, ...OPEN_SOURCE_PACK4_DARES, ...managedDares];
+  return [
+    ...tagDare(DARES, "AFTER HOURS"),
+    ...tagDare(OPEN_SOURCE_DARES, "couple-stark + deep-talk-couples · MIT"),
+    ...tagDare(OPEN_SOURCE_PACK2_DARES, "SPICE + Free Couple Games + busybar + qiaeru + dekadem"),
+    ...tagDare(ORIGINAL_PACK3_DARES, "AFTER HOURS"),
+    ...tagDare(POSITION_GENERATOR_DARES, "PositionGenerator · بتصريح المالك"),
+    ...tagDare(OPEN_SOURCE_PACK4_DARES, "المصادر المفتوحة — الحزمة 4"),
+    ...managedDares,
+  ];
 }
 
 /* ------------------------------------------------------------ selection */

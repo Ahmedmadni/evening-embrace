@@ -16,6 +16,7 @@ export interface TruthQuestion {
   textAr: string;
   textEn: string;
   enabled: boolean;
+  source?: string;
 }
 
 const LEVEL_INTENSITY: Record<GameLevel, TruthIntensity[]> = {
@@ -311,8 +312,18 @@ export function replaceManagedTruthQuestions(items: TruthQuestion[]): void {
   managedTruthQuestions = items.filter((item) => item.id.startsWith("managed:"));
 }
 
+const tag = (items: TruthQuestion[], source: string) =>
+  items.map((item) => ({ ...item, source: item.source ?? source }));
+
 export function allTruthQuestions(): TruthQuestion[] {
-  return [...TRUTH_QUESTIONS, ...OPEN_SOURCE_TRUTH_QUESTIONS, ...OPEN_SOURCE_PACK2_TRUTH_QUESTIONS, ...ORIGINAL_PACK3_TRUTH_QUESTIONS, ...OPEN_SOURCE_PACK4_TRUTH_QUESTIONS, ...managedTruthQuestions];
+  return [
+    ...tag(TRUTH_QUESTIONS, "AFTER HOURS"),
+    ...tag(OPEN_SOURCE_TRUTH_QUESTIONS, "couple-stark + deep-talk-couples · MIT"),
+    ...tag(OPEN_SOURCE_PACK2_TRUTH_QUESTIONS, "SPICE + Free Couple Games + busybar + qiaeru + dekadem"),
+    ...tag(ORIGINAL_PACK3_TRUTH_QUESTIONS, "AFTER HOURS"),
+    ...tag(OPEN_SOURCE_PACK4_TRUTH_QUESTIONS, "المصادر المفتوحة — الحزمة 4"),
+    ...managedTruthQuestions,
+  ];
 }
 
 function randomIndex(max: number) {
