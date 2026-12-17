@@ -372,6 +372,10 @@ const CONTENT_CREDITS = [
   { name: "couplecards (qiaeru)", licence: "MIT", url: "https://github.com/qiaeru/couplecards" },
   { name: "questions-for-couples (dekadem)", licence: "CC0", url: "https://github.com/dekadem/questions-for-couples" },
   { name: "SexPositions.Club", licence: "Licensed by owner", url: "https://sexpositions.club" },
+  { name: "closer (edriso)", licence: "MIT", url: "https://github.com/edriso/closer" },
+  { name: "couple-communication-worksheets (djedie)", licence: "MIT", url: "https://github.com/djedie/couple-communication-worksheets" },
+  { name: "EthnicErotic/pose-catalog", licence: "CC BY 4.0", url: "https://huggingface.co/datasets/EthnicErotic/pose-catalog" },
+  { name: "Seedfeeder illustrations (Wikimedia Commons)", licence: "Public domain / CC0", url: "https://commons.wikimedia.org/wiki/Category:Seedfeeder" },
 ] as const;
 
 function CreditsPanel() {

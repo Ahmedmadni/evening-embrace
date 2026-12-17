@@ -20,6 +20,8 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as NightIndexRouteImport } from './routes/night.index'
 import { Route as NightBoardRouteImport } from './routes/night.board'
+import { Route as NightBoundariesRouteImport } from './routes/night.boundaries'
+import { Route as NightCloserRouteImport } from './routes/night.closer'
 import { Route as NightCommandsRouteImport } from './routes/night.commands'
 import { Route as NightDareRouteImport } from './routes/night.dare'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
@@ -28,10 +30,10 @@ import { Route as NightLuckyRouteImport } from './routes/night.lucky'
 import { Route as NightPlayRouteImport } from './routes/night.play'
 import { Route as NightPositionsRouteImport } from './routes/night.positions'
 import { Route as NightPreferencesRouteImport } from './routes/night.preferences'
+import { Route as NightQuickfireRouteImport } from './routes/night.quickfire'
 import { Route as NightRemoteRouteImport } from './routes/night.remote'
 import { Route as NightScratchRouteImport } from './routes/night.scratch'
 import { Route as NightSetupRouteImport } from './routes/night.setup'
-import { Route as NightQuickfireRouteImport } from './routes/night.quickfire'
 import { Route as NightTruthDareRouteImport } from './routes/night.truth-dare'
 import { Route as NightOnlineCommandsRouteImport } from './routes/night.online.commands'
 import { Route as NightRemoteKnowMeRouteImport } from './routes/night.remote.know-me'
@@ -91,6 +93,16 @@ const NightBoardRoute = NightBoardRouteImport.update({
   path: '/board',
   getParentRoute: () => NightRoute,
 } as any)
+const NightBoundariesRoute = NightBoundariesRouteImport.update({
+  id: '/boundaries',
+  path: '/boundaries',
+  getParentRoute: () => NightRoute,
+} as any)
+const NightCloserRoute = NightCloserRouteImport.update({
+  id: '/closer',
+  path: '/closer',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightCommandsRoute = NightCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -131,6 +143,11 @@ const NightPreferencesRoute = NightPreferencesRouteImport.update({
   path: '/preferences',
   getParentRoute: () => NightRoute,
 } as any)
+const NightQuickfireRoute = NightQuickfireRouteImport.update({
+  id: '/quickfire',
+  path: '/quickfire',
+  getParentRoute: () => NightRoute,
+} as any)
 const NightRemoteRoute = NightRemoteRouteImport.update({
   id: '/remote',
   path: '/remote',
@@ -144,11 +161,6 @@ const NightScratchRoute = NightScratchRouteImport.update({
 const NightSetupRoute = NightSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
-  getParentRoute: () => NightRoute,
-} as any)
-const NightQuickfireRoute = NightQuickfireRouteImport.update({
-  id: '/quickfire',
-  path: '/quickfire',
   getParentRoute: () => NightRoute,
 } as any)
 const NightTruthDareRoute = NightTruthDareRouteImport.update({
@@ -178,6 +190,8 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
+  '/night/boundaries': typeof NightBoundariesRoute
+  '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -186,10 +200,10 @@ export interface FileRoutesByFullPath {
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
+  '/night/quickfire': typeof NightQuickfireRoute
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
-  '/night/quickfire': typeof NightQuickfireRoute
   '/night/truth-dare': typeof NightTruthDareRoute
   '/night/': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
@@ -205,6 +219,8 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
+  '/night/boundaries': typeof NightBoundariesRoute
+  '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -213,10 +229,10 @@ export interface FileRoutesByTo {
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
+  '/night/quickfire': typeof NightQuickfireRoute
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
-  '/night/quickfire': typeof NightQuickfireRoute
   '/night/truth-dare': typeof NightTruthDareRoute
   '/night': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
@@ -234,6 +250,8 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/join/$code': typeof JoinCodeRoute
   '/night/board': typeof NightBoardRoute
+  '/night/boundaries': typeof NightBoundariesRoute
+  '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
   '/night/dare': typeof NightDareRoute
   '/night/engine': typeof NightEngineRoute
@@ -242,10 +260,10 @@ export interface FileRoutesById {
   '/night/play': typeof NightPlayRoute
   '/night/positions': typeof NightPositionsRoute
   '/night/preferences': typeof NightPreferencesRoute
+  '/night/quickfire': typeof NightQuickfireRoute
   '/night/remote': typeof NightRemoteRouteWithChildren
   '/night/scratch': typeof NightScratchRoute
   '/night/setup': typeof NightSetupRoute
-  '/night/quickfire': typeof NightQuickfireRoute
   '/night/truth-dare': typeof NightTruthDareRoute
   '/night/': typeof NightIndexRoute
   '/night/online/commands': typeof NightOnlineCommandsRoute
@@ -264,6 +282,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$code'
     | '/night/board'
+    | '/night/boundaries'
+    | '/night/closer'
     | '/night/commands'
     | '/night/dare'
     | '/night/engine'
@@ -272,10 +292,10 @@ export interface FileRouteTypes {
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
+    | '/night/quickfire'
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
-    | '/night/quickfire'
     | '/night/truth-dare'
     | '/night/'
     | '/night/online/commands'
@@ -291,6 +311,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$code'
     | '/night/board'
+    | '/night/boundaries'
+    | '/night/closer'
     | '/night/commands'
     | '/night/dare'
     | '/night/engine'
@@ -299,10 +321,10 @@ export interface FileRouteTypes {
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
+    | '/night/quickfire'
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
-    | '/night/quickfire'
     | '/night/truth-dare'
     | '/night'
     | '/night/online/commands'
@@ -319,6 +341,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$code'
     | '/night/board'
+    | '/night/boundaries'
+    | '/night/closer'
     | '/night/commands'
     | '/night/dare'
     | '/night/engine'
@@ -327,10 +351,10 @@ export interface FileRouteTypes {
     | '/night/play'
     | '/night/positions'
     | '/night/preferences'
+    | '/night/quickfire'
     | '/night/remote'
     | '/night/scratch'
     | '/night/setup'
-    | '/night/quickfire'
     | '/night/truth-dare'
     | '/night/'
     | '/night/online/commands'
@@ -428,6 +452,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightBoardRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/boundaries': {
+      id: '/night/boundaries'
+      path: '/boundaries'
+      fullPath: '/night/boundaries'
+      preLoaderRoute: typeof NightBoundariesRouteImport
+      parentRoute: typeof NightRoute
+    }
+    '/night/closer': {
+      id: '/night/closer'
+      path: '/closer'
+      fullPath: '/night/closer'
+      preLoaderRoute: typeof NightCloserRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/commands': {
       id: '/night/commands'
       path: '/commands'
@@ -484,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightPreferencesRouteImport
       parentRoute: typeof NightRoute
     }
+    '/night/quickfire': {
+      id: '/night/quickfire'
+      path: '/quickfire'
+      fullPath: '/night/quickfire'
+      preLoaderRoute: typeof NightQuickfireRouteImport
+      parentRoute: typeof NightRoute
+    }
     '/night/remote': {
       id: '/night/remote'
       path: '/remote'
@@ -503,13 +548,6 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/night/setup'
       preLoaderRoute: typeof NightSetupRouteImport
-      parentRoute: typeof NightRoute
-    }
-    '/night/quickfire': {
-      id: '/night/quickfire'
-      path: '/quickfire'
-      fullPath: '/night/quickfire'
-      preLoaderRoute: typeof NightQuickfireRouteImport
       parentRoute: typeof NightRoute
     }
     '/night/truth-dare': {
@@ -550,6 +588,8 @@ const NightRemoteRouteWithChildren = NightRemoteRoute._addFileChildren(
 
 interface NightRouteChildren {
   NightBoardRoute: typeof NightBoardRoute
+  NightBoundariesRoute: typeof NightBoundariesRoute
+  NightCloserRoute: typeof NightCloserRoute
   NightCommandsRoute: typeof NightCommandsRoute
   NightDareRoute: typeof NightDareRoute
   NightEngineRoute: typeof NightEngineRoute
@@ -558,10 +598,10 @@ interface NightRouteChildren {
   NightPlayRoute: typeof NightPlayRoute
   NightPositionsRoute: typeof NightPositionsRoute
   NightPreferencesRoute: typeof NightPreferencesRoute
+  NightQuickfireRoute: typeof NightQuickfireRoute
   NightRemoteRoute: typeof NightRemoteRouteWithChildren
   NightScratchRoute: typeof NightScratchRoute
   NightSetupRoute: typeof NightSetupRoute
-  NightQuickfireRoute: typeof NightQuickfireRoute
   NightTruthDareRoute: typeof NightTruthDareRoute
   NightIndexRoute: typeof NightIndexRoute
   NightOnlineCommandsRoute: typeof NightOnlineCommandsRoute
@@ -569,6 +609,8 @@ interface NightRouteChildren {
 
 const NightRouteChildren: NightRouteChildren = {
   NightBoardRoute: NightBoardRoute,
+  NightBoundariesRoute: NightBoundariesRoute,
+  NightCloserRoute: NightCloserRoute,
   NightCommandsRoute: NightCommandsRoute,
   NightDareRoute: NightDareRoute,
   NightEngineRoute: NightEngineRoute,
@@ -577,10 +619,10 @@ const NightRouteChildren: NightRouteChildren = {
   NightPlayRoute: NightPlayRoute,
   NightPositionsRoute: NightPositionsRoute,
   NightPreferencesRoute: NightPreferencesRoute,
+  NightQuickfireRoute: NightQuickfireRoute,
   NightRemoteRoute: NightRemoteRouteWithChildren,
   NightScratchRoute: NightScratchRoute,
   NightSetupRoute: NightSetupRoute,
-  NightQuickfireRoute: NightQuickfireRoute,
   NightTruthDareRoute: NightTruthDareRoute,
   NightIndexRoute: NightIndexRoute,
   NightOnlineCommandsRoute: NightOnlineCommandsRoute,

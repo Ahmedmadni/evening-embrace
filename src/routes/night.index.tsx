@@ -340,6 +340,18 @@ function NightHub() {
       open: () => navigate({ to: "/night/quickfire" }),
     },
     {
+      id: "closer",
+      title: lang === "ar" ? "أقرب" : "Closer",
+      illustration: "/assets/illustrations/closer.svg",
+      open: () => navigate({ to: "/night/closer" }),
+    },
+    {
+      id: "boundaries",
+      title: lang === "ar" ? "حدودنا" : "Our Boundaries",
+      illustration: "/assets/illustrations/boundaries.svg",
+      open: () => navigate({ to: "/night/boundaries" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",
