@@ -19,7 +19,7 @@ for (const forbidden of ["preferences", "mutual_preference", "history", "session
   if (profile.includes(forbidden)) throw new Error(`local profile must not persist ${forbidden}`);
 }
 expect(store, "freshEphemeralState()", "local play must hydrate remembered names without hydrating a night");
-expect(setup, "تذكّر الأسماء على هذا الجهاز", "names-only saving needs a visible choice");
+expect(setup, "تذكّر الاسمين", "names-only saving needs a visible choice");
 expect(setup, "لا تُحفظ اختيارات التراضي أو تاريخ اللعب", "local privacy scope must be explicit");
 expect(home, 'navigate({ to: "/positions" })', "home gallery must open the standalone gallery");
 expect(gallery, "activePositionIds()", "gallery must render the complete active manifest");

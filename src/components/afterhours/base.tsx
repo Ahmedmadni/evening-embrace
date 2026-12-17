@@ -125,7 +125,7 @@ export function Screen({
   return (
     <main
       className={cn(
-        "mx-auto min-h-screen w-full max-w-4xl pb-28",
+        "mx-auto min-h-screen w-full max-w-4xl pb-[calc(7rem+env(safe-area-inset-bottom))]",
         padded && "px-5 pt-8 md:px-8 lg:px-10",
         className,
       )}

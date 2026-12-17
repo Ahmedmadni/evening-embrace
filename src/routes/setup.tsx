@@ -162,7 +162,7 @@ function SetupPage() {
             />
             <span>
               <span className="block text-sm font-bold">
-                {lang === "ar" ? "تذكّر الأسماء على هذا الجهاز" : "Remember names on this device"}
+                {lang === "ar" ? "تذكّر الاسمين" : "Remember both names"}
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                 {lang === "ar"
@@ -171,6 +171,12 @@ function SetupPage() {
               </span>
             </span>
           </label>
+        ) : null}
+
+        {!valid ? (
+          <p role="status" className="text-center text-xs text-muted-foreground">
+            {lang === "ar" ? "لسه ناقص اسم: اكتبوا الاسمين عشان يبدأ اللعب." : "A name is still missing: enter both names to start."}
+          </p>
         ) : null}
 
         {valid ? (

@@ -456,6 +456,16 @@ function AppSettingsSections() {
           ))}
         </Panel>
       </section>
+      <section className="mt-6">
+        <SectionTitle>{t("privacy")}</SectionTitle>
+        <Panel className="p-4">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {lang === "ar"
+              ? "اختيارات الليلة مؤقتة على الجهاز. تذكّر الاسمين اختياري، ومسح البيانات المحلية لا يحذف حسابك ولا أصدقاءك على Cloud."
+              : "Night choices stay temporary on this device. Remembering both names is optional, and clearing local data never deletes your account or Cloud friends."}
+          </p>
+        </Panel>
+      </section>
       <div className="mt-8">
         <AhButton variant="danger" block onClick={() => setConfirmReset(true)}>
           {lang === "ar" ? "مسح بيانات اللعب المحلي" : "Reset local play data"}
@@ -467,8 +477,8 @@ function AppSettingsSections() {
         title={lang === "ar" ? "مسح بيانات اللعب المحلي؟" : t("reset_confirm")}
         body={
           lang === "ar"
-            ? "ده يمسح كل إعدادات وجلسات وبطاقات وتاريخ اللعب الموجود على الجهاز فقط."
-            : "This clears all on-device play settings, sessions, cards and history."
+            ? "ده يمسح إعدادات وجلسات وبطاقات وتاريخ اللعب على الجهاز فقط. لا يحذف حسابك ولا أصدقاءك ولا بيانات المزامنة على Cloud."
+            : "This clears on-device play settings, sessions, cards and history only. It does not delete your account, friends, or Cloud sync data."
         }
         confirmLabel={lang === "ar" ? "مسح البيانات المحلية" : t("reset_yes")}
         destructive

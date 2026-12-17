@@ -119,8 +119,8 @@ function EntryLanding() {
           <h1 className="text-h1">{lang === "ar" ? "ليلتكم تبدأ من هنا" : "Your night starts here"}</h1>
           <p className="text-body text-muted-foreground">
             {lang === "ar"
-              ? "اختاروا الحفظ بالحساب أو اللعب محليًا بدون أي حفظ."
-              : "Choose account sync or private local play with no saved data."}
+              ? "العبوا على هذا الجهاز فورًا، أو سجّلوا الدخول للمزامنة. اختيارات الليلة مؤقتة دائمًا، وتذكّر الأسماء اختياري."
+              : "Play on this device now, or sign in to sync. Night choices are always temporary; remembering names is optional."}
           </p>
         </div>
 
@@ -144,11 +144,11 @@ function EntryLanding() {
         <div className="grid gap-3">
           <EntryChoice
             illustration="/assets/illustrations/privacy.webp"
-            title={lang === "ar" ? "تسجيل الدخول وحفظ البيانات" : "Sign in and save"}
+            title={lang === "ar" ? "سجّل الدخول للمزامنة" : "Sign in to sync"}
             body={
               lang === "ar"
-                ? "للمزامنة والأصدقاء واللعب الأونلاين."
-                : "For sync, friends, and online play."
+                ? "يُحفظ ما يلزم للمزامنة والأصدقاء واللعب الأونلاين فقط."
+                : "Saves only what sync, friends and online play need."
             }
             disabled={!checked}
             onClick={() => {
@@ -159,11 +159,11 @@ function EntryLanding() {
           <EntryChoice
             accent
             illustration="/assets/illustrations/night-hub.webp"
-            title={lang === "ar" ? "اللعب محليًا" : "Play locally"}
+            title={lang === "ar" ? "العب على هذا الجهاز" : "Play on this device"}
             body={
               lang === "ar"
-                ? "بدون Cloud. يمكن تذكّر الاسمين فقط، وتظل بيانات الليلة مؤقتة."
-                : "No Cloud. Names can be remembered, while night data stays temporary."
+                ? "بدون حساب. اختيارات الليلة مؤقتة، وتذكّر الاسمين اختياري على الجهاز فقط."
+                : "No account. Night choices stay temporary; remembering both names on this device is optional."
             }
             disabled={!checked}
             onClick={() => {
@@ -171,6 +171,13 @@ function EntryLanding() {
             }}
           />
         </div>
+        {!checked ? (
+          <p role="status" className="text-center text-xs text-muted-foreground">
+            {lang === "ar"
+              ? "فعّلوا تأكيد السن والتراضي فوق عشان تتفعّل اختيارات البدء."
+              : "Confirm age and consent above to enable the start options."}
+          </p>
+        ) : null}
       </div>
     </Screen>
   );
@@ -281,16 +288,16 @@ function AccountLogin({ cloudUnavailable }: { cloudUnavailable: boolean }) {
           }}
         >
           <Smartphone className="size-5" />
-          {lang === "ar" ? "الدخول للعب المحلي" : "Enter local play"}
+          {lang === "ar" ? "العب محليًا" : "Play locally"}
         </AhButton>
 
         {cloudUnavailable ? (
           <button type="button" className="text-sm font-semibold text-primary" onClick={() => window.location.reload()}>
-            {lang === "ar" ? "إعادة فحص الاتصال" : "Check connection again"}
+            {lang === "ar" ? "حاول تاني" : "Try again"}
           </button>
         ) : null}
 
-        {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        {error ? <p role="alert" aria-live="polite" className="text-xs text-destructive">{error}</p> : null}
 
         <button
           type="button"
@@ -390,10 +397,92 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
                 {!ephemeral && profile?.display_name ? profile.display_name : "AFTER HOURS"}
               </h1>
             </div>
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-              {ephemeral ? <LockKeyhole className="size-5" /> : <Sparkles className="size-5" />}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground">
+              {ephemeral ? <LockKeyhole className="size-4" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
+              {ephemeral ? (lang === "ar" ? "محلي" : "Local") : lang === "ar" ? "حساب" : "Account"}
             </span>
           </header>
+
+          <button
+            type="button"
+            onClick={openNight}
+            className="press grid w-full overflow-hidden rounded-3xl border border-border bg-surface text-start shadow-elegant active:press-active md:grid-cols-[minmax(0,1.7fr)_minmax(18rem,.75fr)]"
+          >
+            <span className="block aspect-[16/9] min-h-52 overflow-hidden md:aspect-auto md:min-h-72">
+              <img
+                src="/assets/illustrations/app-hero-responsive.webp"
+                alt=""
+                className="size-full object-cover object-center"
+                aria-hidden
+              />
+            </span>
+            <span className="flex min-w-0 flex-col justify-center bg-primary p-6 text-primary-foreground md:p-8">
+              <span className="block text-h2">
+                {hasSession
+                  ? lang === "ar"
+                    ? "كمّلوا الليلة"
+                    : "Continue the night"
+                  : lang === "ar"
+                    ? "ابدأوا ليلة"
+                    : "Start a night"}
+              </span>
+              <span className="mt-1 block text-xs text-primary-foreground/80">
+                {lang === "ar" ? "الاسمان والصورتان فقط — وكل الألعاب جاهزة" : "Names and avatars only — every game is ready"}
+              </span>
+            </span>
+          </button>
+
+          <section>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-h3">{lang === "ar" ? "اختاروا مباشرة" : "Choose directly"}</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {lang === "ar" ? "كل شيء في مكان واحد" : "Everything in one place"}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <DashboardTile
+                illustration="/assets/illustrations/card-deck.webp"
+                title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
+                body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
+                tone="pink"
+                onClick={goToPositions}
+              />
+              <DashboardTile
+                illustration="/assets/illustrations/night-hub.webp"
+                title={lang === "ar" ? "كل الألعاب" : "All games"}
+                body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
+                tone="blue"
+                onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
+              />
+              <DashboardTile
+                illustration="/assets/illustrations/music.webp"
+                title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
+                body={lang === "ar" ? "ملف محلي أو YouTube وSpotify" : "Local, YouTube or Spotify"}
+                tone="blue"
+                onClick={() => window.dispatchEvent(new Event(OPEN_NIGHT_MUSIC_EVENT))}
+              />
+              {!ephemeral ? (
+                <DashboardTile
+                  illustration="/assets/illustrations/privacy.webp"
+                  title={lang === "ar" ? "الأصدقاء" : "Friends"}
+                  body={lang === "ar" ? "للعب الأونلاين" : "For online play"}
+                  tone="pink"
+                  onClick={() => navigate({ to: "/friends" })}
+                />
+              ) : (
+                <DashboardTile
+                  illustration="/assets/illustrations/privacy.webp"
+                  title={lang === "ar" ? "الخصوصية" : "Privacy"}
+                  body={lang === "ar" ? "إيه اللي بيتحفظ وإيه اللي لأ" : "What is saved and what is not"}
+                  tone="pink"
+                  onClick={() => navigate({ to: "/profile" })}
+                />
+              )}
+            </div>
+          </section>
 
           {!ephemeral ? (
             <Panel className="space-y-4 border-secondary/35 bg-secondary/5">
@@ -485,86 +574,6 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
             </Panel>
           ) : null}
 
-          <button
-            type="button"
-            onClick={openNight}
-            className="press grid w-full overflow-hidden rounded-3xl border border-border bg-surface text-start shadow-elegant active:press-active md:grid-cols-[minmax(0,1.7fr)_minmax(18rem,.75fr)]"
-          >
-            <span className="block aspect-[16/9] min-h-52 overflow-hidden md:aspect-auto md:min-h-72">
-              <img
-                src="/assets/illustrations/app-hero-responsive.webp"
-                alt=""
-                className="size-full object-cover object-center"
-                aria-hidden
-              />
-            </span>
-            <span className="flex min-w-0 flex-col justify-center bg-primary p-6 text-primary-foreground md:p-8">
-              <span className="block text-h2">
-                {hasSession
-                  ? lang === "ar"
-                    ? "كمّلوا الليلة"
-                    : "Continue the night"
-                  : lang === "ar"
-                    ? "ابدأوا ليلة"
-                    : "Start a night"}
-              </span>
-              <span className="mt-1 block text-xs text-primary-foreground/80">
-                {lang === "ar" ? "الاسمان والصورتان فقط — وكل الألعاب جاهزة" : "Names and avatars only — every game is ready"}
-              </span>
-            </span>
-          </button>
-
-          <section>
-            <div className="mb-3 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-h3">{lang === "ar" ? "اختاروا مباشرة" : "Choose directly"}</h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {lang === "ar" ? "كل شيء في مكان واحد" : "Everything in one place"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <DashboardTile
-                illustration="/assets/illustrations/card-deck.webp"
-                title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
-                body={lang === "ar" ? "تصفّحوا واختاروا" : "Browse and choose"}
-                tone="pink"
-                onClick={goToPositions}
-              />
-              <DashboardTile
-                illustration="/assets/illustrations/night-hub.webp"
-                title={lang === "ar" ? "كل الألعاب" : "All games"}
-                body={lang === "ar" ? "اختاروا على مزاجكم" : "Pick what suits you"}
-                tone="blue"
-                onClick={() => navigate({ to: hasSession ? "/night" : hasPlayers ? "/night/setup" : "/setup" })}
-              />
-              <DashboardTile
-                illustration="/assets/illustrations/music.webp"
-                title={lang === "ar" ? "موسيقى الليلة" : "Night music"}
-                body={lang === "ar" ? "ملف محلي أو YouTube وSpotify" : "Local, YouTube or Spotify"}
-                tone="blue"
-                onClick={() => window.dispatchEvent(new Event(OPEN_NIGHT_MUSIC_EVENT))}
-              />
-              {!ephemeral ? (
-                <DashboardTile
-                  illustration="/assets/illustrations/privacy.webp"
-                  title={lang === "ar" ? "الأصدقاء" : "Friends"}
-                  body={lang === "ar" ? "للعب الأونلاين" : "For online play"}
-                  tone="pink"
-                  onClick={() => navigate({ to: "/friends" })}
-                />
-              ) : (
-                <DashboardTile
-                  illustration="/assets/illustrations/privacy.webp"
-                  title={lang === "ar" ? "خصوصية محلية" : "Local privacy"}
-                  body={lang === "ar" ? "الأسماء فقط يمكن تذكّرها" : "Only names can be remembered"}
-                  tone="pink"
-                  onClick={leaveLocalPlay}
-                />
-              )}
-            </div>
-          </section>
 
           <Panel className="flex items-start gap-3 p-4">
             {ephemeral ? (
@@ -585,7 +594,7 @@ function HomeDashboard({ ephemeral }: { ephemeral: boolean }) {
 
           {ephemeral ? (
             <AhButton block variant="ghost" size="md" onClick={leaveLocalPlay}>
-              {lang === "ar" ? "تغيير طريقة الدخول" : "Change entry mode"}
+              {lang === "ar" ? "إنهاء اللعب المحلي" : "End local play"}
             </AhButton>
           ) : null}
         </div>

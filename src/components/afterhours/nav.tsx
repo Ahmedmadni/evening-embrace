@@ -50,6 +50,7 @@ export function BottomNavigation() {
             <li key={to} className={cn("flex-1", isGames && "relative z-10")}>
               <Link
                 to={to}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl press",
                   isGames && "-mt-7",
@@ -59,6 +60,7 @@ export function BottomNavigation() {
               >
                 <Icon className={cn(isGames ? "size-7" : "size-5", active && "drop-shadow-[0_0_10px_currentColor]")} />
                 <span className={cn("text-[11px] font-semibold", isGames && "font-black")}>{label}</span>
+                <span aria-hidden className={cn("h-1 w-6 rounded-full", active ? "bg-current opacity-90" : "bg-transparent")} />
               </Link>
             </li>
           );
