@@ -228,3 +228,15 @@ challenges) across 5 levels, translated French → Egyptian Arabic/English,
 guess-options preserved. Excluded 150 of 2,058 questions: alcohol/bar 13,
 public/risky display 61, group/third-party 15, jealousy/pressure 13,
 unsuitable 48. Source line in game + credits.
+
+## Mechanics round 2026-12-18 — Ludo4Couples + intimacy-wheel
+
+New game «طريق القرب وخطة الليلة» `/night/mechanics` (same card design; 23
+illustrated cards). [Neuracal/Ludo4Couples](https://github.com/Neuracal/Ludo4Couples)
+(MIT © 2026 Neuracal): 60 of 88 tasks kept (24 romantic / 18 hot / 18
+after-hours), explicit wording softened, 28 excluded (graphic/repetitive,
+oral-genital detail, penetration instruction, degrading, hygiene).
+[gaohan9802/intimacy-wheel](https://github.com/gaohan9802/intimacy-wheel)
+(MIT © 2026 gaohan9802): 49 of 50 options in 10 tonight-plan pools; bar
+pick-up roleplay excluded. Translated Chinese → Egyptian Arabic/English;
+source line per mode + credits.

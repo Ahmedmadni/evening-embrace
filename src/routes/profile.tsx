@@ -380,6 +380,8 @@ const CONTENT_CREDITS = [
   { name: "PairClear couples kits & questionnaires", licence: "CC BY 4.0", url: "https://pairclear.com" },
   { name: "andynadal/date-game", licence: "Apache-2.0", url: "https://github.com/andynadal/date-game" },
   { name: "MrDDream/Pile-Poil", licence: "MIT", url: "https://github.com/MrDDream/Pile-Poil" },
+  { name: "Neuracal/Ludo4Couples", licence: "MIT", url: "https://github.com/Neuracal/Ludo4Couples" },
+  { name: "gaohan9802/intimacy-wheel", licence: "MIT", url: "https://github.com/gaohan9802/intimacy-wheel" },
 ] as const;
 
 function CreditsPanel() {
