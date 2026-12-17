@@ -12,9 +12,9 @@ const board = read("src/routes/night.board.tsx");
 
 const gameSection = hub.slice(hub.indexOf("const coreGames:"), hub.indexOf("return (", hub.indexOf("const coreGames:")));
 const illustrationPaths = [...gameSection.matchAll(/illustration:\s*"([^"]+)"/g)].map((match) => match[1]);
-// 17 since 2026-12-17: the new Truth or Dare game card joined the hub with
-// its own original illustration, same card design as every other game.
-expect(illustrationPaths.length === 17, `expected 17 illustrated game cards, found ${illustrationPaths.length}`);
+// 18 since 2026-12-17: Truth or Dare and Quickfire Couples game cards joined
+// the hub with their own original illustrations, same card design as every game.
+expect(illustrationPaths.length === 18, `expected 18 illustrated game cards, found ${illustrationPaths.length}`);
 expect(new Set(illustrationPaths).size === illustrationPaths.length, "every game card must use a distinct illustration");
 
 for (const asset of illustrationPaths) {
