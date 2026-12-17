@@ -38,22 +38,36 @@ function PositionGallery() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [newOnly, setNewOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<number>>(() => loadFavorites());
-  const ids = useMemo(() => activePositionIds(), []);
+  // Newest library first: ids 311+ (SexPositions.Club) lead the gallery so
+  // freshly added positions are visible immediately instead of sitting
+  // behind the original 310 local images.
+  const ids = useMemo(() => {
+    const all = activePositionIds();
+    return [...all.filter((id) => SEXPOSITIONS_BY_ID.has(id)), ...all.filter((id) => !SEXPOSITIONS_BY_ID.has(id))];
+  }, []);
+  const newCount = useMemo(() => ids.filter((id) => SEXPOSITIONS_BY_ID.has(id)).length, [ids]);
 
   const visibleIds = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ids.filter((id) => {
       if (favoritesOnly && !favorites.has(id)) return false;
+      if (newOnly && !SEXPOSITIONS_BY_ID.has(id)) return false;
       if (!q) return true;
       const entry = SEXPOSITIONS_BY_ID.get(id);
       return (
         String(id).includes(q) ||
         (entry?.titleEn.toLowerCase().includes(q) ?? false) ||
-        (entry?.tags.some((tag) => tag.toLowerCase().includes(q)) ?? false)
+        (entry?.tags.some(
+          (tag) =>
+            tag.toLowerCase().includes(q) ||
+            (SEXPOSITIONS_TAG_AR[tag]?.includes(q) ?? false),
+        ) ?? false) ||
+        (entry ? SEXPOSITIONS_LEVEL_AR[entry.level].includes(q) : false)
       );
     });
-  }, [ids, query, favoritesOnly, favorites]);
+  }, [ids, query, favoritesOnly, favorites, newOnly]);
 
   const toggleFavorite = useCallback((id: number) => {
     setFavorites((prev) => {
@@ -136,6 +150,16 @@ function PositionGallery() {
               </button>
             ) : null}
           </label>
+          <button
+            type="button"
+            onClick={() => setNewOnly((v) => !v)}
+            aria-pressed={newOnly}
+            className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold press ${
+              newOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
+            }`}
+          >
+            {lang === "ar" ? `الجديدة (${newCount})` : `New (${newCount})`}
+          </button>
           <button
             type="button"
             onClick={() => setFavoritesOnly((v) => !v)}
