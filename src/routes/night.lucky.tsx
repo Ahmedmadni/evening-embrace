@@ -442,8 +442,7 @@ function LuckyRoute() {
                       block
                       onClick={() => resolveTurn(true)}
                     >
-                      <SkipForward className="size-4" /> غير موافق — بدون نقاط
-                      أو عقوبة
+                      <SkipForward className="size-4" /> غير موافق — بدون نقاط أو عقوبة
                     </AhButton>
                   </div>
                 </LuckyActionPanel>

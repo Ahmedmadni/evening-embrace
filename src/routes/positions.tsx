@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Images, ShieldCheck, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Heart, Images, Search, ShieldCheck, Shuffle, X } from "lucide-react";
 import { AhButton, Panel, Screen, ScreenHeader } from "@/components/afterhours/base";
 import { BottomNavigation } from "@/components/afterhours/nav";
 import { activePositionIds, getPositionImageUrl } from "@/lib/game/positionDeck";
+import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/positions")({
@@ -16,11 +17,79 @@ export const Route = createFileRoute("/positions")({
   component: PositionGallery,
 });
 
+const FAVORITES_KEY = "after-hours:position-gallery-favorites:v1";
+
+function loadFavorites(): Set<number> {
+  try {
+    const raw = localPlayStorage.getItem(FAVORITES_KEY);
+    if (!raw) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((v): v is number => typeof v === "number"));
+  } catch {
+    return new Set();
+  }
+}
+
 function PositionGallery() {
   const { lang } = useI18n();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState<Set<number>>(() => loadFavorites());
   const ids = useMemo(() => activePositionIds(), []);
+
+  const visibleIds = useMemo(() => {
+    const q = query.trim();
+    return ids.filter((id) => {
+      if (favoritesOnly && !favorites.has(id)) return false;
+      if (q && !String(id).includes(q)) return false;
+      return true;
+    });
+  }, [ids, query, favoritesOnly, favorites]);
+
+  const toggleFavorite = useCallback((id: number) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      try {
+        localPlayStorage.setItem(FAVORITES_KEY, JSON.stringify([...next].sort((a, b) => a - b)));
+      } catch {
+        /* storage unavailable: favorites stay for this session only */
+      }
+      return next;
+    });
+  }, []);
+
+  const openRandom = useCallback(() => {
+    const pool = visibleIds.length ? visibleIds : ids;
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick !== undefined) setSelectedId(pick);
+  }, [visibleIds, ids]);
+
+  const step = useCallback(
+    (delta: number) => {
+      if (selectedId === null || !ids.length) return;
+      const index = ids.indexOf(selectedId);
+      const next = ids[(index + delta + ids.length) % ids.length];
+      if (next !== undefined) setSelectedId(next);
+    },
+    [selectedId, ids],
+  );
+
+  useEffect(() => {
+    if (selectedId === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "ArrowLeft") step(lang === "ar" ? 1 : -1);
+      if (event.key === "ArrowRight") step(lang === "ar" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId, step, lang]);
 
   return (
     <>
@@ -30,8 +99,8 @@ function PositionGallery() {
           title={lang === "ar" ? "معرض الوضعيات" : "Position gallery"}
           subtitle={
             lang === "ar"
-              ? "تصفّحوا كل الصور بحرية. فتح صورة هنا لا يبدأ لعبة ولا يسجلها في تاريخ السحب."
-              : "Browse every image freely. Opening one here does not start a game or consume a card."
+              ? `تصفّحوا كل الصور بحرية (${ids.length} وضعية). فتح صورة هنا لا يبدأ لعبة ولا يسجلها في تاريخ السحب.`
+              : `Browse every image freely (${ids.length} positions). Opening one here does not start a game or consume a card.`
           }
         />
 
@@ -44,32 +113,97 @@ function PositionGallery() {
           </p>
         </Panel>
 
-        {ids.length ? (
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {ids.map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSelectedId(id)}
-                className="group overflow-hidden rounded-2xl border border-border bg-card text-start shadow-soft press active:press-active"
-                aria-label={lang === "ar" ? `فتح الوضعية رقم ${id}` : `Open position ${id}`}
-              >
-                <img
-                  src={getPositionImageUrl(id)}
-                  alt={lang === "ar" ? `الوضعية رقم ${id}` : `Position ${id}`}
-                  loading="lazy"
-                  className="aspect-[4/5] w-full bg-muted object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-                <span className="flex items-center gap-2 px-3 py-2 text-xs font-bold">
-                  <Images className="size-4 text-primary" aria-hidden />
-                  {lang === "ar" ? `وضعية ${id}` : `Position ${id}`}
-                </span>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <label className="flex min-w-44 flex-1 items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value.replace(/[^0-9]/g, ""))}
+              inputMode="numeric"
+              placeholder={lang === "ar" ? "ابحث برقم الوضعية…" : "Search by position number…"}
+              aria-label={lang === "ar" ? "ابحث برقم الوضعية" : "Search by position number"}
+              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+            {query ? (
+              <button type="button" onClick={() => setQuery("")} aria-label={lang === "ar" ? "مسح البحث" : "Clear search"}>
+                <X className="size-4 text-muted-foreground" aria-hidden />
               </button>
+            ) : null}
+          </label>
+          <button
+            type="button"
+            onClick={() => setFavoritesOnly((v) => !v)}
+            aria-pressed={favoritesOnly}
+            className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold press ${
+              favoritesOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
+            }`}
+          >
+            <Heart className={`size-4 ${favoritesOnly ? "fill-current" : ""}`} aria-hidden />
+            {lang === "ar" ? `المفضلة (${favorites.size})` : `Favorites (${favorites.size})`}
+          </button>
+          <button
+            type="button"
+            onClick={openRandom}
+            className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-sm font-bold press"
+          >
+            <Shuffle className="size-4" aria-hidden />
+            {lang === "ar" ? "وضعية عشوائية" : "Random position"}
+          </button>
+        </div>
+
+        <p className="mt-3 text-xs text-muted-foreground" role="status">
+          {lang === "ar"
+            ? `المعروض الآن: ${visibleIds.length} من ${ids.length}`
+            : `Showing ${visibleIds.length} of ${ids.length}`}
+        </p>
+
+        {visibleIds.length ? (
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {visibleIds.map((id) => (
+              <div key={id} className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(id)}
+                  className="group block w-full text-start press"
+                  aria-label={lang === "ar" ? `فتح الوضعية رقم ${id}` : `Open position ${id}`}
+                >
+                  <img
+                    src={getPositionImageUrl(id)}
+                    alt={lang === "ar" ? `الوضعية رقم ${id}` : `Position ${id}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/5] w-full bg-muted object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <span className="flex items-center gap-2 px-3 py-2 text-xs font-bold">
+                    <Images className="size-4 text-primary" aria-hidden />
+                    {lang === "ar" ? `وضعية ${id}` : `Position ${id}`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(id)}
+                  aria-pressed={favorites.has(id)}
+                  aria-label={
+                    favorites.has(id)
+                      ? lang === "ar" ? `إزالة الوضعية ${id} من المفضلة` : `Remove position ${id} from favorites`
+                      : lang === "ar" ? `إضافة الوضعية ${id} للمفضلة` : `Add position ${id} to favorites`
+                  }
+                  className="absolute end-2 top-2 grid size-10 place-items-center rounded-full bg-background/85 text-primary shadow-soft backdrop-blur press"
+                >
+                  <Heart className={`size-5 ${favorites.has(id) ? "fill-current" : ""}`} aria-hidden />
+                </button>
+              </div>
             ))}
           </div>
         ) : (
           <Panel className="mt-5 text-center text-sm text-muted-foreground">
-            {lang === "ar" ? "لا توجد صور مفعّلة في المعرض حاليًا." : "No gallery images are enabled."}
+            {favoritesOnly && !favorites.size
+              ? lang === "ar"
+                ? "لا توجد مفضلة بعد. اضغطوا القلب على أي وضعية لحفظها هنا."
+                : "No favorites yet. Tap the heart on any position to save it here."
+              : lang === "ar"
+                ? "لا توجد وضعيات مطابقة للبحث."
+                : "No positions match your search."}
           </Panel>
         )}
 
@@ -93,11 +227,43 @@ function PositionGallery() {
           >
             <X className="size-5" aria-hidden />
           </button>
-          <img
-            src={getPositionImageUrl(selectedId)}
-            alt={lang === "ar" ? `الوضعية رقم ${selectedId}` : `Position ${selectedId}`}
-            className="max-h-[86vh] max-w-full rounded-3xl bg-background object-contain shadow-elegant"
-          />
+          <button
+            type="button"
+            onClick={() => toggleFavorite(selectedId)}
+            aria-pressed={favorites.has(selectedId)}
+            aria-label={lang === "ar" ? "تبديل المفضلة" : "Toggle favorite"}
+            className="absolute start-4 top-4 grid size-11 place-items-center rounded-full bg-background text-primary"
+          >
+            <Heart className={`size-5 ${favorites.has(selectedId) ? "fill-current" : ""}`} aria-hidden />
+          </button>
+          <figure className="grid max-h-full place-items-center gap-3">
+            <img
+              src={getPositionImageUrl(selectedId)}
+              alt={lang === "ar" ? `الوضعية رقم ${selectedId}` : `Position ${selectedId}`}
+              className="max-h-[76vh] max-w-full rounded-3xl bg-background object-contain shadow-elegant"
+            />
+            <figcaption className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                className="grid size-11 place-items-center rounded-full bg-background text-foreground"
+                aria-label={lang === "ar" ? "الوضعية السابقة" : "Previous position"}
+              >
+                {lang === "ar" ? <ChevronRight className="size-5" aria-hidden /> : <ChevronLeft className="size-5" aria-hidden />}
+              </button>
+              <span className="rounded-full bg-background px-4 py-2 text-sm font-bold text-foreground">
+                {lang === "ar" ? `وضعية ${selectedId}` : `Position ${selectedId}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                className="grid size-11 place-items-center rounded-full bg-background text-foreground"
+                aria-label={lang === "ar" ? "الوضعية التالية" : "Next position"}
+              >
+                {lang === "ar" ? <ChevronLeft className="size-5" aria-hidden /> : <ChevronRight className="size-5" aria-hidden />}
+              </button>
+            </figcaption>
+          </figure>
         </div>
       ) : null}
 

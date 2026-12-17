@@ -97,6 +97,7 @@ function ProfilePage() {
                   : lang === "ar" ? "تسجيل الدخول اختياريًا" : "Optional sign-in"}
               </AhButton>
             </Panel>
+            <CreditsPanel />
           </div>
         </Screen>
         <BottomNavigation />
@@ -247,6 +248,8 @@ function ProfilePage() {
           </Panel>
         </section>
 
+        <CreditsPanel />
+
         <div className="mt-8">
           <AhButton variant="danger" block onClick={() => setConfirmReset(true)}>
             {lang === "ar" ? "مسح بيانات اللعب المحلي" : "Reset local play data"}
@@ -354,6 +357,44 @@ function LocalRulesPanel() {
             ))}
           </div>
         ) : null}
+      </Panel>
+    </section>
+  );
+}
+
+const CONTENT_CREDITS = [
+  { name: "Couple Spark (Chrisbetheking/couple-stark)", licence: "MIT", url: "https://github.com/Chrisbetheking/couple-stark" },
+  { name: "deep-talk-couples (davenport22)", licence: "MIT", url: "https://github.com/davenport22/deep-talk-couples" },
+  { name: "SPICE (Hiberius/couples-card-game)", licence: "MIT", url: "https://github.com/Hiberius/couples-card-game" },
+  { name: "Free Couple Games", licence: "CC BY 4.0", url: "https://freecouplegames.com" },
+  { name: "busybar-table-talk-spicy (DeepShift-Dev)", licence: "MIT", url: "https://github.com/DeepShift-Dev/busybar-table-talk-spicy" },
+  { name: "couplecards (qiaeru)", licence: "MIT", url: "https://github.com/qiaeru/couplecards" },
+  { name: "questions-for-couples (dekadem)", licence: "CC0", url: "https://github.com/dekadem/questions-for-couples" },
+] as const;
+
+function CreditsPanel() {
+  const { lang } = useI18n();
+  return (
+    <section className="mt-6">
+      <SectionTitle>{lang === "ar" ? "مصادر المحتوى والتراخيص" : "Content sources & licences"}</SectionTitle>
+      <Panel className="space-y-3">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {lang === "ar"
+            ? "بعض بطاقات وأسئلة اللعبة مقتبسة ومترجمة ومكيّفة من مصادر مفتوحة مرخّصة، مع الحفاظ على إشعارات حقوق النشر والإسناد المطلوبة:"
+            : "Some game cards and questions are adapted and translated from licensed open sources, keeping the required copyright notices and attribution:"}
+        </p>
+        <ul className="space-y-2">
+          {CONTENT_CREDITS.map((credit) => (
+            <li key={credit.url} className="flex items-center justify-between gap-3 text-sm">
+              <a href={credit.url} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-4 hover:underline">
+                {credit.name}
+              </a>
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-bold" dir="ltr">
+                {credit.licence}
+              </span>
+            </li>
+          ))}
+        </ul>
       </Panel>
     </section>
   );

@@ -1,0 +1,79 @@
+# Open-source content — sources, licences & attribution record
+
+This file is the licence record for third-party content adapted into
+AFTER HOURS. Everything listed under "Sources actually used" was verified
+against the source's own `LICENSE` file (or explicit licence statement) on
+2026-12-17, and is used within its terms: commercial use and modification
+are permitted for every source below, required copyright notices are kept
+here and in the in-app credits (Profile → "مصادر المحتوى والتراخيص"), and
+the CC BY source is attributed with its required link. No ShareAlike source
+was used, so no copyleft obligation attaches to the app.
+
+## Pack 1 — `src/lib/game/openSourcePack.ts` (68 cards, PR #90)
+
+50 dare/position/role/prop/touch/aftercare cards + 18 truth questions,
+Arabic + English, wired into `allDares()` and `allTruthQuestions()`.
+
+| Source | Licence (verified) | What was taken | Attribution duty |
+| --- | --- | --- | --- |
+| [Chrisbetheking/couple-stark](https://github.com/Chrisbetheking/couple-stark) — "Couple Spark", Copyright (c) 2026 Couple Spark Contributors | MIT (`LICENSE` in repo) | Card ideas for pose, role-play, props, aftercare, kiss/touch and truth prompts, translated into Egyptian Arabic and adapted to AFTER HOURS card shapes | Keep copyright + licence notice (this file + in-app credits) |
+| [davenport22/deep-talk-couples](https://github.com/davenport22/deep-talk-couples), Copyright (c) 2026 David Davenport + contributors | MIT (`LICENSE` in repo) | Deep-talk truth-question themes, translated and adapted | Keep copyright + licence notice (this file + in-app credits) |
+
+Named position challenges (classic, spooning, riding, from behind, chair,
+side scissors, …) are original Arabic guidance written for this app around
+generic position names (position names/facts are not copyrightable).
+
+## Pack 2 — `src/lib/game/openSourcePack2.ts` (96 cards)
+
+26 dare/activity cards + 70 truth questions, Arabic + English, wired into
+`allDares()` and `allTruthQuestions()` alongside pack 1. Prompt themes were
+translated into Egyptian Arabic and adapted (heat levels mapped to the app's
+romantic/hot/after-hours intensities; MEAN/jealousy and alcohol content
+filtered out; consent framing kept).
+
+| Source (pinned commit reviewed) | Licence (verified) | What was taken | Attribution duty |
+| --- | --- | --- | --- |
+| [Hiberius/couples-card-game](https://github.com/Hiberius/couples-card-game) "SPICE", Copyright (c) 2026 Hiberius, commit `7bc468faa0fa26c542d4c8434d54e0f479001c48` | MIT (`LICENSE` in repo) | Truth/dare prompt themes from `public/decks/core.json` levels 1–2 (US/TRUTH/WANT/BODY/SEX/LIMITS/FUTURE/DARES), translated and adapted | Keep copyright + licence notice (this file + in-app credits) |
+| [lvheguo5-hub/couple-questions](https://github.com/lvheguo5-hub/couple-questions) by **Free Couple Games**, commit `d672ac2fa6ee4eaea0b19fb29ba13dca3a49150c` | CC BY 4.0 (`LICENSE` + README grant) | Pillow-talk, deep, would-you-rather and fantasy prompt themes from `data/*.json`, translated and adapted. The "36 Questions" set was deliberately not used (Aron's original questions are not openly licensed) | Attribute **Free Couple Games** with link https://freecouplegames.com and indicate changes — done here and in in-app credits; changes = translation into Egyptian Arabic + adaptation to card shapes |
+| [DeepShift-Dev/busybar-table-talk-spicy](https://github.com/DeepShift-Dev/busybar-table-talk-spicy), Copyright (c) 2026 DeepShift-Dev, commit `786b7d20bedc6d531ead854f70a8ad64520ed798` | MIT (`LICENSE` in repo) | Date-night confession/flirt prompt and forfeit themes from `QUESTIONS.md`, translated and adapted. Device artwork/fonts not taken | Keep copyright + licence notice (this file + in-app credits) |
+| [qiaeru/couplecards](https://github.com/qiaeru/couplecards), Copyright (c) 2026 Qiaeru, commit `cd6e1113b0646c25ae66c0e06aa4d4c20921938e` | MIT (`LICENSE` in repo; third-party fonts/emoji in that repo are OFL/MIT and were not taken) | At-home activity card ideas from `data/cards.en.json`, translated and adapted | Keep copyright + licence notice (this file + in-app credits) |
+| [dekadem/questions-for-couples](https://github.com/dekadem/questions-for-couples), commit `47fffb80a6ccc48291e03169214d836dd788fcc0` | CC0 (explicit statement in README: "free to use under CC0") | Couple conversation questions, translated and adapted | None legally required; credited here and in-app anyway |
+
+## Images — what was NOT taken, and why
+
+No third-party images were added in pack 1 or pack 2. Position-image
+repositories found on GitHub do not licence their artwork verifiably:
+
+| Source | Licence | Why not used |
+| --- | --- | --- |
+| [raminr77/random-sex-position](https://github.com/raminr77/random-sex-position) | MIT code | Its 515 position images/data are scraped from sexpositions.club (`originalSrc` URLs in `data/data.json`); the artwork licence could not be verified, so no images or descriptions were copied |
+| [NXConner/ex-pose-positions](https://github.com/NXConner/ex-pose-positions) | MIT code (same Ramin copyright) | Same scraped image set as above; not copied |
+| [alexanushko/PositionGenerator](https://github.com/alexanushko/PositionGenerator) | No licence file | No reuse permission; nothing taken |
+
+Licensed position artwork does exist (e.g. Seedfeeder illustrations on
+Wikimedia Commons, many PD-self, some CC BY-SA — licence is per file and
+SVG derivatives can differ from the PNG original). It was not imported in
+this round because each file needs individual licence + visual review
+before entering a couples app; it remains the documented path if more
+position artwork is wanted.
+
+## Existing 311 position images — provenance status (honest record)
+
+`public/assets/positions/` ships 311 owner-added `.webp` images (see
+`public/assets/positions/README.md`: "The project owner adds the real
+artwork directly"). Their original source/licence could **not** be verified
+from the repository — no source record, licence file, or attribution exists
+in the repo for them. This file therefore makes **no licence claim** for
+those 311 images. Recommended owner action: record where they came from
+(own artwork / licensed pack / other) here; if any came from a source
+without a reuse licence, replace them (e.g. with per-file-verified
+Seedfeeder PD-self illustrations or original artwork).
+
+## Summary for the owner
+
+For everything added in packs 1 and 2 (164 cards total), the owner holds
+the required licences: MIT ×5 sources, CC BY 4.0 ×1 (attributed with link,
+changes indicated), CC0 ×1 — all permitting commercial use, modification
+and translation, with notices/attribution kept in this file and in the
+in-app credits panel. The only unverified item is the pre-existing 311
+position images, documented above.
