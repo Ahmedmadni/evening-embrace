@@ -374,8 +374,6 @@ const CONTENT_CREDITS = [
   { name: "SexPositions.Club", licence: "Licensed by owner", url: "https://sexpositions.club" },
   { name: "closer (edriso)", licence: "MIT", url: "https://github.com/edriso/closer" },
   { name: "couple-communication-worksheets (djedie)", licence: "MIT", url: "https://github.com/djedie/couple-communication-worksheets" },
-  { name: "EthnicErotic/pose-catalog", licence: "CC BY 4.0", url: "https://huggingface.co/datasets/EthnicErotic/pose-catalog" },
-  { name: "Seedfeeder illustrations (Wikimedia Commons)", licence: "Public domain / CC0", url: "https://commons.wikimedia.org/wiki/Category:Seedfeeder" },
   { name: "cmejo/question-game", licence: "MIT", url: "https://github.com/cmejo/question-game" },
   { name: "PairClear couples kits & questionnaires", licence: "CC BY 4.0", url: "https://pairclear.com" },
   { name: "andynadal/date-game", licence: "Apache-2.0", url: "https://github.com/andynadal/date-game" },

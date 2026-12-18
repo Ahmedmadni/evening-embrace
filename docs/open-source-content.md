@@ -200,10 +200,15 @@ each source's own LICENSE/dataset card/file page before import.
 | Seedfeeder via Wikimedia Commons | Public domain / CC0 per selected file | 7 illustrations (ids 980–986) | Positions gallery, badge «Seedfeeder · Wikimedia Commons» | All CC BY-SA files (no ShareAlike) |
 
 Source labels were also added to existing Truth/Dare and Quickfire cards and
-to SexPositions.Club / local-library gallery badges. Position library after
-this round: **986** (310 local + 514 SexPositions.Club + 155 pose-catalog +
-7 Seedfeeder). Games hub: **20** illustrated game cards. Provenance of the
-310 local images remains undocumented (see above); no licence claim added.
+to SexPositions.Club / local-library gallery badges. Games hub: **20**
+illustrated game cards. Provenance of the 310 local images remains
+undocumented (see above); no licence claim added.
+
+**Removed 2026-12-18 at the owner's request:** all 162 line/stick-figure
+positions (155 pose-catalog SVGs, ids 825–979, and 7 Seedfeeder line
+illustrations, ids 980–986) were deleted from data, assets, gallery,
+filters and in-app credits. Position library is back to **824**
+(310 local + 514 SexPositions.Club).
 
 ## Deeper Questions round 2026-12-18 — cmejo, PairClear, date-game
 
