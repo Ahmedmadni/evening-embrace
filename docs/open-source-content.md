@@ -204,11 +204,13 @@ to SexPositions.Club / local-library gallery badges. Games hub: **20**
 illustrated game cards. Provenance of the 310 local images remains
 undocumented (see above); no licence claim added.
 
-**Removed 2026-12-18 at the owner's request:** all 162 line/stick-figure
-positions (155 pose-catalog SVGs, ids 825–979, and 7 Seedfeeder line
-illustrations, ids 980–986) were deleted from data, assets, gallery,
-filters and in-app credits. Position library is back to **824**
-(310 local + 514 SexPositions.Club).
+**Removed 2026-12-18 at the owner's request:** the 155 line-only
+pose-catalog stick-figure SVGs (ids 825–979) were deleted from data,
+assets, gallery, filters and in-app credits. The 7 Seedfeeder
+illustrations (ids 980–986) are complete illustrated characters, not
+stick figures, and were restored the same day with source badges and a
+«رسوم مكتملة (7)» gallery filter. Position library: **831**
+(310 local + 514 SexPositions.Club + 7 Seedfeeder).
 
 ## Deeper Questions round 2026-12-18 — cmejo, PairClear, date-game
 

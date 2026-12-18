@@ -6,6 +6,7 @@ import { BottomNavigation } from "@/components/afterhours/nav";
 import { activePositionIds, getPositionImageUrl } from "@/lib/game/positionDeck";
 import { localPlayStorage } from "@/lib/game/localPlayStorage";
 import { SEXPOSITIONS_BY_ID, SEXPOSITIONS_LEVEL_AR, SEXPOSITIONS_TAG_AR } from "@/lib/game/sexPositionsClub";
+import { SEEDFEEDER_BY_ID } from "@/lib/game/seedfeeder";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/positions")({
@@ -39,23 +40,26 @@ function PositionGallery() {
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [newOnly, setNewOnly] = useState(false);
+  const [seedOnly, setSeedOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<number>>(() => loadFavorites());
   // Newest library first: ids 311+ (SexPositions.Club) lead the gallery so
   // freshly added positions are visible immediately instead of sitting
   // behind the original 310 local images.
   const ids = useMemo(() => {
     const all = activePositionIds();
-    return [...all.filter((id) => SEXPOSITIONS_BY_ID.has(id)), ...all.filter((id) => !SEXPOSITIONS_BY_ID.has(id))];
+    return [...all.filter((id) => SEEDFEEDER_BY_ID.has(id)), ...all.filter((id) => SEXPOSITIONS_BY_ID.has(id)), ...all.filter((id) => !SEXPOSITIONS_BY_ID.has(id) && !SEEDFEEDER_BY_ID.has(id))];
   }, []);
   const newCount = useMemo(() => ids.filter((id) => SEXPOSITIONS_BY_ID.has(id)).length, [ids]);
+  const seedCount = useMemo(() => ids.filter((id) => SEEDFEEDER_BY_ID.has(id)).length, [ids]);
 
   const visibleIds = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ids.filter((id) => {
       if (favoritesOnly && !favorites.has(id)) return false;
       if (newOnly && !SEXPOSITIONS_BY_ID.has(id)) return false;
+      if (seedOnly && !SEEDFEEDER_BY_ID.has(id)) return false;
       if (!q) return true;
-      const entry = SEXPOSITIONS_BY_ID.get(id);
+      const entry = SEXPOSITIONS_BY_ID.get(id) ?? SEEDFEEDER_BY_ID.get(id);
       return (
         String(id).includes(q) ||
         (entry?.titleEn.toLowerCase().includes(q) ?? false) ||
@@ -67,7 +71,7 @@ function PositionGallery() {
         (entry ? SEXPOSITIONS_LEVEL_AR[entry.level].includes(q) : false)
       );
     });
-  }, [ids, query, favoritesOnly, favorites, newOnly]);
+  }, [ids, query, favoritesOnly, favorites, newOnly, seedOnly]);
 
   const toggleFavorite = useCallback((id: number) => {
     setFavorites((prev) => {
@@ -162,6 +166,16 @@ function PositionGallery() {
           </button>
           <button
             type="button"
+            onClick={() => setSeedOnly((v) => !v)}
+            aria-pressed={seedOnly}
+            className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold press ${
+              seedOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
+            }`}
+          >
+            {lang === "ar" ? `رسوم مكتملة (${seedCount})` : `Illustrations (${seedCount})`}
+          </button>
+          <button
+            type="button"
             onClick={() => setFavoritesOnly((v) => !v)}
             aria-pressed={favoritesOnly}
             className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold press ${
@@ -208,12 +222,14 @@ function PositionGallery() {
                     <Images className="size-4 shrink-0 text-primary" aria-hidden />
                     <span className="min-w-0">
                       <span className="block truncate">
-                        {SEXPOSITIONS_BY_ID.get(id)
-                          ? `${id} · ${SEXPOSITIONS_BY_ID.get(id)?.titleEn}`
+                        {(SEXPOSITIONS_BY_ID.get(id) ?? SEEDFEEDER_BY_ID.get(id))
+                          ? `${id} · ${(SEXPOSITIONS_BY_ID.get(id) ?? SEEDFEEDER_BY_ID.get(id))?.titleEn}`
                           : lang === "ar" ? `وضعية ${id}` : `Position ${id}`}
                       </span>
                       <span className="block truncate text-[10px] font-semibold text-muted-foreground">
-                        {SEXPOSITIONS_BY_ID.has(id)
+                        {SEEDFEEDER_BY_ID.has(id)
+                            ? lang === "ar" ? "المصدر: Seedfeeder · Wikimedia Commons" : "Source: Seedfeeder · Wikimedia Commons"
+                            : SEXPOSITIONS_BY_ID.has(id)
                             ? lang === "ar" ? "المصدر: SexPositions.Club" : "Source: SexPositions.Club"
                             : lang === "ar" ? "المصدر: مكتبة البرنامج" : "Source: app library"}
                       </span>
@@ -293,11 +309,11 @@ function PositionGallery() {
                 {lang === "ar" ? <ChevronRight className="size-5" aria-hidden /> : <ChevronLeft className="size-5" aria-hidden />}
               </button>
               <span className="rounded-full bg-background px-4 py-2 text-center text-sm font-bold text-foreground">
-                {SEXPOSITIONS_BY_ID.get(selectedId)
-                  ? `${selectedId} · ${SEXPOSITIONS_BY_ID.get(selectedId)?.titleEn} · ${
+                {(SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))
+                  ? `${selectedId} · ${(SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))?.titleEn} · ${
                       lang === "ar"
-                        ? SEXPOSITIONS_LEVEL_AR[SEXPOSITIONS_BY_ID.get(selectedId)?.level ?? "Safe"]
-                        : SEXPOSITIONS_BY_ID.get(selectedId)?.level
+                        ? SEXPOSITIONS_LEVEL_AR[(SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))?.level ?? "Safe"]
+                        : (SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))?.level
                     }`
                   : lang === "ar" ? `وضعية ${selectedId}` : `Position ${selectedId}`}
               </span>
@@ -311,13 +327,15 @@ function PositionGallery() {
               </button>
             </figcaption>
             <p className="rounded-full bg-background/90 px-4 py-1.5 text-xs font-semibold text-foreground">
-              {SEXPOSITIONS_BY_ID.has(selectedId)
+              {SEEDFEEDER_BY_ID.has(selectedId)
+                    ? lang === "ar" ? "المصدر: Seedfeeder · Wikimedia Commons" : "Source: Seedfeeder · Wikimedia Commons"
+                    : SEXPOSITIONS_BY_ID.has(selectedId)
                     ? lang === "ar" ? "المصدر: SexPositions.Club · بتصريح المالك" : "Source: SexPositions.Club · owner-licensed"
                     : lang === "ar" ? "المصدر: مكتبة البرنامج" : "Source: app library"}
             </p>
-            {SEXPOSITIONS_BY_ID.get(selectedId)?.tags.length ? (
+            {(SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))?.tags.length ? (
               <p className="rounded-full bg-background/90 px-4 py-1.5 text-xs font-semibold text-foreground">
-                {SEXPOSITIONS_BY_ID.get(selectedId)
+                {(SEXPOSITIONS_BY_ID.get(selectedId) ?? SEEDFEEDER_BY_ID.get(selectedId))
                   ?.tags.map((tag) => (lang === "ar" ? SEXPOSITIONS_TAG_AR[tag] ?? tag : tag))
                   .join(" · ")}
               </p>
