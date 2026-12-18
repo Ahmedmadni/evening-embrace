@@ -14,7 +14,7 @@ export const Route = createFileRoute("/night/pile-poil")({
       { title: "Pile-Poil — AFTER HOURS" },
       {
         name: "description",
-        content: "1969 سؤالًا وتحديًا للزوجين في 5 مستويات، مترجمة من Pile-Poil مفتوح المصدر.",
+        content: "1983 سؤالًا وتحديًا للزوجين في 5 مستويات، مترجمة من Pile-Poil مفتوح المصدر.",
       },
     ],
   }),

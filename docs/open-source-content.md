@@ -288,3 +288,18 @@ fetish/humiliation, voyeurism/public sex, porn, stranger sex, cheating),
 domination/submission). Position library: **745** (310 local + 430
 SexPositions.Club + 5 Seedfeeder). Truth packs: 1805 cards; Pile-Poil:
 1969 items; boundaries: 17 items + 12 check-ins.
+
+### Correction 2026-12-18 — owner clarified scope
+
+The owner clarified that only explicitly same-sex content or a woman
+penetrating the man (pegging and equivalents) should be removed, and
+nothing for any other reason. The cleanup above was therefore broader
+than intended and was reverted except for two items that fall squarely
+in the clarified categories: the Seedfeeder "Pegging" illustration
+(woman penetrating the man) and one truth-pack card about kissing
+someone of the same sex (beatriz-3-075). Restored: 84 SexPositions.Club
+positions, the Seedfeeder "Anal-oral" illustration, 44 truth-pack
+cards, 14 Pile-Poil items and 18 boundary items. Position library:
+**830** (310 local + 514 SexPositions.Club + 6 Seedfeeder). Truth
+packs: 1849 cards; Pile-Poil: 1983 items; boundaries: 35 items +
+12 check-ins.
