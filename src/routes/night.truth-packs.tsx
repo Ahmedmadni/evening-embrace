@@ -14,7 +14,7 @@ export const Route = createFileRoute("/night/truth-packs")({
       { title: "حزم الحقيقة والجرأة — AFTER HOURS" },
       {
         name: "description",
-        content: "1850 بطاقة حقيقة وجرأة وعمري ما وتفضّل إيه من مصدرين مفتوحين.",
+        content: "1805 بطاقات حقيقة وجرأة وعمري ما وتفضّل إيه من مصدرين مفتوحين.",
       },
     ],
   }),
