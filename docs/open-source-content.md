@@ -260,3 +260,17 @@ New game «حزم الحقيقة والجرأة / Truth & Dare Packs» `/night/t
 (CC BY-SA OpenTriviaQA origin); 28 party/alcohol/jealousy/group/malformed
 excluded. Portuguese/English → Egyptian Arabic machine translation with
 rule post-editing and automated QA; human Arabic review recommended.
+
+## More-sources round 2026-12-18 — CoupleCards
+
+New game «بطاقاتنا / Couple Cards» `/night/couple-cards` (same card design):
+[nivaboaz/CoupleCards](https://github.com/nivaboaz/CoupleCards)
+(MIT, Copyright (c) 2025 Michael Schwartz, `LICENSE.md` in repo): all 250
+questions in 5 categories (Romance / Future / Personal / Fun / Deep, 50
+each), translated into Egyptian Arabic, source line in game + credits.
+Searched and not used this round: OperationAzura/questionServer (MIT, 260
+generic relationship questions — theme-duplicative of existing packs),
+lorenzoa7/couple-wheel (MIT — wheel mechanic already in app, no bundled
+content), kraskoo/couple_cards (MIT code, copyrighted game artwork),
+flirtyquizcontact-rgb/Couples-Dare and Lord-Coding/Dare-Me (MIT, no bundled
+question content), seedocopzdare/Truth-or-dare (Unlicense, README only).

@@ -23,6 +23,7 @@ import { Route as NightBoardRouteImport } from './routes/night.board'
 import { Route as NightBoundariesRouteImport } from './routes/night.boundaries'
 import { Route as NightCloserRouteImport } from './routes/night.closer'
 import { Route as NightCommandsRouteImport } from './routes/night.commands'
+import { Route as NightCoupleCardsRouteImport } from './routes/night.couple-cards'
 import { Route as NightDareRouteImport } from './routes/night.dare'
 import { Route as NightDeeperRouteImport } from './routes/night.deeper'
 import { Route as NightEngineRouteImport } from './routes/night.engine'
@@ -110,6 +111,11 @@ const NightCloserRoute = NightCloserRouteImport.update({
 const NightCommandsRoute = NightCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
+  getParentRoute: () => NightRoute,
+} as any)
+const NightCoupleCardsRoute = NightCoupleCardsRouteImport.update({
+  id: '/couple-cards',
+  path: '/couple-cards',
   getParentRoute: () => NightRoute,
 } as any)
 const NightDareRoute = NightDareRouteImport.update({
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/night/boundaries': typeof NightBoundariesRoute
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
+  '/night/couple-cards': typeof NightCoupleCardsRoute
   '/night/dare': typeof NightDareRoute
   '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
   '/night/boundaries': typeof NightBoundariesRoute
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
+  '/night/couple-cards': typeof NightCoupleCardsRoute
   '/night/dare': typeof NightDareRoute
   '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
@@ -285,6 +293,7 @@ export interface FileRoutesById {
   '/night/boundaries': typeof NightBoundariesRoute
   '/night/closer': typeof NightCloserRoute
   '/night/commands': typeof NightCommandsRoute
+  '/night/couple-cards': typeof NightCoupleCardsRoute
   '/night/dare': typeof NightDareRoute
   '/night/deeper': typeof NightDeeperRoute
   '/night/engine': typeof NightEngineRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/night/boundaries'
     | '/night/closer'
     | '/night/commands'
+    | '/night/couple-cards'
     | '/night/dare'
     | '/night/deeper'
     | '/night/engine'
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/night/boundaries'
     | '/night/closer'
     | '/night/commands'
+    | '/night/couple-cards'
     | '/night/dare'
     | '/night/deeper'
     | '/night/engine'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/night/boundaries'
     | '/night/closer'
     | '/night/commands'
+    | '/night/couple-cards'
     | '/night/dare'
     | '/night/deeper'
     | '/night/engine'
@@ -519,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/commands'
       fullPath: '/night/commands'
       preLoaderRoute: typeof NightCommandsRouteImport
+      parentRoute: typeof NightRoute
+    }
+    '/night/couple-cards': {
+      id: '/night/couple-cards'
+      path: '/couple-cards'
+      fullPath: '/night/couple-cards'
+      preLoaderRoute: typeof NightCoupleCardsRouteImport
       parentRoute: typeof NightRoute
     }
     '/night/dare': {
@@ -667,6 +686,7 @@ interface NightRouteChildren {
   NightBoundariesRoute: typeof NightBoundariesRoute
   NightCloserRoute: typeof NightCloserRoute
   NightCommandsRoute: typeof NightCommandsRoute
+  NightCoupleCardsRoute: typeof NightCoupleCardsRoute
   NightDareRoute: typeof NightDareRoute
   NightDeeperRoute: typeof NightDeeperRoute
   NightEngineRoute: typeof NightEngineRoute
@@ -692,6 +712,7 @@ const NightRouteChildren: NightRouteChildren = {
   NightBoundariesRoute: NightBoundariesRoute,
   NightCloserRoute: NightCloserRoute,
   NightCommandsRoute: NightCommandsRoute,
+  NightCoupleCardsRoute: NightCoupleCardsRoute,
   NightDareRoute: NightDareRoute,
   NightDeeperRoute: NightDeeperRoute,
   NightEngineRoute: NightEngineRoute,
