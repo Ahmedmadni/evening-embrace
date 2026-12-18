@@ -140,7 +140,7 @@ function BoundariesGame() {
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {lang === "ar"
                   ? "كل واحد يجاوب لوحده بصراحة على ٣٥ بندًا، وبعدين نشوف المشترك بينكم. مفيش أي التزام بتنفيذ أي إجابة، و«لا» مش محتاجة تبرير أبدًا."
-                  : "Each of you answers 17 items honestly on your own, then we reveal the overlap. No answer obliges anything, and a “No” never needs justification."}
+                  : "Each of you answers 35 items honestly on your own, then we reveal the overlap. No answer obliges anything, and a “No” never needs justification."}
               </p>
               <div className="grid gap-2">
                 <AhButton block onClick={() => setPhase("answering")}>
