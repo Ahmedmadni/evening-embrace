@@ -274,3 +274,17 @@ lorenzoa7/couple-wheel (MIT — wheel mechanic already in app, no bundled
 content), kraskoo/couple_cards (MIT code, copyrighted game artwork),
 flirtyquizcontact-rgb/Couples-Dare and Lord-Coding/Dare-Me (MIT, no bundled
 question content), seedocopzdare/Truth-or-dare (Unlicense, README only).
+
+## Content cleanup 2026-12-18 — owner request
+
+At the owner's request («اي حاجه فيها علاقة غير سوية او شذوذ احذفها»),
+all content not representing a man-and-woman couple was removed:
+84 SexPositions.Club positions (81 anal-tagged + Sex Slave, Submissive,
+Master), 2 Seedfeeder illustrations (Anal-oral, Pegging), 45 truth-pack
+cards (same-sex, swingers, anal, fisting, double penetration, BDSM/
+fetish/humiliation, voyeurism/public sex, porn, stranger sex, cheating),
+14 Pile-Poil domination/submission items, and 18 boundary items
+(anal, restraints/ropes/tying, gag, clamps, spanking, whipping,
+domination/submission). Position library: **745** (310 local + 430
+SexPositions.Club + 5 Seedfeeder). Truth packs: 1805 cards; Pile-Poil:
+1969 items; boundaries: 17 items + 12 check-ins.
