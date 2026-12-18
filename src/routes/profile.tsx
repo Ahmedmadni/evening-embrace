@@ -373,6 +373,7 @@ const CONTENT_CREDITS = [
   { name: "questions-for-couples (dekadem)", licence: "CC0", url: "https://github.com/dekadem/questions-for-couples" },
   { name: "SexPositions.Club", licence: "Licensed by owner", url: "https://sexpositions.club" },
   { name: "closer (edriso)", licence: "MIT", url: "https://github.com/edriso/closer" },
+  { name: "nivaboaz/CoupleCards", licence: "MIT", url: "https://github.com/nivaboaz/CoupleCards" },
   { name: "couple-communication-worksheets (djedie)", licence: "MIT", url: "https://github.com/djedie/couple-communication-worksheets" },
   { name: "Seedfeeder illustrations (Wikimedia Commons)", licence: "Public domain / CC0", url: "https://commons.wikimedia.org/wiki/Category:Seedfeeder" },
   { name: "cmejo/question-game", licence: "MIT", url: "https://github.com/cmejo/question-game" },

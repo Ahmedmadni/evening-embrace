@@ -376,6 +376,12 @@ function NightHub() {
       open: () => navigate({ to: "/night/truth-packs" }),
     },
     {
+      id: "couple_cards",
+      title: lang === "ar" ? "بطاقاتنا" : "Couple Cards",
+      illustration: "/assets/illustrations/couple-cards.svg",
+      open: () => navigate({ to: "/night/couple-cards" }),
+    },
+    {
       id: "truth_dare",
       title: lang === "ar" ? "حقيقة ولا جرأة؟" : "Truth or Dare?",
       illustration: "/assets/illustrations/truth-dare.svg",
