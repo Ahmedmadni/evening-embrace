@@ -14,7 +14,8 @@ const gameSection = hub.slice(hub.indexOf("const coreGames:"), hub.indexOf("retu
 const illustrationPaths = [...gameSection.matchAll(/illustration:\s*"([^"]+)"/g)].map((match) => match[1]);
 // 20 since 2026-12-17 import-all: Closer and Our Boundaries game cards joined
 // Truth or Dare and Quickfire in the hub, same card design as every game.
-expect(illustrationPaths.length === 24, `expected 24 illustrated game cards, found ${illustrationPaths.length}`);
+// 25 since 2026-12-18: Couple Cards (nivaboaz/CoupleCards) joined the hub.
+expect(illustrationPaths.length === 25, `expected 25 illustrated game cards, found ${illustrationPaths.length}`);
 expect(new Set(illustrationPaths).size === illustrationPaths.length, "every game card must use a distinct illustration");
 
 for (const asset of illustrationPaths) {
