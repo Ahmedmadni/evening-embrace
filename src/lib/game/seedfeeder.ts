@@ -16,12 +16,9 @@ export interface SeedfeederEntry {
 
 export const SEEDFEEDER_POSITIONS: SeedfeederEntry[] = (
   [
-    [980, "Anal-oral", "Be careful", "Public domain"],
     [981, "Deep throat", "Be careful", "Public domain"],
     [982, "Fellatio", "Safe", "Public domain"],
     [983, "Mammary intercourse", "Safe", "Public domain"],
-    [985, "Spooning ball", "Safe", "Public domain"],
-    [986, "Frottage", "Safe", "CC0"],
   ] as Array<[number, string, SeedfeederEntry["level"], string]>
 ).map(([id, titleEn, level, licence]) => ({
   id,
